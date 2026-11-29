@@ -100,16 +100,38 @@ namespace RememberMe
             int response=Application.platform==RuntimePlatform.WebGLPlayer?0:1;
             yield return Select(response);yield return Select(0);yield return Select(0);
             if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
-            yield return CheckBag("Dad’s star biscuit");
+            yield return CheckBag("Dad’s star cake");
             yield return Visit("Kitchen doorway",576,779);
-            yield return Visit("Look back into the kitchen",576,660);
+            if(currentRoom!=Room.Hall || storyDemo.cakeDelivered || InPassages) throw new InvalidOperationException("The outward corridor changed too soon.");
+            yield return Visit("Dad’s study by the clock",317,371);
+            yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
+            yield return Visit("Give Dad the cake",581,453);
+            SaveChapter();LoadChapter();yield return null;
+            if(CarryingCake || !storyDemo.cakeDelivered || !dadInRoom.enabled || !platedCookie.enabled)
+                throw new InvalidOperationException("The handoff did not survive reloading.");
+            ShowInventory(false);
+            if(hud.BagContains("Dad’s star cake"))throw new InvalidOperationException("Delivered cake still in inventory.");
+            routeCancel=true;yield return null;yield return null;
+            yield return Visit("Return to the kitchen",576,660);
+            if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
+            yield return Visit("Try the kitchen door",576,660);
             yield return VerifyFadingPassages();
-            yield return Visit("Open the door with the warm seam",(int)passageExit.x,(int)passageExit.y);
-            yield return Visit("Open the lamplit door",580,432);
-            yield return Visit("Unfold Dad's notes",490,433);
-            yield return CheckBag("Dad’s notes");
-            yield return Visit("Follow the call",909,477);
+            yield return Visit("Follow the light under the door",(int)passageExit.x,(int)passageExit.y);
+            yield return Visit("Follow Grandma into the parlor",580,432);
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
+            // Test the actual parlor sideboard. The shortest geometric line crosses wood.
+            var savedShadow=shadowFeet;var across=new Vector2(367,335);
+            shadowFeet=new Vector2(170,335);
+            if(ShadowClear(shadowFeet,across))throw new InvalidOperationException("Shade can see through the sideboard.");
+            FindShadowRoute(across);
+            if(shadowRoute.Count<2)throw new InvalidOperationException("Shade could not find a way around the sideboard.");
+            var corner=shadowFeet;
+            foreach(var point in shadowRoute){
+                if(!ShadowClear(corner,point))throw new InvalidOperationException("Shade path clips a furniture corner.");
+                corner=point;
+            }
+            shadowRoute.Clear();PlaceShade(savedShadow);
+            Debug.Log("SHADE_FURNITURE_PASS");
             yield return Visit("Pick up the photograph",397,558);
             for(int attempt=1;attempt<=2;attempt++){
                 float until=Time.realtimeSinceStartup+15;
@@ -153,7 +175,7 @@ namespace RememberMe
                 throw new InvalidOperationException("Goodbye or telemetry failed.");
             yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
-            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, first choice, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
+            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, cake received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
             if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 

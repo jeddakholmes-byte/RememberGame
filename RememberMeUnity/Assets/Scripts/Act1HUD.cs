@@ -11,10 +11,12 @@ namespace RememberMe
         bool clickedContinue;
         bool clickedInteraction, clickedBag;
         Action bagBack;
+        Button firstMenuChoice;
         public bool BagIsOpen => bagBack != null;
+        static bool BagKeyPressed => Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.B);
         public bool TakeBag()
         {
-            bool requested = clickedBag || Input.GetKeyDown(KeyCode.I);
+            bool requested = clickedBag || BagKeyPressed;
             clickedBag = false;
             return StoryInput.Consume(requested);
         }
@@ -43,12 +45,18 @@ namespace RememberMe
         {
             if (!IsModal) return;
             var events = EventSystem.current;
+            if (!events) return;
             var focused = events.currentSelectedGameObject;
-            if (!focused) return;
             MoveDirection direction = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) ? MoveDirection.Up :
                 Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S) ? MoveDirection.Down :
                 Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? MoveDirection.Left :
                 Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? MoveDirection.Right : MoveDirection.None;
+            if (!focused || !focused.transform.IsChildOf(modal))
+            {
+                if (!firstMenuChoice || (direction == MoveDirection.None && !confirm && !StoryInput.ConfirmPressed)) return;
+                firstMenuChoice.Select();
+                focused = firstMenuChoice.gameObject;
+            }
             if (direction != MoveDirection.None)
                 ExecuteEvents.Execute(focused, new AxisEventData(events) { moveDir = direction }, ExecuteEvents.moveHandler);
             if (StoryInput.Consume(confirm || StoryInput.ConfirmPressed))
@@ -168,6 +176,7 @@ namespace RememberMe
             HintControl(controls, "Shift", "Run", 46);
             HintControl(controls, "C", "Crouch", 24);
             HintControl(controls, "E", "Interact", 24);
+            HintControl(controls, "I", "Bag", 24);
             HintControl(controls, "Esc", "Menu", 32);
             var bagAnchor = new Vector2(1f, .5f);
             var bag = Surface(hud, "Open bag", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
@@ -488,7 +497,7 @@ namespace RememberMe
 
         public void HandleBagInput(bool cancel = false, bool confirm = false)
         {
-            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.I) ||
+            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || BagKeyPressed ||
                 confirm || StoryInput.ConfirmPressed)) { bagBack(); return; }
             if (StoryInput.Consume(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))) BrowseBag(-1);
             if (StoryInput.Consume(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))) BrowseBag(1);
@@ -569,7 +578,8 @@ namespace RememberMe
                 }
                 available[i].navigation = navigation;
             }
-            if (available.Count > 0) available[0].Select();
+            firstMenuChoice = available.Count > 0 ? available[0] : null;
+            if (firstMenuChoice) firstMenuChoice.Select();
         }
 
         public void ChooseForVerification(int index)
@@ -617,6 +627,7 @@ namespace RememberMe
 
         public void HideMenu()
         {
+            firstMenuChoice = null;
             bagBack = null;
             clickedBag = clickedInteraction = false;
             var events = EventSystem.current;

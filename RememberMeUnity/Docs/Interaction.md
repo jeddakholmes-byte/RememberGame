@@ -1,8 +1,8 @@
 # Interaction Conventions
 
-In v4.1 there are six lids and three ingredient pairs. Missed doors and chase catches keep progress. The study call starts on either desk interaction or after twelve seconds of exploration. Walk to the bench and the gate yourself. [Current performance notes](../../script/REMEMBER_ME_V41.md)
+In v4.1 there are six lids and three ingredient pairs. Missed doors and chase catches keep progress. Press E by Dad to hand him his slice. Grandma calls only when Grace leaves the study. Return to the kitchen door to enter the dark passages. Walk to the bench and the gate yourself. [Current performance notes](../../script/REMEMBER_ME_V41.md)
 
-English In **The Biggest One**, walk up to Grandma’s pantry and open two tins with the mouse or arrows and E. A matched pair remains open when you step away with Esc. In the dark passages, walk with WASD or the arrows. A tremor, dimmer light and a caption mark a false room. Walk back to the junction to seal it. E opens the lamplit exit. The exploration map stays hidden. The garden lets Grace wait or turn around. The recipe-card, stirring and dough controls in the table apply to the published v11 kitchen. [Playable sequence](../../script/THE_BIGGEST_ONE.md)
+English In **The Biggest One**, walk up to Grandma’s pantry and open two tins with the mouse or arrows and E. A matched pair remains open when you step away with Esc. In the dark passages, walk with WASD or the arrows. A tremor, dimmer light and a caption mark a false room. Walk back to the junction to seal it. E opens the lit exit toward Grandma’s empty chair in the parlor. The exploration map stays hidden. The garden lets Grace wait or turn around. The recipe-card, stirring and dough controls in the table apply to the published v11 kitchen. [Playable sequence](../../script/THE_BIGGEST_ONE.md)
 
 | [简体中文](Interaction.zh-CN.md)
 
@@ -10,7 +10,7 @@ Act I and Act II share `StoryInput` and `Act1HUD`. Read this document before cha
 
 | State | Keyboard | Mouse | Exit |
 | --- | --- | --- | --- |
-| Free exploration | WASD moves. E, Enter, numpad Enter, or Space activates the prompt at the bottom of the screen | Click the bottom interaction prompt to activate the same target | Esc pauses. I opens inventory |
+| Free exploration | WASD moves. E, Enter, numpad Enter, or Space activates the prompt at the bottom of the screen | Click the bottom interaction prompt to activate the same target | Esc pauses. I or B opens inventory |
 | Dialogue | E, Enter, numpad Enter, or Space continues | Click the dialogue box to continue | Finish the current dialogue |
 | Choice or pause menu | WASD or arrow keys selects. E, Enter, numpad Enter, or Space confirms | Hover to select, then click to confirm | Esc closes the menu |
 | Recipe card sorting | Use menu controls. Backspace undoes the last card | Select **Undo last card**, or click a placed card to remove it and all later cards | Esc closes temporarily and preserves the unfinished order |

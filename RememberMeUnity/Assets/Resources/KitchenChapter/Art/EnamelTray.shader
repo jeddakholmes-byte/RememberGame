@@ -1,16 +1,50 @@
 Shader "RememberMe/EnamelTray" {
  Properties { _MainTex ("Surface",2D)="white" {}
  _RemoveLargest ("Largest cookie served",Float)=0
- _SingleCookie ("Small plate",Float)=0 }
+ _SingleCookie ("Small plate",Float)=0
+ _Cake ("Star cake on china",Float)=0 }
  SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass { CGPROGRAM
  #pragma vertex vert_img
  #pragma fragment frag
  #include "UnityCG.cginc"
- float _RemoveLargest, _SingleCookie;
+ float _RemoveLargest, _SingleCookie, _Cake;
  float grain(float2 p){return frac(sin(dot(p,float2(35.1,73.4)))*2418.32);}
  float rounded(float2 p,float2 h,float r){float2 q=abs(p)-h+r;return length(max(q,0))+min(max(q.x,q.y),0)-r;}
+ // A layered wedge on an oval plate. The same drawing is used in the bag and during the handoff.
+ float polygonEdge(float2 p,float2 a,float2 b){float2 v=b-a;return (v.x*(p.y-a.y)-v.y*(p.x-a.x))/length(v);}
+ float cakeTriangle(float2 p,float2 a,float2 b,float2 c){
+   float d=min(polygonEdge(p,a,b),min(polygonEdge(p,b,c),polygonEdge(p,c,a)));
+   return smoothstep(-.009,.009,d);
+ }
+ fixed4 starCake(float2 uv){
+   float2 p=uv*2.-1.;
+   float plate=length((p-float2(0,-.32))/float2(.96,.48));
+   float alpha=1.-smoothstep(.98,1.,plate);
+   float3 color=lerp(float3(.30,.39,.41),float3(.88,.84,.71),1.-smoothstep(.86,.97,plate));
+   color=lerp(color,float3(.27,.43,.49),1.-smoothstep(.014,.035,abs(plate-.88)));
+   float2 tip=float2(-.62,-.08), back=float2(.35,.57), rim=float2(.62,.05);
+   float depth=.43;
+   float crust= cakeTriangle(p,tip,tip-float2(0,depth),rim-float2(0,depth));
+   crust=max(crust,cakeTriangle(p,tip,rim-float2(0,depth),rim));
+   float layer=(p.y-lerp(tip.y,rim.y,saturate((p.x-tip.x)/(rim.x-tip.x))))/depth+1.;
+   float crumbs=grain(floor(uv*float2(99,78)))-.5;
+   float3 sponge=float3(.79,.53,.25)+.10*crumbs;
+   sponge=lerp(sponge,float3(.53,.16,.16),1.-smoothstep(.05,.10,abs(layer-.47)));
+   sponge=lerp(sponge,float3(.96,.82,.59),1.-smoothstep(.045,.11,abs(layer-.59)));
+   sponge=lerp(sponge,float3(.49,.28,.15),1.-smoothstep(.02,.10,layer));
+   color=lerp(color,sponge,crust);
+   float top=cakeTriangle(p,tip,rim,back);
+   color=lerp(color,float3(.98,.84,.66)+.04*crumbs,top);
+   float2 q=(p-float2(.14,.19))/float2(.26,.18);
+   float angle=atan2(q.y,q.x);
+   float rad=.54+.26*cos(5.*(angle-1.5708));
+   float star=(1.-smoothstep(rad-.035,rad+.045,length(q)))*top;
+   color=lerp(color,float3(.72,.37,.10),star);
+   return float4(color,max(alpha,max(top,crust)));
+ }
  fixed4 frag(v2f_img i):SV_Target {
+   if(_Cake>.5) return starCake(i.uv);
    float2 u=i.uv; float2 p=(u-.5)*float2(2.15,1);
    float d=_SingleCookie>.5?length(p*float2(.48,1))-.42:rounded(p,float2(1.01,.42),.16);
    float aa=max(fwidth(d),.005);

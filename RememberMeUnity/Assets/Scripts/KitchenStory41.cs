@@ -13,7 +13,7 @@ namespace RememberMe
         static readonly Vector2[] prints={new Vector2(397,558),new Vector2(832,409),new Vector2(509,532)};
         static readonly Vector2[] exits={new Vector2(836,405),new Vector2(573,390),new Vector2(581,475)};
         static readonly string[] PhotoArt={"Boy41","Bench41","Baking41"};
-        static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Our star biscuit"};
+        static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
             "Her music box is open on her lap. That’s the bench under the pear tree.",
             "Flour on both our sleeves! That’s the one we saved for Dad."};
@@ -23,7 +23,7 @@ namespace RememberMe
         AudioSource directional;
         Vector2 shadowFeet;
         Vector3 shadowScale;
-        float deskQuiet, gracePeriod,stun,toastLeft, noteClock,lookTime;
+        float gracePeriod,stun,toastLeft, noteClock,lookTime;
         bool requiredChoice, walkStarted;
         RectTransform toast;
         RawImage toastArt;
@@ -39,37 +39,28 @@ namespace RememberMe
 
         void KitchenChoice()
         {
-            Say("Grandma",Expression.Concern,new[]{"Is the tray next, or do I press the stars first?"},()=>
-            Required("Grandma holds the stamp over the dough.",new[]{"Point to the card","Offer to finish the tray"},i=>{
+            Say("Grandma",Expression.Concern,new[]{"Shall we stamp a biscuit for the top of Dad’s cake?"},()=>
+            Required("Grandma holds the stamp over the soft biscuit dough.",new[]{"Point to the card","Offer to finish the tray"},i=>{
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
                 if(i==0) Say("Grace",Expression.Warm,new[]{"Here’s the star on your card. Shall I hold the tray?"},()=>
                     Say("Grandma",Expression.Warm,new[]{"You hold it steady. I know how hard to press."},BakeTogether));
                 else Say("Grace",Expression.Concern,new[]{"You can sit down. I’ll finish the whole tray."},()=>
                     Say("Grandma",Expression.Quiet,new[]{"Oh. I rather wanted to make that last one."},()=>
                     Say("Grace",Expression.Reflective,new[]{"Will you show me how? Mine keep sticking."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Come here, then. A little flour on the stamp first."},BakeTogether))));
+                    Say("Grandma",Expression.Warm,new[]{"Come here, then. Dust the stamp with flour first."},BakeTogether))));
             }));
         }
         void BakeTogether()
         {
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
-                hud.Picture(Plate41("Press41"));Play("RM_StoryTap",.23f);handCue=1.2f;
-                PauseBeat(.8f,()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
-                Required("The small biscuit is just cool enough.",new[]{"Take a bite"},n=>{
-                    Say("Grace",Expression.Warm,new[]{"Butter! The little points are crunchy."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Save the biggest one for your dad. I’ll stay here and finish the next tray."},()=>{
+                BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
+                Required("A little biscuit is cooling beside Dad’s slice.",new[]{"Take a bite"},n=>{
+                    Say("Grace",Expression.Warm,new[]{"It’s still warm in the middle."},()=>
+                    Say("Grandma",Expression.Warm,new[]{"That crooked star is just right for him. He’s in his study, by the clock. I’ll put the kettle on."},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
                 })));
             });
-        }
-        void CallFromParlor()
-        {
-            if(storyDemo.called)return;
-            storyDemo.called=true;
-            RingFromRight();
-            Say("Grandma",Expression.Tense,new[]{"Grace? Is anybody there? The door won't open. I can’t find my way back."},()=>
-            Say("Grace",Expression.Surprise,new[]{"Grandma? Dad’s cookie can wait here by the lamp. I’m coming."},ConfigureStoryRoom));
         }
         void RingFromRight()
         {
@@ -84,7 +75,7 @@ namespace RememberMe
             Travel(room,(int)entrances[n].x,(int)entrances[n].y);
             if(n==0){
                 PlayMusic("Night41");
-                Say("Grace",Expression.Concern,new[]{"Her chair is empty. Those are her photographs on the floor.","Something moved in the doorway behind me."});
+                Say("Grace",Expression.Concern,new[]{"The kitchen door brought me to her chair. Grandma? She was holding these photographs a moment ago.","Something moved in the doorway behind me."});
             }
         }
         void ChaseTargets(List<Target> list)
@@ -122,8 +113,9 @@ namespace RememberMe
                 directional=gameObject.AddComponent<AudioSource>();
                 directional.playOnAwake=false;
             }
+            shadowRoute.Clear();shadowDrift=Vector2.zero;nextPath=0;recoilLeft=0;
             bool chasing=storyDemo.step==Beat.Chase;
-            shadowDad.enabled=chasing;
+            shadowDad.enabled=chasing;shadowDad.flipX=false;
             loosePrint.enabled=chasing && storyDemo.photos==ChaseRoom;
             if(chasing){
                 int n=ChaseRoom;
@@ -134,7 +126,6 @@ namespace RememberMe
                 loosePrint.sortingOrder=ActorView.Depth(World(prints[n]).y)-1;
             }
             trailLight.enabled=chasing || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
-            if(storyDemo.step==Beat.Search)deskQuiet=0;
             if(storyDemo.step==Beat.Exit){
                 dadInRoom.transform.position=World(DadRestingPlace);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
@@ -180,7 +171,6 @@ namespace RememberMe
         {
             if(!InNewStory)return false;
             if(InPassages){ExplorePassages();return false;}
-            if(storyDemo.step==Beat.Search && !storyDemo.called && (deskQuiet+=dt)>12f){CallFromParlor();return true;}
             if(storyDemo.step==Beat.Goodbye && !storyDemo.lookedBack){
                 if(grace.Feet.x<537)walkStarted=true;
                 if(walkStarted && (motor.Motion.sqrMagnitude<.000006f || motor.Motion.x>.010f))lookTime+=dt; else lookTime=0;
@@ -191,9 +181,14 @@ namespace RememberMe
                 if(Vector2.Distance(grace.Feet,exits[2])<58){Reunite();return true;}
                 return false;
             }
+            if(recoilLeft>0){
+                var retreat=Vector2.MoveTowards(shadowFeet,recoilGoal,dt*135);
+                if(ShadowClear(shadowFeet,retreat))PlaceShade(retreat);
+                recoilLeft-=dt;
+            }
             if((gracePeriod-=dt)>0 || (stun-=dt)>0)return false;
             Vector2 delta=grace.Feet-shadowFeet;
-            if(delta.magnitude<24){
+            if(delta.magnitude<24 && ShadowClear(shadowFeet,grace.Feet)){
                 storyDemo.touches++;
                 PauseBeat(1.2f,()=>{
                     int n=ChaseRoom;Travel(currentRoom,(int)entrances[n].x,(int)entrances[n].y);
@@ -201,17 +196,77 @@ namespace RememberMe
                 },t=>memoryFade=.42f*Mathf.Sin(t*Mathf.PI));
                 return true;
             }
-            Vector2 goal=grace.Feet;
-            if(!ClearSegment(shadowFeet,goal)){
-                if(Time.time>=nextPath){shadowWaypoint=FirstWaypoint(shadowFeet,goal);nextPath=Time.time+.23f;}
-                goal=shadowWaypoint;
-            }
-            float speed=motor.RunSpeed*Ppu*.72f*(storyDemo.touches>=2?.8f:1f);
-            PlaceShade(Vector2.MoveTowards(shadowFeet,goal,speed*dt));
+            ChaseGrace(dt);
             return false;
         }
-        float nextPath;
-        Vector2 shadowWaypoint;
+
+        readonly List<Vector2> shadowRoute=new List<Vector2>();
+        Vector2 shadowGoal,shadowDrift,recoilGoal;
+        float nextPath,recoilLeft;
+        const float ShadowRadius=.14f;
+
+        static bool ShadowClear(Vector2 from,Vector2 to)
+        {
+            var delta=World(to-from);
+            if(delta.sqrMagnitude<.000001f)return true;
+            return !Physics2D.CircleCast(World(from),ShadowRadius,delta.normalized,delta.magnitude,(1<<8)|(1<<9));
+        }
+
+        // Search only when a piece of furniture breaks sight. Keep the corners until the girl
+        // changes course, so the shadow cannot oscillate between two sides of the same chair.
+        void FindShadowRoute(Vector2 goal)
+        {
+            const int stride=22;
+            shadowRoute.Clear();shadowGoal=goal;
+            Vector2Int origin=Vector2Int.RoundToInt(shadowFeet/stride);
+            var first=new Queue<Vector2Int>();
+            var parent=new Dictionary<Vector2Int,Vector2Int>{{origin,origin}};
+            first.Enqueue(origin);
+            while(first.Count>0){
+                var cell=first.Dequeue();
+                Vector2 here=cell==origin?shadowFeet:(Vector2)cell*stride;
+                if(ShadowClear(here,goal)){
+                    shadowRoute.Add(goal);
+                    for(var n=cell;n!=origin;n=parent[n])shadowRoute.Add((Vector2)n*stride);
+                    shadowRoute.Reverse();return;
+                }
+                foreach(var step in ShadowSteps){
+                    var next=cell+step;Vector2 there=(Vector2)next*stride;
+                    if(there.x<127 || there.x>1025 || there.y<235 || there.y>790 || parent.ContainsKey(next))continue;
+                    if(!ShadowClear(here,there))continue;
+                    parent.Add(next,cell);first.Enqueue(next);
+                }
+            }
+        }
+        static readonly Vector2Int[] ShadowSteps={Vector2Int.up,Vector2Int.left,Vector2Int.right,Vector2Int.down,
+            new Vector2Int(1,-1),new Vector2Int(-1,-1),new Vector2Int(1,1),new Vector2Int(-1,1)};
+
+        void ChaseGrace(float dt)
+        {
+            var goal=grace.Feet;
+            if(ShadowClear(shadowFeet,goal))shadowRoute.Clear();
+            else{
+                if(Time.time>=nextPath && (shadowRoute.Count==0 || (shadowGoal-goal).sqrMagnitude>36*36)){
+                    FindShadowRoute(goal);nextPath=Time.time+.35f;
+                }
+                if(shadowRoute.Count==0){shadowDrift=Vector2.zero;return;}
+                while(shadowRoute.Count>1 && ShadowClear(shadowFeet,shadowRoute[1]))shadowRoute.RemoveAt(0);
+                goal=shadowRoute[0];
+                if((goal-shadowFeet).sqrMagnitude<16){shadowRoute.RemoveAt(0);return;}
+            }
+            float speed=motor.RunSpeed*Ppu*(storyDemo.touches>=2?.56f:.7f);
+            var desired=(goal-shadowFeet).normalized*speed;
+            shadowDrift=Vector2.MoveTowards(shadowDrift,desired,dt*speed*5);
+            var move=Vector2.ClampMagnitude(shadowDrift*dt,(goal-shadowFeet).magnitude);
+            if(!ShadowClear(shadowFeet,shadowFeet+move)){
+                move=Vector2.MoveTowards(shadowFeet,goal,speed*dt)-shadowFeet;
+                shadowDrift=Vector2.zero;
+                if(!ShadowClear(shadowFeet,shadowFeet+move)){shadowRoute.Clear();return;}
+            }
+            if(Mathf.Abs(move.x)>.22f)shadowDad.flipX=move.x>0;
+            PlaceShade(shadowFeet+move);
+        }
+
         void PickPhoto(int n)
         {
             if(storyDemo.photos!=n)return;
@@ -220,7 +275,8 @@ namespace RememberMe
             stun=storyDemo.touches>=2?4.6f:3.0f;
             var away=(shadowFeet-grace.Feet).normalized;
             var end=shadowFeet+away*64;
-            if(ClearSegment(shadowFeet,end))PlaceShade(end);
+            recoilGoal=ShadowClear(shadowFeet,end)?end:shadowFeet;
+            recoilLeft=.48f;shadowRoute.Clear();shadowDrift=Vector2.zero;
             shadowDad.color=Color.Lerp(new Color(.075f,.065f,.11f,.93f),new Color(.64f,.58f,.55f),storyDemo.photos/3f);
             var list=new List<Target>();ChaseTargets(list);targets=list.ToArray();nearby=null;
             directional.panStereo=(exits[n].x-grace.Feet.x)/580;directional.volume=.22f+.08f*n;

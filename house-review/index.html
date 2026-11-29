@@ -25,9 +25,9 @@ main[data-route=escape] .inside,main[data-route=inside] .escape{opacity:.14}
 <footer>地图显示第二幕的新布局提案。试玩入口对应当前已构建的剧情版本。 <a href="https://github.com/jeddakholmes-byte/RememberGame/blob/demo/nov29-story-v3/script/REMEMBER_ME_V41.zh-CN.md" target="_blank" rel="noopener">查看对应剧本 ↗</a> · <a href="https://github.com/jeddakholmes-byte/RememberGame/edit/demo/nov29-story-v3/script/REMEMBER_ME_V41.zh-CN.md" target="_blank" rel="noopener">编辑剧本原文 ↗</a> · <a href="https://github.com/jeddakholmes-byte/RememberGame/tree/demo/nov29-story-v3/RememberMeUnity" target="_blank" rel="noopener">Unity 工程源码 ↗</a> · <a href="./house-map.png" download>下载默认平面图</a></footer></main><script>
 const sheet=document.querySelector('main'), stateBtns=[...document.querySelectorAll('[data-go]')], routeBtns=[...document.querySelectorAll('[data-pick]')];
 const info={
-home:['记住房子的两头','前门外是梨树和长椅。穿过客厅、沿内走廊进去，尽头是奶奶的里屋。烤饼干时先让玩家认一认扶手椅和走廊的窗，之后它们还能帮 Grace 辨认方向。'],
-maze:['厨房门后的暗廊','离开厨房后，Grace 只能看清脚边的一段路。错房深处会轻颤、变暗；退回岔口后入口封住。沿地毯、蓝丝带和画框摸索，可以找到通向爸爸书房的灯光。'],
-chase:['空椅子前，两条路都能走','Grace 从书房折回客厅。左边的前门透着光，右边传来奶奶的呼唤。熟悉的走廊门消失了，扶墙能找到更靠里的新入口。黑影从餐室逼近，两个方向都给玩家留出起步的空间。'],
+home:['记住房子的两头','前门外是梨树和长椅。穿过客厅、沿内走廊进去，尽头是奶奶的里屋。去程从厨房穿过走廊，挂钟旁就是书房。Grace 把星花蛋糕亲手递给爸爸，记住了回厨房的路。'],
+maze:['送完蛋糕，回厨房的路变了','Grace 从书房出来，听见奶奶问厨房在哪儿。她再推同一扇厨房门，只能看清脚边一段路。走入错房，光线变暗、地板轻颤；退回岔口后入口封住。沿旧地毯、蓝丝带和画框摸索，出口通向客厅。'],
+chase:['空椅子前，两条路都能走','Grace 循奶奶的声音走出暗廊，到了客厅。左边的前门透着光，右边传来奶奶的呼唤。熟悉的走廊门消失了，扶墙能找到更靠里的新入口。黑影从餐室逼近，两个方向都给玩家留出起步的空间。'],
 escape:['向外走 · 一个人到前廊','前门虚掩着，Grace 能侧身出去。到了门廊，追逐声停下；她可以在门外喊爸爸来帮忙，也可以回头。直接出去能抵达安全处，不以失败或重开处理。'],
 inside:['向里走 · 去奶奶身边','空椅旁是第一张相片。穿过新露出的入口，在窗下捡起第二张；第三张落在里屋门边。奶奶坐在屋子尽头。Grace 把照片递还给她，身后的脚步停住，爸爸从黑影里显出来。'],
 reunion:['走同一条路，再一起回去','奶奶牵住 Grace，带她沿内走廊回到客厅。熟悉的门重新连通。最外面的前门只能开一条缝，奶奶知道先托起门闩，两个人便能走到梨树下。到花园告别之后，才由 Grace 一个人回家。']};

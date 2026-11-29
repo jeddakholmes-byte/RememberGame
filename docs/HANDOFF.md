@@ -9,13 +9,15 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
 
-Act II scene 2 now has a physical maze with limited sight. Wrong rooms shake and darken, then close after Grace walks out. Loading a save preserves closed rooms. Open the game with `?scene=maze` to play from the vanished kitchen door.
+Act II scene 2 now has a physical maze with limited sight. Wrong rooms shake and darken, then close after Grace walks out. Loading a save preserves closed rooms. Open the game with `?scene=maze` to play from the kitchen, through the unchanged hall, the handoff to Dad and back to the same kitchen door.
 
-The recorded [scene playthrough](../house-review/scene2.mp4) includes two wrong rooms and the study door. Full browser and Windows route checks reached the ending. The [previous playtest](../house-review/game/v41.html) is also available.
+The recorded [scene playthrough](../house-review/scene2.mp4) includes the delivery, wrong turns on the return route and the exit to the parlor. Full browser and Windows route checks reached the ending. The [previous playtest](../house-review/game/v41.html) is also available.
+
+To test just the baking scene, open the game with `?scene=bake` and select **Press the star**. The stamp lifts, the biscuits brown and Grace tops Dad’s cake. The tasting choice follows on both cooperation routes.
 
 ## Grace’s bag
 
-During exploration, the round satchel at the middle right or the I key opens the collected items. Use the arrows or A/D to browse. Closing a bag opened from the HUD returns to the room. Closing one opened through Pause returns to Pause. The cemetery ribbon carries into the kitchen on the full route. Save Game records it alongside pantry matches and chase photographs.
+During exploration, the round satchel at the middle right or I/B opens the collected items. Use the arrows or A/D to browse. Closing a bag opened from the HUD returns to the room. Closing one opened through Pause returns to Pause. The cemetery ribbon carries into the kitchen on the full route. Save Game records it alongside pantry matches and chase photographs.
 
 ## November 29 · Eleanor’s story, v4.1
 
@@ -23,7 +25,7 @@ The second transition pass runs in the playable route. The star stamp dissolves 
 
 The stand-alone v4.1 demo builds on the November 29 v11-derived branch. The [performance script](../script/REMEMBER_ME_V41.md) covers the stamp, separate kitchen responses, sound maze, Dad’s notes, photograph chase, reunion, garden and sofa. The [24-second transition study](../art/previsualization/RememberMe-v41-transitions-01.mp4) explores cuts on the star stamp, Dad’s silhouette and Grandma’s parcel. It is an edit for review with its own pacing.
 
-The local browser build uses port 8781. Use `?scene=chase` to begin at Dad’s desk. Web and Windows archives are under `RememberMeUnity/Build`. The anonymous local JSON export is optional. Assign an HTTPS study URL to the Kitchen component’s posttest field before enabling the questionnaire. The 12–15 minute target needs a timed human pilot.
+The local browser build uses port 8781. Use `?scene=chase` to start the photograph chase in the parlor. Web and Windows archives are under `RememberMeUnity/Build`. The anonymous local JSON export is optional. Assign an HTTPS study URL to the Kitchen component’s posttest field before enabling the questionnaire. The 12–15 minute target needs a timed human pilot.
 
 ## November 29 local story demo
 

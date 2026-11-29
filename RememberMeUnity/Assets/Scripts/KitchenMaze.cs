@@ -183,7 +183,7 @@ namespace RememberMe
         {
             PlayPhrase(false);
             storyDemo.step=Beat.Lamp; Travel(Room.DeepRoom,577,605);
-            Say("Grace",Expression.Quiet,new[]{"A line of yellow under that door. Dad keeps his lamp on that late."});
+            Say("Grace",Expression.Quiet,new[]{"That light used to fall across the kitchen floor. Now I can hear Grandma on the other side."});
         }
     }
 }

@@ -58,7 +58,7 @@ namespace RememberMe
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
             qa = Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var page) && page.Query == "?remember-smoke=1";
-            if (!openedChapterLink && page != null && (Story41Link.Maze || Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
+            if (!openedChapterLink && page != null && (Story41Link.Bake || Story41Link.Maze || Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
             {
                 openedChapterLink = true;
                 enabled = false;
@@ -151,7 +151,7 @@ namespace RememberMe
             bool needsCrouch = nearby && NeedsCrouch(nearby.Id);
             string action = !nearby ? "" : needsCrouch ?
                 (nearby.Id == TargetId.Puddle ? "Crouch to look into the puddle" : "Crouch to inspect") :
-                nearby.Id == TargetId.Parcel && story.ParcelOpened ? "Reopen the parcel" : nearby.Label;
+                nearby.Id == TargetId.Dad && story.Stage==StoryStage.OpenParcel ? "Take Grandma’s box" : nearby.Label;
             HUD.Guide(Objective(), needsCrouch ? "C" : "E / Enter", action);
             if (nearby && HUD.TakeInteraction()) Trigger(nearby.Id);
         }
@@ -254,7 +254,7 @@ namespace RememberMe
             StoryStage.Farewell => "Find Grandma’s headstone",
             StoryStage.FindDad => "Talk to Dad near the grave",
             StoryStage.FindMom => "Return to Mom by the path",
-            StoryStage.OpenParcel => story.ParcelOpened ? "Wind the music box at the bench" : "Open Grandma’s parcel at the bench",
+            StoryStage.OpenParcel => "Receive Grandma’s box from Dad",
             StoryStage.FindStudy => "Follow the melody to the back room",
             StoryStage.ExploreMemory => room.Id == RoomId.Hall ? "Return to the back room" : "Look through the bay window",
             StoryStage.Complete => room.Id == RoomId.Hall ? "Return to the back room" : "Leave the memory",
@@ -268,7 +268,7 @@ namespace RememberMe
             StoryStage.Farewell => TargetInRoom(TargetId.Grave),
             StoryStage.FindDad => TargetInRoom(TargetId.Dad),
             StoryStage.FindMom => TargetInRoom(TargetId.Mom),
-            StoryStage.OpenParcel => TargetInRoom(TargetId.Parcel),
+            StoryStage.OpenParcel => TargetInRoom(TargetId.Dad),
             StoryStage.FindStudy => TargetInRoom(TargetId.ToStudy),
             StoryStage.ExploreMemory => TargetInRoom(room.Id == RoomId.Hall ? TargetId.ToStudy : TargetId.Window),
             StoryStage.Complete => TargetInRoom(room.Id == RoomId.Hall ? TargetId.ToStudy : TargetId.LeaveMemory),
@@ -316,7 +316,7 @@ namespace RememberMe
 
         void ShowContentNotice()
         {
-            HUD.Menu("Before you begin","Grace remembers her grandmother. This story includes dementia, a funeral, a family argument and a gentle chase. You can pause or leave at any time.",
+            HUD.Menu("Before you begin","Grace remembers her grandmother. There is a funeral and an argument at home. Later, a shadow follows Grace through dark rooms. Press Esc to pause.",
                 new[]{"Begin story","Back"}, n=>{if(n==0) StartCoroutine(Begin()); else Title();});
         }
 
@@ -375,7 +375,10 @@ namespace RememberMe
                     Grace.Place(Grace.Body.position + Vector2.down * .12f);
                 if (Physics2D.OverlapCircle(Grace.Body.position, radius, 1 << 8)) Grace.Place(room.Entry);
             }
-            if (id == RoomId.Flashback) Grace.LookAt(new Vector2(6, 6.5f));
+            if (id == RoomId.Flashback){
+                Grace.LookAt(new Vector2(6,6.5f));
+                PrepareFlashbackMother();
+            }
             if (id == RoomId.Cemetery)
             {
                 room.Dad.SetCrying(story.Stage == StoryStage.FindDad);
@@ -532,6 +535,10 @@ namespace RememberMe
                     }
                     break;
                 case TargetId.Dad:
+                    if(story.Stage==StoryStage.OpenParcel){
+                        yield return ReceiveGrandmasBox();
+                        yield break;
+                    }
                     if (story.Stage != StoryStage.FindDad)
                         yield return Say("Dad", story.Stage == StoryStage.Farewell ? "There you are. See those flowers? Auntie brought them for Grandma." : "I’m all right to stay here a minute.");
                     else yield return Flashback();
@@ -547,30 +554,13 @@ namespace RememberMe
                         yield return Say("Mom", "Want me to come with you? It’s okay if you need another minute.");
                     else
                     {
-                        HUD.Picture(ClosedParcel);
-                        yield return Say("Mom", "Your dad found something with the photograph albums. Here he comes.");
-                        yield return Say("Dad", "This one is yours, Gracie. Here, take it with both hands.", expression: Expression.Quiet);
-                        yield return Say("Grace", "That’s my name. Did she write it?", expression: Expression.Surprise);
-                        yield return Say("Mom", "She made that G herself. Pick it up, love. We can open it at home.");
+                        yield return Say("Mom","Your dad’s by the headstone. He’s been keeping something dry for you.");
                         story.Stage = StoryStage.OpenParcel;
                     }
                     break;
                 case TargetId.Parcel:
-                    if (story.Stage != StoryStage.OpenParcel)
-                    {
-                        yield return Say("Grace", "That’s Mom’s bag. I wonder who the box is for.");
-                        break;
-                    }
-                    if (!story.ParcelOpened)
-                    {
-                        HUD.Picture(ClosedParcel);
-                        yield return Say("Grace", "For Grace. The G looks just like the one on my birthday card.");
-                        story.ParcelOpened = true;
-                    }
-                    Story41Log.Data.act1_received_box=true;
-                    yield return Say("Dad","Tuck it under your coat. I don't want the rain to get her writing wet.",expression:Expression.Warm);
-                    yield return IntoBedroom();
-                    yield break;
+                    yield return Say("Grace","There's a dry patch under the bench. Mom must have left her bag here earlier.");
+                    break;
                 case TargetId.ToStudy:
                     yield return ChangeRoom(RoomId.Study);
                     if (story.Stage == StoryStage.FindStudy) story.Stage = StoryStage.ExploreMemory;
@@ -760,6 +750,41 @@ namespace RememberMe
             actor.Face(Vector2.up); actor.Pose(Vector2.zero, false, false, 0);
         }
 
+        ActorView flashMom;
+
+        void PrepareFlashbackMother()
+        {
+            if(!flashMom){
+                var source=Array.Find(Rooms[0].Targets,t=>t.Id==TargetId.Mom).Speaker;
+                flashMom=new GameObject("Mom at the entrance").AddComponent<ActorView>();
+                flashMom.transform.SetParent(room.transform);
+                flashMom.Idle=source.Idle;flashMom.Walk=source.Walk;
+                flashMom.Renderer=flashMom.gameObject.AddComponent<SpriteRenderer>();
+                flashMom.transform.localScale=source.transform.lossyScale;
+            }
+            flashMom.transform.position=new Vector2(5.97f,.70f);
+            flashMom.Look(Vector2.up);
+        }
+
+        IEnumerator PhotoCloseup(string image,string speaker,string words)
+        {
+            var texture=Story41Art.Load(image);
+            var photo=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f));
+            HUD.Picture(photo);
+            yield return Say(speaker,words,expression:Expression.Quiet);
+            HUD.Picture(null);Destroy(photo);
+        }
+
+        IEnumerator ReceiveGrandmasBox()
+        {
+            FaceSpeaker(TargetInRoom(TargetId.Dad));
+            yield return Say("Dad","Hold out both hands, Gracie. Your grandma asked me to give you this.",expression:Expression.Warm);
+            yield return PhotoCloseup("HandoffV1","Grace","It’s heavier than it looks. That’s my name on the front.");
+            story.ParcelOpened=true;Story41Log.Data.act1_received_box=true;
+            yield return Say("Dad","She wrote that G herself. Tuck the box under your coat. Let’s go home.",expression:Expression.Quiet);
+            yield return IntoBedroom();
+        }
+
         IEnumerator IntoBedroom()
         {
             Story41Log.Phase("01c_Bedroom");
@@ -811,6 +836,8 @@ namespace RememberMe
             room.Dad.transform.position = new Vector2(7.1f, 5.55f);
             room.Grandma.Look(Vector2.up);
             room.Dad.Look(room.Grandma.transform.position - room.Dad.transform.position);
+            yield return PhotoCloseup("Boy41","Grandma","Here’s your dad on my knee. He’d just put his muddy shoes on my good skirt.");
+            yield return PhotoCloseup("Bench41","Grace","The one on the bench goes on top. Grandma put the pictures together and kept them in her hand.");
             yield return Say("Grandma", "I’d better get home. It’s getting late.", expression: Expression.Tense);
             Vector2 threshold = room.Door.transform.position;
             // Leave room for the whole sprite to stand on the floor in front of the door.
@@ -839,18 +866,21 @@ namespace RememberMe
             HUD.Picture(null); Destroy(photoStack);
             room.Dad.Look(room.Grandma.transform.position - room.Dad.transform.position);
             yield return Say("Dad", "Mom, please. We’ve been over this. I can’t do it again.", expression: Expression.Tense);
-            Grace.Place(Grace.Body.position + Vector2.down * .24f);
+            var fromGrace=Grace.Body.position;
+            var besideDoor=fromGrace+new Vector2(.51f,.39f);
+            for(float t=0;t<1;t+=Time.deltaTime*(qa?6f:1.65f)){
+                Grace.MoveScripted(Vector2.Lerp(fromGrace,besideDoor,Mathf.SmoothStep(0,1,t)));
+                yield return null;
+            }
             Grace.LookAt(new Vector2(6, 6.5f));
             yield return Delay(.6f);
-            var mother=Array.Find(Rooms[0].Targets, t=>t.Id==TargetId.Mom).Speaker;
-            var visitor=new GameObject("Mom beside Grace").AddComponent<ActorView>();
-            visitor.transform.SetParent(room.transform);
-            visitor.Idle=mother.Idle; visitor.Walk=mother.Walk;
-            visitor.Renderer=visitor.gameObject.AddComponent<SpriteRenderer>();
-            visitor.transform.localScale=mother.transform.lossyScale;
-            visitor.transform.position=Grace.Body.position+new Vector2(-1.35f,.10f);
-            visitor.Look(Vector2.right);
-            yield return WalkActor(visitor,Grace.Body.position+new Vector2(-.25f,.08f));
+            // Mom has been standing in the entrance since the room faded in.
+            yield return WalkActor(flashMom,new Vector2(5.96f,2.38f));
+            float shoulderGap=flashMom.Renderer.bounds.extents.x+Grace.View.Renderer.bounds.extents.x+.045f;
+            var beside=Grace.Body.position+new Vector2(-shoulderGap,.06f);
+            yield return WalkActor(flashMom,beside);
+            flashMom.Look(Grace.Body.position-(Vector2)flashMom.transform.position);
+            Grace.LookAt(flashMom.transform.position);
             yield return Say("Mom","Come inside my coat, Gracie. I've got you.",expression:Expression.Warm);
             Story41Log.Data.act1_flashback_done=true;
             story.Stage = StoryStage.FindMom;
@@ -1089,7 +1119,7 @@ namespace RememberMe
             if(story.Stage!=StoryStage.OpenParcel || Vector2.Distance(position,Grace.Body.position)>.02f)
                 throw new InvalidOperationException("Cemetery save did not restore the parcel.");
             Debug.Log("REMEMBER_SMOKE_PASS: notice, cemetery, family, photographs, threaded flashback and parcel save.");
-            yield return TestAction(TargetId.Parcel);
+            yield return TestAction(TargetId.Dad);
         }
 
         static IEnumerator MotionFrames(int count = 12)

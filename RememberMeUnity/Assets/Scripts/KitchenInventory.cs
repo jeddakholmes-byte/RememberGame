@@ -108,6 +108,17 @@ namespace RememberMe
             looped = save.looped; largestServed = save.largestServed;
             waterSpace = mixing = shaping = showingFreshCookies = false;
             CloseChoices();
+            // Earlier playtests reached Dad's study after the maze. Keep their discoveries and
+            // place a study save at the handoff so the return still has a starting point.
+            if(storyDemo.step==Beat.Search){
+                storyDemo.step=Beat.GiveCake; storyDemo.cakeDelivered=false;
+                Enter(Room.Study,new Vector2(570,575)); return;
+            }
+            if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Window || storyDemo.step==Beat.Lamp)
+                storyDemo.cakeDelivered=true;
+            if(storyDemo.step==Beat.Window && save.room==Room.Compass){
+                Enter(Room.Hall,new Vector2(317,390));return;
+            }
             Enter(save.room, save.feet);
         }
     }

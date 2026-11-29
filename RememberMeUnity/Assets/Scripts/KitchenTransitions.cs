@@ -101,6 +101,28 @@ namespace RememberMe
             });
         }
 
+        void BakeBiscuitInsert(System.Action finished)
+        {
+            BeginInsert("Bake Grandma’s star biscuit");
+            hud.Picture(null);
+            var painting=PlacePainting("BiscuitBake41");
+            var material=new Material(Resources.Load<Shader>("KitchenChapter/Art/BiscuitBake"));
+            material.SetTexture("_PressTex",LoadTexture("Press41"));
+            painting.material=material;
+            insert.alpha=0;
+            bool stamped=false, rackMoved=false;
+            PauseBeat(8.4f,()=>{
+                EndInsert();
+                Destroy(material);
+                finished();
+            },t=>{
+                material.SetFloat("_Progress",t);
+                insert.alpha=Ease(0,.045f,t)*(1-Ease(.945f,1,t));
+                if(!stamped && t>=.14f){stamped=true;Play("RM_StoryTap",.19f);}
+                if(!rackMoved && t>=.68f){rackMoved=true;Play("RM_StoryTap",.10f);}
+            });
+        }
+
         void TraceName(System.Action finished)
         {
             BeginInsert("Grandma writes");

@@ -194,20 +194,28 @@ namespace RememberMe
             trayQuad = Sprite.Create(white, new Rect(0,0,white.width,white.height),new Vector2(.5f,.5f),white.width,0,SpriteMeshType.FullRect);
             cookieTray.sprite = trayQuad;
             cookieTray.sharedMaterial = enamel;
-            platedCookie = new GameObject("Dad’s cookie by the window").AddComponent<SpriteRenderer>();
+            platedCookie = new GameObject("Cake on Dad’s desk").AddComponent<SpriteRenderer>();
             platedCookie.sprite = trayQuad;
             plateMaterial = new Material(enamel);
             plateMaterial.SetFloat("_SingleCookie", 1);
             platedCookie.sharedMaterial = plateMaterial;
             platedCookie.transform.position = World(new Vector2(754, 291));
-            platedCookie.transform.localScale = new Vector3(.18f, .13f, 1);
+            platedCookie.transform.localScale = new Vector3(.33f, .21f, 1);
             platedCookie.sortingOrder = 4;
             Restart();
             cemeteryItems = OnArrival;
             OnArrival = null;
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
-            else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Window;Travel(Room.Compass,576,587);}
-            else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.step=Beat.Search; Travel(Room.Study,575,565); }
+            else if (Story41Link.Bake)
+            {
+                bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients;
+                storyDemo.matched=3; storyDemo.step=Beat.Cooperate;
+                Travel(Room.Kitchen,570,441);
+                grace.View.Look(World(grandma.Feet-grace.Feet));
+                BakeTogether();
+            }
+            else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
+            else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
             StartPlaythroughIfRequested();
         }
 
@@ -262,6 +270,7 @@ namespace RememberMe
         {
             if (trayQuad) Destroy(trayQuad);
             if (enamel) Destroy(enamel);
+            if (cakeIcon){Destroy(cakeIcon.texture);Destroy(cakeIcon);}
             if (plateMaterial) Destroy(plateMaterial);
             Story41Link.HideReviewMap(false);
             if (passagePaint) Destroy(passagePaint);
@@ -328,7 +337,7 @@ namespace RememberMe
         void Enter(Room room, Vector2? entry = null)
         {
             currentRoom = room;
-            Story41Link.HideReviewMap(room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
+            Story41Link.HideReviewMap(storyDemo.step==Beat.Window || room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
             view.backgroundColor=InPassages?new Color(.019f,.026f,.034f):new Color(.041f,.045f,.058f);
             backdrop.sharedMaterial=roomMaterial;
             backdrop.transform.position=World(new Vector2(0,Height));
@@ -534,7 +543,7 @@ namespace RememberMe
                 else if (chapter == Chapter.Escort) goal = .40f;
             }
             else if (currentRoom == Room.Hall)
-                goal = chapter == Chapter.Escort ? .32f : .68f;
+                goal = storyDemo.step==Beat.ToStudy ? 0f : chapter == Chapter.Escort ? .32f : .68f;
             else if (currentRoom == Room.Parlor && chapter >= Chapter.Ending)
                 goal = Mathf.Clamp01((endingTime - 1f) * .14f);
             decay = Mathf.MoveTowards(decay, goal, dt * .55f);
@@ -1392,6 +1401,7 @@ namespace RememberMe
                     nearby == grandmaTarget && chapter == Chapter.ReturnForGrandma ? "Offer Grandma your hand" :
                     chapter == Chapter.Cards && (nearby.Feet.x == 677 || nearby.Feet.x == 460 || nearby.Feet.x == 761)
                         ? "Inspect the picture card" : nearby.Label);
+            LocateKitchenTarget(exploring);
             UpdateKitchenCanvas();
             AmbientTrail(Time.deltaTime);DrawPulse(Time.deltaTime);
             DrawStoryProps();
@@ -1445,20 +1455,31 @@ namespace RememberMe
 
         void PositionTray()
         {
-            bool graceCarries = storyDemo.step == Beat.Cookies || storyDemo.step == Beat.Window || storyDemo.step == Beat.Maze || storyDemo.step == Beat.Lamp || (storyDemo.step==Beat.Search && !storyDemo.called);
+            bool graceCarries = CarryingCake;
+            enamel.SetFloat("_Cake",graceCarries?1:0);
             cookieTray.enabled = graceCarries || (currentRoom == Room.Parlor && serving);
-            platedCookie.enabled = currentRoom == Room.Study && storyDemo.called;
-            if(platedCookie.enabled){platedCookie.transform.position=World(new Vector2(456,315));platedCookie.sortingOrder=studyDesk.sortingOrder+3;}
+            platedCookie.enabled = currentRoom == Room.Study && storyDemo.cakeDelivered;
+            plateMaterial.SetFloat("_Cake",1);
+            if(platedCookie.enabled){platedCookie.transform.position=World(new Vector2(529,323));platedCookie.sortingOrder=studyDesk.sortingOrder+3;}
             if (!cookieTray.enabled) return;
             bool grandmaCarries = currentRoom == Room.Parlor && serving;
             bool carried = graceCarries || (chapter > Chapter.Tray && chapter < Chapter.Ending) || grandmaCarries;
             var holder = grandmaCarries ? grandma : grace;
             Vector2 center = carried ? holder.Feet + new Vector2(18, -36) :
                 currentRoom == Room.Parlor ? new Vector2(788, 292) : new Vector2(895, 212);
+            if (graceCarries){
+                Vector2 facing=grace.View.Forward;
+                float reach=Mathf.Abs(facing.x)>.5f ? facing.x*14 : facing.y>0 ? -12 : 0;
+                float handHeight=grace.Renderer.bounds.size.y*Ppu*.36f;
+                Vector2 hand=holder.Feet+new Vector2(reach,-handHeight);
+                center=Vector2.Lerp(hand,new Vector2(564,384),Ease(0,.48f,cakePass));
+                center=Vector2.Lerp(center,new Vector2(529,323),Ease(.59f,1,cakePass));
+            }
             cookieTray.transform.position = World(center);
-            float width = carried ? .27f : currentRoom == Room.Parlor ? .35f : .41f;
-            cookieTray.transform.localScale = new Vector3(width, carried ? .13f : .19f, 1);
-            cookieTray.sortingOrder = carried ? holder.Renderer.sortingOrder + 1 : 3;
+            float width = graceCarries ? .38f : carried ? .27f : currentRoom == Room.Parlor ? .35f : .41f;
+            cookieTray.transform.localScale = new Vector3(width, graceCarries ? .24f : carried ? .13f : .19f, 1);
+            cookieTray.sortingOrder = graceCarries && cakePass>.1f ? Mathf.Max(holder.Renderer.sortingOrder,dadInRoom.sortingOrder)+1 :
+                carried ? holder.Renderer.sortingOrder+(graceCarries && grace.View.Forward.y>.5f ? -1 : 1) : 3;
             enamel.SetFloat("_RemoveLargest", largestServed ? 1 : 0);
         }
 

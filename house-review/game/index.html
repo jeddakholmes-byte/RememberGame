@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v42-fading-passages-01';
+    const buildRevision = 'v44-star-biscuit-01';
     const config = {
-      dataUrl: 'Build/remember-fading-passages.data.unityweb',
-      frameworkUrl: 'Build/remember-fading-passages.framework.js.unityweb',
-      codeUrl: 'Build/remember-fading-passages.wasm.unityweb',
+      dataUrl: 'Build/remember-star-biscuit.data.unityweb',
+      frameworkUrl: 'Build/remember-star-biscuit.framework.js.unityweb',
+      codeUrl: 'Build/remember-star-biscuit.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-fading-passages.loader.js';
+    loader.src = 'Build/remember-star-biscuit.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {

@@ -310,7 +310,7 @@ namespace RememberMe.Editor
             room.Dad = dad;
             dad.Look(P(1277, 655) - (Vector2)dad.transform.position);
             NPC(parent, "Mom", 1235, 1250, TargetId.Mom, "Talk to Mom");
-            NPC(parent, "Grandpa", 1925, 813, TargetId.Grandfather, "Talk to Grandpa");
+            NPC(parent, "Grandpa", 1203, 684, TargetId.Grandfather, "Talk to Grandpa").Speaker.Look(Vector2.right);
             NPC(parent, "UncleHD", 783, 891, TargetId.Uncle, "Talk to Uncle James").Speaker.Look(Vector2.left);
             NPC(parent, "AuntHD", 371, 266, TargetId.Aunt, "Talk to Aunt").Speaker.Look(Vector2.right);
             var plaque = Prop(parent, "Plaque", 952, 1283, 44, 65, 24, 16);
