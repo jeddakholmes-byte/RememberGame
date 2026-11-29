@@ -17,6 +17,8 @@ Act I and Act II share `StoryInput` and `Act1HUD`. Read this document before cha
 | Stirring | E, Enter, numpad Enter, or Space stirs once | Click **Stir** | Esc closes and preserves the count |
 | Placing dough | E, Enter, numpad Enter, or Space fills the next available slot | Drag dough to a slot or click a slot | Esc closes and preserves progress |
 
+Start the kitchen at `?scene=choices` and advance Grandma’s line to try the two responses. The gold arrow and E badge follow the selected response. Click a row or press E or Enter to confirm. A single action uses a compact panel with the same confirmation cue.
+
 ## Input and display
 
 - Consume confirmation input once per frame through `StoryInput.Consume`. Menus submit through `Act1HUD.HandleMenuInput`.

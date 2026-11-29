@@ -17,6 +17,8 @@ v4.1 的六只罐盖对应三对食材。走错门或碰到黑影均保留进度
 | 搅拌 | E、Enter、小键盘 Enter、Space 搅拌一次 | 点击 Stir | Esc 关闭，保留次数 |
 | 放面团 | E、Enter、小键盘 Enter、Space 放入下一个可用槽位 | 拖面团到槽位或点击槽位 | Esc 关闭，保留进度 |
 
+在游戏网址末尾加上 `?scene=choices`，读完奶奶的台词就能试两个回应。金色箭头和 E 键提示会跟随当前选项。点击整行、按 E 或按 Enter 均可确认。单一动作用较短的面板，保留相同的确认提示。
+
 ## 输入和显示
 
 - 每帧只消费一次确认输入，由 StoryInput.Consume 处理。菜单通过 Act1HUD.HandleMenuInput 提交。

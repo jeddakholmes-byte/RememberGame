@@ -206,13 +206,14 @@ namespace RememberMe
             cemeteryItems = OnArrival;
             OnArrival = null;
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
-            else if (Story41Link.Bake)
+            else if (Story41Link.Bake || Story41Link.Choices)
             {
                 bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients;
                 storyDemo.matched=3; storyDemo.step=Beat.Cooperate;
                 Travel(Room.Kitchen,570,441);
                 grace.View.Look(World(grandma.Feet-grace.Feet));
-                BakeTogether();
+                if (Story41Link.Choices) KitchenChoice();
+                else BakeTogether();
             }
             else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
             else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }

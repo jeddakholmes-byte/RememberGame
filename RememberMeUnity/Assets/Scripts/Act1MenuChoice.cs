@@ -15,10 +15,13 @@ namespace RememberMe
         Text arrow;
         Color normalFill;
         Color normalText;
+        GameObject confirmHint;
+        System.Action<Button> remember;
 
         public bool IsFocused => arrow.gameObject.activeSelf;
 
-        public void Initialize(Button choice, Image surface, Image accent, Text caption, Text marker, Color fill, Color text)
+        public void Initialize(Button choice, Image surface, Image accent, Text caption, Text marker, Color fill, Color text,
+            GameObject confirm = null, System.Action<Button> rememberFocus = null)
         {
             button = choice;
             background = surface;
@@ -27,19 +30,28 @@ namespace RememberMe
             arrow = marker;
             normalFill = fill;
             normalText = text;
+            confirmHint = confirm;
+            remember = rememberFocus;
             Draw(false);
         }
 
         void Draw(bool focused)
         {
-            background.color = !button.interactable ? new Color(.68f, .66f, .59f) : focused ? SelectedFill : normalFill;
-            label.color = !button.interactable ? new Color(.27f, .26f, .22f) : focused ? SelectedText : normalText;
+            Color selectedFill = confirmHint ? new Color(.13f,.25f,.22f) : SelectedFill;
+            Color selectedText = confirmHint ? new Color(.99f,.97f,.90f) : SelectedText;
+            if (confirmHint) confirmHint.SetActive(focused && button.interactable);
+            background.color = !button.interactable ? new Color(.68f, .66f, .59f) : focused ? selectedFill : normalFill;
+            label.color = !button.interactable ? new Color(.27f, .26f, .22f) : focused ? selectedText : normalText;
             label.fontStyle = focused ? FontStyle.Bold : FontStyle.Normal;
             arrow.gameObject.SetActive(focused);
             rail.enabled = focused;
         }
 
-        public void OnSelect(BaseEventData eventData) => Draw(button.interactable);
+        public void OnSelect(BaseEventData eventData)
+        {
+            Draw(button.interactable);
+            if (button.interactable) remember?.Invoke(button);
+        }
         public void OnDeselect(BaseEventData eventData) => Draw(false);
 
         public void OnPointerEnter(PointerEventData eventData)
