@@ -101,7 +101,8 @@ by('selectconfig').onclick=()=>{by('config').focus();by('config').select()};
 async function load(){
  project=clean(null,defaults);
  if(['http:','https:'].includes(location.protocol))try{let res=await fetch('./map-defaults.json',{cache:'no-cache'});if(res.ok)project=clean(await res.json(),defaults);}catch{}
- readLocation();apply();sheet.dataset.ready='true';
+ readLocation();apply();if(new URLSearchParams(location.hash.slice(1)).get('edit')==='1'){
+ by('editor').hidden=false;by('edit').setAttribute('aria-expanded','true');}sheet.dataset.ready='true';
 }
 load();
 </script></body></html>
