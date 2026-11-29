@@ -74,6 +74,7 @@ namespace RememberMe
             if (!dadInRoom)
             {
                 dadInRoom = RoomProp("Dad by the chair", "FatherV3", new Vector2(665,486), 69,120);
+                FatherGait.Attach(dadInRoom);
                 deskNotes = RoomProp("Paper from the desk", "NotesV3", new Vector2(490,404), 77,47);
                 storyChair = RoomProp("Dad's chair", "ChairV3", new Vector2(674,484), 105,112);
                 draftScraps = new SpriteRenderer[3];
@@ -177,6 +178,7 @@ namespace RememberMe
             if(currentRoom==Room.Garden && !gardenWave) gardenWave=Plate41("WaveV3");
             hud.Picture(null);
             ConfigureChaseProps();
+            dadInRoom.GetComponent<FatherGait>().ResetPosition();
             if (currentRoom==Room.Study)
             {
                 if(obstacles.transform.Find("Writing desk")==null){ AddWall(new Rect(408,353,145,37)).name="Writing desk";
@@ -374,7 +376,7 @@ namespace RememberMe
             if (CarryingCake) items.Add(("Dad’s star cake", CakeIcon()));
             if (storyDemo.noteRead) items.Add(("Dad’s notes", Plate41("NotesV3")));
             for(int i=0;i<storyDemo.photos;i++) items.Add((PhotoTitles[i],Plate41(PhotoArt[i])));
-            if(storyDemo.foundPhoto && storyDemo.photos==0) items.Add(("Baking photograph",Plate41("Baking41")));
+            if(storyDemo.foundPhoto) items.Add(("Baking photograph",Plate41("Baking41")));
         }
         void PlayPhrase(bool whole)
         {

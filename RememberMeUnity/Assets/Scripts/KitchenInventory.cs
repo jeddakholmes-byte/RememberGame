@@ -50,7 +50,7 @@ namespace RememberMe
         void ShowInventory(bool fromPause = true)
         {
             var items = new List<(string Name, Sprite Art)>();
-            items.Add((storyDemo.copied ? "Box with Grace’s name" : "Keepsake box",
+            if (storyDemo.packed || storyDemo.copied) items.Add((storyDemo.copied ? "Box with Grace’s name" : "Keepsake box",
                 storyDemo.copied ? Plate41("NamedParcel41") : keepsake.sprite));
             if (cemeteryItems != null)
             {

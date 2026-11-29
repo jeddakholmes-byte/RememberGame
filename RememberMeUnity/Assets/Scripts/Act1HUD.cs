@@ -177,11 +177,11 @@ namespace RememberMe
             HintControl(controls, "Shift", "Run", 46);
             HintControl(controls, "C", "Crouch", 24);
             HintControl(controls, "E", "Interact", 24);
-            HintControl(controls, "I", "Bag", 24);
+            HintControl(controls, "I", "Items", 24);
             HintControl(controls, "Esc", "Menu", 32);
             var bagAnchor = new Vector2(1f, .5f);
-            var bag = Surface(hud, "Open bag", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
-            bag.sprite = Resources.Load<Sprite>("Story/BagMedallion");
+            var bag = Surface(hud, "Open inventory", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
+            bag.sprite = Resources.Load<Sprite>("Story/InventoryGrid");
             bag.alphaHitTestMinimumThreshold = .12f;
             var bagKey = Copy(bag.transform, "I", 13, Paper, TextAnchor.MiddleCenter, new(20,7), new(56,24));
             bagKey.fontStyle = FontStyle.Bold;
@@ -436,10 +436,12 @@ namespace RememberMe
         Image bagArt;
         Text bagLabel, bagCounter;
         Button previousItem, nextItem;
+        readonly Image[] inventoryCells = new Image[6];
+        readonly Image[] inventoryIcons = new Image[6];
 
         public void Inventory(List<(string Name, Sprite Art)> items, Action back)
         {
-            Menu("Grace’s bag", "", new[] { "Close bag" }, _ => back());
+            Menu("Inventory", "", new[] { "Close" }, _ => back());
             bagBack = back;
             bagItems = items;
             bagIndex = 0;
@@ -455,15 +457,33 @@ namespace RememberMe
             var closeRect = (RectTransform)close.transform;
             closeRect.offsetMin = new Vector2(131,22);
             closeRect.offsetMax = new Vector2(541,65);
-            Copy(sheet,"Grace’s bag",33,Ink,TextAnchor.MiddleCenter,new(15,424),new(657,483));
+            Copy(sheet,"Inventory",33,Ink,TextAnchor.MiddleCenter,new(15,424),new(657,483));
             Stroke(sheet,Edge,new(45,421),new(627,422));
-            bagArt = Surface(sheet,"Keepsake",Color.white,Vector2.zero,Vector2.zero,new(112,155),new(560,403));
+            bagArt = Surface(sheet,"Keepsake",Color.white,Vector2.zero,Vector2.zero,new(174,229),new(498,406));
             bagArt.preserveAspect = true;
             bagArt.raycastTarget = false;
-            bagLabel = Copy(sheet,"",25,Ink,TextAnchor.MiddleCenter,new(32,107),new(640,151));
+            bagLabel = Copy(sheet,"",25,Ink,TextAnchor.MiddleCenter,new(32,181),new(640,225));
             bagCounter = Copy(sheet,"",17,Ink,TextAnchor.MiddleCenter,new(28,74),new(644,105));
             previousItem = BagArrow(sheet, "Previous", "‹", 42, -1);
             nextItem = BagArrow(sheet, "Next", "›", 573, 1);
+            for (int i = 0; i < inventoryCells.Length; i++)
+            {
+                int column = i;
+                float x = 87 + i * 84;
+                var cell = Surface(sheet,"Item slot",Paper,Vector2.zero,Vector2.zero,new(x,106),new(x+76,178));
+                inventoryCells[i] = cell;
+                Frame(cell.transform,2,Edge);
+                var icon = Surface(cell.transform,"Item",Color.white,Vector2.zero,Vector2.zero,new(6,6),new(70,66));
+                icon.preserveAspect = true; icon.raycastTarget = false;
+                inventoryIcons[i] = icon;
+                var slot = cell.gameObject.AddComponent<Button>();
+                slot.transition = Selectable.Transition.None;
+                slot.navigation = new Navigation { mode = Navigation.Mode.None };
+                slot.onClick.AddListener(() => {
+                    int target = bagIndex / inventoryCells.Length * inventoryCells.Length + column;
+                    if (BagIsOpen && target < bagItems.Count && StoryInput.Consume(true)) BrowseBag(target-bagIndex);
+                });
+            }
             BrowseBag(0);
         }
 
@@ -483,14 +503,23 @@ namespace RememberMe
             int count = bagItems.Count;
             previousItem.gameObject.SetActive(count > 1);
             nextItem.gameObject.SetActive(count > 1);
+            bagIndex = count == 0 ? 0 : (bagIndex + offset + count) % count;
+            for (int i = 0; i < inventoryCells.Length; i++)
+            {
+                int item = bagIndex / inventoryCells.Length * inventoryCells.Length + i;
+                var cell = inventoryCells[i];
+                cell.color = item == bagIndex && item < count ? Gold : Paper;
+                cell.GetComponent<Button>().interactable = item < count;
+                inventoryIcons[i].sprite = item < count ? bagItems[item].Art : null;
+                inventoryIcons[i].enabled = item < count;
+            }
             bagArt.enabled = count > 0;
             if (count == 0)
             {
-                bagLabel.text = "Your bag is empty.";
-                bagCounter.text = "Keepsakes will appear here as you find them.";
+                bagLabel.text = "No items collected yet.";
+                bagCounter.text = "";
                 return;
             }
-            bagIndex = (bagIndex + offset + count) % count;
             bagLabel.text = bagItems[bagIndex].Name;
             bagArt.sprite = bagItems[bagIndex].Art;
             bagCounter.text = count == 1 ? "1 / 1" : $"{bagIndex + 1} / {count}   ·   A / D to browse";
@@ -509,7 +538,7 @@ namespace RememberMe
         public void VerifyInventory(int expected)
         {
             if (!BagIsOpen || bagItems.Count != expected || bagItems.Exists(item => !item.Art))
-                throw new InvalidOperationException("Expected keepsakes and their illustrations in Grace’s bag.");
+                throw new InvalidOperationException("Expected keepsakes and their illustrations in Inventory.");
         }
 
         public void Menu(string title, string description, string[] choices, Action<int> onChoice,

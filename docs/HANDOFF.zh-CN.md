@@ -17,9 +17,9 @@
 
 打开[厨房选择场景](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=choices)，读完奶奶的台词，试着切换 Grace 的回应。金色箭头和 E 键会一起移动。只有「压下星形模具」一个动作时，面板会收短。[游戏截图](../house-review/choices.jpg) · [上一版烘焙试玩](../house-review/game/v44.html)
 
-## Grace 的背包
+## 物品栏
 
-探索时按 I、B 或点击画面右侧正中的圆形背包，使用左右箭头或 A/D 翻看道具。从场景打开的背包关闭后回到原地，从暂停菜单打开则返回暂停菜单。完整流程中，在墓园拾取的丝带会带进厨房。通过 Save Game 可以连同已配对的食材和追逐中拾取的照片一起存档。
+New Game 直接进入葬礼。探索时按 I 或点右侧的四格图标打开物品栏，新游戏所有格子为空。拾到的丝带可以跨幕保留，拿起模具才出现印章，爸爸接过蛋糕后，蛋糕从栏中消失。继续存档会恢复已经取得的物品。[从黑影追逐处试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=chase)可以看爸爸和黑影共用的手绘步态。
 
 ## 11 月 29 日 · Eleanor 的故事 v4.1
 

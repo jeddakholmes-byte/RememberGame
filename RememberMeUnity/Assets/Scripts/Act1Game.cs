@@ -304,7 +304,7 @@ namespace RememberMe
                 new[] {"New Game", "Continue", "Kitchen", "Quit"}, choice =>
 #endif
                 {
-                    if (choice == 0) ShowContentNotice();
+                    if (choice == 0) StartCoroutine(Begin());
                     if (choice == 1) {
                         if(!qa && KitchenPrototype.HasLatestSave){KitchenPrototype.RestoreOnStart=true;UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");}
                         else Load();
@@ -312,12 +312,6 @@ namespace RememberMe
                     if (choice == 2) {Story41Log.Begin(); UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");}
                     if (choice == 3) Application.Quit();
                 }, choice => choice != 1 || (!qa && KitchenPrototype.HasLatestSave) || Act1Story.TryRead(saveFile, out _), coverMenu: true);
-        }
-
-        void ShowContentNotice()
-        {
-            HUD.Menu("Before you begin","Grace remembers her grandmother. There is a funeral and an argument at home. Later, a shadow follows Grace through dark rooms. Press Esc to pause.",
-                new[]{"Begin story","Back"}, n=>{if(n==0) StartCoroutine(Begin()); else Title();});
         }
 
         IEnumerator Begin()
@@ -740,6 +734,7 @@ namespace RememberMe
 
         IEnumerator WalkActor(ActorView actor, Vector2 end)
         {
+            if (actor == room.Dad) FatherGait.Attach(actor.Renderer);
             while (Vector2.Distance(actor.transform.position, end) > .004f)
             {
                 Vector2 prior = actor.transform.position;
@@ -1015,9 +1010,11 @@ namespace RememberMe
             HUD.VerifyFocus(0);
             yield return Capture("00-title");
             HUD.SubmitForVerification();
-            yield return null; HUD.SubmitForVerification();
+            if (atTitle) throw new InvalidOperationException("New Game did not start the cemetery directly.");
             yield return new WaitUntil(() => !busy && !atTitle);
             if (!WorldCamera.orthographic || Rooms.Length != 4) { Application.Quit(2); yield break; }
+            Inventory(false); HUD.VerifyInventory(0); CloseMenu();
+            Debug.Log("EMPTY_START_INVENTORY_PASS");
             yield return Capture("01-cemetery");
             if (room.Size != new Vector2(22, 15) || room.GetComponentsInChildren<ActorView>().Length != 5 ||
                 room.GetComponentInChildren<Act1Patrol>())
@@ -1118,7 +1115,7 @@ namespace RememberMe
             var position=Grace.Body.position; Title(); Load();
             if(story.Stage!=StoryStage.OpenParcel || Vector2.Distance(position,Grace.Body.position)>.02f)
                 throw new InvalidOperationException("Cemetery save did not restore the parcel.");
-            Debug.Log("REMEMBER_SMOKE_PASS: notice, cemetery, family, photographs, threaded flashback and parcel save.");
+            Debug.Log("REMEMBER_SMOKE_PASS: direct start, cemetery, family, photographs, threaded flashback and parcel save.");
             yield return TestAction(TargetId.Dad);
         }
 

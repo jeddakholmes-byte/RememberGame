@@ -17,9 +17,9 @@ To test just the baking scene, open the game with `?scene=bake` and select **Pre
 
 Open the [kitchen choice scene](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=choices) and advance Grandma’s line. The gold arrow and E badge move together when Grace switches responses. A single action such as **Press the star** has a shorter panel. [In-game screenshot](../house-review/choices.jpg) · [Previous baking build](../house-review/game/v44.html)
 
-## Grace’s bag
+## Inventory
 
-During exploration, the round satchel at the middle right or I/B opens the collected items. Use the arrows or A/D to browse. Closing a bag opened from the HUD returns to the room. Closing one opened through Pause returns to Pause. The cemetery ribbon carries into the kitchen on the full route. Save Game records it alongside pantry matches and chase photographs.
+New Game opens directly on the funeral. Press I during exploration or click the four-slot symbol on the right. A new game starts with empty slots. Grace carries her collected ribbon across chapters, adds the stamp when she lifts it, and gives up the cake when Dad receives it. Save and Continue restore the story items. Open the [pursuit checkpoint](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=chase) to see the painted running cycle.
 
 ## November 29 · Eleanor’s story, v4.1
 

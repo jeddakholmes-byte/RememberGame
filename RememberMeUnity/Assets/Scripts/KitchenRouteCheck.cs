@@ -82,7 +82,11 @@ namespace RememberMe
                     throw new InvalidOperationException("Closing the bag did not resume exploration.");
             }
             yield return Read();
-            yield return CheckBag("Keepsake box");
+            ShowInventory(false);
+            if (hud.BagContains("Keepsake box") || hud.BagContains("Grandma’s star stamp"))
+                throw new InvalidOperationException("The bedroom supplied items before collection.");
+            if(cemeteryItems == null) hud.VerifyInventory(0);
+            routeCancel=true; yield return null; yield return null;
             if (cemeteryItems != null && cemeteryItems.Ribbon) yield return CheckBag("Blue ribbon");
             yield return Visit("Open the keepsake box",450,497);yield return Select(0);
             if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
@@ -94,6 +98,7 @@ namespace RememberMe
             yield return Flip(0);yield return Flip(4);
             HideLids();SaveChapter();storyDemo.matched=0;LoadChapter();
             yield return CheckBag("Flour");
+            yield return CheckBag("Grandma’s star stamp");
             if(storyDemo.matched!=1)throw new InvalidOperationException("Partial pantry lost.");
             yield return Visit("Grandma's covered tins",351,559);
             foreach(int n in new[]{1,5,2,3})yield return Flip(n);
@@ -141,6 +146,9 @@ namespace RememberMe
                 }
                 if(storyDemo.photos!=1)throw new InvalidOperationException("Retry dropped a photo.");
             }
+            var gait = shadowDad.GetComponent<FatherGait>();
+            if (gait.RunFramesSeen != 15) throw new InvalidOperationException("Pursuit did not display all four running poses.");
+            Debug.Log("FATHER_PURSUIT_GAIT_PASS");
             yield return CheckBag(PhotoTitles[0]);
             yield return Visit("Follow Grandma’s voice",836,405);
             yield return Visit("Pick up the photograph",832,409);

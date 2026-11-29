@@ -13,7 +13,7 @@ namespace RememberMe
         static readonly Vector2[] prints={new Vector2(397,558),new Vector2(832,409),new Vector2(509,532)};
         static readonly Vector2[] exits={new Vector2(836,405),new Vector2(573,390),new Vector2(581,475)};
         static readonly string[] PhotoArt={"Boy41","Bench41","Baking41"};
-        static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Grandma’s star stamp"};
+        static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
             "Her music box is open on her lap. That’s the bench under the pear tree.",
             "Flour on both our sleeves! That’s the one we saved for Dad."};
@@ -104,6 +104,7 @@ namespace RememberMe
         {
             if(!shadowDad){
                 shadowDad=RoomProp("Footsteps behind Grace","FatherV3",Vector2.zero,77,135);
+                FatherGait.Attach(shadowDad,true);
                 shadowScale=shadowDad.transform.localScale;
                 loosePrint=Prop("A dropped photograph",Plate41("Boy41"),Vector2.zero,50,41);
                 loosePrint.transform.rotation=Quaternion.Euler(0,0,9);
@@ -120,6 +121,7 @@ namespace RememberMe
             if(chasing){
                 int n=ChaseRoom;
                 PlaceShade(entrances[n]+new Vector2(n==1?-90:105,-15));
+                shadowDad.GetComponent<FatherGait>().ResetPosition();
                 gracePeriod=2.1f;stun=0;shadowDad.transform.localScale=shadowScale;
                 shadowDad.color=Color.Lerp(new Color(.075f,.065f,.11f,.93f),new Color(.58f,.52f,.51f,.97f),storyDemo.photos/3f);
                 loosePrint.sprite=Plate41(PhotoArt[n]);loosePrint.transform.position=World(prints[n]-new Vector2(0,6));
@@ -263,7 +265,6 @@ namespace RememberMe
                 shadowDrift=Vector2.zero;
                 if(!ShadowClear(shadowFeet,shadowFeet+move)){shadowRoute.Clear();return;}
             }
-            if(Mathf.Abs(move.x)>.22f)shadowDad.flipX=move.x>0;
             PlaceShade(shadowFeet+move);
         }
 
@@ -325,6 +326,7 @@ namespace RememberMe
                     PlaceShade(Vector2.Lerp(from,DadRestingPlace,arrival));
                     shadowDad.color=Color.Lerp(shade,Color.white,Ease(.39f,.89f,t));
                     shadowDad.transform.localScale=Vector3.Lerp(shadowScale,dadInRoom.transform.localScale,arrival);
+                    if(t >= .52f) shadowDad.GetComponent<FatherGait>().ResetPosition();
                     reunionFocus=Ease(0,.85f,t);
                 });
             }));
