@@ -70,11 +70,6 @@ namespace RememberMe
                 while(secondLid>=0)yield return null;
                 yield return Read();
             }
-            IEnumerator Door(int side,bool through)
-            {
-                var p=Sills[side]; yield return Visit(Winds[side]+" door",(int)p.x,(int)p.y);
-                yield return Select(through?0:1);
-            }
             IEnumerator CheckBag(string item)
             {
                 yield return null;
@@ -108,9 +103,8 @@ namespace RememberMe
             yield return CheckBag("Dad’s star biscuit");
             yield return Visit("Kitchen doorway",576,779);
             yield return Visit("Look back into the kitchen",576,660);
-            yield return Door(0,true);yield return Door(0,true);
-            if(!storyDemo.assistedMaze || storyDemo.crossing!=0)throw new InvalidOperationException("Maze retry failed.");
-            yield return Door(1,false);yield return Door(1,true);yield return Door(0,true);yield return Door(3,true);
+            yield return VerifyFadingPassages();
+            yield return Visit("Open the door with the warm seam",(int)passageExit.x,(int)passageExit.y);
             yield return Visit("Open the lamplit door",580,432);
             yield return Visit("Unfold Dad's notes",490,433);
             yield return CheckBag("Dad’s notes");
@@ -159,7 +153,7 @@ namespace RememberMe
                 throw new InvalidOperationException("Goodbye or telemetry failed.");
             yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
-            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, first choice, restored save, two wrong doors, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
+            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, first choice, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
             if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 
@@ -189,6 +183,63 @@ namespace RememberMe
                 RenderTexture.ReleaseTemporary(target);
                 Destroy(image);
             }
+        }
+
+        IEnumerator VerifyFadingPassages()
+        {
+            IEnumerator WalkToMarker(char marker)
+            {
+                Vector2 goal=PassagePoint(marker);
+                var start=Vector2Int.FloorToInt(grace.Feet/PassageTile);
+                var end=Vector2Int.FloorToInt(goal/PassageTile);
+                var frontier=new Queue<Vector2Int>();
+                var parent=new Dictionary<Vector2Int,Vector2Int>{{start,start}};
+                frontier.Enqueue(start);
+                var steps=new[]{Vector2Int.up,Vector2Int.right,Vector2Int.down,Vector2Int.left};
+                while(frontier.Count>0 && !parent.ContainsKey(end)){
+                    var cell=frontier.Dequeue();
+                    foreach(var step in steps){
+                        var next=cell+step;
+                        if(parent.ContainsKey(next) || PassageSolid(PassageAt(next.x,next.y)))continue;
+                        parent.Add(next,cell);frontier.Enqueue(next);
+                    }
+                }
+                if(!parent.ContainsKey(end))throw new InvalidOperationException("Maze marker unreachable: "+marker);
+                var trail=new Stack<Vector2Int>();
+                for(var at=end;at!=start;at=parent[at])trail.Push(at);
+                while(trail.Count>0){
+                    var cell=trail.Pop();
+                    yield return WalkTo(new Vector2(cell.x+.5f,cell.y+.5f)*PassageTile);
+                }
+                yield return null;
+            }
+            Debug.Log("MAZE_PLAY: leave the kitchen light");
+            yield return new WaitForSecondsRealtime(1.4f);
+            yield return WalkToMarker('A');
+            if(storyDemo.fadingWing!=1)throw new InvalidOperationException("First false room did not react.");
+            Debug.Log("MAZE_PLAY: the first room shudders");
+            SaveChapter(); LoadChapter();
+            if(storyDemo.fadingWing!=1 || !InPassages)throw new InvalidOperationException("A fading room lost its retreat on load.");
+            yield return new WaitForSecondsRealtime(1.4f);
+            yield return WalkToMarker('1');
+            if(!PassageSolid('a') || storyDemo.fadingWing!=0)throw new InvalidOperationException("Backtracking did not seal the branch.");
+            Vector2 closedPoint=PassagePoint('A');
+            if(!Physics2D.OverlapPoint(World(closedPoint),1<<8))throw new InvalidOperationException("Sealed room still walkable.");
+            Debug.Log("MAZE_PLAY: the runner on the main path");
+            yield return WalkToMarker('B');
+            if(storyDemo.fadingWing!=2)throw new InvalidOperationException("Second room did not react.");
+            Debug.Log("MAZE_PLAY: a second false room");
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return WalkToMarker('2');
+            if(!PassageSolid('b') || !storyDemo.assistedMaze)throw new InvalidOperationException("No second collapse.");
+            Debug.Log("MAZE_PLAY: blue ribbon at the turn");
+            SaveChapter();LoadChapter();
+            if(!PassageSolid('a')||!PassageSolid('b'))throw new InvalidOperationException("Sealed branches reopened after load.");
+            yield return WalkToMarker('3');
+            Debug.Log("MAZE_PLAY: Dad's picture frame");
+            yield return WalkToMarker('L');
+            if(storyDemo.mazeMemories!=7)throw new InvalidOperationException("Missing a landmark from the walked route.");
+            Debug.Log("MAZE_PLAY: found the real exit");
         }
 
         IEnumerator WalkTo(Vector2 goal)

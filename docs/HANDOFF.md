@@ -8,6 +8,11 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
+
+Act II scene 2 now has a physical maze with limited sight. Wrong rooms shake and darken, then close after Grace walks out. Loading a save preserves closed rooms. Open the game with `?scene=maze` to play from the vanished kitchen door.
+
+The recorded [scene playthrough](../house-review/scene2.mp4) includes two wrong rooms and the study door. Full browser and Windows route checks reached the ending. The [previous playtest](../house-review/game/v41.html) is also available.
+
 ## Grace’s bag
 
 During exploration, the round satchel at the middle right or the I key opens the collected items. Use the arrows or A/D to browse. Closing a bag opened from the HUD returns to the room. Closing one opened through Pause returns to Pause. The cemetery ribbon carries into the kitchen on the full route. Save Game records it alongside pantry matches and chase photographs.

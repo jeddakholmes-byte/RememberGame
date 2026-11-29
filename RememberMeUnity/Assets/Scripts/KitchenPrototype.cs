@@ -206,6 +206,7 @@ namespace RememberMe
             cemeteryItems = OnArrival;
             OnArrival = null;
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
+            else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Window;Travel(Room.Compass,576,587);}
             else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.step=Beat.Search; Travel(Room.Study,575,565); }
             StartPlaythroughIfRequested();
         }
@@ -262,6 +263,9 @@ namespace RememberMe
             if (trayQuad) Destroy(trayQuad);
             if (enamel) Destroy(enamel);
             if (plateMaterial) Destroy(plateMaterial);
+            Story41Link.HideReviewMap(false);
+            if (passagePaint) Destroy(passagePaint);
+            if (passageGrid) Destroy(passageGrid);
             if (roomMaterial) Destroy(roomMaterial);
             if (backdrop && backdrop.sprite) Destroy(backdrop.sprite);
             if (circle) Destroy(circle);
@@ -324,6 +328,11 @@ namespace RememberMe
         void Enter(Room room, Vector2? entry = null)
         {
             currentRoom = room;
+            Story41Link.HideReviewMap(room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
+            view.backgroundColor=InPassages?new Color(.019f,.026f,.034f):new Color(.041f,.045f,.058f);
+            backdrop.sharedMaterial=roomMaterial;
+            backdrop.transform.position=World(new Vector2(0,Height));
+            lastPassageShake=Vector2.zero;
             // The garden is an eye-level bench illustration; the interiors are overhead rooms.
             grace.View.transform.localScale=indoorGraceScale*(room==Room.Garden?1.68f:1f);
             motor.Feet.radius=.115f/grace.View.transform.localScale.x;
@@ -338,8 +347,9 @@ namespace RememberMe
             grandma.Feet = room == Room.Kitchen
                 ? chapter == Chapter.Escort ? new Vector2(585, 627) : new Vector2(625, 397)
                 : room == Room.Hall ? new Vector2(576, 666) : new Vector2(542, 607);
+            if(InPassages) EnterPassages(entry);
             motor.Place(World(grace.Feet));
-            motor.View.Look(Vector2.up);
+            motor.View.Look(InPassages?Vector2.right:Vector2.up);
             grandma.View.transform.position = World(grandma.Feet);
             grandmaHeading = Vector2.down;
             grandma.View.Look(grandmaHeading);
@@ -538,6 +548,7 @@ namespace RememberMe
         void FitView(bool snap = false)
         {
             float ratio = Mathf.Max(.1f, Screen.width / (float)Mathf.Max(1, Screen.height));
+            if(InPassages){FitPassageView(snap,ratio);return;}
             bool kitchen = currentRoom == Room.Kitchen;
             float aspect = Mathf.Clamp(ratio, 1.25f, 1.72f);
             trayFocus = Mathf.MoveTowards(trayFocus, showingFreshCookies ? 1f : 0f, Time.deltaTime / .85f);
@@ -584,6 +595,7 @@ namespace RememberMe
         {
             if (obstacles != null) { obstacles.SetActive(false); Destroy(obstacles); }
             obstacles = new GameObject("Walkable room boundaries");
+            if(InPassages){BuildPassageWalls();return;}
             var data = catalog.rooms[(int)currentRoom];
             doorwayPassage = new Rect(523, 675, 107, 131);
             AddWall(new Rect(0,0,Width,data.top));

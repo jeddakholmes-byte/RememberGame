@@ -22,6 +22,16 @@ namespace RememberMe
     }
     internal static class Story41Link
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void RememberHideReviewMap(int hidden);
+#endif
+        internal static void HideReviewMap(bool hidden)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            RememberHideReviewMap(hidden ? 1 : 0);
+#endif
+        }
+        internal static bool Maze => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=maze";
         internal static bool Chase => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=chase";
     }
 

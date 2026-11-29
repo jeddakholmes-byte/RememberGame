@@ -43,7 +43,7 @@
   <main>
     <header>
       <h1>Remember Me — The Biggest One</h1>
-      <nav aria-label="Playtest tools"><a href="../#edit=1" target="_blank" rel="noopener">查看与修改地图</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
+      <nav aria-label="Playtest tools"><a href="https://jeddakholmes-byte.github.io/RememberGame/house-review/#edit=1" target="_blank" rel="noopener">查看与修改地图</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v41-bag-medallion-02';
+    const buildRevision = 'v42-fading-passages-01';
     const config = {
-      dataUrl: 'Build/remember-map-medallion.data.unityweb',
-      frameworkUrl: 'Build/remember-map-medallion.framework.js.unityweb',
-      codeUrl: 'Build/remember-map-medallion.wasm.unityweb',
+      dataUrl: 'Build/remember-fading-passages.data.unityweb',
+      frameworkUrl: 'Build/remember-fading-passages.framework.js.unityweb',
+      codeUrl: 'Build/remember-fading-passages.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-map-medallion.loader.js';
+    loader.src = 'Build/remember-fading-passages.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {

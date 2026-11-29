@@ -13,15 +13,14 @@ namespace RememberMe
             public Beat step;
             public int matched, crossing, photos, touches, wrongHere, wrongTotal;
             public bool called, noteRead, lookedBack, ribbon, cardsSeen, assistedMaze, packed, copied, songPlayed, foundPhoto;
+            public bool newPassages;
+            public int sealedWings, fadingWing, mazeMemories;
             public string firstChoice="";
         }
 
         StoryProgress storyDemo = new StoryProgress();
         bool InNewStory => storyDemo.step != Beat.Opening;
         bool StoryFollowing => false;
-        static readonly string[] Winds = { "North", "East", "South", "West" };
-        static readonly int[] ClearDoor = { 1, 0, 3 };
-        static readonly Vector2[] Sills = { new Vector2(576,301), new Vector2(960,452), new Vector2(576,660), new Vector2(189,452) };
         Sprite[] storyDadFaces;
         [SerializeField] Sprite studyDeskArt, studyRugArt, deskBookArt;
         SpriteRenderer dadInRoom, deskNotes, storyChair, waitingBox, studyDesk, studyRug, notebook, photoOnShelf, boxOnTable;
@@ -37,7 +36,7 @@ namespace RememberMe
                 case Beat.Cooperate: return "Stamp a star with Grandma.";
                 case Beat.Cookies: return "Take Dad his cookie.";
                 case Beat.Window: return "Check the kitchen door.";
-                case Beat.Maze: return "Follow the tune   ·   " + (storyDemo.crossing+1) + " / 3";
+                case Beat.Maze: return "Find the lamplit passage.";
                 case Beat.Lamp: return "Open the lamplit door.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
                 case Beat.Chase: return "Find Grandma   ·   photos " + storyDemo.photos + " / 3";
@@ -111,13 +110,13 @@ namespace RememberMe
             }
             else if(step==Beat.Window)
                 list.Add(Spot(576,660,"Look back into the kitchen",()=>{
-                    Say("Grace",Expression.Concern,new[]{"Just white plaster. I could hear the tray a second ago.","Wait. That little tune. I know where I heard it."},()=>{
-                        storyDemo.step=Beat.Maze;ConfigureStoryRoom();
+                    Say("Grace",Expression.Concern,new[]{"Just white plaster. I could hear the tray a second ago.","I can just see the boards under my shoes. I’ll follow the wall."},()=>{
+                        storyDemo.step=Beat.Maze;Enter(Room.Compass);
                     });
                 }));
             else if(step==Beat.Maze)
             {
-                for(int i=0;i<Winds.Length;i++){int dir=i;list.Add(Spot((int)Sills[i].x,(int)Sills[i].y,Winds[i]+" door",()=>ListenAt(dir)));}
+                list.Add(Spot((int)passageExit.x,(int)passageExit.y,"Open the door with the warm seam",LeavePassageMaze));
             }
             else if(step==Beat.Lamp) list.Add(Spot(580,402,"Open the lamplit door",DadInterlude));
             else if(step==Beat.Search)
@@ -188,39 +187,11 @@ namespace RememberMe
         void DrawStoryProps()
         {
             if (!InNewStory) return;
-            if (storyDemo.step==Beat.Maze) roomMaterial.SetFloat("_Decay",.10f+.13f*storyDemo.crossing+Mathf.Min(.36f,doorFlicker*.18f));
+            PaintPassageLight();
             if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",(.63f-.08f*storyDemo.photos)*(1-reunionFocus));
             if (!revealingDad && reunionFocus>0) reunionFocus=Mathf.MoveTowards(reunionFocus,0,Time.deltaTime/.85f);
             if (storyDemo.step==Beat.Search) roomMaterial.SetFloat("_Decay",.24f);
             if (storyDemo.step==Beat.Goodbye) roomMaterial.SetFloat("_Decay",.54f);
-        }
-
-        void ListenAt(int door)
-        {
-            bool clear = door==ClearDoor[storyDemo.crossing];
-            if(clear) PlayPhrase(false); else Play("RM_StoryTap",.27f);
-            string caption=clear ? "Four clear notes, with the little lift at the end." :
-                door%2==0 ? "A hollow ticking. The last note never comes." : "A low tap behind the plaster. No tune.";
-            Offer(Winds[door]+" · "+caption,new[]{"Go through","Listen elsewhere"},i => {
-                if(i==1) return;
-                if(!clear)
-                {
-                    storyDemo.wrongHere++;storyDemo.wrongTotal++;
-                    storyDemo.assistedMaze |= storyDemo.wrongHere>=2;
-                    doorFlicker=1.2f;Play("RM_Swell",.16f);
-                    PauseBeat(1.2f,()=>{Travel(Room.Compass,576,502);memoryFade=0;
-                        Say("Grace",Expression.Concern,new[]{storyDemo.wrongHere>=2?"There. The little lights keep time with the tune.":"That wasn’t the music. I can listen again."});
-                    },t=>memoryFade=.35f*Mathf.Sin(t*Mathf.PI));
-                    return;
-                }
-                storyDemo.wrongHere=0;
-                if (++storyDemo.crossing<ClearDoor.Length)
-                {
-                    Travel(Room.Compass,576,502);
-                    Say("Grace",Expression.Quiet,new[]{storyDemo.crossing==1?"Four notes. I can hum the last one.":"The tune’s clearer. Just one more door."});
-                }
-                else {storyDemo.step=Beat.Lamp;Travel(Room.DeepRoom,577,605);Say("Grace",Expression.Quiet,new[]{"A line of yellow under that door. Dad keeps his lamp on that late."});}
-            });
         }
 
         void DadInterlude()

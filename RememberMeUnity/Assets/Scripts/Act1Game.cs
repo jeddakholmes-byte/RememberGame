@@ -58,7 +58,7 @@ namespace RememberMe
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
             qa = Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var page) && page.Query == "?remember-smoke=1";
-            if (!openedChapterLink && page != null && (Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
+            if (!openedChapterLink && page != null && (Story41Link.Maze || Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
             {
                 openedChapterLink = true;
                 enabled = false;

@@ -133,7 +133,7 @@ namespace RememberMe
                 loosePrint.sprite=Plate41(PhotoArt[n]);loosePrint.transform.position=World(prints[n]-new Vector2(0,6));
                 loosePrint.sortingOrder=ActorView.Depth(World(prints[n]).y)-1;
             }
-            trailLight.enabled=chasing || storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
+            trailLight.enabled=chasing || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
             if(storyDemo.step==Beat.Search)deskQuiet=0;
             if(storyDemo.step==Beat.Exit){
                 dadInRoom.transform.position=World(DadRestingPlace);
@@ -168,25 +168,18 @@ namespace RememberMe
             if(toastLeft>0){toastLeft-=dt;if(toastLeft<=0)toast.gameObject.SetActive(false);}
             if(!trailLight || !trailLight.enabled)return;
             Vector2 point;
-            bool maze=storyDemo.step==Beat.Maze;
-            if(maze) point=Sills[ClearDoor[storyDemo.crossing]];
-            else if(storyDemo.step==Beat.Chase)point=storyDemo.photos==ChaseRoom?prints[ChaseRoom]:exits[ChaseRoom];
+            if(storyDemo.step==Beat.Chase)point=storyDemo.photos==ChaseRoom?prints[ChaseRoom]:exits[ChaseRoom];
             else point=storyDemo.step==Beat.Search?new Vector2(909,477):new Vector2(580,443);
             float time=Time.time;
             trailLight.transform.position=World(point+new Vector2(0,3*Mathf.Sin(time*1.7f)));
-            float gain=maze && storyDemo.wrongHere>=2?1.4f:1;
-            trailLight.color=new Color(1,.77f,.38f,(.51f+.11f*Mathf.Sin(time*2.2f))*gain);
-            if(maze && lines==null && choices==null && !WaitingForBeat){
-                float near=Mathf.Clamp01(1-Vector2.Distance(point,grace.Feet)/460);
-                directional.volume=.06f+.42f*near*near;
-                directional.panStereo=Mathf.Clamp((point.x-grace.Feet.x)/410,-.82f,.82f);
-                noteClock-=dt;
-                if(noteClock<=0){noteClock=4.2f;directional.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/PhraseV3"));}
-            }
+
+            trailLight.color=new Color(1,.77f,.38f,(.51f+.11f*Mathf.Sin(time*2.2f)));
+
         }
         bool TickStory41(float dt)
         {
             if(!InNewStory)return false;
+            if(InPassages){ExplorePassages();return false;}
             if(storyDemo.step==Beat.Search && !storyDemo.called && (deskQuiet+=dt)>12f){CallFromParlor();return true;}
             if(storyDemo.step==Beat.Goodbye && !storyDemo.lookedBack){
                 if(grace.Feet.x<537)walkStarted=true;
