@@ -31,7 +31,7 @@
     #fullscreen[aria-pressed="true"] { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); bottom: auto; }
     #fullscreen-status { position: absolute; z-index: 1; right: 12px; top: 12px;
       max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; background: #18231e; }
-
+  
     body.embedded { min-height: 100dvh; display: block; overflow: hidden; padding: 0; }
     body.embedded main { width: 100vw; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
     body.embedded header { display: none; }
@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v50-three-photographs';
+    const buildRevision = 'v51-house-at-dusk';
     const config = {
-      dataUrl: 'Build/remember-three-prints.data.unityweb',
-      frameworkUrl: 'Build/remember-three-prints.framework.js.unityweb',
-      codeUrl: 'Build/remember-three-prints.wasm.unityweb',
+      dataUrl: 'Build/remember-house-dusk.data.unityweb',
+      frameworkUrl: 'Build/remember-house-dusk.framework.js.unityweb',
+      codeUrl: 'Build/remember-house-dusk.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-three-prints.loader.js';
+    loader.src = 'Build/remember-house-dusk.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {
