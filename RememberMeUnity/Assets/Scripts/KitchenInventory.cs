@@ -9,9 +9,14 @@ namespace RememberMe
         const string ChapterSaveKey = "RememberMe.Kitchen.StoryV41.v1";
         internal static bool RestoreOnStart;
         internal static bool HasLatestSave => PlayerPrefs.GetInt("RememberMe.v41.resume",0)==1 && PlayerPrefs.HasKey(ChapterSaveKey);
+        internal static Act1Story OnArrival;
+        Act1Story cemeteryItems;
+        [SerializeField] Sprite cemeteryRibbon, musicBoxArt, letterArt;
+        readonly Dictionary<(Texture2D, Rect), Sprite> bagSprites = new Dictionary<(Texture2D, Rect), Sprite>();
         string SaveKey => verifyingRoute ? ChapterSaveKey + ".QA" : ChapterSaveKey;
         [Serializable] sealed class ChapterSave
         {
+            public Act1Story cemeteryItems;
             public StoryProgress story;
             public Story41Log.Session session;
             public Chapter chapter;
@@ -35,15 +40,27 @@ namespace RememberMe
 
         Sprite InventorySprite(Texture2D texture, Rect region)
         {
-            var sprite = Sprite.Create(texture, region, new Vector2(.5f, .5f), Ppu);
+            if (bagSprites.TryGetValue((texture, region), out var sprite)) return sprite;
+            sprite = Sprite.Create(texture, region, new Vector2(.5f, .5f), Ppu);
+            bagSprites.Add((texture, region), sprite);
             roomPropSprites.Add(sprite);
             return sprite;
         }
 
-        void ShowInventory()
+        void ShowInventory(bool fromPause = true)
         {
             var items = new List<(string Name, Sprite Art)>();
-            items.Add(("Keepsake box", keepsake.sprite));
+            items.Add((storyDemo.copied ? "Box with Grace’s name" : "Keepsake box",
+                storyDemo.copied ? Plate41("NamedParcel41") : keepsake.sprite));
+            if (cemeteryItems != null)
+            {
+                if (cemeteryItems.Ribbon) items.Add(("Blue ribbon", cemeteryRibbon));
+                if (cemeteryItems.Photo) items.Add(("Family photograph", Plate41("Photograph")));
+                if (cemeteryItems.Book && !cemeteryItems.Shelved) items.Add(("Blue storybook", deskBookArt));
+                if (cemeteryItems.ParcelOpened && cemeteryItems.Stage > StoryStage.OpenParcel) { items.Add(("Music box & key", musicBoxArt)); items.Add(("Grandma’s letter", letterArt)); }
+            }
+            if (storyDemo.packed && (cemeteryItems == null || !cemeteryItems.ParcelOpened || cemeteryItems.Stage <= StoryStage.OpenParcel))
+                items.Add(("Music box & key", musicBoxArt));
             if (InNewStory) AddStoryInventory(items);
             for (int i = 0; i < IngredientGroups.Length; i++)
                 if ((ingredients & IngredientGroups[i]) == IngredientGroups[i])
@@ -56,13 +73,15 @@ namespace RememberMe
                     (1 - 239f / Height) * kitchenArt.height, 70f / Width * kitchenArt.width, 51f / Height * kitchenArt.height))));
             if (chapter >= Chapter.FirstCollapse)
                 items.Add(("Cookies & blue tray", InventorySprite(cardArt[2], new Rect(0, 0, cardArt[2].width, cardArt[2].height))));
-            Offer("Inventory", new[] { "Back" }, _ => PauseChapter(), false);
+            motor.CanMove = false;
+            motor.SetInput(Vector2.zero, false, false);
+            Offer("Inventory", new[] { "Back" }, _ => { if (fromPause) PauseChapter(); }, false);
             hud.Inventory(items, () => Choose(0));
         }
 
         void SaveChapter()
         {
-            var save = new ChapterSave { session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
+            var save = new ChapterSave { cemeteryItems = cemeteryItems, session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
@@ -77,6 +96,7 @@ namespace RememberMe
             if (!PlayerPrefs.HasKey(SaveKey)) { PauseChapter("No saved kitchen chapter yet."); return; }
             var save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey));
             Story41Log.Restore(save.session);
+            cemeteryItems = save.cemeteryItems;
             storyDemo = save.story ?? new StoryProgress();
             HideLids();
             chapter = save.chapter;

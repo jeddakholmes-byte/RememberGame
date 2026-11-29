@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "chaseEntrance": "lower",
+  "rooms": {
+    "kitchen": "厨房",
+    "dining": "餐室",
+    "study": "爸爸的书房",
+    "court": "采光天井",
+    "foyer": "玄关",
+    "parlor": "客厅",
+    "hall": "内走廊",
+    "bedroom": "Grace 的卧室",
+    "deep": "奶奶的里屋",
+    "garden": "梨树花园",
+    "porch": "前廊"
+  },
+  "notes": {}
+}

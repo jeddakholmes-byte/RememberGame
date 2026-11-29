@@ -203,6 +203,8 @@ namespace RememberMe
             platedCookie.transform.localScale = new Vector3(.18f, .13f, 1);
             platedCookie.sortingOrder = 4;
             Restart();
+            cemeteryItems = OnArrival;
+            OnArrival = null;
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
             else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.step=Beat.Search; Travel(Room.Study,575,565); }
             StartPlaythroughIfRequested();
@@ -431,9 +433,10 @@ namespace RememberMe
                 return;
             }
             if (lidBoardOpen) { UpdateLidInput(cancel, confirm); return; }
-            if (Input.GetKeyDown(KeyCode.I) && choices == null && lines == null && !mixing && !shaping)
+            if (hud.BagIsOpen) { hud.HandleBagInput(cancel, simulatedConfirm); return; }
+            if (CanExplore && hud.TakeBag())
             {
-                ShowInventory();
+                ShowInventory(false);
                 return;
             }
             if (cancel && lines == null)
@@ -1364,11 +1367,13 @@ namespace RememberMe
             hud.ShowHUD(false);
         }
 
+        bool CanExplore => !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
+            !mixing && !shaping && whenGrandmaArrives == null && chapter < Chapter.Ending;
+
         void LateUpdate()
         {
             PositionTray();
-            bool exploring = !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
-                !mixing && !shaping && chapter != Chapter.Ending;
+            bool exploring = CanExplore;
             hud.ShowHUD(exploring);
             if (exploring)
                 hud.Guide(Objective(),"E",nearby == null ? "" :

@@ -118,6 +118,7 @@ namespace RememberMe
         {
             if (HUD.IsModal)
             {
+                if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
                 HUD.HandleMenuInput();
                 if (Press(KeyCode.Escape) && !busy && !atTitle) CloseMenu();
                 return;
@@ -128,17 +129,12 @@ namespace RememberMe
                 if (HUD.TakeContinue()) read = true;
                 return;
             }
-            if (HUD.IsModal)
-            {
-                if (Press(KeyCode.Escape)) CloseMenu();
-                return;
-            }
             if (Press(KeyCode.Escape)) { Pause(); return; }
-            if (Press(KeyCode.I)) { Inventory(); return; }
+            if (HUD.TakeBag()) { Inventory(false); return; }
             Vector2 direction = new(Axis(KeyCode.D, KeyCode.RightArrow, KeyCode.A, KeyCode.LeftArrow),
                 Axis(KeyCode.W, KeyCode.UpArrow, KeyCode.S, KeyCode.DownArrow));
             Grace.SetInput(qa ? qaDirection : direction,
-                qa ? qaSprint : Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift), Press(KeyCode.C));
+                qa ? qaSprint : Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift), Press(KeyCode.C) || HUD.TakeCrouchClick());
             if (room.Id == RoomId.Cemetery)
             {
                 var feet = Grace.Body.position;
@@ -794,6 +790,7 @@ namespace RememberMe
                 }
 #endif
             }
+            KitchenPrototype.OnArrival = story;
             UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");
         }
 
@@ -882,7 +879,7 @@ namespace RememberMe
                     if (choice == 4) Title();
                 }, choice => choice != 3 || Act1Story.TryRead(saveFile, out _));
         }
-        void Inventory()
+        void Inventory(bool fromPause = true)
         {
             Grace.CanMove = false;
             var items = new System.Collections.Generic.List<(string Name, Sprite Art)>();
@@ -893,16 +890,16 @@ namespace RememberMe
                         if (target.Id == id && target.FocusArt) return target.FocusArt.sprite;
                 return OpenParcel;
             }
-            if (story.Stage == StoryStage.OpenParcel && !story.ParcelOpened) items.Add(("Cardboard parcel", ClosedParcel));
-            if (story.ParcelOpened)
+            if (story.ParcelOpened && story.Stage == StoryStage.OpenParcel) items.Add(("Grandma’s parcel", ClosedParcel));
+            if (story.ParcelOpened && story.Stage > StoryStage.OpenParcel)
             {
                 items.Add(("Music box & key", Mechanism));
                 items.Add(("Grandma’s letter", OpenParcel));
             }
             if (story.Ribbon) items.Add(("Blue ribbon", Art(TargetId.Ribbon)));
             if (story.Photo) items.Add(("Family photograph", Art(TargetId.Photo)));
-            if (story.Book) items.Add(("Blue storybook", Art(TargetId.Book)));
-            HUD.Inventory(items, Pause);
+            if (story.Book && !story.Shelved) items.Add(("Blue storybook", Art(TargetId.Book)));
+            HUD.Inventory(items, () => { if (fromPause) Pause(); else CloseMenu(); });
         }
         void Save()
         {

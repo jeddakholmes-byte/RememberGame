@@ -8,6 +8,10 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
+## Grace’s bag
+
+During exploration, the round satchel at the middle right or the I key opens the collected items. Use the arrows or A/D to browse. Closing a bag opened from the HUD returns to the room. Closing one opened through Pause returns to Pause. The cemetery ribbon carries into the kitchen on the full route. Save Game records it alongside pantry matches and chase photographs.
+
 ## November 29 · Eleanor’s story, v4.1
 
 The second transition pass runs in the playable route. The star stamp dissolves into the kitchen, the camera follows Dad as he stops, and the name is traced from the pen marks on the parcel. At the garden gate, staying and looking back keep control in the garden. Walking home dissolves the last view of Eleanor into the bedroom. Grace can approach Grandma as soon as the third photograph is in hand, including after two catches. [Watch the four moments in the game](../art/previsualization/RememberMe-transitions-02-gameplay.mp4). The local revision uses port 8782.
@@ -69,6 +73,8 @@ The desktop package uses v10 gameplay revision 98c6c90, the Unity 2022.3.20f1c1 
 - Compare the kitchen v0.4 draft with triggers, dialogue and branches in KitchenPrototype.cs. List the differences and proposed changes before implementation.
 - The draft includes an early pixel-art direction. Current integrated painterly assets provide the visual reference.
 - The uploaded side-fence preview awaits the user's replacement decision.
+
+The [house map editor](../house-review/index.html) previews four proposed Act II layouts. It shares edits by link and opens the playable Unity build. The game still follows the existing chase route.
 
 ## Implementation references
 

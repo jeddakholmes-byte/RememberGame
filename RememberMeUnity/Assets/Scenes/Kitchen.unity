@@ -47,6 +47,9 @@ MonoBehaviour:
   typeface: {fileID: 12800000, guid: b257cb54646522f449069788ee8d1c6d, type: 3}
   studyDeskArt: {fileID: 21300000, guid: b45544ae5bdd3854fa76aea41322b2d0, type: 3}
   studyRugArt: {fileID: 21300000, guid: 150bf2fd3dc941b4a9cc4eed42f04418, type: 3}
+  cemeteryRibbon: {fileID: 21300000, guid: ee84eac6459a5794484c4285436fe7eb, type: 3}
+  musicBoxArt: {fileID: 21300000, guid: a96cc103fca53ce4792d008d54cba8c5, type: 3}
+  letterArt: {fileID: 21300000, guid: 84f4cf4a627b500439cbe14a2def23f8, type: 3}
   deskBookArt: {fileID: 21300000, guid: 8ab97ae460d437844a06a3d5ed6ae4fa, type: 3}
   recipeTable: {fileID: 21300000, guid: 1e4e4b9e44def42c587c1d551a12964b, type: 3}
   shadow: {fileID: 21300000, guid: daad33e765a03420fb85daf34926d3a3, type: 3}

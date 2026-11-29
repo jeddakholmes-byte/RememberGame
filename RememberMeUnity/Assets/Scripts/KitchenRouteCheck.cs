@@ -75,7 +75,20 @@ namespace RememberMe
                 var p=Sills[side]; yield return Visit(Winds[side]+" door",(int)p.x,(int)p.y);
                 yield return Select(through?0:1);
             }
+            IEnumerator CheckBag(string item)
+            {
+                yield return null;
+                ShowInventory(false);
+                if (!hud.BagContains(item)) throw new InvalidOperationException("Bag is missing " + item);
+                yield return null;
+                routeCancel = true;
+                yield return null;
+                if (hud.BagIsOpen || choices != null || lines != null)
+                    throw new InvalidOperationException("Closing the bag did not resume exploration.");
+            }
             yield return Read();
+            yield return CheckBag("Keepsake box");
+            if (cemeteryItems != null && cemeteryItems.Ribbon) yield return CheckBag("Blue ribbon");
             yield return Visit("Open the keepsake box",450,497);yield return Select(0);
             if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
             yield return Visit("Blue ribbon on the sugar",585,373);
@@ -85,12 +98,14 @@ namespace RememberMe
             if(storyDemo.matched!=0)throw new InvalidOperationException("Mismatch counted.");
             yield return Flip(0);yield return Flip(4);
             HideLids();SaveChapter();storyDemo.matched=0;LoadChapter();
+            yield return CheckBag("Flour");
             if(storyDemo.matched!=1)throw new InvalidOperationException("Partial pantry lost.");
             yield return Visit("Grandma's covered tins",351,559);
             foreach(int n in new[]{1,5,2,3})yield return Flip(n);
             int response=Application.platform==RuntimePlatform.WebGLPlayer?0:1;
             yield return Select(response);yield return Select(0);yield return Select(0);
             if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
+            yield return CheckBag("Dad’s star biscuit");
             yield return Visit("Kitchen doorway",576,779);
             yield return Visit("Look back into the kitchen",576,660);
             yield return Door(0,true);yield return Door(0,true);
@@ -98,6 +113,7 @@ namespace RememberMe
             yield return Door(1,false);yield return Door(1,true);yield return Door(0,true);yield return Door(3,true);
             yield return Visit("Open the lamplit door",580,432);
             yield return Visit("Unfold Dad's notes",490,433);
+            yield return CheckBag("Dad’s notes");
             yield return Visit("Follow the call",909,477);
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
             yield return Visit("Pick up the photograph",397,558);
@@ -109,6 +125,7 @@ namespace RememberMe
                 }
                 if(storyDemo.photos!=1)throw new InvalidOperationException("Retry dropped a photo.");
             }
+            yield return CheckBag(PhotoTitles[0]);
             yield return Visit("Follow Grandma’s voice",836,405);
             yield return Visit("Pick up the photograph",832,409);
             yield return Visit("Follow Grandma’s voice",573,390);

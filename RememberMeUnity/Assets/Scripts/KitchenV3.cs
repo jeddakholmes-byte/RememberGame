@@ -359,6 +359,22 @@ namespace RememberMe
         }
         void AddStoryInventory(List<(string Name,Sprite Art)> items)
         {
+            items.Add(("Grandma’s star stamp", Plate41("Stamp41")));
+            if (storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate)
+            {
+                for (int i = 0; i < PantryNames.Length; i++)
+                {
+                    if ((storyDemo.matched & (1 << i)) == 0) continue;
+                    var crop = PantryCrops[i];
+                    var size = new Vector2(ingredientArtwork.width, ingredientArtwork.height);
+                    items.Add((PantryNames[i], InventorySprite(ingredientArtwork,
+                        new Rect(Vector2.Scale(crop.position, size), Vector2.Scale(crop.size, size)))));
+                }
+            }
+            if ((storyDemo.step == Beat.Cookies || storyDemo.step == Beat.Window || storyDemo.step == Beat.Maze ||
+                storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Search) && !storyDemo.called)
+                items.Add(("Dad’s star biscuit", Plate41("Baking41")));
+            if (storyDemo.noteRead) items.Add(("Dad’s notes", Plate41("NotesV3")));
             for(int i=0;i<storyDemo.photos;i++) items.Add((PhotoTitles[i],Plate41(PhotoArt[i])));
             if(storyDemo.foundPhoto && storyDemo.photos==0) items.Add(("Baking photograph",Plate41("Baking41")));
         }

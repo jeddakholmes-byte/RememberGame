@@ -9,7 +9,21 @@ namespace RememberMe
     public sealed class Act1HUD : MonoBehaviour
     {
         bool clickedContinue;
-        bool clickedInteraction;
+        bool clickedInteraction, clickedBag;
+        Action bagBack;
+        public bool BagIsOpen => bagBack != null;
+        public bool TakeBag()
+        {
+            bool requested = clickedBag || Input.GetKeyDown(KeyCode.I);
+            clickedBag = false;
+            return StoryInput.Consume(requested);
+        }
+        public bool TakeCrouchClick()
+        {
+            bool requested = clickedInteraction && cueKey.text == "C";
+            if (requested) clickedInteraction = false;
+            return StoryInput.Consume(requested);
+        }
         public bool TakeInteraction()
         {
             bool requested = clickedInteraction || StoryInput.ConfirmPressed;
@@ -143,7 +157,8 @@ namespace RememberMe
             interaction = HintBar(hud, "Interaction");
             interaction.GetComponent<Image>().raycastTarget = true;
             var interactButton = interaction.gameObject.AddComponent<Button>();
-            interactButton.transition = Selectable.Transition.None;
+            interactButton.targetGraphic = interaction.GetComponent<Image>();
+            InteractionColors(interactButton);
             interactButton.onClick.AddListener(() => clickedInteraction = true);
             cueKey = HintKey(interaction, "", 84);
             cue = HintText(interaction, "");
@@ -152,7 +167,18 @@ namespace RememberMe
             HintControl(controls, "WASD", "Move", 52);
             HintControl(controls, "Shift", "Run", 46);
             HintControl(controls, "C", "Crouch", 24);
+            HintControl(controls, "E", "Interact", 24);
             HintControl(controls, "Esc", "Menu", 32);
+            var bagAnchor = new Vector2(1f, .5f);
+            var bag = Surface(hud, "Open bag", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
+            bag.sprite = Resources.Load<Sprite>("Story/BagMedallion");
+            bag.alphaHitTestMinimumThreshold = .12f;
+            var bagKey = Copy(bag.transform, "I", 13, Paper, TextAnchor.MiddleCenter, new(20,7), new(56,24));
+            bagKey.fontStyle = FontStyle.Bold;
+            var bagButton = bag.gameObject.AddComponent<Button>();
+            bagButton.targetGraphic = bag;
+            InteractionColors(bagButton);
+            bagButton.onClick.AddListener(() => clickedBag = true);
             memoryButterfly = Surface(canvas, "Memory butterfly", Color.white, Vector2.zero, Vector2.zero,
                 new(-18, -13), new(18, 13));
             memoryButterfly.sprite = Resources.Load<Sprite>("Story/GuideButterfly");
@@ -283,7 +309,20 @@ namespace RememberMe
             HintText(parent, label);
         }
 
-        public void ShowHUD(bool shown) => hud.gameObject.SetActive(shown);
+        static void InteractionColors(Button button)
+        {
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.28f, 1.22f, 1.08f);
+            colors.pressedColor = Gold;
+            button.colors = colors;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+        }
+
+        public void ShowHUD(bool shown)
+        {
+            if (!shown) clickedBag = clickedInteraction = false;
+            hud.gameObject.SetActive(shown);
+        }
 
         public bool ShowButterfly(Camera camera, Vector2? point, float opacity = 1)
         {
@@ -382,41 +421,85 @@ namespace RememberMe
             splash.color = new Color(0.06f, 0.08f, 0.075f, amount);
         }
 
+        List<(string Name, Sprite Art)> bagItems;
+        int bagIndex;
+        Image bagArt;
+        Text bagLabel, bagCounter;
+        Button previousItem, nextItem;
+
         public void Inventory(List<(string Name, Sprite Art)> items, Action back)
         {
-            Menu("Inventory", "", new[] { "Back" }, _ => back());
-            // HideMenu defers Destroy until the end of the frame. The newest child
-            // is the active sheet, while Find can return an older inactive sheet.
-            var sheet = modal.GetChild(modal.childCount - 1).GetComponent<RectTransform>();
-            sheet.offsetMin = new Vector2(-440, -290);
-            sheet.offsetMax = new Vector2(440, 290);
+            Menu("Grace’s bag", "", new[] { "Close bag" }, _ => back());
+            bagBack = back;
+            bagItems = items;
+            bagIndex = 0;
+            var sheet = (RectTransform)modal.GetChild(modal.childCount - 1);
+            sheet.offsetMin = new Vector2(-336,-250);
+            sheet.offsetMax = new Vector2(336,250);
+            // Use the common menu frame and focusable close button; lay out the bag inside it.
             foreach (var text in sheet.GetComponentsInChildren<Text>())
-                if (text.text == "Inventory") text.gameObject.SetActive(false);
-            var backButton = sheet.GetComponentInChildren<Button>().GetComponent<RectTransform>();
-            backButton.offsetMin = new Vector2(235, 18);
-            backButton.offsetMax = new Vector2(645, 61);
-            Copy(sheet, "Inventory", 32, Ink, TextAnchor.MiddleCenter, new(20, 520), new(860, 563));
-            if (items.Count == 0)
-                Copy(sheet, "Things Grace finds will be kept here.", 22, Ink, TextAnchor.MiddleCenter, new(25, 220), new(855, 320));
-            for (int i = 0; i < items.Count; i++)
-            {
-                float x = 30 + i % 5 * 165;
-                float y = 365 - i / 5 * 145;
-                var art = Surface(sheet, "Inventory art " + items[i].Name, Color.white, Vector2.zero, Vector2.zero,
-                    new(x + 12, y + 32), new(x + 141, y + 137));
-                art.sprite = items[i].Art;
-                art.preserveAspect = true;
-                art.raycastTarget = false;
-                Copy(sheet, items[i].Name, 18, Ink, TextAnchor.MiddleCenter, new(x, y), new(x + 153, y + 32));
-            }
+                if (text.transform.parent == sheet) text.gameObject.SetActive(false);
+            var oldRule = sheet.Find("Rule");
+            if (oldRule) oldRule.gameObject.SetActive(false);
+            var close = sheet.GetComponentInChildren<Button>();
+            var closeRect = (RectTransform)close.transform;
+            closeRect.offsetMin = new Vector2(131,22);
+            closeRect.offsetMax = new Vector2(541,65);
+            Copy(sheet,"Grace’s bag",33,Ink,TextAnchor.MiddleCenter,new(15,424),new(657,483));
+            Stroke(sheet,Edge,new(45,421),new(627,422));
+            bagArt = Surface(sheet,"Keepsake",Color.white,Vector2.zero,Vector2.zero,new(112,155),new(560,403));
+            bagArt.preserveAspect = true;
+            bagArt.raycastTarget = false;
+            bagLabel = Copy(sheet,"",25,Ink,TextAnchor.MiddleCenter,new(32,107),new(640,151));
+            bagCounter = Copy(sheet,"",17,Ink,TextAnchor.MiddleCenter,new(28,74),new(644,105));
+            previousItem = BagArrow(sheet, "Previous", "‹", 42, -1);
+            nextItem = BagArrow(sheet, "Next", "›", 573, 1);
+            BrowseBag(0);
         }
+
+        Button BagArrow(RectTransform sheet, string name, string label, float x, int direction)
+        {
+            var panel = Surface(sheet,name,Night,Vector2.zero,Vector2.zero,new(x,242),new(x+57,298));
+            var button = panel.gameObject.AddComponent<Button>();
+            button.targetGraphic = panel;
+            InteractionColors(button);
+            Copy(panel.transform,label,32,Paper,TextAnchor.MiddleCenter,new(0,1),new(57,55));
+            button.onClick.AddListener(() => { if (BagIsOpen && StoryInput.Consume(true)) BrowseBag(direction); });
+            return button;
+        }
+
+        void BrowseBag(int offset)
+        {
+            int count = bagItems.Count;
+            previousItem.gameObject.SetActive(count > 1);
+            nextItem.gameObject.SetActive(count > 1);
+            bagArt.enabled = count > 0;
+            if (count == 0)
+            {
+                bagLabel.text = "Your bag is empty.";
+                bagCounter.text = "Keepsakes will appear here as you find them.";
+                return;
+            }
+            bagIndex = (bagIndex + offset + count) % count;
+            bagLabel.text = bagItems[bagIndex].Name;
+            bagArt.sprite = bagItems[bagIndex].Art;
+            bagCounter.text = count == 1 ? "1 / 1" : $"{bagIndex + 1} / {count}   ·   A / D to browse";
+        }
+
+        public void HandleBagInput(bool cancel = false, bool confirm = false)
+        {
+            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.I) ||
+                confirm || StoryInput.ConfirmPressed)) { bagBack(); return; }
+            if (StoryInput.Consume(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))) BrowseBag(-1);
+            if (StoryInput.Consume(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))) BrowseBag(1);
+        }
+
+        internal bool BagContains(string name) => BagIsOpen && bagItems.Exists(item => item.Name == name && item.Art);
 
         public void VerifyInventory(int expected)
         {
-            int visible = 0;
-            foreach (var art in modal.GetComponentsInChildren<Image>())
-                if (art.name.StartsWith("Inventory art ") && art.sprite) visible++;
-            if (visible != expected) throw new InvalidOperationException("Inventory artwork is missing from the active menu.");
+            if (!BagIsOpen || bagItems.Count != expected || bagItems.Exists(item => !item.Art))
+                throw new InvalidOperationException("Expected keepsakes and their illustrations in Grace’s bag.");
         }
 
         public void Menu(string title, string description, string[] choices, Action<int> onChoice,
@@ -534,6 +617,8 @@ namespace RememberMe
 
         public void HideMenu()
         {
+            bagBack = null;
+            clickedBag = clickedInteraction = false;
             var events = EventSystem.current;
             var selection = events ? events.currentSelectedGameObject : null;
             if (selection && selection.transform.IsChildOf(modal)) events.SetSelectedGameObject(null);
