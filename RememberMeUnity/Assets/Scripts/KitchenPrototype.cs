@@ -284,6 +284,7 @@ namespace RememberMe
 
         void OnDestroy()
         {
+            if (dadHallLight) Destroy(dadHallLight);
             if (trayQuad) Destroy(trayQuad);
             if (enamel) Destroy(enamel);
             if (cakeIcon){Destroy(cakeIcon.texture);Destroy(cakeIcon);}

@@ -86,7 +86,9 @@ namespace RememberMe
             if(n==0 && !comingBack && !storyDemo.chaseForkSeen){
                 storyDemo.chaseForkSeen=true;
                 PlayMusic("Night41");
-                Say("Grace",Expression.Concern,new[]{"The kitchen door brought me to her chair. Grandma? She was holding these photographs a moment ago.","Cold air on my left. The front door is open. But that’s Grandma coughing, all the way off to my right."});
+                Say("Grace",Expression.Concern,new[]{"Grandma? Your pictures are on the floor."},()=>
+                Say("Dad",Expression.Tense,new[]{"Gracie! Stay where I can see you!"},()=>
+                Say("Grace",Expression.Concern,new[]{"The front door’s open on my left. But I can hear Grandma coughing, all the way off to my right."})));
             }
         }
         void ChaseTargets(List<Target> list)
@@ -139,11 +141,16 @@ namespace RememberMe
             shadowDad.transform.position=World(feet);
             shadowDad.sortingOrder=ActorView.Depth(shadowDad.transform.position.y);
         }
+        Material dadHallLight;
+        static readonly int Tension = Shader.PropertyToID("_Tension");
+        float PhotoTension => 1f - storyDemo.photos * .21f;
         SpriteRenderer eastDoor;
         void ConfigureChaseProps()
         {
             if(!shadowDad){
-                shadowDad=FatherFigure("Footsteps behind Grace",Vector2.zero,135);
+                shadowDad=FatherFigure("Dad in the hallway",Vector2.zero,128);
+                dadHallLight=new Material(Resources.Load<Shader>("KitchenChapter/Art/DadHallLight"));
+                shadowDad.sharedMaterial=dadHallLight;
                 FatherGait.Attach(shadowDad,true);
                 shadowScale=shadowDad.transform.localScale;
                 loosePrint=Prop("A dropped photograph",Plate41("Boy41"),Vector2.zero,50,41);
@@ -168,15 +175,16 @@ namespace RememberMe
             loosePrint.enabled=chasing && ChaseRoom<prints.Length && storyDemo.photos==ChaseRoom;
             if(chasing){
                 int n=ChaseRoom;
-                Vector2[] starts={new Vector2(498,609),new Vector2(572,529),new Vector2(447,568),new Vector2(513,608),new Vector2(567,498)};
+                Vector2[] starts={new Vector2(469,514),new Vector2(572,529),new Vector2(447,568),new Vector2(513,608),new Vector2(567,498)};
                 var spawn=starts[n];
-                if(Vector2.Distance(grace.Feet,spawn)<100)spawn=entrances[n];
+                if(Vector2.Distance(grace.Feet,spawn)<100 && Vector2.Distance(grace.Feet,entrances[n])>=100)
+                    spawn=entrances[n];
                 PlaceShade(spawn);
                 surgeClock=1.8f;lostSightTime=0;
                 lastSeenFeet=grace.Feet;
                 shadowDad.GetComponent<FatherGait>().ResetPosition();
                 gracePeriod=1.65f;stun=0;shadowDad.transform.localScale=shadowScale;
-                shadowDad.color=Color.Lerp(new Color(.075f,.065f,.11f,.93f),new Color(.58f,.52f,.51f,.97f),storyDemo.photos/3f);
+                dadHallLight.SetFloat(Tension,PhotoTension);
                 if(loosePrint.enabled){
                     loosePrint.sprite=Plate41(PhotoArt[n]);loosePrint.transform.position=World(prints[n]-new Vector2(0,6));
                     loosePrint.sortingOrder=ActorView.Depth(World(prints[n]).y)-1;
@@ -234,6 +242,7 @@ namespace RememberMe
                 if(lookTime>.68f){storyDemo.lookedBack=true;Notice(null,"Grandma lifts her hand.  “Take your time, love.”",3);}
             }
             if(storyDemo.step!=Beat.Chase || ChaseRoom<0 || !shadowDad.enabled)return false;
+            dadHallLight.SetFloat(Tension, Mathf.MoveTowards(dadHallLight.GetFloat(Tension),PhotoTension,dt*.42f));
             if(currentRoom==Room.DeepRoom && storyDemo.photos==3 && Vector2.Distance(grace.Feet,exits[2])<58){Reunite();return true;}
             if(recoilLeft>0){
                 var retreat=Vector2.MoveTowards(shadowFeet,recoilGoal,dt*135);
@@ -346,7 +355,6 @@ namespace RememberMe
             var end=shadowFeet+away*64;
             recoilGoal=ShadowClear(shadowFeet,end)?end:shadowFeet;
             recoilLeft=.48f;shadowRoute.Clear();shadowDrift=Vector2.zero;
-            shadowDad.color=Color.Lerp(new Color(.075f,.065f,.11f,.93f),new Color(.64f,.58f,.55f),storyDemo.photos/3f);
             var list=new List<Target>();ChaseTargets(list);targets=list.ToArray();nearby=null;
             directional.panStereo=(exits[n].x-grace.Feet.x)/580;directional.volume=.22f+.08f*n;
             directional.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/Call41"));
@@ -369,7 +377,7 @@ namespace RememberMe
             if(storyDemo.photos!=3)return;
             Say("Grace",Expression.Concern,new[]{"There you are. Here, Grandma. I’ve got all three."},()=>
             Say("Grandma",Expression.Quiet,new[]{"Oh, my pictures. I thought I’d lost them. Come where I can see you, love."},()=>{
-                var from=shadowFeet;var shade=shadowDad.color;
+                var from=shadowFeet;float strain=dadHallLight.GetFloat(Tension);
                 revealingDad=true;
                 if(verifyingRoute) Debug.Log("STORY_INSERT_BEGIN: Dad comes to a stop");
                 trailLight.enabled=false;
@@ -379,11 +387,11 @@ namespace RememberMe
                 grace.View.Look(World(DadRestingPlace-grace.Feet));
                 PauseBeat(3.65f,()=>{
                     if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes to a stop");
-                    Say("Grace",Expression.Surprise,new[]{"Dad? That’s the bent corner. It landed by your shoe."},RememberDadsFootsteps);
+                    Say("Grace",Expression.Concern,new[]{"Dad, your hands are shaking. Here. I found the one that fell by your shoe."},RememberDadsFootsteps);
                 },t=>{
                     float arrival=Ease(0,.48f,t);
                     PlaceShade(Vector2.Lerp(from,DadRestingPlace,arrival));
-                    shadowDad.color=Color.Lerp(shade,Color.white,Ease(.39f,.89f,t));
+                    dadHallLight.SetFloat(Tension,Mathf.Lerp(strain,0,Ease(.39f,.89f,t)));
                     shadowDad.transform.localScale=Vector3.Lerp(shadowScale,dadInRoom.transform.localScale,arrival);
                     if(t >= .52f) shadowDad.GetComponent<FatherGait>().ResetPosition();
                     reunionFocus=Ease(0,.85f,t);

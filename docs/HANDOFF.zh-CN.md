@@ -21,7 +21,7 @@
 
 ## 物品栏
 
-New Game 直接进入葬礼。探索时按 I 或点右侧的四格图标打开物品栏，新游戏所有格子为空。拾到的丝带可以跨幕保留，拿起模具才出现印章，爸爸接过蛋糕后，蛋糕从栏中消失。继续存档会恢复已经取得的物品。[从黑影追逐处试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=chase)可以看爸爸和黑影共用的手绘步态。
+New Game 直接进入葬礼。探索时按 I 或点右侧的四格图标打开物品栏，新游戏所有格子为空。拾到的丝带可以跨幕保留，拿起模具才出现印章，爸爸接过蛋糕后，蛋糕从栏中消失。继续存档会恢复已经取得的物品。[从爸爸追逐处试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=chase)可以看到爸爸穿着原来的西装追来。每次捡起相片，他脸上的冷光都会减弱。
 
 ## 11 月 29 日 · Eleanor 的故事 v4.1
 
