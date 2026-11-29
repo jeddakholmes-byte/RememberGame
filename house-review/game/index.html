@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v47-doorway-photos-01';
+    const buildRevision = 'v48-family-reunion-01';
     const config = {
-      dataUrl: 'Build/remember-doorway-photos.data.unityweb',
-      frameworkUrl: 'Build/remember-doorway-photos.framework.js.unityweb',
-      codeUrl: 'Build/remember-doorway-photos.wasm.unityweb',
+      dataUrl: 'Build/remember-family-reunion.data.unityweb',
+      frameworkUrl: 'Build/remember-family-reunion.framework.js.unityweb',
+      codeUrl: 'Build/remember-family-reunion.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-doorway-photos.loader.js';
+    loader.src = 'Build/remember-family-reunion.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {
