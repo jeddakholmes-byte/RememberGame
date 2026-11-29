@@ -7,8 +7,8 @@ namespace RememberMe
     public sealed partial class KitchenPrototype
     {
         static readonly Vector2 SofaReach = new Vector2(291,415);
-        static readonly Vector2 MusicTable = new Vector2(344,420);
-        static readonly Vector2 KeyReach = new Vector2(344,451);
+        static readonly Vector2 MusicTable = new Vector2(433,420);
+        static readonly Vector2 KeyReach = new Vector2(433,451);
         static readonly Vector2 HallGuard = new Vector2(824,395);
         static readonly Vector2 CallSpot = new Vector2(510,546);
         enum HandAction { None, SlidePrint, FreePrint, WaitForDad, Offered }
@@ -17,7 +17,7 @@ namespace RememberMe
         bool hallKeyTurned;
         int patrolLeg;
         Vector2 dadHeading;
-        SpriteRenderer hallDesk, windingBox;
+        SpriteRenderer hallDesk, windingBox, hallBench;
         Vector3 boxRest;
 
         static readonly Rect BedroomRug = new Rect(462,422,279,155);
@@ -54,14 +54,15 @@ namespace RememberMe
             hallKeyTurned=false;
             patrolLeg=0;
             dadHeading=Vector2.down;
-            bool hall=chasing && currentRoom==Room.Hall;
+            bool hall=InNewStory && currentRoom==Room.Hall;
             if(hall && !hallDesk){
                 hallDesk=Prop("Hall console",studyDeskArt,MusicTable,139,86);
                 windingBox=Prop("Wind-up music box",HallBoxSprite(),MusicTable-new Vector2(0,59),57,46);
                 windingBox.sortingOrder=hallDesk.sortingOrder+1;
                 boxRest=windingBox.transform.position;
+                hallBench=RoomProp("Scarf on the oak settle","HallSettle41",new Vector2(692,371),117,102);
             }
-            if(hallDesk){hallDesk.enabled=windingBox.enabled=hall; windingBox.transform.position=boxRest;}
+            if(hallDesk){hallBench.enabled=hallDesk.enabled=windingBox.enabled=hall; windingBox.transform.position=boxRest;}
             if(directional)directional.Stop();
         }
 

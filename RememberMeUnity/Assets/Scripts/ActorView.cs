@@ -11,6 +11,8 @@ namespace RememberMe
         public Sprite[] Run;
         public Sprite[] Crouch;
         public Sprite[] Cry;
+        public Sprite[] CarryPoses;
+        public bool HoldingPlate;
         public bool Crying { get; private set; }
         float phase;
         int facing;
@@ -73,6 +75,14 @@ namespace RememberMe
             {
                 int frame = pose.Length >= 12 ? (moving && (int)phase != 3 ? (int)phase : 1) : 0;
                 Renderer.sprite = pose[poseFacing * (pose.Length >= 12 ? 3 : 1) + frame];
+            }
+            Renderer.flipX=false;
+            if(HoldingPlate && CarryPoses!=null){
+                int sector=walkSector>=0?walkSector:facing==1?6:facing==2?2:facing==3?4:0;
+                int heading=sector>4?8-sector:sector;
+                int step=moving && (int)phase!=3?(int)phase:1;
+                Renderer.sprite=CarryPoses[heading*3+step];
+                Renderer.flipX=sector>0 && sector<4;
             }
             Renderer.sortingOrder = Depth(transform.position.y);
         }

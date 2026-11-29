@@ -10,7 +10,7 @@ namespace RememberMe
     {
         static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom,Room.Bedroom,Room.Foyer,Room.Porch};
         static readonly Vector2[] prints={new Vector2(291,435),new Vector2(832,365),new Vector2(509,532)};
-        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,347),new Vector2(430,346),new Vector2(146,517)};
+        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,225),new Vector2(430,346),new Vector2(146,517)};
         static string[] PhotoArt => MemoryPhotos.Names;
         static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
@@ -71,30 +71,61 @@ namespace RememberMe
             directional.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/Call41"));
             Notice(null,"From the right  ›   Grandma is calling.",3.5f);
         }
+        Sprite[] alarmPoses;
+        void PrepareAlarmPoses()
+        {
+            if(alarmPoses!=null)return;
+            var sheet=LoadTexture("FatherTurns41");
+            int w=sheet.width/4;
+            alarmPoses=new Sprite[4];
+            for(int i=0;i<alarmPoses.Length;i++){
+                var pose=Sprite.Create(sheet,new Rect(i*w,0,w,sheet.height),new Vector2(.5f,0),
+                    sheet.height/dadInRoom.sprite.bounds.size.y,0,SpriteMeshType.FullRect);
+                alarmPoses[i]=pose;roomPropSprites.Add(pose);
+            }
+        }
         void StartChase(Room room, bool comingBack=false)
         {
             if(!storyDemo.alarmRaised){
                 storyDemo.step=Beat.Lamp;
                 if(currentRoom!=Room.Dining)Travel(Room.Dining,680,521);
-                var origin=new Vector2(438,458);
+                var origin=new Vector2(439,572);
                 dadInRoom.enabled=true;dadInRoom.transform.position=World(origin);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
                 shadowDad.transform.position=World(origin);shadowDad.sortingOrder=dadInRoom.sortingOrder+1;
                 shadowDad.color=new Color(1,1,1,0);dadHallLight.SetFloat(Tension,0);
+                PrepareAlarmPoses();
+                var dadStride=dadInRoom.GetComponent<FatherGait>();
+                dadStride.enabled=false;dadInRoom.flipX=false;dadInRoom.sprite=alarmPoses[0];
                 RingFromRight();
                 Say("Grandma",Expression.Concern,new[]{"Help! Is someone there? I can’t find the latch!"},()=>
                 Say("Dad",Expression.Concern,new[]{"Mum? I heard her too. Gracie, stay behind me."},()=>
-                Say("Grace",Expression.Surprise,new[]{"Dad’s got icing on his cuff. He still has it when his hand closes into a fist."},()=>{
+                Say("Grace",Expression.Surprise,new[]{"Dad? You’re squeezing my plate."},()=>{
                     shadowDad.enabled=true;Play("RM_DoorCreak",.38f);
-                    PauseBeat(2.4f,()=>{
+                    Vector3 dadScale=dadInRoom.transform.localScale;
+                    Vector2 advance=Vector2.ClampMagnitude(grace.Feet-origin,30);
+                    PauseBeat(3.25f,()=>{
+                        dadStride.enabled=true;dadInRoom.transform.localScale=dadScale;
+                        dadInRoom.transform.rotation=shadowDad.transform.rotation=Quaternion.identity;
+                        origin+=advance;
                         storyDemo.alarmRaised=storyDemo.dadTracked=true;
                         storyDemo.dadRoom=(int)Room.Dining;storyDemo.dadPosition=origin;
                         storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;PlayMusic("Night41");
                         Cross(Room.Parlor);
                         Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. The front door is to my left. Grandma called from the other end of the house."});
                     },t=>{
-                        shadowDad.color=new Color(1,1,1,Mathf.SmoothStep(0,1,t));
-                        dadInRoom.color=new Color(1,1,1,1-t);
+                        float recoil=Mathf.Sin(Mathf.PI*Ease(0,.36f,t));
+                        float brace=Ease(.22f,.59f,t)*(1-Ease(.64f,.96f,t));
+                        float step=Ease(.68f,.95f,t);
+                        Vector2 feet=origin+advance*step;
+                        dadInRoom.transform.position=shadowDad.transform.position=World(feet);
+                        dadInRoom.transform.localScale=Vector3.Scale(dadScale,new Vector3(1+.03f*brace,1-.075f*brace,1));
+                        var lean=Quaternion.Euler(0,0,4.8f*recoil-4f*brace);
+                        dadInRoom.transform.rotation=shadowDad.transform.rotation=lean;
+                        dadInRoom.sprite=alarmPoses[t<.18f?0:t<.42f?1:t<.69f?2:3];
+                        float change=Ease(.75f,.96f,t);
+                        shadowDad.color=new Color(1,1,1,change);
+                        dadInRoom.color=new Color(1,1,1,1-change);
                         dadHallLight.SetFloat(Tension,t);memoryFade=.16f*Mathf.Sin(t*Mathf.PI);
                     });
                 })));
@@ -171,6 +202,8 @@ namespace RememberMe
                 dadHallLight=new Material(Resources.Load<Shader>("KitchenChapter/Art/DadHallLight"));
                 shadowDad.sharedMaterial=dadHallLight;
                 FatherGait.Attach(shadowDad,true);
+                var haze=Prop("Smoke behind Dad’s shoulders",GlowSprite(),Vector2.zero,1,1);
+                haze.gameObject.AddComponent<FatherBreath>().Bind(shadowDad,dadHallLight);
                 shadowScale=shadowDad.transform.localScale;
                 loosePrint=Prop("A dropped photograph",Plate41("Boy41"),Vector2.zero,50,41);
                 loosePrint.transform.rotation=Quaternion.Euler(0,0,9);
@@ -198,7 +231,7 @@ namespace RememberMe
                 int n=ChaseRoom;
                 if(!storyDemo.dadTracked){
                     storyDemo.dadTracked=storyDemo.alarmRaised=true;storyDemo.dadRoom=(int)Room.Dining;
-                    storyDemo.dadPosition=new Vector2(438,458);
+                    storyDemo.dadPosition=new Vector2(439,572);
                 }
                 shadowDad.enabled=storyDemo.dadRoom==(int)currentRoom;
                 if(n==2 && !shadowDad.enabled)loosePrint.enabled=false;
@@ -248,8 +281,9 @@ namespace RememberMe
             Vector2 point;
             if(storyDemo.step==Beat.Chase){
                 int n=ChaseRoom;
-                if(n<prints.Length && storyDemo.photos==n)
+                if(n>=0 && n<prints.Length && storyDemo.photos==n)
                     point=n==1 && !hallKeyTurned?KeyReach:n==2?CallSpot:prints[n];
+                else if(n<0)return;
                 else point=n==0?DoorPoint(Room.Parlor,Room.Hall):exits[n];
             }
             else if(storyDemo.step==Beat.Exit && targets.Length>0)point=targets[0].Feet;
@@ -358,7 +392,7 @@ namespace RememberMe
             }
             bool seen=inView && range<(motor.Crouched?169:325) && DadHasSight;
             if(melodyTime>0){
-                MoveDadToward(KeyReach,175,dt);
+                MoveDadToward(KeyReach,143,dt);
                 return;
             }
             if(seen){
@@ -373,7 +407,7 @@ namespace RememberMe
             if(!searching && last<3.35f && surgeClock>=3.35f)Play("RM_StoryTap",.32f);
             float rush=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.65f,4.15f,surgeClock))*
                        (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.85f,5.55f,surgeClock)));
-            float speed=searching?106:motor.RunSpeed*Ppu*(storyDemo.touches>=2?.50f+.13f*rush:.61f+.30f*rush);
+            float speed=searching?92:motor.RunSpeed*Ppu*(storyDemo.touches>=2?.52f+.17f*rush:.64f+.21f*rush);
             MoveDadToward(goal,speed,dt);
         }
 

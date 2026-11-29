@@ -130,6 +130,7 @@ namespace RememberMe
         RectTransform miniMap;
         RectTransform mapPin;
         Text mapCaption;
+        readonly Text[] mapLabels=new Text[houseRooms.Length];
         // Coordinates are taken from the team's 1348 × 477 house plan, in room enum order.
         static readonly Rect[] houseRooms={
             new Rect(210,0,252,166),new Rect(740,166,338,178),new Rect(406,166,334,311),
@@ -156,7 +157,7 @@ namespace RememberMe
                     roomTiles[i]=KitchenFill(miniMap,houseLabels[i],cell,new Color(.25f,.32f,.28f));
                     var ink=cell;
                     if(i==(int)Room.Garden)ink.height=36;
-                    KitchenText(miniMap,"Map room label",ink,MapNames[i],12,Parchment,TextAnchor.MiddleCenter);
+                    mapLabels[i]=KitchenText(miniMap,"Map room label",ink,MapNames[i],12,Parchment,TextAnchor.MiddleCenter);
                 }
                 mapPin=KitchenOvalShape(miniMap,"Grace",new Rect(0,0,8,8),FolioInk,SoftGold,.20f).rectTransform;
                 mapCaption=KitchenText(miniMap,"Location",new Rect(5,124,326,29),"",15,Parchment);
@@ -167,10 +168,13 @@ namespace RememberMe
                 mapInputFrame=Time.frameCount;mapExpanded=!mapExpanded;
             }
             miniMap.gameObject.SetActive(true);
-            miniMap.localScale=Vector3.one*(mapExpanded?1.65f:1);
+            miniMap.localScale=Vector3.one*(mapExpanded?1.50f:.49f);
+            mapPin.sizeDelta=Vector2.one*(mapExpanded?8:18);
+            mapCaption.fontSize=mapExpanded?15:24;
             bool chased=beat==Beat.Chase;
             for(int i=0;i<roomTiles.Length;i++){
                 if(!roomTiles[i])continue;
+                mapLabels[i].enabled=mapExpanded;
                 roomTiles[i].color=i==(int)currentRoom?new Color(.50f,.37f,.20f):
                     chased && i==(int)Room.DeepRoom?new Color(.44f,.26f,.18f):
                     chased && i==(int)Room.Porch?new Color(.15f,.41f,.38f):new Color(.24f,.30f,.27f);
@@ -179,7 +183,7 @@ namespace RememberMe
             float u=Mathf.InverseLerp(125,1025,grace.Feet.x),v=Mathf.InverseLerp(catalog.rooms[(int)currentRoom].top,805,grace.Feet.y);
             mapPin.anchoredPosition=new Vector2(6+(room.x+Mathf.Lerp(.10f,.86f,u)*room.width)*324/1348,
                 -7-(room.y+Mathf.Lerp(.14f,.82f,v)*room.height)*114/477);
-            mapCaption.text=chased?"‹ Porch     ·     "+houseLabels[(int)currentRoom]+"     ·     Grandma ›":
+            mapCaption.text=!mapExpanded?houseLabels[(int)currentRoom]+"   +":chased?"‹ Porch     ·     "+houseLabels[(int)currentRoom]+"     ·     Grandma ›":
                 houseLabels[(int)currentRoom]+"     ·     M  zoom";
         }
         readonly Image[] roomTiles=new Image[houseRooms.Length];

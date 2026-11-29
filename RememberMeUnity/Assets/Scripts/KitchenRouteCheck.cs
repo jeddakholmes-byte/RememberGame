@@ -123,10 +123,11 @@ namespace RememberMe
                 }
                 yield return Visit("Kitchen doorway",576,787);
                 if(currentRoom!=Room.Dining || storyDemo.cakeDelivered || InPassages) throw new InvalidOperationException("The outward corridor changed too soon.");
-                yield return Visit(DinnerDoor,898,618);yield return Visit(ClockHallDoor,852,242);
-                yield return Visit("Look into the light well",910,394);
-                yield return Visit("Listen to the rain barrel",845,451);
+                yield return Visit(DinnerDoor,575,788);yield return Visit(ClockHallDoor,852,242);
+                yield return Visit("Look into the light well",948,347);
+                yield return Visit("Listen to the rain barrel",964,455);
                 yield return Visit("Back to the inner hall",576,788);
+                yield return Visit("Try the music box",433,451);
                 yield return Visit(StudyDoor,317,347);
                 yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
                 yield return Visit("Give Dad the cake",581,453);
@@ -138,24 +139,30 @@ namespace RememberMe
                 routeCancel=true;yield return null;yield return null;
                 yield return Visit("Return to the kitchen",576,787);
                 if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
-                yield return Visit("Retrace the route past the sitting room",145,514);
-                yield return Visit("Through the dripping arch",910,394);
+                yield return Visit("Retrace the route past the sitting room",575,798);
+                yield return Visit("Through the dripping arch",948,347);
                 if(currentRoom!=Room.Court || storyDemo.tintRoom==0)throw new InvalidOperationException("Missing wrong-room reaction.");
                 yield return Visit("Retreat through the fading doorway",576,788);
                 if(Array.Exists(targets,t=>t.Label=="Through the dripping arch"))throw new InvalidOperationException("Collapsed room reopened.");
+                yield return Visit("Under the quilted lintel",576,347);
+                yield return Visit("Retreat through the fading doorway",576,225);
+                yield return Visit("Try the clock door",317,347);
+                yield return Visit("Retreat through the fading doorway",576,788);
                 ShowInventory(false);
                 if(!hud.BagContains("Folded recipe card"))throw new InvalidOperationException("Missing route card.");
                 while(!hud.SelectedItemIs("Folded recipe card"))hud.NextItemForRoute();
                 yield return null;routeConfirm=true;yield return null;yield return null;
                 if(hud.BagIsOpen || lanternTime<=0)throw new InvalidOperationException("Using the card failed to light the route.");
-                yield return Visit("Follow the worn runner",145,514);
+                yield return Visit("Follow the worn runner",575,798);
                 yield return Visit("Follow the draught",214,242);
-                yield return Visit("Retreat through the fading doorway",836,346);
+                yield return Visit("Retreat through the fading doorway",576,792);
                 SaveChapter();LoadChapter();yield return null;
                 if(Array.Exists(targets,t=>t.Label=="Follow the draught"))throw new InvalidOperationException("Collapsed room did not survive load.");
                 yield return Visit("Through the door with the blue ribbon",574,246);
-                yield return Visit("Listen at Grandma’s place",590,421);
-                yield return Visit("Follow the voice into the parlor",898,618);
+                yield return Visit("Try the silent kitchen",109,342);
+                yield return Visit("Retreat through the fading doorway",576,788);
+                yield return Visit("Listen at Grandma’s place",544,495);
+                yield return Visit("Follow the voice into the parlor",575,788);
                 if(storyDemo.dadRoom!=(int)Room.Dining)throw new InvalidOperationException("Dad followed through the cut.");
             }
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
@@ -223,7 +230,7 @@ namespace RememberMe
             if(hud.BagIsOpen || stun<3)throw new InvalidOperationException("Showing the print did not interrupt pursuit.");
 
             yield return Visit("Follow Grandma’s voice",1004,619);
-            yield return Visit("Wind the music box",344,451);
+            yield return Visit("Wind the music box",433,451);
             if(!hallKeyTurned || melodyTime<=0)throw new InvalidOperationException("The music box failed to divert Dad.");
             yield return WalkTo(new Vector2(545,543));
             yield return Visit("Ease the print under the door",832,365);
@@ -234,8 +241,8 @@ namespace RememberMe
                 yield return null;
             }
             Debug.Log("MUSIC_BOX_DIVERSION_PASS");
-            yield return Visit("Duck into Grace’s bedroom",576,788);
-            yield return Visit("Back to the clock hall",576,347);
+            yield return Visit("Duck into Grace’s bedroom",576,347);
+            yield return Visit("Back to the clock hall",576,225);
             yield return Visit("Follow Grandma’s voice",836,346);
 
             yield return Visit("Call to Dad",510,546);

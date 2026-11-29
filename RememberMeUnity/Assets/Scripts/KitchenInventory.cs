@@ -123,6 +123,11 @@ namespace RememberMe
             if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return;}
             lanternTime=toolCooldown=houseShock=0;
             Enter(save.room, save.feet);
+            if((save.room==Room.Dining || save.room==Room.Hall || save.room==Room.Court || save.room==Room.Foyer) &&
+                Physics2D.OverlapCircle(World(grace.Feet),motor.Feet.bounds.extents.x,1<<8)){
+                grace.Feet=save.room==Room.Dining?new Vector2(575,574):new Vector2(575,535);
+                motor.Place(World(grace.Feet));
+            }
         }
     }
 }

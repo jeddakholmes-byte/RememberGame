@@ -23,8 +23,8 @@ Shader "RememberMe/Memory Wash"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float4 _HouseDark;
-            float _WrongRoom;
+            float4 _HouseDark, _Sealed;
+            float _WrongRoom, _Failure;
             float _Decay;
             float _Path;
             float _Room;
@@ -94,7 +94,40 @@ Shader "RememberMe/Memory Wash"
             }
             fixed4 frag(Pixel input):SV_Target
             {
-                fixed4 color = tex2D(_MainTex,input.uv);
+                float2 uv=input.uv;
+                float split=0;
+                // Once a false room is abandoned, its painted entrance disappears as well.
+                if(_HouseDark.z>.5){
+                    if(abs(_Room-1)<.1 && uv.y>.619 && uv.y<.885){
+                        if(_Sealed.x>.5 && uv.x>.217 && uv.x<.327)uv.x=.083+frac(uv.x*4)*.09;
+                        if(_Sealed.y>.5 && uv.x>.439 && uv.x<.557)uv.x=.813+frac(uv.x*4)*.09;
+                    }
+                    if(abs(_Room-2)<.1 && _Sealed.z>.5 && uv.x>.146 && uv.x<.231 && uv.y>.737 && uv.y<.901)
+                        uv.x+=.205;
+                    if(abs(_Room-9)<.1 && _Sealed.w>.5 && uv.x>.073 && uv.x<.112 && uv.y>.524 && uv.y<.699)
+                        uv.y=.36+frac(uv.y*9)*.08;
+                }
+                if(_Failure>.5){
+                    // The distortion falls away at her feet; the doorway and playable floor stay legible.
+                    float wall=smoothstep(.08,.55,uv.y);
+                    float t=_Time.y;
+                    if(abs(_Room-5)<.1 || abs(_Room-8)<.1){
+                        float strip=floor(uv.x*9);
+                        float slip=.5+.5*sin(t*1.65+strip*2.3);
+                        uv.y+=wall*.058*slip;
+                        split=(1-smoothstep(.004,.032,frac(uv.x*9)))*slip*wall*.65;
+                    }else if(abs(_Room-10)<.1){
+                        uv.x+=wall*(uv.x-.5)*(.12+.06*sin(t*1.8));
+                        uv.y+=.028*wall*cos(uv.x*13-t);
+                    }else if(abs(_Room-3)<.1){
+                        uv.x+=.036*wall*sin(uv.y*12-t*2.1);
+                    }else{
+                        uv.x+=wall*.016*sin(uv.y*26+t*2.6);
+                        uv.y+=wall*.010*sin(uv.x*19-t*1.5);
+                    }
+                }
+                fixed4 color = tex2D(_MainTex,saturate(uv));
+                color.rgb*=1-split;
                 float2 artPixel = float2(input.uv.x, 1 - input.uv.y) * float2(1448, 1086);
                 if (_Room < .5) color.rgb = kitchenChanges(color.rgb, artPixel);
                 else if (_Room > 1.5 && _Room < 2.5) color.rgb = parlorChanges(color.rgb, artPixel);

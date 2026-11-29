@@ -16,14 +16,14 @@ namespace RememberMe
             { this.a=a;this.b=b;atA=new Vector2(ax,ay);atB=new Vector2(bx,by); }
         }
         static readonly Passage[] floorplan={
-            new Passage(Room.Kitchen,576,788, Room.Dining,145,524),
-            new Passage(Room.Dining,898,618, Room.Parlor,574,246),
-            new Passage(Room.Parlor,852,242, Room.Hall,145,514),
+            new Passage(Room.Kitchen,576,788, Room.Dining,109,342),
+            new Passage(Room.Dining,575,788, Room.Parlor,574,246),
+            new Passage(Room.Parlor,852,242, Room.Hall,575,798),
             new Passage(Room.Hall,317,347, Room.Study,576,788),
             new Passage(Room.Hall,836,346, Room.DeepRoom,150,530),
-            new Passage(Room.Hall,576,788, Room.Bedroom,576,347),
-            new Passage(Room.Hall,910,394, Room.Court,576,788),
-            new Passage(Room.Parlor,214,242, Room.Foyer,836,346),
+            new Passage(Room.Hall,576,347, Room.Bedroom,576,225),
+            new Passage(Room.Hall,948,347, Room.Court,576,788),
+            new Passage(Room.Parlor,214,242, Room.Foyer,576,792),
             new Passage(Room.Foyer,430,346, Room.Porch,1005,515),
             new Passage(Room.Porch,146,517, Room.Garden,576,582)
         };
@@ -44,8 +44,9 @@ namespace RememberMe
                 if(from==Room.Foyer)return new Vector2(169,250);
                 return new Vector2(574,308);
             }
-            if(to==Room.Dining && from==Room.Parlor)return new Vector2(851,602);
-            if(to==Room.Bedroom)return new Vector2(576,409);
+            if(to==Room.Dining && from==Room.Parlor)return new Vector2(575,739);
+            if(to==Room.Hall && from==Room.Study)return new Vector2(317,389);
+            if(to==Room.Bedroom)return new Vector2(576,276);
             return Vector2.MoveTowards(threshold,new Vector2(574,526),48);
         }
         Target HouseDoor(Room to,string label,Action use)
@@ -70,7 +71,7 @@ namespace RememberMe
                 case Room.Dining:
                     Way(Room.Parlor,DinnerDoor);
                     list.Add(HouseDoor(Room.Kitchen,"Back to the kitchen",()=>{storyDemo.step=Beat.Cookies;Cross(Room.Kitchen);}));
-                    list.Add(Spot(590,413,"The fourth place setting",()=>Say("Grace",Expression.Warm,new[]{"Grandma still sets out the little fork for me. Everyone else gets a big one."})));
+                    list.Add(Spot(544,495,"The fourth place setting",()=>Say("Grace",Expression.Warm,new[]{"Grandma still sets out the little fork for me. Everyone else gets a big one."})));
                     break;
                 case Room.Parlor: Way(Room.Hall,ClockHallDoor);Way(Room.Dining,"Back to the dining table");break;
                 case Room.Hall:
@@ -78,7 +79,7 @@ namespace RememberMe
                     Way(Room.Parlor,"Back to the sitting room");Way(Room.Court,"Look into the light well");break;
                 case Room.Court:
                     Way(Room.Hall,"Back to the inner hall");
-                    list.Add(Spot(845,451,"Listen to the rain barrel",()=>Say("Grace",Expression.Quiet,new[]{"Two drops on the lid, then one inside. I can hear it from Dad’s desk when his window is open."})));break;
+                    list.Add(Spot(964,455,"Listen to the rain barrel",()=>Say("Grace",Expression.Quiet,new[]{"Two drops on the lid, then one inside. I can hear it from Dad’s desk when his window is open."})));break;
             }
         }
 
@@ -94,7 +95,7 @@ namespace RememberMe
             else if(from==Room.Parlor)next=currentRoom==Room.Porch || currentRoom==Room.Foyer?Room.Foyer:Room.Hall;
             else next=currentRoom==Room.DeepRoom || currentRoom==Room.Bedroom?currentRoom:Room.Parlor;
             var end=DoorPoint(from,next);
-            storyDemo.dadPosition=Vector2.MoveTowards(storyDemo.dadPosition,end,dt*(storyDemo.photos>=2?162:194));
+            storyDemo.dadPosition=Vector2.MoveTowards(storyDemo.dadPosition,end,dt*(storyDemo.photos>=2?130:151));
             if((storyDemo.dadPosition-end).sqrMagnitude>1)return;
             storyDemo.dadRoom=(int)next;storyDemo.dadPosition=InsideDoor(from,next);
             if(next!=currentRoom)return;
@@ -117,7 +118,13 @@ namespace RememberMe
                 case Room.Parlor:
                     if(storyDemo.step==Beat.ToStudy)Detail(359,582,"The mended armrest","This is where her knitting caught. The repair is exactly the colour of her cardigan.");break;
                 case Room.Hall:
-                    if(storyDemo.step==Beat.ToStudy)Detail(765,453,"The clock’s missing chime","It always misses the half hour. Dad listens for the silence before he opens his door.");break;
+                    if(storyDemo.step!=Beat.Chase){
+                        list.Add(Spot(433,451,"Try the music box",()=>{
+                            PlayPhrase(false);
+                            Say("Grace",Expression.Warm,new[]{"It sticks on the third note. From his study Dad hums the fourth."});
+                        }));
+                        Detail(690,396,"The little blue scarf","Grandma always tucked the ends into my coat. One end still has my name sewn inside.");
+                    }break;
             }
         }
 
@@ -126,7 +133,7 @@ namespace RememberMe
         void BeginHouseMaze()
         {
             storyDemo.houseMaze=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
-            Travel(Room.Hall,345,421);
+            Travel(Room.Hall,317,389);
             Say("Grace",Expression.Concern,new[]{"There was a door here when I carried the cake. Now I can feel the runner under my shoes, but I can hardly see the wall.","Grandma? Tap your spoon again. I’ll listen."});
         }
         void MazeDoors(List<Target> list)
@@ -136,7 +143,9 @@ namespace RememberMe
                 list.Add(HouseDoor(to,label,()=>{
                     storyDemo.tintRoom=(int)to+1;storyDemo.wrongTotal++;storyDemo.assistedMaze|=storyDemo.wrongTotal>=2;
                     Cross(to);houseShock=1;Play("RM_DoorCreak",.46f);
-                    Notice(null,"The floor bucks. The sound has stopped here. Get back through the same door.",3.5f);
+                    if(storyDemo.wrongTotal==1){
+                        Say("Grace",Expression.Surprise,new[]{"That was the floor. It moved under my feet!","I need to get out. The door I came through… it’s still there."});
+                    } else Notice(null,WrongRoomCue(to),2.9f);
                 }));
             }
             void Return(Room to){
@@ -156,7 +165,7 @@ namespace RememberMe
                     Wrong(Room.Foyer,"Follow the draught");break;
                 case Room.Dining:
                     Wrong(Room.Kitchen,"Try the silent kitchen");
-                    list.Add(Spot(590,413,"Listen at Grandma’s place",()=>{
+                    list.Add(Spot(544,495,"Listen at Grandma’s place",()=>{
                         PlayPhrase(false);storyDemo.step=Beat.Lamp;ConfigureStoryRoom();
                         Say("Grace",Expression.Concern,new[]{"Her spoon is on the table. That sound came from behind us."});
                     }));Way(Room.Parlor,"Back along the runner");break;
@@ -165,6 +174,13 @@ namespace RememberMe
                 default: Return(Room.Hall);break;
             }
         }
+        static string WrongRoomCue(Room room) => room switch {
+            Room.Court => "The light well is folding inward. The way back is still open.",
+            Room.Bedroom => "The quilt ripples. The wall behind it bends with the cloth.",
+            Room.Study => "The shelves slip down in strips. The doorway holds.",
+            Room.Kitchen => "Heat curls the tiles. Find the cool air at the threshold.",
+            _ => "The floor splits along its seams. Back through the door."
+        };
         readonly List<SpriteRenderer> thresholdLights=new List<SpriteRenderer>();
         readonly List<Vector2> thresholdFeet=new List<Vector2>();
         void RefreshThresholdLights()
@@ -181,7 +197,9 @@ namespace RememberMe
                 var light=thresholdLights[i];light.enabled=i<thresholdFeet.Count;
                 if(!light.enabled)continue;
                 light.transform.position=World(thresholdFeet[i]);light.sortingOrder=5;
-                light.color=new Color(.98f,.80f,.49f,.68f);
+                bool outside=storyDemo.step==Beat.Chase && (currentRoom==Room.Parlor || currentRoom==Room.Foyer) &&
+                    thresholdFeet[i]==DoorPoint(currentRoom,currentRoom==Room.Parlor?Room.Foyer:Room.Porch);
+                light.color=outside?new Color(.54f,.83f,.94f,.85f):new Color(.98f,.80f,.49f,.68f);
             }
         }
         string ToolLabel(string name)
@@ -213,6 +231,16 @@ namespace RememberMe
                 lanternTime=Mathf.Max(0,lanternTime-dt);toolCooldown=Mathf.Max(0,toolCooldown-dt);}
             var feet=grace.Feet;
             roomMaterial.SetVector("_HouseDark", new Vector4(feet.x/Width,1-feet.y/Height,IsHouseMaze?1:0,lanternTime>0?1:0));
+            var closed=storyDemo.lostDoors;
+            bool Lost(Room r)=>(closed & (1<<(int)r))!=0;
+            roomMaterial.SetVector("_Sealed",new Vector4(Lost(Room.Study)?1:0,Lost(Room.Bedroom)?1:0,Lost(Room.Foyer)?1:0,Lost(Room.Kitchen)?1:0));
+            if(hallDesk && hallDesk.enabled){
+                float l=IsHouseMaze?Mathf.Lerp(.09f,.64f,1-Mathf.InverseLerp(62,260,Vector2.Distance(feet,MusicTable))):1;
+                hallDesk.color=windingBox.color=new Color(l,l,l);
+                float b=IsHouseMaze?Mathf.Lerp(.07f,.62f,1-Mathf.InverseLerp(62,260,Vector2.Distance(feet,new Vector2(692,371)))):1;
+                hallBench.color=new Color(b,b,b);
+            }
+            roomMaterial.SetFloat("_Failure",IsHouseMaze && storyDemo.tintRoom!=0?1:0);
             roomMaterial.SetFloat("_WrongRoom",IsHouseMaze?Mathf.Max(houseShock,storyDemo.tintRoom!=0?.65f:0):0);
             if(IsHouseMaze)
                 for(int i=0;i<thresholdFeet.Count;i++)

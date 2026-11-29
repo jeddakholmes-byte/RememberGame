@@ -121,7 +121,7 @@ namespace RememberMe
                 list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) KitchenChoice(); else Say("Grandma",Expression.Warm,new[]{"Burnt the first tray at the school fête talking to the milkman.","We called those the grown-ups’ biscuits."});},Reach.Character));
                 list.Add(LowerDoor("Kitchen doorway",()=>{
                     if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the cake."});return;}
-                    storyDemo.step=Beat.ToStudy;Travel(Room.Dining,173,524);Play("RM_DoorCreak",.25f);
+                    storyDemo.step=Beat.ToStudy;Cross(Room.Dining);Play("RM_DoorCreak",.25f);
                     Say("Grace",Expression.Quiet,new[]{"Past our dinner table, through the sitting room, then the clock in the hall. Best hold this plate with both hands."});
                 }));
             }
@@ -265,7 +265,7 @@ namespace RememberMe
 
         void LeaveDadAtHisDesk()
         {
-            storyDemo.step=Beat.Window;Travel(Room.Hall,346,405);
+            storyDemo.step=Beat.Window;Travel(Room.Hall,317,389);
             RingFromRight();
             Say("Grandma",Expression.Concern,new[]{"Grace? I set your plate down. Was the kitchen through here, love?"},()=>
             Say("Grace",Expression.Concern,new[]{"Another step, another creak. When I stand still I can just hear her tune."}));
@@ -370,7 +370,7 @@ namespace RememberMe
         }
         void AddStoryInventory(List<(string Name,Sprite Art)> items)
         {
-            items.Add(("Grandma’s star stamp", Plate41("Stamp41")));
+            items.Add(("Grandma’s star stamp", Plate41("StarSeal41")));
             if (storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate)
             {
                 for (int i = 0; i < PantryNames.Length; i++)
@@ -382,7 +382,7 @@ namespace RememberMe
                         new Rect(Vector2.Scale(crop.position, size), Vector2.Scale(crop.size, size)))));
                 }
             }
-            if(storyDemo.cakeDelivered || CarryingCake)items.Add(("Folded recipe card",counterCards[1].sprite));
+            if(storyDemo.cakeDelivered || CarryingCake)items.Add(("Folded recipe card",Plate41("RecipeFold41")));
             if (CarryingCake) items.Add(("Dad’s star cake", CakeIcon()));
             if (storyDemo.noteRead) items.Add(("Dad’s notes", Plate41("NotesV3")));
             for(int i=0;i<storyDemo.photos;i++) items.Add((PhotoTitles[i],Plate41(PhotoArt[i])));

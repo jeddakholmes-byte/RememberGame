@@ -627,9 +627,11 @@ namespace RememberMe
             if (verifyingRoute) input = routeInput;
             bool escort = chapter == Chapter.Escort || StoryFollowing;
             bool carrying=CarryingCake;
-            motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : 2.45f;
+            bool pursuit = storyDemo.step == Beat.Chase;
+            motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : pursuit ? 2.12f : 2.45f;
+            motor.RunSpeed = pursuit ? 3.12f : 4.15f;
             motor.WalkCycleScale = carrying ? 1.72f/2.45f : 1f;
-            motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && (Input.GetKeyDown(KeyCode.C) || routeCrouch));
+            motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && !carrying && (Input.GetKeyDown(KeyCode.C) || routeCrouch));
             routeCrouch=false;
             Vector2 position = motor.Body.position * Ppu;
             grace.Feet = new Vector2(position.x, -position.y);
@@ -640,6 +642,42 @@ namespace RememberMe
             if (obstacles != null) { obstacles.SetActive(false); Destroy(obstacles); }
             obstacles = new GameObject("Walkable room boundaries");
             if(InPassages){BuildPassageWalls();return;}
+            if(InNewStory && (currentRoom==Room.Hall || currentRoom==Room.Court || currentRoom==Room.Foyer)){
+                bool hall=currentRoom==Room.Hall, court=currentRoom==Room.Court;
+                float side=hall?31:court?58:24;
+                float back=hall?327:court?387:329;
+                AddWall(Rect.MinMaxRect(0,0,Width,back));
+                AddWall(Rect.MinMaxRect(0,back,side,Height));
+                AddWall(Rect.MinMaxRect(Width-side,back,Width,Height));
+                AddWall(Rect.MinMaxRect(0,hall?817:810,Width,Height));
+                if(hall){
+                    AddWall(new Rect(373,397,119,23));
+                    AddWall(new Rect(640,346,104,26));
+                } else if(court){
+                    AddWall(new Rect(139,379,106,35));
+                    AddWall(new Rect(916,371,115,54));
+                } else {
+                    AddWall(new Rect(45,323,238,35));
+                    AddWall(new Rect(668,323,173,33));
+                    AddWall(new Rect(932,321,132,32));
+                }
+                Physics2D.SyncTransforms();
+                return;
+            }
+            if(currentRoom==Room.Dining){
+                // Coordinates traced against the illustration at its 1152 x 864 game size.
+                // The kitchen opens in the west wall; the parlor opens through the southern runner.
+                AddWall(Rect.MinMaxRect(0,0,Width,246));
+                AddWall(Rect.MinMaxRect(0,0,128,276));
+                AddWall(Rect.MinMaxRect(0,276,91,404));
+                AddWall(Rect.MinMaxRect(0,404,128,Height));
+                AddWall(Rect.MinMaxRect(1025,0,Width,Height));
+                AddWall(Rect.MinMaxRect(0,666,518,Height));
+                AddWall(Rect.MinMaxRect(629,666,Width,Height));
+                AddWall(Rect.MinMaxRect(518,805,629,Height));
+                foreach(var footprint in catalog.rooms[(int)currentRoom].furniture)AddWall(footprint);
+                Physics2D.SyncTransforms();return;
+            }
             if (currentRoom == Room.Garden)
             {
                 AddGardenWalls();
@@ -648,14 +686,14 @@ namespace RememberMe
             }
             var data = catalog.rooms[(int)currentRoom];
             doorwayPassage = new Rect(523, 675, 107, 131);
-            AddWall(new Rect(0,0,Width,data.top));
+            float floorTop=currentRoom==Room.Bedroom && (IsHouseMaze || storyDemo.step==Beat.Chase)?206:data.top;
+            AddWall(new Rect(0,0,Width,floorTop));
             AddWall(new Rect(0,0,127,Height));
             AddWall(new Rect(1025,0,Width-1025,Height));
             AddWall(Rect.MinMaxRect(0, doorwayPassage.yMin, doorwayPassage.xMin, Height));
             AddWall(Rect.MinMaxRect(doorwayPassage.xMax, doorwayPassage.yMin, Width, Height));
             AddWall(Rect.MinMaxRect(doorwayPassage.xMin, doorwayPassage.yMax, doorwayPassage.xMax, Height));
             foreach (Rect rect in data.furniture) AddWall(rect);
-            if (currentRoom==Room.Hall && storyDemo.step==Beat.Chase) AddWall(new Rect(284,387,120,32));
             if (currentRoom == Room.Kitchen) AddWall(new Rect(279,507,152,24));
             keepsakeCollider = null;
             if (currentRoom == Room.Bedroom)
@@ -1512,8 +1550,20 @@ namespace RememberMe
         void PositionTray()
         {
             bool graceCarries = CarryingCake;
+            if(graceCarries && grace.View.CarryPoses==null){
+                var sheet=LoadTexture("CarryGrace41");
+                int w=sheet.width/3,h=sheet.height/5;
+                var poses=new Sprite[15];
+                for(int i=0;i<poses.Length;i++){
+                    poses[i]=Sprite.Create(sheet,new Rect(i%3*w,(4-i/3)*h,w,h),new Vector2(.5f,0),
+                        h/grace.View.Idle[0].bounds.size.y,0,SpriteMeshType.FullRect);
+                    roomPropSprites.Add(poses[i]);
+                }
+                grace.View.CarryPoses=poses;
+            }
+            grace.View.HoldingPlate=graceCarries && cakePass<=.001f;
             enamel.SetFloat("_Cake",graceCarries?1:0);
-            cookieTray.enabled = graceCarries || (currentRoom == Room.Parlor && serving);
+            cookieTray.enabled = (graceCarries && !grace.View.HoldingPlate) || (currentRoom == Room.Parlor && serving);
             platedCookie.enabled = currentRoom == Room.Study && storyDemo.cakeDelivered;
             plateMaterial.SetFloat("_Cake",1);
             if(platedCookie.enabled){platedCookie.transform.position=World(new Vector2(529,323));platedCookie.sortingOrder=studyDesk.sortingOrder+3;}
