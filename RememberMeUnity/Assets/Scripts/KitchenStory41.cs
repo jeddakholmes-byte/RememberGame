@@ -50,31 +50,6 @@ namespace RememberMe
                     Say("Grandma",Expression.Warm,new[]{"Come here, then. A little flour on the stamp first."},BakeTogether))));
             }));
         }
-        void StampTransition()
-        {
-            var board=KitchenRect(kitchenCanvas,"One star, two rooms",new Rect(0,0,Width,Height));
-            var cool=KitchenFill(board,"Rain",new Rect(0,0,Width,Height),new Color(.10f,.13f,.14f,1));
-            var first=KitchenRect(board,"On blue cloth",new Rect(212,68,728,728)).gameObject.AddComponent<RawImage>();
-            first.texture=Story41Art.Load("Stamp41");
-            var second=KitchenRect(board,"On the kitchen board",new Rect(212,68,728,728)).gameObject.AddComponent<RawImage>();
-            second.texture=Story41Art.Load("Press41");second.color=new Color(1,1,1,0);
-            var flour=new Image[14];
-            for(int i=0;i<flour.Length;i++){
-                var x=474+(i*37)%195;var y=376+(i*83)%130;
-                flour[i]=KitchenFill(board,"Grain",new Rect(x,y,3+i%4,3+i%4),Color.clear);
-                if(!glow)glow=GlowSprite();flour[i].sprite=glow;flour[i].raycastTarget=false;
-            }
-            PlayPhrase(false);
-            PauseBeat(2.5f,()=>{Destroy(board.gameObject);hud.Picture(null); EnterKitchenMemory();},t=>{
-                float mix=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,.85f,t));
-                second.color=new Color(1,1,1,mix);
-                cool.color=Color.Lerp(new Color(.10f,.13f,.14f),new Color(.24f,.19f,.13f),mix);
-                for(int i=0;i<flour.Length;i++){
-                    flour[i].rectTransform.anchoredPosition=new Vector2(474+(i*37)%195+10*Mathf.Sin(i+t*4),-376-(i*83)%130+t*(50+i*3));
-                    flour[i].color=new Color(1,.89f,.65f,.8f*Mathf.Sin(t*Mathf.PI));
-                }
-            });
-        }
         void BakeTogether()
         {
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
@@ -141,7 +116,7 @@ namespace RememberMe
                 shadowScale=shadowDad.transform.localScale;
                 loosePrint=Prop("A dropped photograph",Plate41("Boy41"),Vector2.zero,50,41);
                 loosePrint.transform.rotation=Quaternion.Euler(0,0,9);
-                glow=GlowSprite();
+                if(!glow) glow=GlowSprite();
                 trailLight=Prop("Gold light in the doorway",glow,Vector2.zero,81,40);
                 trailLight.sortingOrder=3;
                 directional=gameObject.AddComponent<AudioSource>();
@@ -161,7 +136,7 @@ namespace RememberMe
             trailLight.enabled=chasing || storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
             if(storyDemo.step==Beat.Search)deskQuiet=0;
             if(storyDemo.step==Beat.Exit){
-                dadInRoom.transform.position=World(new Vector2(690,495));
+                dadInRoom.transform.position=World(DadRestingPlace);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
             }
         }
@@ -219,11 +194,11 @@ namespace RememberMe
                 if(lookTime>.68f){storyDemo.lookedBack=true;Notice(null,"Grandma lifts her hand.  “Take your time, love.”",3);}
             }
             if(storyDemo.step!=Beat.Chase || ChaseRoom<0 || !shadowDad.enabled)return false;
-            if((gracePeriod-=dt)>0 || (stun-=dt)>0)return false;
             if(storyDemo.photos==3){
                 if(Vector2.Distance(grace.Feet,exits[2])<58){Reunite();return true;}
                 return false;
             }
+            if((gracePeriod-=dt)>0 || (stun-=dt)>0)return false;
             Vector2 delta=grace.Feet-shadowFeet;
             if(delta.magnitude<24){
                 storyDemo.touches++;
@@ -277,7 +252,15 @@ namespace RememberMe
             Say("Grace",Expression.Concern,new[]{"There you are. Here, Grandma. I’ve got all three."},()=>
             Say("Grandma",Expression.Quiet,new[]{"Oh, my pictures. I thought I’d lost them. Come where I can see you, love."},()=>{
                 var from=shadowFeet;var shade=shadowDad.color;
-                PauseBeat(2.4f,()=>{
+                revealingDad=true;
+                if(verifyingRoute) Debug.Log("STORY_INSERT_BEGIN: Dad comes to a stop");
+                trailLight.enabled=false;
+                if(toast) toast.gameObject.SetActive(false);
+                toastLeft=0;
+                grandma.View.Look(World(DadRestingPlace-grandma.Feet));
+                grace.View.Look(World(DadRestingPlace-grace.Feet));
+                PauseBeat(3.65f,()=>{
+                    if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes to a stop");
                     Say("Grace",Expression.Surprise,new[]{"Dad?"},()=>
                     Say("Grandma",Expression.Concern,new[]{"When you shouted, I was frightened. For a minute I didn’t know these walls."},()=>
                     Say("Dad",Expression.Grief,new[]{"I’m sorry, Mum. I kept telling you where you were. I never asked why you wanted to go.","Would it be all right if I sat here a little?"},()=>
@@ -285,14 +268,15 @@ namespace RememberMe
                         Play("Key",.30f);
                         Say("Grace",Expression.Reflective,new[]{"She slides her thumb under the brass catch. I had been looking for a key."},()=>
                         Say("Grandma",Expression.Warm,new[]{"It sticks in wet weather. Lift it a little. There! Come see my garden."},()=>{
-                            storyDemo.step=Beat.Exit;ConfigureStoryRoom();
+                            revealingDad=false;storyDemo.step=Beat.Exit;ConfigureStoryRoom();
                         }));
                     }))));
                 },t=>{
-                    PlaceShade(Vector2.Lerp(from,new Vector2(690,495),Mathf.SmoothStep(0,1,t)));
-                    shadowDad.color=Color.Lerp(shade,Color.white,t);
-                    shadowDad.transform.localScale=Vector3.Scale(shadowScale,new Vector3(1,Mathf.Lerp(1,.78f,Mathf.SmoothStep(0,1,t)),1));
-                    roomMaterial.SetFloat("_Decay",.39f*(1-t));
+                    float arrival=Ease(0,.48f,t);
+                    PlaceShade(Vector2.Lerp(from,DadRestingPlace,arrival));
+                    shadowDad.color=Color.Lerp(shade,Color.white,Ease(.39f,.89f,t));
+                    shadowDad.transform.localScale=Vector3.Lerp(shadowScale,dadInRoom.transform.localScale,arrival);
+                    reunionFocus=Ease(0,.85f,t);
                 });
             }));
         }

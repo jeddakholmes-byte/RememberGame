@@ -10,6 +10,8 @@ Project documentation now provides 27 English/Chinese pairs, including the compl
 
 ## November 29 · Eleanor’s story, v4.1
 
+The second transition pass runs in the playable route. The star stamp dissolves into the kitchen, the camera follows Dad as he stops, and the name is traced from the pen marks on the parcel. At the garden gate, staying and looking back keep control in the garden. Walking home dissolves the last view of Eleanor into the bedroom. Grace can approach Grandma as soon as the third photograph is in hand, including after two catches. [Watch the four moments in the game](../art/previsualization/RememberMe-transitions-02-gameplay.mp4). The local revision uses port 8782.
+
 The stand-alone v4.1 demo builds on the November 29 v11-derived branch. The [performance script](../script/REMEMBER_ME_V41.md) covers the stamp, separate kitchen responses, sound maze, Dad’s notes, photograph chase, reunion, garden and sofa. The [24-second transition study](../art/previsualization/RememberMe-v41-transitions-01.mp4) explores cuts on the star stamp, Dad’s silhouette and Grandma’s parcel. It is an edit for review with its own pacing.
 
 The local browser build uses port 8781. Use `?scene=chase` to begin at Dad’s desk. Web and Windows archives are under `RememberMeUnity/Build`. The anonymous local JSON export is optional. Assign an HTTPS study URL to the Kitchen component’s posttest field before enabling the questionnaire. The 12–15 minute target needs a timed human pilot.

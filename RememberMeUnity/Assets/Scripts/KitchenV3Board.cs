@@ -12,8 +12,8 @@ namespace RememberMe
         bool lidBoardOpen;
         int cursor,firstLid=-1,secondLid=-1;
         float revealTime;
-        RectTransform lidBoard, writing;
-        Text lidHint, writtenName;
+        RectTransform lidBoard;
+        Text lidHint;
         readonly RawImage[] pantryPictures=new RawImage[6];
         static readonly Rect[] PantryCrops={new Rect(0,0,.31f,1),new Rect(.48f,0,.17f,1),new Rect(.32f,0,.17f,1),new Rect(.67f,0,.33f,1)};
         readonly Text[] lidLabels = new Text[6];
@@ -109,20 +109,5 @@ namespace RememberMe
             ConfigureStoryRoom();
             KitchenChoice();
         }
-        void BeginWriting()
-        {
-            if(!writing)
-            {
-                writing=KitchenFrame(kitchenCanvas,"Writing on the box",new Rect(250,250,652,300),true);
-                KitchenText(writing,"Paper",new Rect(28,25,596,58),"On Grace's slip of paper     GRACE",24,FolioMuted);
-                KitchenFill(writing,"Rule",new Rect(48,102,556,1),Brass);
-                KitchenText(writing,"Lid",new Rect(28,126,596,30),"On the side of the keepsake box",19,FolioMuted);
-                writtenName=KitchenText(writing,"Letters",new Rect(28,164,596,92),"",55,FolioInk,TextAnchor.MiddleCenter);
-                writtenName.fontStyle=FontStyle.Italic;
-            }
-            writtenName.text="";writing.gameObject.SetActive(true);
-        }
-        void UpdateWriting(float t){writtenName.text="GRACE".Substring(0,Mathf.Clamp(Mathf.FloorToInt(t*6),0,5));}
-        void EndWriting(){writing.gameObject.SetActive(false);}
     }
 }

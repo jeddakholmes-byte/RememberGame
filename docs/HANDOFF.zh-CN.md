@@ -10,6 +10,8 @@
 
 ## 11 月 29 日 · Eleanor 的故事 v4.1
 
+第二版转场已接入可玩流程。卧室里的印花盖接到厨房的面团，爸爸停步后露出脸。奶奶按木盒上原有的笔迹逐笔写下 GRACE。在花园门口选择停留或回头，可以继续陪她。选择回家后，长椅上的奶奶慢慢融入卧室。捡齐三张照片后，即使此前被追上两次，走近奶奶也会立即触发重逢。可查看[四段游戏实录](../art/previsualization/RememberMe-transitions-02-gameplay.mp4)。此版本机试玩端口为 8782。
+
 从 v11 派生的项目继续制作。查看[中文分场剧本](../script/REMEMBER_ME_V41.zh-CN.md)及[三段转场样片](../art/previsualization/RememberMe-v41-transitions-01.mp4)。样片使用独立剪辑，供团队讨论镜头长度。网页试玩使用本机 8781 端口；`?scene=chase` 从爸爸书房开始。Windows 和网页版压缩包位于 `RememberMeUnity/Build`。
 
 样本记录为自愿导出的本地匿名 JSON。可在厨房组件填写 HTTPS 后测网址。建议用首次游玩者实测 12–15 分钟目标，自动走查耗时不能作为课堂实验时长。

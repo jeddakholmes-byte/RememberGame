@@ -263,6 +263,7 @@ namespace RememberMe
             if (roomMaterial) Destroy(roomMaterial);
             if (backdrop && backdrop.sprite) Destroy(backdrop.sprite);
             if (circle) Destroy(circle);
+            if (pen) Destroy(pen);
             foreach (var sprite in roomPropSprites) Destroy(sprite);
         }
 
@@ -289,6 +290,7 @@ namespace RememberMe
         void Restart()
         {
             storyDemo = new StoryProgress();
+            revealingDad=false; reunionFocus=0;
             HideLids();
             afterBeat = null;
             duringBeat = null;
@@ -547,6 +549,11 @@ namespace RememberMe
                     Mathf.Clamp(grace.Feet.y - 105, 38+halfHeight, 827-halfHeight));
                 // Frame the tray above the dialogue panel and ease back when control returns.
                 center = Vector2.Lerp(center, new Vector2(895,243), focus);
+            }
+            if(currentRoom==Room.DeepRoom && reunionFocus>0){
+                float close=Mathf.SmoothStep(0,1,reunionFocus);
+                center=Vector2.Lerp(center,new Vector2(612,408),close);
+                view.orthographicSize*=Mathf.Lerp(1,.62f,close);
             }
             var destination = World(center);
             var cameraPoint = kitchen && !snap
@@ -811,9 +818,6 @@ namespace RememberMe
             Enter(Room.Kitchen);
             PlayMusic("RM_StoryKeepsake");
             grace.View.Look(World(grandma.Feet - grace.Feet));
-            PauseBeat(2.9f, () => Say("Grace", Expression.Surprise, new[] {"Grandma?"},
-                () => Say("Grandma", Expression.Warm, new[] {"There you are, sweetheart."}, ContinueReunion)),
-                amount => memoryFade = 1f - Mathf.Clamp01(amount * 2.9f / .9f));
         }
 
         void ContinueReunion()

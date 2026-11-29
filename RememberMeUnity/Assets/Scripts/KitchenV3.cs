@@ -189,7 +189,8 @@ namespace RememberMe
         {
             if (!InNewStory) return;
             if (storyDemo.step==Beat.Maze) roomMaterial.SetFloat("_Decay",.10f+.13f*storyDemo.crossing+Mathf.Min(.36f,doorFlicker*.18f));
-            if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",.63f-.08f*storyDemo.photos);
+            if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",(.63f-.08f*storyDemo.photos)*(1-reunionFocus));
+            if (!revealingDad && reunionFocus>0) reunionFocus=Mathf.MoveTowards(reunionFocus,0,Time.deltaTime/.85f);
             if (storyDemo.step==Beat.Search) roomMaterial.SetFloat("_Decay",.24f);
             if (storyDemo.step==Beat.Goodbye) roomMaterial.SetFloat("_Decay",.54f);
         }
@@ -266,15 +267,13 @@ namespace RememberMe
         }
         void CopyName()
         {
-            BeginWriting();
-            PauseBeat(2.5f,() => {
-                EndWriting(); hud.Picture(Plate41("NamedParcel41"));
+            TraceName(() => {
                 Say("Grace",Expression.Surprise,new[]{"That tipped-over G. Dad handed me this box at the funeral.",
                     "I thought I'd never seen her write it. But I was holding down the paper."},() => {
                     storyDemo.copied=true;
                     Say("Grandma",Expression.Warm,new[]{"Then it got where it was going, didn’t it?"},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
                 });
-            },UpdateWriting);
+            });
         }
 
         void GardenBench()
@@ -328,8 +327,7 @@ namespace RememberMe
                 if(i==0) LookBack();
                 if(i==1) { Say("Grace",Expression.Quiet,new[]{"A pear leaf lands by her shoe. I wait for the next one."},()=>hud.Picture(null));return; }
                 if(i!=2) return;
-                storyDemo.step=Beat.Photograph; Travel(Room.Bedroom,574,588); PlayMusic("Farewell41");
-                Say("Grace",Expression.Quiet,new[]{"I'm home. The little latch is cold."});
+                LeaveGarden();
             });
         }
         void TakeEndPhoto()

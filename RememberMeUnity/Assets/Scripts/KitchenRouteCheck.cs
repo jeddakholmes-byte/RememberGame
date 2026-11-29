@@ -39,7 +39,8 @@ namespace RememberMe
         {
             verifyingRoute=true;
             float previousScale=Time.timeScale;
-            Time.timeScale=2f;
+            // A real-time run allows review recordings to keep the player's timing.
+            Time.timeScale=Application.absoluteURL.EndsWith("#realtime",StringComparison.Ordinal)?1f:2f;
             IEnumerator Press()
             {
                 routeConfirm=true;
@@ -121,12 +122,20 @@ namespace RememberMe
                 yield return null;
             }
             routeInput=Vector2.zero;yield return Read();
+            if(revealingDad || shadowDad.enabled || !dadInRoom.enabled ||
+                Vector2.Distance(dadInRoom.transform.position,World(DadRestingPlace))>.01f)
+                throw new InvalidOperationException("Dad's reveal did not preserve his final position.");
             yield return Visit("Follow Grandma into the garden",580,467);
             yield return Visit("Sit on the bench",761,595);
             yield return Select(0);yield return Select(1);yield return Select(0);
             if(!storyDemo.copied || !storyDemo.songPlayed)throw new InvalidOperationException("Garden writing or melody failed.");
+            yield return Visit("Garden gate",245,544);yield return Select(1);
+            if(currentRoom!=Room.Garden || storyDemo.step!=Beat.Goodbye || insert)
+                throw new InvalidOperationException("Staying in the garden advanced the farewell.");
             yield return Visit("Garden gate",245,544);yield return Select(0);
             yield return Visit("Garden gate",245,544);yield return Select(2);
+            if(currentRoom!=Room.Bedroom || insert || memoryFade>0)
+                throw new InvalidOperationException("The garden image did not release the bedroom.");
             yield return Visit("Take the kitchen photograph",450,497);
             yield return Visit("Sit beside Dad",349,609);yield return Select(0);
             if(storyDemo.step!=Beat.End || !storyDemo.lookedBack || !storyDemo.foundPhoto || Story41Log.Data.key_behaviors.chase_caught_count<2)
