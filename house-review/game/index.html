@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v48-family-reunion-01';
+    const buildRevision = 'v49-dad-in-the-hall';
     const config = {
-      dataUrl: 'Build/remember-family-reunion.data.unityweb',
-      frameworkUrl: 'Build/remember-family-reunion.framework.js.unityweb',
-      codeUrl: 'Build/remember-family-reunion.wasm.unityweb',
+      dataUrl: 'Build/remember-dads-hall.data.unityweb',
+      frameworkUrl: 'Build/remember-dads-hall.framework.js.unityweb',
+      codeUrl: 'Build/remember-dads-hall.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-family-reunion.loader.js';
+    loader.src = 'Build/remember-dads-hall.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {
