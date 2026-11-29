@@ -84,10 +84,13 @@ async function main() {
     assert(titleFocus.equals(await page.screenshot({clip: menuClip})), 'A did not restore title-menu focus');
     await page.keyboard.press('d');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(1300);
-    await page.keyboard.press('e');
-    await page.waitForTimeout(180);
-    await page.keyboard.press('Escape');
+    // Grace has two lines in the bedroom before control returns to the player.
+    await page.waitForTimeout(3000);
+    for (let line = 0; line < 2; line++) {
+      await page.keyboard.press('e', {delay: 90});
+      await page.waitForTimeout(250);
+    }
+    await page.keyboard.press('Escape', {delay: 90});
     await page.waitForTimeout(180);
     const pauseClip = {x: canvasBounds.x + canvasBounds.width * .35,
       y: canvasBounds.y + canvasBounds.height * .34, width: canvasBounds.width * .30, height: canvasBounds.height * .29};
@@ -128,7 +131,7 @@ async function main() {
     await start('?remember-smoke=1');
     await restored;
     assert.deepEqual(errors, [], 'Browser runtime errors');
-    console.log('REMEMBER_WEB_VERIFIED: nested Pages URL, WASD menu navigation, full Acts I and II regression, recipe undo, scripted walking and browser save persistence.');
+    console.log('REMEMBER_WEB_VERIFIED: nested Pages URL, WASD menu navigation, full story through the garden and sofa, pantry matching and listening-room retries, scripted walking and browser save persistence.');
   } finally {
     if (browser) await browser.close();
     server?.close();

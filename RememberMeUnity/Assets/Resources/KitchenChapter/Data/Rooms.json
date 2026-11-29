@@ -56,6 +56,21 @@
       "art": "Bedroom",
       "top": 330,
       "furniture": []
+    },
+    {
+      "art": "CompassV3",
+      "top": 280,
+      "furniture": []
+    },
+    {
+      "art": "StudyV3",
+      "top": 330,
+      "furniture": []
+    },
+    {
+      "art": "GardenV3",
+      "top": 250,
+      "furniture": []
     }
   ]
 }

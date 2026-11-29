@@ -96,6 +96,14 @@ Shader "RememberMe/Memory Wash"
                 float2 artPixel = float2(input.uv.x, 1 - input.uv.y) * float2(1448, 1086);
                 if (_Room < .5) color.rgb = kitchenChanges(color.rgb, artPixel);
                 else if (_Room > 1.5 && _Room < 2.5) color.rgb = parlorChanges(color.rgb, artPixel);
+                if (_Room > 3.5 && _Room < 4.5 && _DoorFlicker > 0)
+                {
+                    float u = input.uv.x - lerp(-.19, 1.19, 1 - _DoorFlicker);
+                    float2 head = float2(u * 1.8, input.uv.y - .63);
+                    float crown = 1 - smoothstep(.044, .09, length(head));
+                    float body = (1 - smoothstep(.065, .16, abs(u))) * smoothstep(.68, .46, input.uv.y);
+                    color.rgb *= 1 - .51 * max(crown, body);
+                }
                 float loss = wash(input.uv);
                 if (_Decay > .5 && loss > .16)
                 {

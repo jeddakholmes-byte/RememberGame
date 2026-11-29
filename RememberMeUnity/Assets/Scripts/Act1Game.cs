@@ -87,7 +87,7 @@ namespace RememberMe
             graceExpressions = LoadGraceExpressions();
             grandmaExpressions = LoadGrandmaExpressions();
             momExpressions = LoadExpressions("Mom", new[] { 0, 1, 5, 2, 4, 6, 3, 7 });
-            dadExpressions = LoadExpressions("Dad", new[] { 0, 1, 4, 3, 7, 6, 5, 2 });
+            dadExpressions = LoadDadExpressions();
             music = Audio(true, .42f);
             ambience = Audio(true, .25f);
             effects = Audio(false, .42f);
@@ -422,6 +422,8 @@ namespace RememberMe
 
         bool NeedsCrouch(TargetId id) => (id == TargetId.Ribbon || id == TargetId.Puddle) && !Grace.Crouched;
 
+        internal static Sprite[] LoadDadExpressions() => LoadExpressions("Dad", new[] { 0, 1, 4, 3, 7, 6, 5, 2 });
+
         internal static Sprite[] LoadGraceExpressions() => LoadExpressions("Grace", new[] { 0, 1, 2, 3, 4, 5, 6, 7 });
 
         internal static Sprite[] LoadGrandmaExpressions() => LoadExpressions("Grandma", new[] { 0, 1, 4, 2, 3, 5, 6, 7 });
@@ -538,9 +540,10 @@ namespace RememberMe
                     else
                     {
                         HUD.Picture(ClosedParcel);
-                        yield return Say("Mom", "I found this when we were going through Grandma’s things.");
+                        yield return Say("Mom", "Your dad found something with the photograph albums. Here he comes.");
+                        yield return Say("Dad", "This one is yours, Gracie. Here, take it with both hands.", expression: Expression.Quiet);
                         yield return Say("Grace", "That’s my name. Did she write it?", expression: Expression.Surprise);
-                        yield return Say("Mom", "I think so. I’ll put it on the bench, right next to my bag.");
+                        yield return Say("Mom", "That looks like her writing. You can set it beside my bag while you open it.");
                         story.Stage = StoryStage.OpenParcel;
                     }
                     break;

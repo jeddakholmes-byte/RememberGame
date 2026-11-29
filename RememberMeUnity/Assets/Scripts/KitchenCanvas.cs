@@ -47,7 +47,7 @@ namespace RememberMe
             Rect panel = hud.OverlayRoot.rect;
             float scale = Mathf.Min(panel.width / Width, panel.height / Height);
             kitchenCanvas.localScale = Vector3.one * scale;
-            bool showIngredients = chapter == Chapter.Ingredients && flourSetOut && !WaitingForBeat && lines == null && choices == null;
+            bool showIngredients = !InNewStory && chapter == Chapter.Ingredients && flourSetOut && !WaitingForBeat && lines == null && choices == null;
             bool showCraft = mixing || shaping;
             ingredientFolio.gameObject.SetActive(showIngredients);
             cardFolio.gameObject.SetActive(chapter == Chapter.Cards && lines == null && choices == null);

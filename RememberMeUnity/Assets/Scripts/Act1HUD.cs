@@ -334,10 +334,13 @@ namespace RememberMe
         public void Picture(Sprite image)
         {
             illustration.material = null;
+            illustration.color = Color.white;
             illustration.sprite = image;
             illustration.enabled = image != null;
             illustrationBacking.enabled = image != null;
         }
+
+        internal void EveningLight(float amount) => illustration.color = Color.Lerp(Color.white, new Color(.73f,.77f,.83f), Mathf.Clamp01(amount));
 
         public void WindMusicBox(float progress)
         {

@@ -12,10 +12,10 @@ namespace RememberMe
         const float Height = 864f;
         const float Ppu = 134f;
 
-        enum Room { Kitchen, Hall, Parlor, Bedroom }
+        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
-        enum Reach { Fixture, Object, Character, Threshold }
+        enum Reach { Fixture, Object, Character, Threshold, Spot }
         const int FlourBit = 1, ButterBit = 2, EggsBit = 4, SugarBit = 8;
         const int AllIngredients = FlourBit | ButterBit | EggsBit | SugarBit;
         const int AllCards = 7;
@@ -284,6 +284,8 @@ namespace RememberMe
 
         void Restart()
         {
+            storyDemo = new StoryProgress();
+            HideLids();
             afterBeat = null;
             duringBeat = null;
             flourSetOut = false;
@@ -366,7 +368,7 @@ namespace RememberMe
                 ? new[] {new Target(576, 781, "Back to the hallway", () => Enter(Room.Hall, new Vector2(576, 410)), Reach.Threshold)}
                 : Array.Empty<Target>();
             nearby = null;
-
+            ConfigureStoryRoom();
         }
 
         void Update()
@@ -418,6 +420,7 @@ namespace RememberMe
                 }
                 return;
             }
+            if (lidBoardOpen) { UpdateLidInput(cancel, confirm); return; }
             if (Input.GetKeyDown(KeyCode.I) && choices == null && lines == null && !mixing && !shaping)
             {
                 ShowInventory();
@@ -480,14 +483,15 @@ namespace RememberMe
                 MoveGrace();
                 FindTarget();
                 if (StoryInput.Consume(simulatedConfirm) || hud.TakeInteraction()) ActivateNearby();
-                if (chapter == Chapter.Escort && lines == null && choices == null) FollowGrace(dt);
+                if ((chapter == Chapter.Escort || StoryFollowing) && lines == null && choices == null) FollowGrace(dt);
             }
         }
 
         void CancelInteraction()
         {
             choiceFrame = Time.frameCount;
-            if (choices != null) CloseChoices();
+            if (choices != null && currentRoom == Room.Garden) { CloseChoices(); GardenChoices(); }
+            else if (choices != null) CloseChoices();
             else if (mixing || shaping) mixing = shaping = false;
             else if (whenGrandmaArrives != null) whenGrandmaArrives = null;
             else if (chapter == Chapter.Finished)
@@ -550,7 +554,7 @@ namespace RememberMe
                 (Held(KeyCode.D, KeyCode.RightArrow) ? 1 : 0) - (Held(KeyCode.A, KeyCode.LeftArrow) ? 1 : 0),
                 (Held(KeyCode.W, KeyCode.UpArrow) ? 1 : 0) - (Held(KeyCode.S, KeyCode.DownArrow) ? 1 : 0));
             if (verifyingRoute) input = routeInput;
-            bool escort = chapter == Chapter.Escort;
+            bool escort = chapter == Chapter.Escort || StoryFollowing;
             motor.WalkSpeed = escort ? 1.15f : 2.45f;
             motor.SetInput(input, !escort && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && Input.GetKeyDown(KeyCode.C));
             Vector2 position = motor.Body.position * Ppu;
@@ -711,6 +715,10 @@ namespace RememberMe
                 float width = currentRoom == Room.Hall ? 72 : 54;
                 if (Mathf.Abs(grace.Feet.x - approach.x) > width ||
                     grace.Feet.y < floor || grace.Feet.y - approach.y > 64) return false;
+            }
+            else if (target.Kind == Reach.Spot)
+            {
+                if ((approach - grace.Feet).sqrMagnitude > 80 * 80) return false;
             }
             else if (target.Kind == Reach.Character)
             {
@@ -1242,6 +1250,7 @@ namespace RememberMe
 
         void HelpGrandma()
         {
+            if (chapter == Chapter.MeetGrandma && storyDemo.step == Beat.Opening) { BeginStoryKitchen(); return; }
             if (chapter == Chapter.MeetGrandma)
             {
                 chapter = Chapter.Ingredients;
@@ -1339,7 +1348,7 @@ namespace RememberMe
 
         void PresentLine()
         {
-            var faces = speaker == "Grandma" ? grandmaFaces : speaker == "Grace" ? graceFaces : null;
+            var faces = speaker == "Grandma" ? grandmaFaces : speaker == "Grace" ? graceFaces : speaker == "Dad" ? storyDadFaces : null;
             hud.Dialogue(speaker,lines[line],faces == null ? null : faces[(int)mood]);
             hud.ShowHUD(false);
         }
@@ -1347,7 +1356,7 @@ namespace RememberMe
         void LateUpdate()
         {
             PositionTray();
-            bool exploring = bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
+            bool exploring = !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
                 !mixing && !shaping && chapter != Chapter.Ending;
             hud.ShowHUD(exploring);
             if (exploring)
@@ -1356,6 +1365,7 @@ namespace RememberMe
                     chapter == Chapter.Cards && (nearby.Feet.x == 677 || nearby.Feet.x == 460 || nearby.Feet.x == 761)
                         ? "Inspect the picture card" : nearby.Label);
             UpdateKitchenCanvas();
+            DrawStoryProps();
         }
 
         void Advance()
@@ -1406,11 +1416,12 @@ namespace RememberMe
 
         void PositionTray()
         {
-            cookieTray.enabled = currentRoom == Room.Parlor && serving;
+            bool graceCarries = storyDemo.step == Beat.Cookies || (storyDemo.step == Beat.Window && !largestServed);
+            cookieTray.enabled = graceCarries || (currentRoom == Room.Parlor && serving);
             platedCookie.enabled = currentRoom == Room.Parlor && largestServed;
             if (!cookieTray.enabled) return;
             bool grandmaCarries = currentRoom == Room.Parlor && serving;
-            bool carried = (chapter > Chapter.Tray && chapter < Chapter.Ending) || grandmaCarries;
+            bool carried = graceCarries || (chapter > Chapter.Tray && chapter < Chapter.Ending) || grandmaCarries;
             var holder = grandmaCarries ? grandma : grace;
             Vector2 center = carried ? holder.Feet + new Vector2(18, -36) :
                 currentRoom == Room.Parlor ? new Vector2(788, 292) : new Vector2(895, 212);
@@ -1425,6 +1436,7 @@ namespace RememberMe
 
         string Objective()
         {
+            if (InNewStory) return StoryObjective();
             if (whenGrandmaArrives != null) return "Wait for Grandma at the doorway.";
             switch (chapter)
             {

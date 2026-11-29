@@ -1,6 +1,8 @@
 # Interaction Conventions
 
-English | [简体中文](Interaction.zh-CN.md)
+English In **The Biggest One**, walk up to Grandma’s pantry and open two tins with the mouse or arrows and E. A matched pair remains open when you step away with Esc. In the listening room, approach a door to hear its cue and read its caption before choosing. The garden lets Grace wait or turn around. The recipe-card, stirring and dough controls in the table apply to the published v11 kitchen. [Playable sequence](../../script/THE_BIGGEST_ONE.md)
+
+| [简体中文](Interaction.zh-CN.md)
 
 Act I and Act II share `StoryInput` and `Act1HUD`. Read this document before changing interactions.
 

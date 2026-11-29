@@ -8,6 +8,12 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
+## November 29 local story demo
+
+The Biggest One branches from the published unity-v11 source at 6aad5aef on demo/nov29-story-v3. The public v11 remains the team's comparison build. For dialogue and blocking, read the [performance script](../script/THE_BIGGEST_ONE.md). The local Web build is in RememberMeUnity/Build/StoryDemoWeb. The kitchen shortcut (?kitchen=1) begins in Grace's bedroom.
+
+The route goes from the funeral to the pantry pairs, the listening room, Dad's desk, the search, the inscription, the garden and the sofa. Chromium and the Windows x64 build under CrossOver completed the route, including a mismatched pair, restored board, missed door and the garden's look-back. These local binaries were built with Unity 2022.3.20f1c1 using a compatibility copy. The team's source project retains its Unity 6 version.
+
 ## Uploaded work
 
 | Material | Location or commit | Status |

@@ -6,10 +6,11 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        const string ChapterSaveKey = "RememberMe.Kitchen.Save.v1";
+        const string ChapterSaveKey = "RememberMe.Kitchen.StoryV3.v1";
         string SaveKey => verifyingRoute ? ChapterSaveKey + ".QA" : ChapterSaveKey;
         [Serializable] sealed class ChapterSave
         {
+            public StoryProgress story;
             public Chapter chapter;
             public Room room;
             public Vector2 feet;
@@ -40,6 +41,7 @@ namespace RememberMe
         {
             var items = new List<(string Name, Sprite Art)>();
             items.Add(("Keepsake box", keepsake.sprite));
+            if (InNewStory) AddStoryInventory(items);
             for (int i = 0; i < IngredientGroups.Length; i++)
                 if ((ingredients & IngredientGroups[i]) == IngredientGroups[i])
                     items.Add((IngredientGroupNames[i], InventorySprite(ingredientArtwork,
@@ -57,7 +59,7 @@ namespace RememberMe
 
         void SaveChapter()
         {
-            var save = new ChapterSave { chapter = chapter, room = currentRoom, feet = grace.Feet,
+            var save = new ChapterSave { story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
@@ -70,6 +72,8 @@ namespace RememberMe
         {
             if (!PlayerPrefs.HasKey(SaveKey)) { PauseChapter("No saved kitchen chapter yet."); return; }
             var save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey));
+            storyDemo = save.story ?? new StoryProgress();
+            HideLids();
             chapter = save.chapter;
             ingredients = save.ingredients; cards = save.cards; baking = save.baking;
             flourSetOut = save.flourSetOut || chapter > Chapter.Ingredients;

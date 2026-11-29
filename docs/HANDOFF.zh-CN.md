@@ -8,6 +8,12 @@
 
 项目文档现提供 27 组中英对照，包括历史第一幕完整阅读稿和厨房工作稿，默认入口使用英文。上传预检通过 tools/check-languages.cjs 检查语言配对及切换链接。
 
+## 11 月 29 日独立试玩版
+
+《最大的那块》从已发布的 unity-v11 源码 6aad5aef 分出，分支为 demo/nov29-story-v3。公开 v11 可用于和这版对照。对白与玩家动作见[分场剧本](../script/THE_BIGGEST_ONE.zh-CN.md)。本地网页在 RememberMeUnity/Build/StoryDemoWeb，带 ?kitchen=1 的入口从 Grace 的卧室开始。
+
+从葬礼到厨房翻盖、四门听音、爸爸的书桌、寻物、盒盖落款、花园和沙发，Chromium 及 CrossOver 下的 Windows x64 试玩包均走通。检查覆盖翻错罐盖、恢复配对进度、走错门和花园回头。本地成品通过 Unity 2022.3.20f1c1 兼容副本构建；团队源工程保留 Unity 6 版本。
+
 ## 已上传内容
 
 | 内容 | 仓库位置或提交 | 状态 |

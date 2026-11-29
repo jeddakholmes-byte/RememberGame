@@ -74,6 +74,7 @@ namespace RememberMe
         string TargetCue(Target target, out bool required)
         {
             required = true;
+            if (InNewStory) { required = IsStoryGuide(target); return required ? target.Label : null; }
             float x = target.Feet.x;
             if (currentRoom == Room.Bedroom) return "Keepsake box";
             if (currentRoom == Room.Hall)

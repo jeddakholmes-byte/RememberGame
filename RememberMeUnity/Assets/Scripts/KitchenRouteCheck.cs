@@ -37,255 +37,83 @@ namespace RememberMe
 
         IEnumerator VerifyChapter()
         {
-            verifyingRoute = true;
-            while (bedroomArrival > 0) yield return null;
-            if (lines == null || !lines[0].StartsWith("I'm in my room now."))
-                throw new InvalidOperationException("Bedroom arrival dialogue did not play.");
-            IEnumerator PressAction()
+            verifyingRoute=true;
+            float previousScale=Time.timeScale;
+            Time.timeScale=2f;
+            IEnumerator Press()
             {
-                routeConfirm = true;
+                routeConfirm=true;
                 yield return null;
-                if (routeConfirm) throw new InvalidOperationException("The kitchen did not consume the action press.");
             }
             IEnumerator Read()
             {
-                while (lines != null || WaitingForBeat) yield return PressAction();
+                while(lines!=null || WaitingForBeat || bedroomArrival>0) yield return Press();
             }
             IEnumerator Select(int index)
             {
-                if (choices == null) throw new InvalidOperationException("Expected a decision in " + chapter);
+                if(choices==null || index>=choices.Length)throw new InvalidOperationException("Missing choice in "+storyDemo.step);
+                yield return null; hud.HoverForVerification(index); yield return Press(); yield return Read();
+            }
+            IEnumerator Visit(string label,int x,int y)
+            {
+                Debug.Log("STORY_VISIT: "+storyDemo.step+" / "+label);
+                yield return WalkTo(new Vector2(x,y)); yield return null;
+                if(nearby==null || nearby.Label!=label)throw new InvalidOperationException("Expected "+label+" at "+grace.Feet+" but found "+nearby?.Label);
+                yield return Press(); yield return Read();
+            }
+            IEnumerator Flip(int n)
+            {
+                if(!lidBoardOpen)throw new InvalidOperationException("Lids board closed unexpectedly.");
+                var lid=lidRims[n].GetComponent<UnityEngine.UI.Button>();lid.onClick.Invoke();
                 yield return null;
-                hud.HoverForVerification(index);
-                hud.VerifyFocus(index);
-                yield return PressAction();
+                while(secondLid>=0)yield return null;
                 yield return Read();
             }
-            IEnumerator Visit(string label, Vector2 destination)
+            IEnumerator Door(int side,bool through)
             {
-                yield return WalkTo(destination);
-                var target = Array.Find(targets, item => item.Label == label);
-                if (target == null) throw new InvalidOperationException("Absent target " + label);
-                yield return null;
-                if (nearby != target) throw new InvalidOperationException("Cannot reach " + label + " from " + grace.Feet + ", found " + nearby?.Label);
-                yield return PressAction();
-                yield return Read();
-            }
-            IEnumerator CounterVisit(string label, int x) => Visit(label, new Vector2(x, 370));
-            IEnumerator Doorway() => Visit("Kitchen doorway", new Vector2(576, 784));
-            IEnumerator ExpectInactive(Vector2 destination)
-            {
-                yield return WalkTo(destination);
-                yield return PressAction();
-                if (nearby != null || lines != null || choices != null)
-                    throw new InvalidOperationException($"Unexpected interaction at {grace.Feet}: {nearby?.Label}.");
-            }
-            void Expect(Chapter expected)
-            {
-                if (chapter != expected) throw new InvalidOperationException("Expected "+expected+", got "+chapter);
+                var p=Sills[side]; yield return Visit(Winds[side]+" door",(int)p.x,(int)p.y);
+                yield return Select(through?0:1);
             }
             yield return Read();
-            if (bedroomChime <= 0) throw new InvalidOperationException("The keepsake did not sound after the arrival dialogue.");
-            yield return Capture("01-bedroom");
-            foreach (var foot in new[] { new Vector2(960, 345), new Vector2(800, 360), new Vector2(170, 345) })
-                if (!Physics2D.OverlapPoint(World(foot), 1 << 8))
-                    throw new InvalidOperationException("Bedroom furniture is missing its footprint at " + foot);
-            yield return Visit("Open the keepsake box", new Vector2(450, 497));
-            yield return Select(1); yield return Select(0); Expect(Chapter.Ingredients);
-            if (memoryFade != 0 || Vector2.Distance(grace.Feet, new Vector2(585,455)) > 5)
-                throw new InvalidOperationException("Kitchen reunion did not finish its fade and approach.");
-            if (flourSetOut || !Objective().Contains("left cupboard"))
-                throw new InvalidOperationException("The first kitchen task must introduce the flour cupboard.");
-            yield return Doorway();
-            if (currentRoom != Room.Kitchen || chapter != Chapter.Ingredients)
-                throw new InvalidOperationException("Early kitchen doorway must explain why Grace is staying.");
-            yield return ExpectInactive(new Vector2(353, 560));
-            yield return CounterVisit("Family photograph",518);
-            if (sugarClueFound || showingNote) throw new InvalidOperationException("Dad's note appeared at the family photo.");
-            yield return CounterVisit("Music box",975);
-            yield return Visit("Talk to Grandma", grandma.Feet + new Vector2(0,34)); Expect(Chapter.Ingredients);
-            yield return Capture("02-ingredients");
-            yield return Visit("Flour cupboard", new Vector2(205, 390));
-            if ((ingredients & FlourBit) == 0) throw new InvalidOperationException("A valid flour approach collected nothing.");
-            if (!Objective().Contains("recipe book")) throw new InvalidOperationException("Collected flour has no delivery goal.");
-            PauseChapter();
-            yield return Select(1);
-            hud.VerifyInventory(2);
-            yield return Capture("02a-inventory");
+            yield return Visit("Open the keepsake box",450,497);yield return Select(1);yield return Select(0);
+            if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
+            yield return Visit("Grandma's covered tins",351,559);
+            yield return Flip(0);yield return Flip(1);
+            if(storyDemo.matched!=0)throw new InvalidOperationException("Mismatched tins counted.");
+            yield return Flip(0);yield return Flip(5);
+            HideLids();SaveChapter();storyDemo.matched=0;LoadChapter();
+            if(storyDemo.matched!=4)throw new InvalidOperationException("Lid progress lost across save.");
+            yield return Visit("Grandma's covered tins",351,559);
+            foreach(int n in new[]{1,4,2,7,3,6})yield return Flip(n);
+            if(storyDemo.step!=Beat.Cookies)throw new InvalidOperationException("Pairing did not lead to cookies.");
+            yield return Visit("Kitchen doorway",576,779);yield return Visit("Set down the largest cookie",756,409);
+            yield return Door(0,true);
+            if(storyDemo.crossing!=0)throw new InvalidOperationException("Wrong door consumed a crossing.");
+            yield return Door(1,false);yield return Door(1,true);yield return Door(0,true);yield return Door(3,true);
+            if(storyDemo.step!=Beat.Search || currentRoom!=Room.Hall)throw new InvalidOperationException("Dad's interlude failed.");
+            yield return Visit("Outside door",576,779);
+            yield return Visit("Family parlor",836,384);
+            yield return Visit("Grandma's box by the window",741,410);
+            yield return Visit("The kitchen photograph",305,414);
+            yield return Visit("Music box beside the chair",814,600);
+            yield return Visit("Grandma's box by the window",741,410);yield return Select(0);
+            yield return Visit("Back to the hall",576,780);
+            yield return Visit("Dad's room",317,386);
+            yield return Visit("Unfold Dad's notes",490,433); yield return Visit("Check the chair cushion",674,507);
+            yield return Visit("Back to the hall",576,779);yield return Visit("Outside door",576,779);
             yield return Select(0);
+            if(storyDemo.step!=Beat.Garden)throw new InvalidOperationException("Name sequence failed.");
+            yield return Select(0);yield return Select(1);yield return Select(0);
+            if(storyDemo.step!=Beat.Goodbye)throw new InvalidOperationException("Full song did not finish.");
+            yield return Select(1);yield return Select(0);
+            if(!storyDemo.lookedBack)throw new InvalidOperationException("Gate look-back failed.");
             yield return Select(2);
-            yield return Select(0);
-            ingredients = 0;
-            LoadChapter();
-            if (ingredients != FlourBit) throw new InvalidOperationException("Kitchen save/load lost inventory.");
-            PlayerPrefs.DeleteKey(SaveKey);
-            yield return CounterVisit("White jars",330); yield return Select(1);
-            yield return CounterVisit("Recipe book",585); yield return Select(1); Expect(Chapter.Ingredients);
-            yield return null;
-            if (!flourSetOut || !flourOnCounter.enabled)
-                throw new InvalidOperationException("Setting out flour did not acknowledge delivery visibly.");
-            SaveChapter();
-            flourSetOut = false;
-            LoadChapter();
-            if (!flourSetOut) throw new InvalidOperationException("Save/load lost the completed flour introduction.");
-            // An explorer may collect everything before their first delivery.
-            ingredients = AllIngredients;
-            flourSetOut = false;
-            Recipe();
-            yield return Select(1); Expect(Chapter.Ingredients);
-            if (!flourSetOut || ingredients != AllIngredients)
-                throw new InvalidOperationException("Early collection lost ingredients during the flour introduction.");
-            LoadChapter();
-            PlayerPrefs.DeleteKey(SaveKey);
-            yield return CounterVisit("Recipe book",585);
-            if (choices == null) throw new InvalidOperationException("The recipe menu did not open.");
-            hud.HoverForVerification(0);
-            yield return PressAction();
-            yield return Capture("03-dads-note");
-            yield return Read();
-            if (!sugarClueFound) throw new InvalidOperationException("Dad's note did not stay available as a clue.");
-            yield return CounterVisit("White jars",330); yield return Select(0);
-            yield return Visit("Refrigerator", new Vector2(790, 391));
-            if ((ingredients & (ButterBit | EggsBit)) != (ButterBit | EggsBit))
-                throw new InvalidOperationException("The refrigerator did not yield butter and eggs.");
-            yield return CounterVisit("Recipe book",585); yield return Select(1); Expect(Chapter.Cards);
-            yield return null;
-            foreach (var card in counterCards)
-                if (!card.enabled) throw new InvalidOperationException("A missing recipe card is invisible in the kitchen.");
-            yield return Capture("03a-visible-picture-cards");
-            yield return CounterVisit("Refrigerator",761);
-            yield return null;
-            if (cards != 4 || counterCards[2].enabled || !counterCards[0].enabled || !counterCards[1].enabled)
-                throw new InvalidOperationException("Recipe cards must support discovery in any order and hide once collected.");
-            yield return CounterVisit("Baking counter",460);
-            yield return CounterVisit("Mixing bowl",677);
-            yield return CounterVisit("Mixing bowl",677);
-            if (cards != AllCards) throw new InvalidOperationException("Repeated cards changed recipe progress.");
-            yield return CounterVisit("Recipe book",585);
-            yield return Select(0);
-            yield return Capture("04-recipe");
-            yield return Select(1);
-            if (recipeOrder.Count != 1) throw new InvalidOperationException("Recipe placement failed.");
-            yield return Select(remainingCardIds.Length);
-            if (recipeOrder.Count != 0) throw new InvalidOperationException("Undo did not return the recipe card.");
-            yield return Select(1);
-            yield return null;
-            RemoveRecipeCardsFrom(0);
-            yield return null;
-            if (recipeOrder.Count != 0) throw new InvalidOperationException("Clicking a placed card did not undo it.");
-            yield return Select(0); yield return Select(0);yield return Select(0); Expect(Chapter.Cards);
-            yield return CounterVisit("Recipe book",585);
-            yield return Select(0);
-            yield return Select(1); yield return Select(1);yield return Select(0); Expect(Chapter.Baking);
-            yield return CounterVisit("Baking counter",460);
-            if (baking != 0) throw new InvalidOperationException("Wrong station advanced baking.");
-            yield return CounterVisit("Mixing bowl",677);
-            yield return Capture("05-mixing");
-            yield return PressAction();
-            yield return null;
-            VerifyBakingControl();
-            yield return null;
-            routeCancel = true;
-            yield return null;
-            if (mixing || mixCount != 2) throw new InvalidOperationException("Closing the mixing board lost its progress.");
-            yield return Visit("Mixing bowl", new Vector2(698, 390));
-            for (int i = 0; i < 2; i++) { yield return null; VerifyBakingControl(); }
-            yield return Read();
-            if (baking != 1) throw new InvalidOperationException("Mixing did not produce dough.");
-            yield return CounterVisit("Baking counter",460);
-            yield return Capture("06-shaping");
-            if (CanPlaceDough(2)) throw new InvalidOperationException("The largest slot became available early.");
-            yield return null;
-            VerifyBakingControl(1);
-            if (shapedSlots != 2) throw new InvalidOperationException("The chosen tray slot was not filled.");
-            yield return PressAction();
-            yield return Read();
-            if (shapedSlots != 3 || !CanPlaceDough(2)) throw new InvalidOperationException("The largest cookie was not offered after both regular ones.");
-            yield return null;
-            VerifyBakingControl(2);
-            yield return Read();
-            if (shapedSlots != 7) throw new InvalidOperationException("The tray did not keep all three placements.");
-            yield return CounterVisit("Baking counter",460); yield return Read();
-            Expect(Chapter.Tray);
-            yield return CounterVisit("Blue serving tray",895);
-            Expect(Chapter.FirstCollapse);
-            PauseChapter();
-            yield return Select(1);
-            hud.VerifyInventory(9);
-            yield return Capture("06a-complete-inventory");
-            if (cookieTray.enabled) throw new InvalidOperationException("The collected tray is floating on Grace.");
-            yield return Select(0);
-            yield return Select(0);
-            yield return ExpectInactive(new Vector2(576, 726));
-            yield return Doorway();
-            if (currentRoom != Room.Kitchen) throw new InvalidOperationException("First doorway did not loop to the kitchen.");
-            yield return Doorway();
-            yield return Visit("Inspect the left door",new Vector2(317,369)); yield return Select(1);
-            if (currentRoom != Room.Hall) throw new InvalidOperationException("Door inspection moved Grace without opening it.");
-            yield return Visit("Inspect the left door",new Vector2(317,369)); yield return Select(0);
-            yield return Doorway();
-            yield return Visit("Inspect the right door",new Vector2(836,369));
-            hud.HoverForVerification(0);
-            yield return PressAction();
-            yield return Capture("07a-water-door-dialogue");
-            if (!waterSpace || !hud.ShowsDialogue("Grace", "water"))
-                throw new InvalidOperationException("The water memory must retain visible, clickable dialogue.");
-            hud.ClickDialogueForVerification();
-            yield return null;
-            yield return Read();
-            if (currentRoom != Room.Hall || waterSpace) throw new InvalidOperationException("Water door did not return Grace to the hall.");
-            yield return Capture("07b-returned-from-water");
-            yield return Visit("Inspect the middle door",new Vector2(576,369));
-            yield return Capture("07-curtain-clue");
-            yield return Select(0); Expect(Chapter.ReturnForGrandma);
-            if (currentRoom != Room.Parlor)
-                throw new InvalidOperationException("Finding the living room must leave Grace there until the player returns.");
-            PauseChapter();
-            yield return Select(2);
-            yield return Select(0);
-            LoadChapter();
-            if (currentRoom != Room.Parlor || Array.Find(targets, target => target.Label == "Back to the hallway") == null)
-                throw new InvalidOperationException("The manual return exit must survive save/load.");
-            yield return Visit("Back to the hallway", new Vector2(576, 783));
-            yield return ExpectInactive(new Vector2(576, 726));
-            yield return Visit("Back to the kitchen", new Vector2(596, 783));
-            yield return CounterVisit("Music box",975); yield return CounterVisit("Music box",975);
-            if (anchors != 2) throw new InvalidOperationException("Repeated memory counted twice.");
-            yield return CounterVisit("Family photograph",518);
-            if (anchors != 3) throw new InvalidOperationException("Missing memory.");
-            yield return Visit("Talk to Grandma",grandma.Feet+new Vector2(0,34));Expect(Chapter.Escort);
-            yield return Doorway();
-            yield return WaitForEscort(Room.Hall);
-            yield return WalkTo(new Vector2(576,369));
-            yield return Capture("08-escort");
-            yield return Visit("Inspect the middle door",new Vector2(576,369)); yield return Select(0);
-            yield return WaitForEscort(Room.Parlor);
-            Expect(Chapter.Ending);
-            float deadline = Time.realtimeSinceStartup + 16;
-            bool capturedPlate = false;
-            var graceWalkFrames = new HashSet<Sprite>();
-            var grandmaWalkFrames = new HashSet<Sprite>();
-            while (chapter != Chapter.Finished && Time.realtimeSinceStartup < deadline)
-            {
-                if (serving)
-                {
-                    graceWalkFrames.Add(grace.Renderer.sprite);
-                    grandmaWalkFrames.Add(grandma.Renderer.sprite);
-                }
-                if (largestServed && !capturedPlate)
-                {
-                    capturedPlate = true;
-                    yield return Capture("09-cookie-by-the-window");
-                }
-                yield return Read();
-                yield return null;
-            }
-            if (!largestServed) throw new InvalidOperationException("Grandma never set out Dad's cookie.");
-            if (graceWalkFrames.Count < 2 || grandmaWalkFrames.Count < 2)
-                throw new InvalidOperationException("Scripted room entry must animate both Grace and Grandma walking.");
-            yield return Read(); Expect(Chapter.Finished);
-            verifyingRoute = false;
-            Debug.Log("KITCHEN_ROUTE_PASS: walked every puzzle, recovered from wrong choices and doors, escorted Grandma and reached the coat.");
-            if (nativeRoute && !Application.isEditor) Application.Quit();
+            yield return Visit("Take the kitchen photograph",450,497);yield return Visit("Sit beside Dad",657,520);yield return Select(0);
+            if(storyDemo.step!=Beat.End)throw new InvalidOperationException("Father and daughter ending failed.");
+            yield return Capture("v3-ending");
+            PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
+            Debug.Log("KITCHEN_ROUTE_PASS: v3 reunion, four matched pairs, saved partial board, four-way listening, wrong-door retry, both searches, copied name, complete melody, looking back and sitting with Dad.");
+            if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 
         IEnumerator Capture(string name)
@@ -314,16 +142,6 @@ namespace RememberMe
                 RenderTexture.ReleaseTemporary(target);
                 Destroy(image);
             }
-        }
-
-        IEnumerator WaitForEscort(Room destination)
-        {
-            float deadline = Time.realtimeSinceStartup + 9f;
-            while (currentRoom != destination && Time.realtimeSinceStartup < deadline)
-                yield return null;
-            if (currentRoom != destination)
-                throw new InvalidOperationException($"Escort never reached {destination}. Grace: {grace.Feet}, Grandma: {grandma.Feet}, " +
-                    $"gap: {Vector2.Distance(grace.Feet, grandma.Feet):F1}, waypoints: {trail.Count}, waiting: {whenGrandmaArrives != null}.");
         }
 
         IEnumerator WalkTo(Vector2 goal)

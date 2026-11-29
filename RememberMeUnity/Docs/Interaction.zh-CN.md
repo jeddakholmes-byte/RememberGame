@@ -1,6 +1,8 @@
 # 交互约定
 
-[English](Interaction.md) | 简体中文
+[English](Interaction.md) 在《最大的那块》中，走近奶奶的食品柜，用鼠标或方向键加 E 翻开两个罐盖。按 Esc 暂时离开会保留已配对的食材。在四扇门前，先走近听音或看字幕，再决定是否推门。花园里可以停留，也可以回头。下表里的配方排序、搅拌与放面团属于公开的 v11 厨房。[分场流程](../../script/THE_BIGGEST_ONE.zh-CN.md)
+
+| 简体中文
 
 第一幕与第二幕共用 StoryInput 和 Act1HUD。后续修改交互时先阅读本文件。
 
