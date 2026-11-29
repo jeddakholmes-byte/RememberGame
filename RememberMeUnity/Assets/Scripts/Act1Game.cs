@@ -893,15 +893,16 @@ namespace RememberMe
             var graceEnd=new Vector2(5.67f,1.56f);
             float duration=qa?1.65f:3.05f;
             momDistance=0;
-            for(float time=0;time<duration+.28f;)
+            for(float time=0;time<duration+.28f;time+=Time.deltaTime)
             {
-                time=Mathf.Min(duration+.28f,time+Time.deltaTime);
                 float lead=Mathf.SmoothStep(0,1,time/duration);
                 float follow=Mathf.SmoothStep(0,1,(time-.28f)/duration);
                 MoveMom(Vector2.Lerp(momStart,momEnd,lead),1);
                 Grace.MoveScripted(Vector2.Lerp(graceStart,graceEnd,follow));
                 yield return null;
             }
+            MoveMom(momEnd,1);
+            Grace.MoveScripted(graceEnd);
             if(qa && Vector2.Distance(graceStart,Grace.Body.position)<1.4f)
                 throw new InvalidOperationException("Grace could not walk out with Mom.");
             flashMom.Look(Vector2.down);
@@ -1018,8 +1019,10 @@ namespace RememberMe
             yield return Say("Grandma","I want to go home. I want to go home.",portraitOverride:reactionFaces[1]);
             room.Dad.Look(room.Grandma.transform.position-room.Dad.transform.position);
             yield return Say("Dad","Mum, you ARE home! What else am I supposed to say?",expression:Expression.Tense);
+            if(qa)Debug.Log("FAMILY_ESCORT_APPROACH");
             yield return ApproachGrace();
             yield return Say("Mom","Gracie. Here’s my hand. Come with me, sweetheart.",expression:Expression.Warm);
+            if(qa)Debug.Log("FAMILY_ESCORT_LEAVE");
             yield return LeaveWithMom();
             Story41Log.Data.act1_flashback_done=true;
             story.Stage=StoryStage.OpenParcel;
