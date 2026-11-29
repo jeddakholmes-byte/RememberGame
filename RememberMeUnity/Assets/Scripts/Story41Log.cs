@@ -36,6 +36,9 @@ namespace RememberMe
             RememberHideReviewMap(hidden ? 1 : 0);
 #endif
         }
+        internal static bool Passages => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=passages";
+        internal static bool Pantry => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=pantry";
+        internal static bool Reunion => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=reunion";
         internal static bool Choices => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=choices";
         internal static bool Bake => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=bake";
         internal static bool Maze => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=maze";

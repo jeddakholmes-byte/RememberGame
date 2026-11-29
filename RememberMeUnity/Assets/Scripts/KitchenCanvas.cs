@@ -47,8 +47,9 @@ namespace RememberMe
             Rect panel = hud.OverlayRoot.rect;
             float scale = Mathf.Min(panel.width / Width, panel.height / Height);
             kitchenCanvas.localScale = Vector3.one * scale;
+            UpdateHousePlan();
             bool showIngredients = !InNewStory && chapter == Chapter.Ingredients && flourSetOut && !WaitingForBeat && lines == null && choices == null;
-            bool showCraft = mixing || shaping;
+            bool showCraft = (mixing || shaping) && lines==null && choices==null;
             ingredientFolio.gameObject.SetActive(showIngredients);
             cardFolio.gameObject.SetActive(chapter == Chapter.Cards && lines == null && choices == null);
             for (int i = 0; i < cardPreviews.Length; i++)
@@ -121,6 +122,64 @@ namespace RememberMe
             }
         }
 
+        RectTransform miniMap;
+        RectTransform mapPin;
+        Text mapCaption;
+        // Coordinates are taken from the team's 1348 × 477 house plan, in room enum order.
+        static readonly Rect[] houseRooms={
+            new Rect(210,0,252,166),new Rect(740,166,338,178),new Rect(406,166,334,311),
+            new Rect(740,344,338,133),Rect.zero,new Rect(740,0,171,166),
+            new Rect(0,0,210,477),new Rect(1078,0,270,477),new Rect(210,166,196,311)};
+        static readonly string[] houseLabels={"Kitchen","Inner hall","Parlor","Grace’s room","","Dad’s study","Garden","Inner room","Front hall"};
+        RectTransform chaseRoutes;
+
+        void UpdateHousePlan()
+        {
+            var beat=storyDemo.step;
+            bool show=CanExplore && !hud.BagIsOpen && !InPassages && beat!=Beat.Window &&
+                beat!=Beat.Maze && beat!=Beat.Lamp && !waterSpace;
+            if(!show){if(miniMap)miniMap.gameObject.SetActive(false);return;}
+            if(!miniMap){
+                miniMap=KitchenRect(hud.OverlayRoot,"House minimap",new Rect(0,0,208,100));
+                miniMap.anchorMin=miniMap.anchorMax=miniMap.pivot=Vector2.one;
+                miniMap.anchoredPosition=new Vector2(-19,-54);
+                KitchenFill(miniMap,"Mount",new Rect(0,0,208,100),new Color(.10f,.15f,.13f,.93f));
+                PantryImage(miniMap,"House plan",new Rect(5,5,198,70),LoadTexture("HousePlan41"));
+                chaseRoutes=KitchenRect(miniMap,"Two ways through the house",new Rect(5,5,198,70));
+                // Porch and inner room occupy opposite ends on the team floor plan.
+                WalkLine(18,47,81,47,PorchLight);WalkLine(81,47,81,36,PorchLight);
+                WalkLine(81,36,140,36,MemoryLight);WalkLine(140,36,140,57,MemoryLight);
+                WalkLine(140,57,179,57,MemoryLight);
+                KitchenOvalShape(chaseRoutes,"Front porch",new Rect(13,42,10,10),FolioInk,PorchLight,.22f);
+                KitchenOvalShape(chaseRoutes,"Grandma’s room",new Rect(174,52,10,10),FolioInk,MemoryLight,.22f);
+                mapPin=KitchenOvalShape(miniMap,"Grace",new Rect(0,0,10,10),FolioInk,SoftGold,.25f).rectTransform;
+                mapLegend=KitchenRect(miniMap,"Route legend",new Rect(0,100,208,24));
+                KitchenFill(mapLegend,"Backing",new Rect(0,0,208,24),new Color(.10f,.15f,.13f,.95f));
+                KitchenText(mapLegend,"Exit",new Rect(1,0,97,22),"‹ Front door",15,PorchLight);
+                KitchenText(mapLegend,"Grandma",new Rect(100,0,106,22),"Grandma ›",15,MemoryLight);
+                mapCaption=KitchenText(miniMap,"Location",new Rect(5,75,198,23),"",16,Parchment);
+            }
+            miniMap.gameObject.SetActive(true);
+            bool chased=beat==Beat.Chase;
+            chaseRoutes.gameObject.SetActive(chased);
+            miniMap.sizeDelta=new Vector2(208,chased?125:100);
+            mapLegend.gameObject.SetActive(chased);
+            Rect room=houseRooms[(int)currentRoom];
+            var u=Mathf.InverseLerp(125,1025,grace.Feet.x);
+            var v=Mathf.InverseLerp(catalog.rooms[(int)currentRoom].top,805,grace.Feet.y);
+            mapPin.anchoredPosition=new Vector2((room.x+Mathf.Lerp(.10f,.90f,u)*room.width)*198/1348,
+                -(room.y+Mathf.Lerp(.14f,.86f,v)*room.height)*70/477);
+            mapCaption.text=houseLabels[(int)currentRoom];
+        }
+
+        RectTransform mapLegend;
+        static readonly Color PorchLight=new Color(.51f,.85f,.84f),MemoryLight=new Color(1,.77f,.43f);
+        void WalkLine(int x,int y,int endX,int endY,Color color)
+        {
+            var bounds=new Rect(Mathf.Min(x,endX),Mathf.Min(y,endY),Mathf.Max(2,Mathf.Abs(endX-x)),Mathf.Max(2,Mathf.Abs(endY-y)));
+            KitchenFill(chaseRoutes,"Passage",bounds,FolioInk);
+            bounds.position+=new Vector2(0,-1);KitchenFill(chaseRoutes,"Route",bounds,color);
+        }
         void CreateKitchenCanvas()
         {
             kitchenCanvas = KitchenRect(hud.OverlayRoot, "Kitchen UI", new Rect(0, 0, Width, Height));

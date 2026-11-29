@@ -64,6 +64,7 @@ namespace RememberMe
             grace.Feet = feet;
             mazeFootCell = -1;
             nextPassageNote=Time.time+2;
+            lastPassageShake=Vector2.zero;
             passageAlarm = 0;
             pendingFade = storyDemo.fadingWing>0 ? 1 : 0;
             RefreshPassageGrid();
@@ -126,7 +127,18 @@ namespace RememberMe
             char tile=PassageAt(x,y);
             int wing=PassageWing(tile);
             Vector2 center=new Vector2(x+.5f,y+.5f);
-            if (storyDemo.fadingWing>0 && wing==0 && !PassageSolid(tile) && (at-center).sqrMagnitude<.31f*.31f)
+            // Wait until Grace’s foot collider has cleared the disappearing doorway.
+            float clearance=motor.Feet.bounds.extents.x*Ppu/PassageTile+.025f;
+            bool clearOfWing=wing==0 && !PassageSolid(tile);
+            if(clearOfWing && storyDemo.fadingWing>0){
+                for(int dy=-1;dy<=1;dy++)
+                for(int dx=-1;dx<=1;dx++){
+                    if(PassageWing(PassageAt(x+dx,y+dy))!=storyDemo.fadingWing)continue;
+                    Vector2 nearest=new Vector2(Mathf.Clamp(at.x,x+dx,x+dx+1),Mathf.Clamp(at.y,y+dy,y+dy+1));
+                    if((at-nearest).sqrMagnitude<clearance*clearance)clearOfWing=false;
+                }
+            }
+            if (storyDemo.fadingWing>0 && clearOfWing)
             {
                 storyDemo.sealedWings |= 1<<(storyDemo.fadingWing-1);
                 storyDemo.fadingWing=0;
@@ -134,20 +146,20 @@ namespace RememberMe
                 RefreshPassageGrid(); BuildObstacles(); Physics2D.SyncTransforms();
                 Notice(null,"Behind you, the doorway folds into the wall.",2.4f);
             }
-            if ((at-center).sqrMagnitude>.46f*.46f) return;
-            int index=y*passages[0].Length+x;
-            if(mazeFootCell==index)return;
-            mazeFootCell=index;
-            if(wing!=0 && char.IsUpper(tile) && storyDemo.fadingWing==0)
+            if(wing!=0 && storyDemo.fadingWing==0)
             {
                 storyDemo.fadingWing=wing;
                 storyDemo.wrongTotal++;
                 storyDemo.assistedMaze |= storyDemo.wrongTotal>=2;
-                passageAlarm=1;pendingFade=0;
+                passageAlarm=1;pendingFade=.38f;
                 Play("RM_StoryTap",.29f);
                 Notice(null,"The floor shudders. The light is going out. Retrace your steps.",3.6f);
                 return;
             }
+            if ((at-center).sqrMagnitude>.46f*.46f) return;
+            int index=y*passages[0].Length+x;
+            if(mazeFootCell==index)return;
+            mazeFootCell=index;
             if(tile<'1'||tile>'3')return;
             int bit=1<<(tile-'1');
             if((storyDemo.mazeMemories & bit)!=0)return;
@@ -175,7 +187,7 @@ namespace RememberMe
             Vector2 center=World(grace.Feet+new Vector2(0,-31));
             Vector2 pos=snap?center:Vector2.SmoothDamp((Vector2)view.transform.position-lastPassageShake,center,ref cameraVelocity,.105f);
             float beat=1-passageAlarm;
-            lastPassageShake=World(new Vector2(Mathf.Sin(beat*32)*3.5f,Mathf.Sin(beat*24)*2.5f)*passageAlarm*passageAlarm);
+            lastPassageShake=World(new Vector2(Mathf.Sin(beat*27)*7.5f,Mathf.Sin(beat*19)*4.5f)*passageAlarm*passageAlarm);
             view.transform.position=new Vector3(pos.x+lastPassageShake.x,pos.y+lastPassageShake.y,-10);
         }
         Vector2 lastPassageShake;

@@ -15,7 +15,7 @@ Act II scene 2 now has a physical maze with limited sight. Wrong rooms shake and
 
 The recorded [scene playthrough](../house-review/scene2.mp4) includes the delivery, wrong turns on the return route and the exit to the parlor. Full browser and Windows route checks reached the ending. The [previous playtest](../house-review/game/v41.html) is also available.
 
-To test just the baking scene, open the game with `?scene=bake` and select **Press the star**. The stamp lifts, the biscuits brown and Grace tops Dad’s cake. The tasting choice follows on both cooperation routes.
+To test just the baking scene, open the game with `?scene=bake` and stir the dough, place the biscuits on the tray, then select **Press the star**. The stamp lifts, the biscuits brown and Grace tops Dad’s cake. The tasting choice follows on both cooperation routes.
 
 Open the [kitchen choice scene](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=choices) and advance Grandma’s line. The gold arrow and E badge move together when Grace switches responses. A single action such as **Press the star** has a shorter panel. [In-game screenshot](../house-review/choices.jpg) · [Previous baking build](../house-review/game/v44.html)
 

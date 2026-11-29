@@ -12,7 +12,7 @@ namespace RememberMe
         const float Height = 864f;
         const float Ppu = 134f;
 
-        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom }
+        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom, Foyer }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
         enum Reach { Fixture, Object, Character, Threshold, DoorEnd, Spot }
@@ -206,6 +206,21 @@ namespace RememberMe
             cemeteryItems = OnArrival;
             OnArrival = null;
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
+            else if(Story41Link.Passages){
+                bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
+                storyDemo.step=Beat.Maze;Enter(Room.Compass);
+            }
+            else if (Story41Link.Pantry)
+            {
+                bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.step=Beat.Lids;
+                Travel(Room.Kitchen,351,559);OpenLids();
+            }
+            else if (Story41Link.Reunion)
+            {
+                bedroomArrival=0;hud.Fade(0);
+                EnterKitchenMemory();
+                RecognizeGrandma();
+            }
             else if (Story41Link.Bake || Story41Link.Choices)
             {
                 bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients;
@@ -595,8 +610,10 @@ namespace RememberMe
                 (Held(KeyCode.W, KeyCode.UpArrow) ? 1 : 0) - (Held(KeyCode.S, KeyCode.DownArrow) ? 1 : 0));
             if (verifyingRoute) input = routeInput;
             bool escort = chapter == Chapter.Escort || StoryFollowing;
-            motor.WalkSpeed = escort ? 1.15f : 2.45f;
-            motor.SetInput(input, !escort && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && Input.GetKeyDown(KeyCode.C));
+            bool carrying=CarryingCake;
+            motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : 2.45f;
+            motor.WalkCycleScale = carrying ? 1.72f/2.45f : 1f;
+            motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && Input.GetKeyDown(KeyCode.C));
             Vector2 position = motor.Body.position * Ppu;
             grace.Feet = new Vector2(position.x, -position.y);
         }
@@ -846,14 +863,20 @@ namespace RememberMe
             grace.View.Look(World(grandma.Feet - grace.Feet));
         }
 
+        void RecognizeGrandma()
+        {
+            grace.View.Look(World(grandma.Feet-grace.Feet));
+            PauseBeat(.65f,()=>
+                Say("Grace",Expression.Surprise,new[]{"Grandma?","But we just put flowers by your name."},()=>
+                Say("Grandma",Expression.Warm,new[]{"Gracie? Come here, little baker. Your sleeves are in the flour again."},ContinueReunion)));
+        }
+
         void ContinueReunion()
         {
-            Say("Grace", Expression.Quiet, new[] {"Can you come home with me?"}, () =>
-                Say("Grandma", Expression.Warm, new[] {"After the cookies, dear.", "Your dad always liked these.",
-                    "Let's save him the biggest one."}, () =>
-                Say("Grace", Expression.Quiet, new[] {"Then we can go together?"}, () =>
-                Say("Grandma", Expression.Warm, new[] {"Of course. Will you help me?"}, () =>
-                Say("Grace", Expression.Warm, new[] {"Then I'll help."}, ApproachGrandma)))));
+            Say("Grace",Expression.Surprise,new[]{"You can see me? You remember my name?"},()=>
+                Say("Grandma",Expression.Warm,new[]{"Of course I can see you, love. Here, roll up that sleeve."},()=>
+                Say("Grace",Expression.Warm,new[]{"Can I stay and bake with you?"},()=>
+                Say("Grandma",Expression.Warm,new[]{"There’s a spoon in the drawer. Let’s save the biggest one for your dad."},ApproachGrandma))));
         }
 
         void ApproachGrandma()
@@ -1112,6 +1135,10 @@ namespace RememberMe
             if (++mixCount < MixSteps) return;
             mixing = false;
             baking = 1;
+            if(storyDemo.step==Beat.Cooperate){
+                Say("Grandma",Expression.Warm,new[]{"See how it comes away from the bowl? Now pinch off a little dough for each biscuit."},BakeTogether);
+                return;
+            }
             Say("Grandma", Expression.Warm, new[] {"That's it. I'll keep holding the bowl. Now we can shape the dough."});
         }
 
@@ -1149,6 +1176,7 @@ namespace RememberMe
             if (shapedCount < DoughPieces) return;
             shaping = false;
             baking = 2;
+            if(storyDemo.step==Beat.Cooperate){BakeTogether();return;}
             Say("Grandma", Expression.Warm, new[] {"There. That should do it."});
         }
 
@@ -1403,6 +1431,7 @@ namespace RememberMe
                     nearby == grandmaTarget && chapter == Chapter.ReturnForGrandma ? "Offer Grandma your hand" :
                     chapter == Chapter.Cards && (nearby.Feet.x == 677 || nearby.Feet.x == 460 || nearby.Feet.x == 761)
                         ? "Inspect the picture card" : nearby.Label);
+            hud.ShowRunHint(!CarryingCake && chapter!=Chapter.Escort);
             LocateKitchenTarget(exploring);
             UpdateKitchenCanvas();
             AmbientTrail(Time.deltaTime);DrawPulse(Time.deltaTime);

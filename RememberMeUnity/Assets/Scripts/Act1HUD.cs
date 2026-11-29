@@ -95,6 +95,12 @@ namespace RememberMe
         Text chapterNumber;
         Text chapterTitle;
         RectTransform controls;
+        GameObject runKey,runLabel;
+        public void ShowRunHint(bool available)
+        {
+            if(runKey.activeSelf==available)return;
+            runKey.SetActive(available);runLabel.SetActive(available);
+        }
         RectTransform interaction;
         RectTransform objectiveArrow;
         Canvas stageCanvas;
@@ -175,6 +181,8 @@ namespace RememberMe
             controls = HintBar(hud, "Controls");
             HintControl(controls, "WASD", "Move", 52);
             HintControl(controls, "Shift", "Run", 46);
+            runKey=controls.GetChild(controls.childCount-2).gameObject;
+            runLabel=controls.GetChild(controls.childCount-1).gameObject;
             HintControl(controls, "C", "Crouch", 24);
             HintControl(controls, "E", "Interact", 24);
             HintControl(controls, "I", "Items", 24);

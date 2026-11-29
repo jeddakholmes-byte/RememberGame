@@ -82,8 +82,7 @@ namespace RememberMe
                 transition=0;
                 PauseBeat(.92f,()=>{
                     EndInsert();
-                    Say("Grace",Expression.Surprise,new[]{"Grandma?"},()=>
-                        Say("Grandma",Expression.Warm,new[]{"There you are, sweetheart."},ContinueReunion));
+                    RecognizeGrandma();
                 },t=>insert.alpha=1-Ease(0,1,t));
             },t=>{
                 FramePainting(stamp,stampFace,anchor,Mathf.Lerp(1,1.28f,Ease(0,.64f,t)));

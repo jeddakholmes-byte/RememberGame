@@ -103,7 +103,11 @@ namespace RememberMe
             yield return Visit("Grandma's covered tins",351,559);
             foreach(int n in new[]{1,5,2,3})yield return Flip(n);
             int response=Application.platform==RuntimePlatform.WebGLPlayer?0:1;
-            yield return Select(response);yield return Select(0);yield return Select(0);
+            yield return Select(response);
+            for(int n=0;n<MixSteps;n++){yield return null;VerifyBakingControl();yield return Read();}
+            for(int n=0;n<DoughPieces;n++){yield return null;VerifyBakingControl(n);yield return Read();}
+            yield return Select(0);yield return Select(0);
+            Debug.Log("KITCHEN_MIX_SHAPE_STAMP_PASS");
             if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
             yield return CheckBag("Dad’s star cake");
             var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
@@ -130,6 +134,14 @@ namespace RememberMe
             yield return Visit("Follow the light under the door",(int)passageExit.x,(int)passageExit.y);
             yield return Visit("Follow Grandma into the parlor",576,418);
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
+            SaveChapter();
+            yield return Visit("Out to the front hall",214,242);
+            yield return Visit("Step outside",317,346);yield return Select(1);
+            if(currentRoom!=Room.Parlor || storyDemo.leftThroughPorch)throw new InvalidOperationException("Could not turn back from the front door.");
+            yield return Visit("Out to the front hall",214,242);yield return Visit("Step outside",317,346);yield return Select(0);
+            if(!storyDemo.leftThroughPorch || storyDemo.step!=Beat.Photograph)throw new InvalidOperationException("Front exit did not reach Grace’s alternative ending.");
+            LoadChapter();yield return null;
+            Debug.Log("CHASE_TWO_PATHS_PASS");
             // Test the actual parlor sideboard. The shortest geometric line crosses wood.
             var savedShadow=shadowFeet;var across=new Vector2(367,335);
             shadowFeet=new Vector2(170,335);
@@ -156,9 +168,10 @@ namespace RememberMe
             if (gait.RunFramesSeen != 15) throw new InvalidOperationException("Pursuit did not display all four running poses.");
             Debug.Log("FATHER_PURSUIT_GAIT_PASS");
             yield return CheckBag(PhotoTitles[0]);
-            yield return Visit("Follow Grandma’s voice",214,244);
+            yield return Visit("Follow Grandma’s voice",852,242);
             yield return Visit("Pick up the photograph",832,409);
-            yield return Visit("Follow Grandma’s voice",576,347);
+            yield return Visit("Follow Grandma’s voice",836,346);
+            yield return Visit("Beyond the bedroom",576,347);
             yield return Visit("Pick up the photograph",509,532);
             routeInput=new Vector2(1,.15f).normalized;
             float deadline=Time.realtimeSinceStartup+5;
@@ -251,6 +264,8 @@ namespace RememberMe
             }
             Debug.Log("MAZE_PLAY: leave the kitchen light");
             yield return new WaitForSecondsRealtime(1.4f);
+            yield return WalkToMarker('a');
+            if(storyDemo.wrongTotal!=1 || storyDemo.fadingWing!=1)throw new InvalidOperationException("Wrong branch entry did not warn before the dead end.");
             yield return WalkToMarker('A');
             if(storyDemo.fadingWing!=1)throw new InvalidOperationException("First false room did not react.");
             Debug.Log("MAZE_PLAY: the first room shudders");

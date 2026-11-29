@@ -13,7 +13,7 @@ namespace RememberMe
             public Beat step;
             public int matched, crossing, photos, touches, wrongHere, wrongTotal;
             public bool called, noteRead, lookedBack, ribbon, cardsSeen, assistedMaze, packed, copied, songPlayed, foundPhoto;
-            public bool newPassages, cakeDelivered;
+            public bool newPassages, cakeDelivered, leftThroughPorch, chaseForkSeen, enteredBedroomChase;
             public int sealedWings, fadingWing, mazeMemories;
             public string firstChoice="";
         }
@@ -33,7 +33,7 @@ namespace RememberMe
             switch (storyDemo.step)
             {
                 case Beat.Lids: return "Find three pantry pairs.";
-                case Beat.Cooperate: return "Stamp a star with Grandma.";
+                case Beat.Cooperate: return baking==0?"Mix the biscuit dough with Grandma.":baking==1?"Shape biscuits on the blue tray.":"Stamp Dad’s biscuit.";
                 case Beat.Cookies: return "Take the cake to Dad.";
                 case Beat.ToStudy: return "Dad’s study is by the clock.";
                 case Beat.GiveCake: return "Give Dad the cake.";
@@ -42,7 +42,9 @@ namespace RememberMe
                 case Beat.Maze: return "Find a way back to Grandma.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
-                case Beat.Chase: return "Find Grandma   ·   photos " + storyDemo.photos + " / 3";
+                case Beat.Chase: return currentRoom==Room.Foyer?"Front door or back to Grandma?":
+                    currentRoom==Room.Bedroom?"Cross the bedroom to the inner room.":
+                    "Front door or Grandma?   ·   Photos "+storyDemo.photos+"/3";
                 case Beat.Exit: return "Follow Grandma outside.";
                 case Beat.Name: return "Write a name for the box.";
                 case Beat.Garden: return "Walk to the garden bench.";
@@ -216,7 +218,8 @@ namespace RememberMe
             if (storyDemo.step==Beat.ReturnFromDad) return t.Label=="Return to the kitchen";
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
             if (currentRoom==Room.Garden) return t.Label=="Sit on the bench";
-            if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Chase || storyDemo.step==Beat.Cooperate) return false;
+            if(storyDemo.step==Beat.Cooperate) return t==grandmaTarget;
+            if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Chase) return false;
             return true;
         }
         void DrawStoryProps()

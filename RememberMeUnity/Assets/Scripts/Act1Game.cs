@@ -58,7 +58,7 @@ namespace RememberMe
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
             qa = Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var page) && page.Query == "?remember-smoke=1";
-            if (!openedChapterLink && page != null && (Story41Link.Choices || Story41Link.Bake || Story41Link.Maze || Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
+            if (!openedChapterLink && page != null && (Story41Link.Passages || Story41Link.Pantry || Story41Link.Reunion || Story41Link.Choices || Story41Link.Bake || Story41Link.Maze || Story41Link.Chase || page.Query == "?kitchen=1" || page.Query == "?kitchen-check=1"))
             {
                 openedChapterLink = true;
                 enabled = false;
@@ -452,7 +452,7 @@ namespace RememberMe
         static Sprite Face(Sprite[] expressions, Expression expression, Sprite fallback) =>
             expressions != null ? expressions[(int)expression] : fallback;
 
-        IEnumerator Say(string speaker, string line, string qaPicture = null, Expression expression = Expression.Neutral)
+        IEnumerator Say(string speaker, string line, string qaPicture = null, Expression expression = Expression.Neutral, Sprite portraitOverride = null)
         {
             read = false;
             Sprite face = speaker switch
@@ -468,6 +468,7 @@ namespace RememberMe
                 "Aunt" => AuntPortrait,
                 _ => null
             };
+            if (portraitOverride) face=portraitOverride;
             HUD.Dialogue(speaker, line, face);
             if (qa && (face == null || !HUD.HasPortrait))
                 throw new InvalidOperationException("Dialogue portrait missing for " + speaker);
@@ -760,6 +761,53 @@ namespace RememberMe
         }
 
         ActorView flashMom;
+        readonly Sprite[,] momSteps=new Sprite[2,4];
+        readonly Sprite[] reactionFaces=new Sprite[2], reactionBodies=new Sprite[2];
+        float momDistance;
+
+        void LoadDoorReactions()
+        {
+            if(reactionFaces[0])return;
+            var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/DoorReaction");
+            int tile=sheet.width/2;
+            var original=room.Grandma.Idle[0];
+            float ppu=tile*original.pixelsPerUnit/original.rect.height;
+            for(int i=0;i<2;i++)
+            {
+                reactionFaces[i]=Sprite.Create(sheet,new Rect(i*tile,tile,tile,tile),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
+                reactionBodies[i]=Sprite.Create(sheet,new Rect(i*tile,0,tile,tile),new Vector2(.5f,0),ppu,0,SpriteMeshType.FullRect);
+            }
+        }
+
+        void MoveMom(Vector2 next,int row)
+        {
+            var delta=next-(Vector2)flashMom.transform.position;
+            momDistance+=delta.magnitude;
+            flashMom.transform.position=next;
+            int frame=Mathf.FloorToInt(momDistance/.15f)%4;
+            flashMom.Renderer.sprite=momSteps[row,frame];
+            flashMom.Renderer.sortingOrder=ActorView.Depth(next.y);
+        }
+
+        IEnumerator ApproachGrace()
+        {
+            Vector2 start=new Vector2(5.98f,.76f);
+            Vector2 end=Grace.Body.position+new Vector2(.65f,-.14f);
+            Vector2 bend=new Vector2(6.1f,(start.y+end.y)*.5f);
+            flashMom.transform.position=start;
+            momDistance=0;
+            flashMom.gameObject.SetActive(true);
+            for(float time=0;time<1;)
+            {
+                time=Mathf.Min(1,time+Time.deltaTime/(qa?1.45f:3.2f));
+                float t=Mathf.SmoothStep(0,1,time);
+                MoveMom(Vector2.Lerp(Vector2.Lerp(start,bend,t),Vector2.Lerp(bend,end,t),t),0);
+                yield return null;
+            }
+            flashMom.Look(Grace.Body.position-end);
+            Grace.LookAt(end);
+        }
+
 
         void PrepareFlashbackMother()
         {
@@ -769,12 +817,11 @@ namespace RememberMe
                 flashMom.transform.SetParent(room.transform);
                 flashMom.Idle=source.Idle;
                 var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/MomStride");
-                int w=sheet.width/3, h=sheet.height/4;
+                int w=sheet.width/4, h=sheet.height/2;
                 float ppu=h*source.Idle[0].pixelsPerUnit/source.Idle[0].rect.height;
-                flashMom.Walk=new Sprite[12];
-                for(int d=0;d<4;d++)
-                    for(int f=0;f<3;f++)
-                        flashMom.Walk[d*3+f]=Sprite.Create(sheet,new Rect(f*w,(3-d)*h,w,h),new Vector2(.5f,0),ppu,0,SpriteMeshType.FullRect);
+                for(int d=0;d<2;d++)
+                    for(int f=0;f<4;f++)
+                        momSteps[d,f]=Sprite.Create(sheet,new Rect(f*w,(1-d)*h,w,h),new Vector2(.5f,0),ppu,0,SpriteMeshType.FullRect);
                 flashMom.Renderer=flashMom.gameObject.AddComponent<SpriteRenderer>();
                 flashMom.transform.localScale=source.transform.lossyScale;
             }
@@ -842,14 +889,17 @@ namespace RememberMe
         {
             var graceStart=Grace.Body.position;
             var momStart=(Vector2)flashMom.transform.position;
-            for(float t=0;t<1;)
+            var momEnd=new Vector2(6.16f,1.28f);
+            var graceEnd=new Vector2(5.67f,1.56f);
+            float duration=qa?1.65f:3.05f;
+            momDistance=0;
+            for(float time=0;time<duration+.28f;)
             {
-                t=Mathf.Min(1,t+Time.deltaTime*(qa?2:.64f));
-                var offset=Vector2.down*(1.72f*Mathf.SmoothStep(0,1,t));
-                Grace.MoveScripted(graceStart+offset);
-                Vector2 next=momStart+offset, prior=flashMom.transform.position;
-                flashMom.transform.position=next;
-                flashMom.Pose(next-prior,false,false,Time.deltaTime,Vector2.down);
+                time=Mathf.Min(duration+.28f,time+Time.deltaTime);
+                float lead=Mathf.SmoothStep(0,1,time/duration);
+                float follow=Mathf.SmoothStep(0,1,(time-.28f)/duration);
+                MoveMom(Vector2.Lerp(momStart,momEnd,lead),1);
+                Grace.MoveScripted(Vector2.Lerp(graceStart,graceEnd,follow));
                 yield return null;
             }
             if(qa && Vector2.Distance(graceStart,Grace.Body.position)<1.4f)
@@ -955,20 +1005,20 @@ namespace RememberMe
             doorClosedBeside = Mathf.Abs(grandmaFeet.y - dadFeet.y) < .05f &&
                 grandmaFeet.y <= threshold.y - .65f && dadFeet.x - grandmaFeet.x > .64f &&
                 dadFeet.x > threshold.x && grandmaFeet.x < threshold.x;
-            yield return SpillPictures();
+            LoadDoorReactions();
             room.Grandma.Look(Vector2.down);
-            yield return Say("Grandma","I want to go home.",expression:Expression.Surprise);
+            room.Grandma.Renderer.sprite=reactionBodies[0];
+            var falling=StartCoroutine(SpillPictures());
+            yield return Say("Grandma","Oh!", "02e-startled",portraitOverride:reactionFaces[0]);
+            yield return falling;
+            room.Grandma.Renderer.sprite=reactionBodies[1];
+            yield return Delay(.78f);
+            yield return Say("Grandma","I want to go home.","02f-looking-for-home",portraitOverride:reactionFaces[1]);
             yield return Delay(.6f);
-            yield return Say("Grandma","I want to go home. I want to go home.",expression:Expression.Concern);
+            yield return Say("Grandma","I want to go home. I want to go home.",portraitOverride:reactionFaces[1]);
             room.Dad.Look(room.Grandma.transform.position-room.Dad.transform.position);
             yield return Say("Dad","Mum, you ARE home! What else am I supposed to say?",expression:Expression.Tense);
-            flashMom.gameObject.SetActive(true);
-            var beside=Grace.Body.position+new Vector2(-.83f,-.06f);
-            flashMom.transform.position=new Vector2(5.94f,1.65f);
-            yield return WalkActor(flashMom,new Vector2(beside.x,beside.y-.77f));
-            yield return WalkActor(flashMom,beside);
-            flashMom.Look(Grace.Body.position-(Vector2)flashMom.transform.position);
-            Grace.LookAt(flashMom.transform.position);
+            yield return ApproachGrace();
             yield return Say("Mom","Gracie. Here’s my hand. Come with me, sweetheart.",expression:Expression.Warm);
             yield return LeaveWithMom();
             Story41Log.Data.act1_flashback_done=true;

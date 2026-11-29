@@ -15,7 +15,7 @@
 
 [实机录像](../house-review/scene2.mp4)记录了送蛋糕、返程遇到的错房和通向客厅的出口。网页版和 Windows 版均完成了通往结尾的路线测试。[上版试玩](../house-review/game/v41.html)也可继续打开。
 
-在游戏网址末尾加 `?scene=bake`，选 **Press the star** 就能从压印开始试玩。饼干在炉中上色，Grace 把星形饼干放到爸爸的蛋糕上，两条协作路线都接回试吃。
+在游戏网址末尾加 `?scene=bake`，可以从搅拌面团开始，摆好三块饼干后按 **Press the star** 压印。饼干在炉中上色，Grace 把星形饼干放到爸爸的蛋糕上，两条协作路线都接回试吃。
 
 打开[厨房选择场景](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=choices)，读完奶奶的台词，试着切换 Grace 的回应。金色箭头和 E 键会一起移动。只有「压下星形模具」一个动作时，面板会收短。[游戏截图](../house-review/choices.jpg) · [上一版烘焙试玩](../house-review/game/v44.html)
 

@@ -45,10 +45,10 @@
           "height": 125
         },
         {
-          "x": 859,
-          "y": 190,
-          "width": 74,
-          "height": 55
+          "x": 891,
+          "y": 207,
+          "width": 34,
+          "height": 38
         }
       ]
     },
@@ -75,6 +75,11 @@
     {
       "art": "DeepRoom41",
       "top": 400,
+      "furniture": []
+    },
+    {
+      "art": "Hall",
+      "top": 329,
       "furniture": []
     }
   ]
