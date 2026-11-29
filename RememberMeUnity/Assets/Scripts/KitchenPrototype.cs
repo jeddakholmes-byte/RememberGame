@@ -12,7 +12,7 @@ namespace RememberMe
         const float Height = 864f;
         const float Ppu = 134f;
 
-        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden }
+        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
         enum Reach { Fixture, Object, Character, Threshold, Spot }
@@ -58,6 +58,7 @@ namespace RememberMe
         [SerializeField] Sprite[] graceIdle, graceWalk, graceDiagonal, graceRun, graceCrouch;
         [SerializeField] Sprite[] grandmaIdle, grandmaWalk;
         GraceMotor motor;
+        Vector3 indoorGraceScale;
         GameObject obstacles;
         Collider2D grandmaFeet;
         Collider2D keepsakeCollider;
@@ -151,6 +152,7 @@ namespace RememberMe
             motor.Feet = motor.GetComponent<CircleCollider2D>();
             motor.Feet.radius = .115f / motor.transform.localScale.x;
             motor.Feet.offset = Vector2.zero;
+            indoorGraceScale=grace.View.transform.localScale;
             grandma = CreateActor("Grandma", grandmaIdle, grandmaWalk, 1.03f);
             var figure = new GameObject("Grandma figure");
             figure.transform.SetParent(grandma.View.transform,false);
@@ -201,12 +203,14 @@ namespace RememberMe
             platedCookie.transform.localScale = new Vector3(.18f, .13f, 1);
             platedCookie.sortingOrder = 4;
             Restart();
+            if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
+            else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.step=Beat.Search; Travel(Room.Study,575,565); }
             StartPlaythroughIfRequested();
         }
 
         static Texture2D LoadTexture(string name)
         {
-            var texture = Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
+            var texture = name.EndsWith("41", StringComparison.Ordinal) ? Story41Art.Load(name) : Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             return texture;
@@ -305,6 +309,7 @@ namespace RememberMe
             visibleCard = -1;
             recipeOrder.Clear();
             choices = null;
+            Story41Log.Phase("01c_Bedroom");
             PlayMusic("Rain");
             Enter(Room.Bedroom);
             bedroomArrival = .6f;
@@ -315,9 +320,12 @@ namespace RememberMe
         void Enter(Room room, Vector2? entry = null)
         {
             currentRoom = room;
+            // The garden is an eye-level bench illustration; the interiors are overhead rooms.
+            grace.View.transform.localScale=indoorGraceScale*(room==Room.Garden?1.68f:1f);
+            motor.Feet.radius=.115f/grace.View.transform.localScale.x;
             roomMaterial.SetFloat("_Room", (int)room);
             transition = .45f;
-            var art = LoadTexture(catalog.rooms[(int)room].art);
+            var art = LoadTexture(room==Room.Garden?"WaveV3":catalog.rooms[(int)room].art);
             if (backdrop.sprite != null) Destroy(backdrop.sprite);
             backdrop.sprite = Sprite.Create(art, new Rect(0, 0, art.width, art.height),
                 Vector2.zero, Ppu, 0, SpriteMeshType.FullRect);
@@ -385,7 +393,7 @@ namespace RememberMe
                     hud.Fade(0);
                     transition = .45f;
                     Say("Grace", Expression.Quiet, new[] {"I'm in my room now. Mom left Grandma's box beside my bed.",
-                        "I keep thinking about the photograph inside."}, () => {
+                        "The bottom of the box is damp from the rain. I can open it now."}, () => {
                         bedroomChime = 2.4f;
                         Play("RM_Chime", .26f);
                     });
@@ -481,6 +489,7 @@ namespace RememberMe
             else if (chapter != Chapter.Finished)
             {
                 MoveGrace();
+                if (TickStory41(dt)) return;
                 FindTarget();
                 if (StoryInput.Consume(simulatedConfirm) || hud.TakeInteraction()) ActivateNearby();
                 if ((chapter == Chapter.Escort || StoryFollowing) && lines == null && choices == null) FollowGrace(dt);
@@ -490,7 +499,7 @@ namespace RememberMe
         void CancelInteraction()
         {
             choiceFrame = Time.frameCount;
-            if (choices != null && currentRoom == Room.Garden) { CloseChoices(); GardenChoices(); }
+            if (choices != null && requiredChoice) return;
             else if (choices != null) CloseChoices();
             else if (mixing || shaping) mixing = shaping = false;
             else if (whenGrandmaArrives != null) whenGrandmaArrives = null;
@@ -777,6 +786,7 @@ namespace RememberMe
 
         void CloseChoices()
         {
+            requiredChoice=false;
             hud.HideMenu();
             inspectJars = sortingCards = viewRecipe = false;
             shownDoor = null;
@@ -786,15 +796,12 @@ namespace RememberMe
 
         void OpenBox()
         {
-            Offer("Inside the keepsake box", new[] {"Lift the old photograph", "Wind the little music box"}, index => {
-                if (index == 1) { Play("RM_Chime", .35f); Say("Grace", Expression.Quiet, new[] {"Just a few notes. Then it stops."}, OpenBox); return; }
-                showPhoto = true;
-                Say("Grace", Expression.Reflective, new[] {"That's me. And Grandma.", "We used to make cookies together."}, () => {
-                    Play("RM_Chime", .26f);
-                    Say("Grandma", Expression.Warm, new[] {"Gracie?"}, () =>
-                        PauseBeat(.9f, EnterKitchenMemory, amount => memoryFade = amount));
-                });
-            });
+            hud.Picture(Plate41("Stamp41"));
+            Say("Grace",Expression.Reflective,new[]{"Grandma's star stamp. There's flour in the little points.",
+                "There's a corner of something under the blue cloth."},()=>
+                Required("Flour dust catches the light.",new[]{"Lift the star stamp"},_=>{
+                    StampTransition();
+                }));
         }
 
         void EnterKitchenMemory()
@@ -813,7 +820,7 @@ namespace RememberMe
         {
             Say("Grace", Expression.Quiet, new[] {"Can you come home with me?"}, () =>
                 Say("Grandma", Expression.Warm, new[] {"After the cookies, dear.", "Your dad always liked these.",
-                    "We'll take some to him in the living room."}, () =>
+                    "Let's save him the biggest one."}, () =>
                 Say("Grace", Expression.Quiet, new[] {"Then we can go together?"}, () =>
                 Say("Grandma", Expression.Warm, new[] {"Of course. Will you help me?"}, () =>
                 Say("Grace", Expression.Warm, new[] {"Then I'll help."}, ApproachGrandma)))));
@@ -1365,6 +1372,7 @@ namespace RememberMe
                     chapter == Chapter.Cards && (nearby.Feet.x == 677 || nearby.Feet.x == 460 || nearby.Feet.x == 761)
                         ? "Inspect the picture card" : nearby.Label);
             UpdateKitchenCanvas();
+            AmbientTrail(Time.deltaTime);DrawPulse(Time.deltaTime);
             DrawStoryProps();
         }
 
@@ -1416,9 +1424,10 @@ namespace RememberMe
 
         void PositionTray()
         {
-            bool graceCarries = storyDemo.step == Beat.Cookies || (storyDemo.step == Beat.Window && !largestServed);
+            bool graceCarries = storyDemo.step == Beat.Cookies || storyDemo.step == Beat.Window || storyDemo.step == Beat.Maze || storyDemo.step == Beat.Lamp || (storyDemo.step==Beat.Search && !storyDemo.called);
             cookieTray.enabled = graceCarries || (currentRoom == Room.Parlor && serving);
-            platedCookie.enabled = currentRoom == Room.Parlor && largestServed;
+            platedCookie.enabled = currentRoom == Room.Study && storyDemo.called;
+            if(platedCookie.enabled){platedCookie.transform.position=World(new Vector2(456,315));platedCookie.sortingOrder=studyDesk.sortingOrder+3;}
             if (!cookieTray.enabled) return;
             bool grandmaCarries = currentRoom == Room.Parlor && serving;
             bool carried = graceCarries || (chapter > Chapter.Tray && chapter < Chapter.Ending) || grandmaCarries;
@@ -1440,7 +1449,7 @@ namespace RememberMe
             if (whenGrandmaArrives != null) return "Wait for Grandma at the doorway.";
             switch (chapter)
             {
-                case Chapter.Bedroom: return "Check the sound beside the bed.";
+                case Chapter.Bedroom: return "Open Grandma’s box.";
                 case Chapter.MeetGrandma: return "Ask Grandma how you can help.";
                 case Chapter.Ingredients:
                     if (!flourSetOut) return (ingredients & FlourBit) == 0 ?

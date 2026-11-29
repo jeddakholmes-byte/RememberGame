@@ -75,44 +75,65 @@ namespace RememberMe
                 yield return Select(through?0:1);
             }
             yield return Read();
-            yield return Visit("Open the keepsake box",450,497);yield return Select(1);yield return Select(0);
+            yield return Visit("Open the keepsake box",450,497);yield return Select(0);
             if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
+            yield return Visit("Blue ribbon on the sugar",585,373);
+            yield return Visit("One-step picture cards",761,373);
             yield return Visit("Grandma's covered tins",351,559);
             yield return Flip(0);yield return Flip(1);
-            if(storyDemo.matched!=0)throw new InvalidOperationException("Mismatched tins counted.");
-            yield return Flip(0);yield return Flip(5);
+            if(storyDemo.matched!=0)throw new InvalidOperationException("Mismatch counted.");
+            yield return Flip(0);yield return Flip(4);
             HideLids();SaveChapter();storyDemo.matched=0;LoadChapter();
-            if(storyDemo.matched!=4)throw new InvalidOperationException("Lid progress lost across save.");
+            if(storyDemo.matched!=1)throw new InvalidOperationException("Partial pantry lost.");
             yield return Visit("Grandma's covered tins",351,559);
-            foreach(int n in new[]{1,4,2,7,3,6})yield return Flip(n);
-            if(storyDemo.step!=Beat.Cookies)throw new InvalidOperationException("Pairing did not lead to cookies.");
-            yield return Visit("Kitchen doorway",576,779);yield return Visit("Set down the largest cookie",756,409);
-            yield return Door(0,true);
-            if(storyDemo.crossing!=0)throw new InvalidOperationException("Wrong door consumed a crossing.");
+            foreach(int n in new[]{1,5,2,3})yield return Flip(n);
+            int response=Application.platform==RuntimePlatform.WebGLPlayer?0:1;
+            yield return Select(response);yield return Select(0);yield return Select(0);
+            if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
+            yield return Visit("Kitchen doorway",576,779);
+            yield return Visit("Look back into the kitchen",576,660);
+            yield return Door(0,true);yield return Door(0,true);
+            if(!storyDemo.assistedMaze || storyDemo.crossing!=0)throw new InvalidOperationException("Maze retry failed.");
             yield return Door(1,false);yield return Door(1,true);yield return Door(0,true);yield return Door(3,true);
-            if(storyDemo.step!=Beat.Search || currentRoom!=Room.Hall)throw new InvalidOperationException("Dad's interlude failed.");
-            yield return Visit("Outside door",576,779);
-            yield return Visit("Family parlor",836,384);
-            yield return Visit("Grandma's box by the window",741,410);
-            yield return Visit("The kitchen photograph",305,414);
-            yield return Visit("Music box beside the chair",814,600);
-            yield return Visit("Grandma's box by the window",741,410);yield return Select(0);
-            yield return Visit("Back to the hall",576,780);
-            yield return Visit("Dad's room",317,386);
-            yield return Visit("Unfold Dad's notes",490,433); yield return Visit("Check the chair cushion",674,507);
-            yield return Visit("Back to the hall",576,779);yield return Visit("Outside door",576,779);
-            yield return Select(0);
-            if(storyDemo.step!=Beat.Garden)throw new InvalidOperationException("Name sequence failed.");
+            yield return Visit("Open the lamplit door",580,432);
+            yield return Visit("Unfold Dad's notes",490,433);
+            yield return Visit("Follow the call",909,477);
+            if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
+            yield return Visit("Pick up the photograph",397,558);
+            for(int attempt=1;attempt<=2;attempt++){
+                float until=Time.realtimeSinceStartup+15;
+                while(storyDemo.touches<attempt || WaitingForBeat){
+                    if(Time.realtimeSinceStartup>until)throw new InvalidOperationException("Shadow failed to reach Grace.");
+                    yield return null;
+                }
+                if(storyDemo.photos!=1)throw new InvalidOperationException("Retry dropped a photo.");
+            }
+            yield return Visit("Follow Grandma’s voice",836,405);
+            yield return Visit("Pick up the photograph",832,409);
+            yield return Visit("Follow Grandma’s voice",573,390);
+            yield return Visit("Pick up the photograph",509,532);
+            routeInput=new Vector2(1,.15f).normalized;
+            float deadline=Time.realtimeSinceStartup+5;
+            while(lines==null && !WaitingForBeat && storyDemo.step==Beat.Chase){
+                var delta=exits[2]-grace.Feet;
+                routeInput=new Vector2(delta.x,-delta.y).normalized;
+                if(Time.realtimeSinceStartup>deadline)throw new InvalidOperationException("Reunion did not start on approach.");
+                yield return null;
+            }
+            routeInput=Vector2.zero;yield return Read();
+            yield return Visit("Follow Grandma into the garden",580,467);
+            yield return Visit("Sit on the bench",761,595);
             yield return Select(0);yield return Select(1);yield return Select(0);
-            if(storyDemo.step!=Beat.Goodbye)throw new InvalidOperationException("Full song did not finish.");
-            yield return Select(1);yield return Select(0);
-            if(!storyDemo.lookedBack)throw new InvalidOperationException("Gate look-back failed.");
-            yield return Select(2);
-            yield return Visit("Take the kitchen photograph",450,497);yield return Visit("Sit beside Dad",657,520);yield return Select(0);
-            if(storyDemo.step!=Beat.End)throw new InvalidOperationException("Father and daughter ending failed.");
-            yield return Capture("v3-ending");
+            if(!storyDemo.copied || !storyDemo.songPlayed)throw new InvalidOperationException("Garden writing or melody failed.");
+            yield return Visit("Garden gate",245,544);yield return Select(0);
+            yield return Visit("Garden gate",245,544);yield return Select(2);
+            yield return Visit("Take the kitchen photograph",450,497);
+            yield return Visit("Sit beside Dad",349,609);yield return Select(0);
+            if(storyDemo.step!=Beat.End || !storyDemo.lookedBack || !storyDemo.foundPhoto || Story41Log.Data.key_behaviors.chase_caught_count<2)
+                throw new InvalidOperationException("Goodbye or telemetry failed.");
+            yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
-            Debug.Log("KITCHEN_ROUTE_PASS: v3 reunion, four matched pairs, saved partial board, four-way listening, wrong-door retry, both searches, copied name, complete melody, looking back and sitting with Dad.");
+            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, first choice, restored save, two wrong doors, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
             if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 

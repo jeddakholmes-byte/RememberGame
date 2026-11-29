@@ -8,17 +8,17 @@ namespace RememberMe
     {
         static readonly string[] PantryNames = { "Flour", "Butter", "Eggs", "Sugar" };
         // Grandma always puts the tins back in this arrangement.
-        static readonly int[] Pantry = { 2,0,3,1,0,2,1,3 };
+        static readonly int[] Pantry = { 0,3,1,1,0,3 };
         bool lidBoardOpen;
         int cursor,firstLid=-1,secondLid=-1;
         float revealTime;
         RectTransform lidBoard, writing;
         Text lidHint, writtenName;
-        readonly RawImage[] pantryPictures=new RawImage[8];
+        readonly RawImage[] pantryPictures=new RawImage[6];
         static readonly Rect[] PantryCrops={new Rect(0,0,.31f,1),new Rect(.48f,0,.17f,1),new Rect(.32f,0,.17f,1),new Rect(.67f,0,.33f,1)};
-        readonly Text[] lidLabels = new Text[8];
-        readonly Image[] lidRims = new Image[8];
-        readonly Image[] lidFaces = new Image[8];
+        readonly Text[] lidLabels = new Text[6];
+        readonly Image[] lidRims = new Image[6];
+        readonly Image[] lidFaces = new Image[6];
 
         void OpenLids()
         {
@@ -28,9 +28,9 @@ namespace RememberMe
                 lidBoard=KitchenFrame(kitchenCanvas,"Covered tins",new Rect(192,150,768,500),true);
                 KitchenText(lidBoard,"Title",new Rect(20,20,728,52),"Grandma's pantry",33,FolioInk,TextAnchor.MiddleCenter,true);
                 lidHint=KitchenText(lidBoard,"Hints",new Rect(24,75,720,42),"",21,FolioMuted);
-                for(int i=0;i<8;i++)
+                for(int i=0;i<Pantry.Length;i++)
                 {
-                    int tile=i, x=32+(i%4)*180,y=139+(i/4)*126;
+                    int tile=i, x=100+(i%3)*202,y=139+(i/3)*126;
                     var button=KitchenButton(lidBoard,"Tin "+(i+1),new Rect(x,y,162,108),()=>FlipLid(tile));
                     lidRims[i]=button.GetComponent<Image>();
                     lidFaces[i]=KitchenFill((RectTransform)button.transform,"Enamel face",new Rect(4,4,154,100),QuietTeal);
@@ -67,9 +67,9 @@ namespace RememberMe
                 return;
             }
             int next=cursor;
-            if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A))next=(cursor+7)%8;
-            if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D))next=(cursor+1)%8;
-            if(Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.S))next=(cursor+4)%8;
+            if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A))next=(cursor+5)%6;
+            if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D))next=(cursor+1)%6;
+            if(Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.S))next=(cursor+3)%6;
             if(next!=cursor){cursor=next;RefreshLids();}
             if(StoryInput.Consume(confirm))FlipLid(cursor);
         }
@@ -84,7 +84,7 @@ namespace RememberMe
         void RefreshLids()
         {
             int count=0;
-            for(int i=0;i<8;i++)
+            for(int i=0;i<Pantry.Length;i++)
             {
                 bool matched=(storyDemo.matched&(1<<Pantry[i]))!=0;
                 if(matched)count++;
@@ -97,31 +97,32 @@ namespace RememberMe
                 lidLabels[i].text=visible?PantryNames[Pantry[i]]:(i+1).ToString();
             }
             lidHint.text=secondLid>=0?(Pantry[firstLid]==Pantry[secondLid]?"A pair. Set these out together.":"Different tins. The lids will close again."):
-                count/2+" / 4 pairs   ·   "+(firstLid<0?"Lift two lids.":"Choose another tin.");
+                count/2+" / 3 pairs   ·   "+(firstLid<0?"Lift two lids.":"Choose another tin.");
         }
         void ResolveLids()
         {
             if(Pantry[firstLid]==Pantry[secondLid]){storyDemo.matched|=1<<Pantry[firstLid];Play("RM_Chime",.20f);}
             firstLid=secondLid=-1;RefreshLids();
-            if(storyDemo.matched!=15)return;
-            HideLids();storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
-            Say("Grandma",Expression.Warm,new[]{"I’ll roll the dough. Can you give the tray a little shake?", "See how the big one barely fits?"},() =>
-                Say("Grace",Expression.Warm,new[]{"I'll take the blue tray. You show me where to put it."}));
+            if(storyDemo.matched!=11)return;
+            HideLids();
+            storyDemo.step=Beat.Cooperate;
+            ConfigureStoryRoom();
+            KitchenChoice();
         }
         void BeginWriting()
         {
             if(!writing)
             {
                 writing=KitchenFrame(kitchenCanvas,"Writing on the box",new Rect(250,250,652,300),true);
-                KitchenText(writing,"Paper",new Rect(28,25,596,58),"On Grace's slip of paper     Grace",24,FolioMuted);
+                KitchenText(writing,"Paper",new Rect(28,25,596,58),"On Grace's slip of paper     GRACE",24,FolioMuted);
                 KitchenFill(writing,"Rule",new Rect(48,102,556,1),Brass);
-                KitchenText(writing,"Lid",new Rect(28,126,596,30),"On the wooden lid",19,FolioMuted);
+                KitchenText(writing,"Lid",new Rect(28,126,596,30),"On the side of the keepsake box",19,FolioMuted);
                 writtenName=KitchenText(writing,"Letters",new Rect(28,164,596,92),"",55,FolioInk,TextAnchor.MiddleCenter);
                 writtenName.fontStyle=FontStyle.Italic;
             }
             writtenName.text="";writing.gameObject.SetActive(true);
         }
-        void UpdateWriting(float t){writtenName.text="Grace".Substring(0,Mathf.Clamp(Mathf.FloorToInt(t*6),0,5));}
+        void UpdateWriting(float t){writtenName.text="GRACE".Substring(0,Mathf.Clamp(Mathf.FloorToInt(t*6),0,5));}
         void EndWriting(){writing.gameObject.SetActive(false);}
     }
 }

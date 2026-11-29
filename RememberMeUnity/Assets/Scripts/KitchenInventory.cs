@@ -6,11 +6,14 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        const string ChapterSaveKey = "RememberMe.Kitchen.StoryV3.v1";
+        const string ChapterSaveKey = "RememberMe.Kitchen.StoryV41.v1";
+        internal static bool RestoreOnStart;
+        internal static bool HasLatestSave => PlayerPrefs.GetInt("RememberMe.v41.resume",0)==1 && PlayerPrefs.HasKey(ChapterSaveKey);
         string SaveKey => verifyingRoute ? ChapterSaveKey + ".QA" : ChapterSaveKey;
         [Serializable] sealed class ChapterSave
         {
             public StoryProgress story;
+            public Story41Log.Session session;
             public Chapter chapter;
             public Room room;
             public Vector2 feet;
@@ -59,12 +62,13 @@ namespace RememberMe
 
         void SaveChapter()
         {
-            var save = new ChapterSave { story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
+            var save = new ChapterSave { session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
                 flourSetOut = flourSetOut };
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
+            if(!verifyingRoute)PlayerPrefs.SetInt("RememberMe.v41.resume",1);
             PlayerPrefs.Save();
         }
 
@@ -72,6 +76,7 @@ namespace RememberMe
         {
             if (!PlayerPrefs.HasKey(SaveKey)) { PauseChapter("No saved kitchen chapter yet."); return; }
             var save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey));
+            Story41Log.Restore(save.session);
             storyDemo = save.story ?? new StoryProgress();
             HideLids();
             chapter = save.chapter;

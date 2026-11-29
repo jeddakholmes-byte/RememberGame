@@ -1,5 +1,7 @@
 # Interaction Conventions
 
+In v4.1 there are six lids and three ingredient pairs. Missed doors and chase catches keep progress. The study call starts on either desk interaction or after twelve seconds of exploration. Walk to the bench and the gate yourself. [Current performance notes](../../script/REMEMBER_ME_V41.md)
+
 English In **The Biggest One**, walk up to Grandma’s pantry and open two tins with the mouse or arrows and E. A matched pair remains open when you step away with Esc. In the listening room, approach a door to hear its cue and read its caption before choosing. The garden lets Grace wait or turn around. The recipe-card, stirring and dough controls in the table apply to the published v11 kitchen. [Playable sequence](../../script/THE_BIGGEST_ONE.md)
 
 | [简体中文](Interaction.zh-CN.md)

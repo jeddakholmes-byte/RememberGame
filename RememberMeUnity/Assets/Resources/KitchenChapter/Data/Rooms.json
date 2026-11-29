@@ -69,7 +69,12 @@
     },
     {
       "art": "GardenV3",
-      "top": 250,
+      "top": 484,
+      "furniture": []
+    },
+    {
+      "art": "DeepRoom41",
+      "top": 400,
       "furniture": []
     }
   ]

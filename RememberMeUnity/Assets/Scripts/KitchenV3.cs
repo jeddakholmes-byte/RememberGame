@@ -7,17 +7,18 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End }
+        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End, Cooperate, Lamp, Chase, Exit }
         [Serializable] sealed class StoryProgress
         {
             public Beat step;
-            public int matched, crossing, finds;
-            public bool checkedLock, packed, noteRead, lookedBack;
+            public int matched, crossing, photos, touches, wrongHere, wrongTotal;
+            public bool called, noteRead, lookedBack, ribbon, cardsSeen, assistedMaze, packed, copied, songPlayed, foundPhoto;
+            public string firstChoice="";
         }
-        const int KeyFound = 1, BoxFound = 2, PhotoFound = 4, MusicFound = 8;
+
         StoryProgress storyDemo = new StoryProgress();
         bool InNewStory => storyDemo.step != Beat.Opening;
-        bool StoryFollowing => storyDemo.step == Beat.Maze || storyDemo.step == Beat.Window;
+        bool StoryFollowing => false;
         static readonly string[] Winds = { "North", "East", "South", "West" };
         static readonly int[] ClearDoor = { 1, 0, 3 };
         static readonly Vector2[] Sills = { new Vector2(576,301), new Vector2(960,452), new Vector2(576,660), new Vector2(189,452) };
@@ -32,20 +33,22 @@ namespace RememberMe
         {
             switch (storyDemo.step)
             {
-                case Beat.Lids: return "Lift the lids at the worktable. Find four pairs.";
-                case Beat.Cookies: return "Take the blue tray to the kitchen doorway.";
-                case Beat.Window: return "Save Dad a cookie at the blue-curtained window.";
-                case Beat.Maze: return "Listen at the four doors. Follow the little tune.   " + (storyDemo.crossing+1) + " / 3";
-                case Beat.Search:
-                    if (!storyDemo.checkedLock) return "Try the outside door at the foot of the hall.";
-                    if ((storyDemo.finds & 15) != 15) return "Explore Dad's room and the parlor. Find the spare key and Grandma's keepsakes.";
-                    return storyDemo.packed ? "Meet at the outside door." : "Pack the photograph and music box in Grandma's box in the parlor.";
-                case Beat.Name: return "Write your name on the slip by the outside door.";
-                case Beat.Garden: return "Sit beside Grandma on the garden bench.";
-                case Beat.LastSong: return "Open the music box for one last tune.";
-                case Beat.Goodbye: return "Take your time. The garden gate is on the left.";
-                case Beat.Photograph: return "Take the kitchen photograph from the box on your bedside table.";
-                case Beat.Sit: return "Go sit with Dad.";
+                case Beat.Lids: return "Find three pantry pairs.";
+                case Beat.Cooperate: return "Stamp a star with Grandma.";
+                case Beat.Cookies: return "Take Dad his cookie.";
+                case Beat.Window: return "Check the kitchen door.";
+                case Beat.Maze: return "Follow the tune   ·   " + (storyDemo.crossing+1) + " / 3";
+                case Beat.Lamp: return "Open the lamplit door.";
+                case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
+                case Beat.Chase: return "Find Grandma   ·   photos " + storyDemo.photos + " / 3";
+                case Beat.Exit: return "Follow Grandma outside.";
+                case Beat.Name: return "Write a name for the box.";
+                case Beat.Garden: return "Walk to the garden bench.";
+                case Beat.LastSong: return "Wind the music box.";
+                case Beat.Goodbye: return "Walk home when you’re ready.";
+                case Beat.Photograph: return "Lift the blue cloth.";
+                case Beat.Sit: return "Show Dad the photograph.";
+                case Beat.End: return "Sit with Dad.";
                 default: return "Remember Me";
             }
         }
@@ -55,7 +58,7 @@ namespace RememberMe
             chapter = Chapter.Ingredients;
             storyDemo.step = Beat.Lids;
             ConfigureStoryRoom();
-            Say("Grandma", Expression.Warm, new[] {"Give those lids a lift, Gracie. We need two of everything.",
+            Say("Grandma", Expression.Warm, new[] {"Flour, butter, sugar. Three pairs under these lids. You look and I’ll get the spoon.",
                 "Leave the blue tape on the sugar tin. Your dad tied that knot and I’ve never managed to undo it."});
         }
 
@@ -95,63 +98,35 @@ namespace RememberMe
             grandmaTarget = null;
             if (currentRoom == Room.Kitchen)
             {
-                list.Add(Spot(351,555,"Grandma's covered tins",() => { if (step == Beat.Lids) OpenLids(); else Say("Grandma",new[]{"All ready. You carry the tray; I'll get the door."}); }));
+                list.Add(Spot(351,555,"Grandma's covered tins",()=>{if(step==Beat.Lids) OpenLids(); else if(step==Beat.Cooperate) KitchenChoice(); else Say("Grace",new[]{"The biggest one is for Dad."});}));
                 list.Add(new Target(520,339,"Family photograph",FamilyPhoto));
-                list.Add(new Target(975,339,"Listen to the music box",() => { PlayPhrase(false); MusicBox(); }));
-                list.Add(new Target(585,339,"Dad's ribbon note",() => { storyDemo.noteRead=true; ReadDadNote(); }));
-                list.Add(new Target(761,339,"Drawings on the refrigerator",() => Say("Grandma",Expression.Warm,new[]{"He drew a hen for the eggs. Looks more like a bicycle.", "I asked him to leave that one up."})));
-                list.Add(grandmaTarget = new Target(625,397,"Talk to Grandma",() => Say("Grandma",Expression.Warm,new[]{
-                    "I baked these for the school fête once. Burned the first tray talking to the milkman.",
-                    "We called those ones the grown-ups' biscuits."}),Reach.Character));
-                list.Add(new Target(576,781,"Kitchen doorway",() => {
-                    if (step != Beat.Cookies) { Say("Grace",new[]{"I'll bring the cookies when they're ready."});return; }
-                    storyDemo.step=Beat.Window; Travel(Room.Parlor,576,618);
-                    Say("Grandma",Expression.Warm,new[]{"By the blue curtains, pet. He likes to watch for the school bus."});
+                list.Add(new Target(975,339,"Old baking tray",()=>Say("Grandma",Expression.Warm,new[]{"Feel that dent? Your dad dropped it on his fourth birthday. We still got twelve biscuits out of it."})));
+                list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
+                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"One picture on each card. A spoon. A stamp. Then a tray.","Dad draws the stars with six points. Mine have five."});}));
+                list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) KitchenChoice(); else Say("Grandma",Expression.Warm,new[]{"Burnt the first tray at the school fête talking to the milkman.","We called those the grown-ups’ biscuits."});},Reach.Character));
+                list.Add(new Target(576,781,"Kitchen doorway",()=>{
+                    if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help with the biscuits."});return;}
+                    storyDemo.step=Beat.Window;Travel(Room.Compass,576,513);Play("RM_DoorCreak",.25f);
                 },Reach.Threshold));
             }
-            else if (step == Beat.Window)
-            {
-                list.Add(Spot(756,401,"Set down the largest cookie",() => {
-                    largestServed=true;
-                    Say("Grandma",Expression.Warm,new[]{"Save that big one. Your dad will be in when school lets out."},() =>
-                    Say("Grace",Expression.Reflective,new[]{"I almost tell her Dad drives me to school now.", "I turn the plate so the big one faces his chair."},() =>
-                    Say("Grandma",Expression.Quiet,new[]{"Can you hear our song on the other side of the wall?"},() => {
-                        storyDemo.step=Beat.Maze; Travel(Room.Compass,576,493); PlayPhrase(false);
-                    })));
+            else if(step==Beat.Window)
+                list.Add(Spot(576,660,"Look back into the kitchen",()=>{
+                    Say("Grace",Expression.Concern,new[]{"Just white plaster. I could hear the tray a second ago.","Wait. That little tune. I know where I heard it."},()=>{
+                        storyDemo.step=Beat.Maze;ConfigureStoryRoom();
+                    });
                 }));
-            }
-            else if (step == Beat.Maze)
+            else if(step==Beat.Maze)
             {
-                for (int i=0; i<Winds.Length; i++)
-                {
-                    int direction=i;
-                    list.Add(Spot((int)Sills[i].x,(int)Sills[i].y,Winds[i]+" door",() => ListenAt(direction)));
-                }
+                for(int i=0;i<Winds.Length;i++){int dir=i;list.Add(Spot((int)Sills[i].x,(int)Sills[i].y,Winds[i]+" door",()=>ListenAt(dir)));}
             }
-            else if (step == Beat.Search || step == Beat.Name)
+            else if(step==Beat.Lamp) list.Add(Spot(580,402,"Open the lamplit door",DadInterlude));
+            else if(step==Beat.Search)
             {
-                if (currentRoom == Room.Hall)
-                {
-                    list.Add(new Target(317,343,"Dad's room",() => Travel(Room.Study,570,570)));
-                    list.Add(new Target(836,343,"Family parlor",() => Travel(Room.Parlor,576,585)));
-                    list.Add(new Target(576,781,step==Beat.Name?"Paper by the outside door":"Outside door",OutsideDoor,Reach.Threshold));
-                }
-                else if (currentRoom == Room.Study)
-                {
-                    list.Add(Spot(490,433,"Unfold Dad's notes",ReadScraps));
-                    list.Add(Spot(674,507,"Check the chair cushion",() => FindThing(KeyFound,"Grace","Something hard under the cushion. A spare key, with a little tag that says OUTSIDE.")));
-                    list.Add(new Target(576,781,"Back to the hall",() => Travel(Room.Hall,318,405),Reach.Threshold));
-                }
-                else if (currentRoom == Room.Parlor)
-                {
-                    list.Add(Spot(741,410,"Grandma's box by the window",FindBox));
-                    list.Add(Spot(305,414,"The kitchen photograph",() => FindThing(PhotoFound,"Grandma","There we are. Look at the flour on your nose. That one goes in.")));
-                    list.Add(Spot(814,600,"Music box beside the chair",() => {
-                        PlayPhrase(false); FindThing(MusicFound,"Grandma","I want you to have the tune as well. Here, wind it once before we put it away.");
-                    }));
-                    list.Add(new Target(576,781,"Back to the hall",() => Travel(Room.Hall,835,405),Reach.Threshold));
-                }
+                list.Add(Spot(490,433,"Unfold Dad's notes",()=>{storyDemo.noteRead=true;Say("Grace",Expression.Reflective,new[]{"The first sheet has words right into the margins. The next one just has a drawing of the sugar tin.","Dad drew all those cards."},CallFromParlor);}));
+                list.Add(Spot(595,440,"Roll of blue ribbon",()=>Say("Grace",Expression.Quiet,new[]{"The same blue. He’s cut three little pieces ready for tomorrow."},CallFromParlor)));
+                if(storyDemo.called) list.Add(Spot(909,477,"Follow the call",()=>StartChase(Room.Parlor)));
             }
+            else if(step==Beat.Chase || step==Beat.Exit) ChaseTargets(list);
             else if (currentRoom == Room.Garden)
             {
                 list.Add(Spot(770,580,"Sit on the bench",GardenBench));
@@ -160,36 +135,33 @@ namespace RememberMe
             else if (step==Beat.Photograph)
                 list.Add(new Target(411,487,"Take the kitchen photograph",TakeEndPhoto,Reach.Object));
             else if (step==Beat.Sit)
-                list.Add(Spot(660,520,"Sit beside Dad",SitWithDad));
+                list.Add(Spot(349,609,"Sit beside Dad",SitWithDad));
             else if (step==Beat.End)
-                list.Add(Spot(620,524,"Return to title",() => UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1")));
+                list.Add(Spot(352,609,"Care and resources",EndCard));
             targets=list.ToArray();
 
-            bool withGrandma=currentRoom==Room.Kitchen || step==Beat.Window || step==Beat.Maze ||
-                (step==Beat.Search && currentRoom==Room.Parlor) || step==Beat.Name;
+            string phase=currentRoom==Room.Kitchen?"kitchen":step==Beat.Window || step==Beat.Maze || step==Beat.Lamp?"maze":
+                currentRoom==Room.Garden?"garden":step==Beat.Sit || step==Beat.End || step==Beat.Photograph?"epilogue":"chase";
+            Story41Log.Phase(phase);
+            bool withGrandma=currentRoom==Room.Kitchen || (currentRoom==Room.DeepRoom && step!=Beat.Lamp);
             grandma.View.gameObject.SetActive(withGrandma);
             grandma.Renderer.enabled=grandmaShadow.enabled=withGrandma;
-            grandmaFeet.enabled=withGrandma && !StoryFollowing;
-            if (currentRoom==Room.Parlor && step==Beat.Search) PutGrandma(695,421);
-            if (currentRoom==Room.Compass) PutGrandma(530,505);
-            if (step==Beat.Name) PutGrandma(570,685);
-            dadInRoom.enabled=step==Beat.Sit || step==Beat.End;
-            storyChair.enabled=currentRoom==Room.Study || step==Beat.Sit || step==Beat.End;
+            grandmaFeet.enabled=withGrandma;
+            if(currentRoom==Room.DeepRoom) PutGrandma(581,429);
+            if(currentRoom==Room.Garden) PutGrandma(799,560);
+            dadInRoom.enabled=step==Beat.Sit || step==Beat.End || step==Beat.Exit;
+            storyChair.enabled=currentRoom==Room.Study;
             foreach(var scrap in draftScraps) scrap.enabled=currentRoom==Room.Study;
             deskNotes.enabled=studyDesk.enabled=studyRug.enabled=notebook.enabled=currentRoom==Room.Study;
-            photoOnShelf.enabled=currentRoom==Room.Parlor && step==Beat.Search && (storyDemo.finds & PhotoFound)==0;
-            boxOnTable.enabled=currentRoom==Room.Parlor && step==Beat.Search && (storyDemo.finds & MusicFound)==0;
-            waitingBox.enabled=currentRoom==Room.Parlor && step==Beat.Search;
-            if(currentRoom==Room.Garden)
-            {
-                if(!gardenWave) gardenWave=StoryPlate("WaveV3");
-                hud.Picture(gardenWave);
-            }
-            else hud.Picture(null);
+            photoOnShelf.enabled=boxOnTable.enabled=waitingBox.enabled=false;
+            if(step==Beat.Sit || step==Beat.End)SeatDad();
+            if(currentRoom==Room.Garden && !gardenWave) gardenWave=Plate41("WaveV3");
+            hud.Picture(null);
+            ConfigureChaseProps();
             if (currentRoom==Room.Study)
             {
-                AddWall(new Rect(408,353,145,37));
-                AddWall(new Rect(635,455,80,18));
+                if(obstacles.transform.Find("Writing desk")==null){ AddWall(new Rect(408,353,145,37)).name="Writing desk";
+                AddWall(new Rect(635,455,80,18)); }
             }
             Physics2D.SyncTransforms();
         }
@@ -210,12 +182,14 @@ namespace RememberMe
             if (storyDemo.step==Beat.Cookies) return t.Kind==Reach.Threshold;
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
             if (currentRoom==Room.Garden) return t.Label=="Sit on the bench";
+            if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Chase || storyDemo.step==Beat.Cooperate) return false;
             return true;
         }
         void DrawStoryProps()
         {
             if (!InNewStory) return;
             if (storyDemo.step==Beat.Maze) roomMaterial.SetFloat("_Decay",.10f+.13f*storyDemo.crossing+Mathf.Min(.36f,doorFlicker*.18f));
+            if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",.63f-.08f*storyDemo.photos);
             if (storyDemo.step==Beat.Search) roomMaterial.SetFloat("_Decay",.24f);
             if (storyDemo.step==Beat.Goodbye) roomMaterial.SetFloat("_Decay",.54f);
         }
@@ -230,23 +204,21 @@ namespace RememberMe
                 if(i==1) return;
                 if(!clear)
                 {
-                    doorFlicker=2f;
-                    var start=view.transform.position;
-                    PauseBeat(.75f,() => {
-                        view.transform.rotation=Quaternion.identity;
-                        Say("Grandma",Expression.Concern,new[]{"That shadow went right across the landing.", "Let's stand together and listen again."});
-                    },t => {
-                        view.transform.rotation=Quaternion.Euler(0,0,Mathf.Sin(t*6.28f)*2.5f);
-                        memoryFade=.40f*Mathf.Sin(t*Mathf.PI);
-                    });
+                    storyDemo.wrongHere++;storyDemo.wrongTotal++;
+                    storyDemo.assistedMaze |= storyDemo.wrongHere>=2;
+                    doorFlicker=1.2f;Play("RM_Swell",.16f);
+                    PauseBeat(1.2f,()=>{Travel(Room.Compass,576,502);memoryFade=0;
+                        Say("Grace",Expression.Concern,new[]{storyDemo.wrongHere>=2?"There. The little lights keep time with the tune.":"That wasn’t the music. I can listen again."});
+                    },t=>memoryFade=.35f*Mathf.Sin(t*Mathf.PI));
                     return;
                 }
+                storyDemo.wrongHere=0;
                 if (++storyDemo.crossing<ClearDoor.Length)
                 {
                     Travel(Room.Compass,576,502);
-                    Say("Grace",Expression.Quiet,new[]{storyDemo.crossing==1?"Her thumb taps the tune against my hand.":"This time I hear her humming before I hear the box."});
+                    Say("Grace",Expression.Quiet,new[]{storyDemo.crossing==1?"Four notes. I can hum the last one.":"The tune’s clearer. Just one more door."});
                 }
-                else DadInterlude();
+                else {storyDemo.step=Beat.Lamp;Travel(Room.DeepRoom,577,605);Say("Grace",Expression.Quiet,new[]{"A line of yellow under that door. Dad keeps his lamp on that late."});}
             });
         }
 
@@ -254,19 +226,20 @@ namespace RememberMe
         {
             storyDemo.step=Beat.Search;
             Travel(Room.Study,570,575);
+            Story41Log.Phase("dad_interlude");
             grace.View.gameObject.SetActive(false);
             dadInRoom.enabled=true; dadInRoom.transform.position=World(new Vector2(680,479));
             storyChair.enabled=deskNotes.enabled=true;
-            Say("Dad",Expression.Grief,new[]{"I put the blue card up. I made tea. Why did I shout?"},() =>
-            Say("Dad",Expression.Quiet,new[]{"Tomorrow: ask if she'd like company.", "That's a better start."},() =>
+            Say("Dad",Expression.Grief,new[]{"Sorry, Mum. I raised my voice again."},() =>
+            Say("Dad",Expression.Quiet,new[]{"One thing on a card. Ask first. Give her time.", "It was raining so hard that night. I was afraid she'd go outside alone."},() =>
             {
                 Vector2 from=new Vector2(680,479), to=new Vector2(576,698);
                 Play("RM_StoryTap",.23f);
                 PauseBeat(2.1f,() => {
                     Play("Key",.40f); dadInRoom.enabled=false;
                     grace.View.gameObject.SetActive(true);
-                    Travel(Room.Hall,576,629);
-                    Say("Grace",Expression.Quiet,new[]{"I hear the outside lock click. The doors inside are still open."});
+                    Travel(Room.Study,570,575);
+                    Say("Grace",Expression.Quiet,new[]{"Dad? I've brought you something. His tea is cold."});
                 },t => {
                     float drop=Mathf.Clamp01(t*3.7f);
                     var scrapPoint=Vector2.Lerp(new Vector2(655,444),new Vector2(589,462),drop);
@@ -282,56 +255,10 @@ namespace RememberMe
             }));
         }
 
-        void FindThing(int bit,string who,string message)
-        {
-            bool newFind=(storyDemo.finds & bit)==0;
-            storyDemo.finds |= bit;
-            if(bit==PhotoFound) photoOnShelf.enabled=false;
-            if(bit==MusicFound) boxOnTable.enabled=false;
-            if(!newFind) { Say("Grace",Expression.Warm,new[]{"We have that with us."}); return; }
-            Play("RM_Chime",.17f);
-            Say(who,Expression.Reflective,new[]{message});
-        }
-        void ReadScraps()
-        {
-            storyDemo.noteRead=true;
-            Say("Dad's notebook",new[]{"Tuesday. I kept asking her for the names in the picture. She turned it face down.",
-                "Thursday. Mum asked to see the garden in the corner of the very same picture. We sat there for ages.",
-                "Friday. Called my sister. She can come at six. Left enough soup for two."},() =>
-                Say("Grace",Expression.Reflective,new[]{"He crossed out a whole page. On the back there's a drawing of Grandma's sugar tin."}));
-        }
-        void FindBox()
-        {
-            if ((storyDemo.finds & BoxFound)==0)
-            { FindThing(BoxFound,"Grandma","There's my box. Could you hold the lid? I have two things to put inside.");return; }
-            if(storyDemo.packed) { Say("Grandma",new[]{"All tucked in, pet."});return; }
-            if((storyDemo.finds & (PhotoFound|MusicFound))!=(PhotoFound|MusicFound))
-            { Say("Grandma",new[]{"The picture from the kitchen, and my music box. I'd like them to stay together."});return; }
-            Offer("Grandma holds the box steady.",new[]{"Tuck in the photograph","Nestle the music box inside"},selection => {
-                string detail=selection==0?"The music box holds the corner of the photograph flat.":"The photograph fits beside the little brass key.";
-                storyDemo.packed=true;
-                Say("Grandma",Expression.Warm,new[]{detail,"There. Just enough room."});
-            });
-        }
-        void OutsideDoor()
-        {
-            if (storyDemo.step==Beat.Name){ WriteName();return; }
-            bool first=!storyDemo.checkedLock;
-            storyDemo.checkedLock=true;
-            if((storyDemo.finds & KeyFound)==0)
-            {
-                Play("RM_StoryTap",.20f);
-                Say("Grace",Expression.Concern,new[]{first?"The outside handle won't turn. We could look in Dad's room for a spare.":"We still need the spare key."},() =>
-                Say("Grandma",Expression.Quiet,new[]{"While you look, I'd like to find a little box of mine. I last saw it in the parlor."}));return;
-            }
-            if(!storyDemo.packed){ Say("Grace",new[]{"I've got the key. Let's finish packing Grandma's box before we go."});return; }
-            storyDemo.step=Beat.Name;
-            ConfigureStoryRoom(); WriteName();
-        }
         void WriteName()
         {
             Say("Grandma",Expression.Quiet,new[]{"I want your name on it, pet. Would you write it down here for me?"},() =>
-            Offer("Grandma slides a slip of paper across the lid.",new[]{"Write Grace on the paper"},_ => {
+            Required("Grandma slides a slip of paper across the lid.",new[]{"Write Grace on the paper"},_ => {
                 Say("Grace",Expression.Warm,new[]{"G, then r. My G always leans to one side."},() => {
                     Say("Grandma",Expression.Reflective,new[]{"Good. Leave the paper there so I can see."},() => CopyName());
                 });
@@ -341,32 +268,32 @@ namespace RememberMe
         {
             BeginWriting();
             PauseBeat(2.5f,() => {
-                EndWriting();
+                EndWriting(); hud.Picture(Plate41("NamedParcel41"));
                 Say("Grace",Expression.Surprise,new[]{"That tipped-over G. Dad handed me this box at the funeral.",
                     "I thought I'd never seen her write it. But I was holding down the paper."},() => {
-                    Play("Key",.3f); storyDemo.step=Beat.Garden; Travel(Room.Garden,340,585); GardenChoices();
+                    storyDemo.copied=true;
+                    Say("Grandma",Expression.Warm,new[]{"Then it got where it was going, didn’t it?"},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
                 });
             },UpdateWriting);
         }
 
-        void GardenChoices()
-        {
-            hud.Picture(gardenWave);
-            if (storyDemo.step==Beat.Goodbye) hud.EveningLight(1);
-            if (storyDemo.step==Beat.Garden) Offer("Grandma pats the empty place on the bench.",new[]{"Sit down beside her"},_=>GardenBench());
-            else if(storyDemo.step==Beat.LastSong) GardenBench();
-            else GardenGate();
-        }
         void GardenBench()
         {
-            if(storyDemo.step==Beat.Goodbye){ LookBack();return; }
+            if(storyDemo.step==Beat.Goodbye){LookBack();return;}
+            if(storyDemo.step==Beat.Name){WriteName();return;}
+            if(storyDemo.step==Beat.LastSong){OfferLastSong();return;}
+            storyDemo.packed=true;storyDemo.step=Beat.Name;
+            Say("Grandma",Expression.Warm,new[]{"The three photographs go under the blue cloth. The music box goes in the corner. Can you fit the star stamp on top?","There. I’d like you to keep them."},WriteName);
+        }
+        void CollarBeat()
+        {
             if(!gardenClose) {
                 var tex=LoadTexture("CollarV3"); gardenClose=InventorySprite(tex,new Rect(0,0,tex.width,tex.height));
             }
             hud.Picture(gardenClose);
-            if(storyDemo.step==Beat.LastSong){ OfferLastSong();return; }
+
             Say("Grandma",Expression.Warm,new[]{"Hold still. Your collar's tucked in again."},() =>
-            Offer("Grandma smooths the fold with her thumb.",new[]{"Hold her hand","Lean against her"},i =>
+            Required("Grandma smooths the fold with her thumb.",new[]{"Hold her hand","Lean against her"},i =>
             Say("Grace",Expression.Quiet,new[]{i==0?"Her hand feels cool. I cover it with both of mine.":"Her cardigan scratches my cheek a little. I stay there."},() => {
                 PlayPhrase(false);
                 Say("Dad",Expression.Quiet,new[]{"Gracie? Are you upstairs?"},() =>
@@ -378,12 +305,12 @@ namespace RememberMe
         }
         void OfferLastSong()
         {
-            Offer("The brass key rests against your thumb.",new[]{"Open the music box"},_ => {
+            Required("The brass key rests against your thumb.",new[]{"Open the music box"},_ => {
                 PlayPhrase(true);
                 PauseBeat(fullPhrase.length+.2f,() => {
-                    storyDemo.step=Beat.Goodbye;
+                    storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
                     hud.Picture(null); Travel(Room.Garden,570,585);
-                    Say("Grandma",Expression.Quiet,new[]{"I'll sit here a little longer, pet."},GardenChoices);
+                    Say("Grandma",Expression.Quiet,new[]{"I'll sit here a little longer, pet. Go on. Your dad’s waiting."});
                 },hud.EveningLight);
             });
         }
@@ -392,26 +319,31 @@ namespace RememberMe
             storyDemo.lookedBack=true;
             if(!gardenWave) gardenWave=StoryPlate("WaveV3");
             hud.Picture(gardenWave);
-            Say("Grace",Expression.Reflective,new[]{"She's sitting with her hands folded where the box used to be. I lift my hand. She lifts hers."},GardenChoices);
+            Say("Grace",Expression.Reflective,new[]{"She's sitting with her hands folded where the box used to be. I lift my hand. She lifts hers."},()=>hud.Picture(null));
         }
         void GardenGate()
         {
             if(storyDemo.step!=Beat.Goodbye){Say("Grace",new[]{"There's room for two on that bench."});return;}
             Offer("The gate is open.",new[]{"Look back","Stay a little","Walk home"},i => {
                 if(i==0) LookBack();
-                if(i==1) { Say("Grace",Expression.Quiet,new[]{"A pear leaf lands by her shoe. I wait for the next one."},GardenChoices);return; }
+                if(i==1) { Say("Grace",Expression.Quiet,new[]{"A pear leaf lands by her shoe. I wait for the next one."},()=>hud.Picture(null));return; }
                 if(i!=2) return;
-                storyDemo.step=Beat.Photograph; Travel(Room.Bedroom,574,588); PlayMusic("Rain");
+                storyDemo.step=Beat.Photograph; Travel(Room.Bedroom,574,588); PlayMusic("Farewell41");
                 Say("Grace",Expression.Quiet,new[]{"I'm home. The little latch is cold."});
             });
         }
         void TakeEndPhoto()
         {
-            showPhoto=true;
-            Say("Grace",Expression.Reflective,new[]{"The cookie is right there in the corner. I'll show Dad."},() => {
-                showPhoto=false; storyDemo.step=Beat.Sit; Travel(Room.Parlor,577,594);
-                dadInRoom.transform.position=World(new Vector2(675,486));
+            storyDemo.foundPhoto=true;hud.Picture(Plate41("Baking41"));
+            Say("Grace",Expression.Reflective,new[]{"Under the stamp. Under the cloth. Here we are, flour right up to our elbows. I’ll show Dad."},() => {
+                hud.Picture(null); storyDemo.step=Beat.Sit; Travel(Room.Parlor,577,594);
+                SeatDad();
             });
+        }
+        void SeatDad()
+        {
+            dadInRoom.transform.position=World(new Vector2(286,566));
+            dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
         }
         void SitWithDad()
         {
@@ -419,25 +351,18 @@ namespace RememberMe
             Say("Dad",Expression.Quiet,new[]{"She always did.", "Come here, Gracie."},() => {
                 var start=dadInRoom.transform.position;
                 PauseBeat(.85f,() => Offer("Dad makes room.",new[]{"Sit beside him"},_ => {
-                    motor.Place(World(new Vector2(614,487))); grace.Feet=new Vector2(614,487);
+                    motor.Place(World(new Vector2(322,579))); grace.Feet=new Vector2(322,579);
                     storyDemo.step=Beat.End; ConfigureStoryRoom();
                     if(!endPlate) endPlate=StoryPlate("TogetherV3");
                     hud.Picture(endPlate);
-                    Say("Grace",Expression.Quiet,new[]{"We hold the photograph between us."},() =>
-                    Offer("Remember Me",new[]{"Stay with Dad","Return to title"},n=>{
-                        if(n==1) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-                        else Offer("Remember Me",new[]{"Return to title"},_choice =>
-                            UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1"));
-                    }));
+                    Say("Grace",Expression.Quiet,new[]{"We hold the photograph between us."},EndCard);
                 }),t => dadInRoom.transform.position=start+new Vector3(.17f*Mathf.SmoothStep(0,1,t),0,0));
             }));
         }
         void AddStoryInventory(List<(string Name,Sprite Art)> items)
         {
-            if((storyDemo.finds&KeyFound)!=0) items.Add(("Tagged spare key",deskNotes.sprite));
-            if((storyDemo.finds&BoxFound)!=0) items.Add(("Grandma's wooden box",waitingBox.sprite));
-            if((storyDemo.finds&PhotoFound)!=0) items.Add(("Kitchen photograph",InventorySprite(photo,new Rect(0,0,photo.width,photo.height))));
-            if((storyDemo.finds&MusicFound)!=0) items.Add(("Music box",keepsake.sprite));
+            for(int i=0;i<storyDemo.photos;i++) items.Add((PhotoTitles[i],Plate41(PhotoArt[i])));
+            if(storyDemo.foundPhoto && storyDemo.photos==0) items.Add(("Baking photograph",Plate41("Baking41")));
         }
         void PlayPhrase(bool whole)
         {

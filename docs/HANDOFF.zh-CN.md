@@ -8,6 +8,12 @@
 
 项目文档现提供 27 组中英对照，包括历史第一幕完整阅读稿和厨房工作稿，默认入口使用英文。上传预检通过 tools/check-languages.cjs 检查语言配对及切换链接。
 
+## 11 月 29 日 · Eleanor 的故事 v4.1
+
+从 v11 派生的项目继续制作。查看[中文分场剧本](../script/REMEMBER_ME_V41.zh-CN.md)及[三段转场样片](../art/previsualization/RememberMe-v41-transitions-01.mp4)。样片使用独立剪辑，供团队讨论镜头长度。网页试玩使用本机 8781 端口；`?scene=chase` 从爸爸书房开始。Windows 和网页版压缩包位于 `RememberMeUnity/Build`。
+
+样本记录为自愿导出的本地匿名 JSON。可在厨房组件填写 HTTPS 后测网址。建议用首次游玩者实测 12–15 分钟目标，自动走查耗时不能作为课堂实验时长。
+
 ## 11 月 29 日独立试玩版
 
 《最大的那块》从已发布的 unity-v11 源码 6aad5aef 分出，分支为 demo/nov29-story-v3。公开 v11 可用于和这版对照。对白与玩家动作见[分场剧本](../script/THE_BIGGEST_ONE.zh-CN.md)。本地网页在 RememberMeUnity/Build/StoryDemoWeb，带 ?kitchen=1 的入口从 Grace 的卧室开始。
