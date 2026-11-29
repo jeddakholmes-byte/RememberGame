@@ -15,6 +15,8 @@
 
 在游戏网址末尾加 `?scene=bake`，选 **Press the star** 就能从压印开始试玩。饼干在炉中上色，Grace 把星形饼干放到爸爸的蛋糕上，两条协作路线都接回试吃。
 
+打开[厨房选择场景](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=choices)，读完奶奶的台词，试着切换 Grace 的回应。金色箭头和 E 键会一起移动。只有「压下星形模具」一个动作时，面板会收短。[游戏截图](../house-review/choices.jpg) · [上一版烘焙试玩](../house-review/game/v44.html)
+
 ## Grace 的背包
 
 探索时按 I、B 或点击画面右侧正中的圆形背包，使用左右箭头或 A/D 翻看道具。从场景打开的背包关闭后回到原地，从暂停菜单打开则返回暂停菜单。完整流程中，在墓园拾取的丝带会带进厨房。通过 Save Game 可以连同已配对的食材和追逐中拾取的照片一起存档。
