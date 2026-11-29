@@ -28,7 +28,7 @@
       min-height: 36px; padding: 4px 12px; border: 1px solid #78664e; border-radius: 4px;
       color: #f4ead6; background: #18231e; font: .8rem system-ui, sans-serif; cursor: pointer; }
     #fullscreen:hover, #fullscreen:focus-visible { border-color: #ebcf94; }
-    #fullscreen[aria-pressed="true"] { left: 50%; right: auto; top: 10px; bottom: auto; transform: translateX(-50%); }
+    #fullscreen[aria-pressed="true"] { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); bottom: auto; }
     #fullscreen-status { position: absolute; z-index: 1; right: 12px; top: 12px;
       max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; background: #18231e; }
   </style>
