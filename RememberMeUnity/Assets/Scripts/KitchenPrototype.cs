@@ -259,13 +259,14 @@ namespace RememberMe
 
         void PlayWoodStep()
         {
+            float surfaceVolume=ListenForStep();
             if (woodSteps.Length == 0 || (!motor.CanMove && !serving && chapter != Chapter.Ending)) return;
             int index = lastStep < 0 ? UnityEngine.Random.Range(0, woodSteps.Length) :
                 (lastStep + 1 + UnityEngine.Random.Range(0, Mathf.Max(1, woodSteps.Length - 1))) % woodSteps.Length;
             lastStep = index;
             footsteps.pitch = UnityEngine.Random.Range(.94f, 1.06f);
             float level = motor.Crouched ? .23f : motor.Running ? .58f : .42f;
-            footsteps.PlayOneShot(woodSteps[index], level * UnityEngine.Random.Range(.87f, 1.13f));
+            footsteps.PlayOneShot(woodSteps[index], surfaceVolume * level * UnityEngine.Random.Range(.87f, 1.13f));
         }
 
         SpriteRenderer grandmaShadow;
@@ -614,7 +615,8 @@ namespace RememberMe
             bool carrying=CarryingCake;
             motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : 2.45f;
             motor.WalkCycleScale = carrying ? 1.72f/2.45f : 1f;
-            motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && Input.GetKeyDown(KeyCode.C));
+            motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && (Input.GetKeyDown(KeyCode.C) || routeCrouch));
+            routeCrouch=false;
             Vector2 position = motor.Body.position * Ppu;
             grace.Feet = new Vector2(position.x, -position.y);
         }
@@ -633,6 +635,7 @@ namespace RememberMe
             AddWall(Rect.MinMaxRect(doorwayPassage.xMax, doorwayPassage.yMin, Width, Height));
             AddWall(Rect.MinMaxRect(doorwayPassage.xMin, doorwayPassage.yMax, doorwayPassage.xMax, Height));
             foreach (Rect rect in data.furniture) AddWall(rect);
+            if (currentRoom==Room.Hall && storyDemo.step==Beat.Chase) AddWall(new Rect(284,387,120,32));
             if (currentRoom == Room.Kitchen) AddWall(new Rect(279,507,152,24));
             keepsakeCollider = null;
             if (currentRoom == Room.Bedroom)

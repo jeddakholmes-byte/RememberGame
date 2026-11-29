@@ -38,6 +38,14 @@ namespace RememberMe
                 Badge(WorldUI(new Vector2(parlor?214:317,parlor?250:356)),"Front door",PorchLight);
                 Badge(WorldUI(new Vector2(parlor?852:836,parlor?250:356)),"Grandma",MemoryLight);
             }
+            if(storyDemo.step==Beat.Chase && CanExplore &&
+                (handAction==HandAction.SlidePrint || handAction==HandAction.FreePrint)){
+                var hands=WorldUI(grace.Feet-new Vector2(0,55));
+                float progress=Mathf.Clamp01(handTime/(handAction==HandAction.SlidePrint?1.55f:1.1f));
+                var track=new Rect(hands.x-23,hands.y,46,4);
+                Tint(track,new Color(.12f,.10f,.08f,.84f));
+                Tint(new Rect(track.x+1,track.y+1,44*progress,2),SoftGold);
+            }
             if (inspectJars) DrawJarChoice();
             if (showingNote) DrawNote();
             if (visibleCard >= 0) PicturePanel(cardArt[visibleCard], new Rect(366, 229, 420, 259));

@@ -42,9 +42,7 @@ namespace RememberMe
                 case Beat.Maze: return "Find a way back to Grandma.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
-                case Beat.Chase: return currentRoom==Room.Foyer?"Front door or back to Grandma?":
-                    currentRoom==Room.Bedroom?"Cross the bedroom to the inner room.":
-                    "Front door or Grandma?   ·   Photos "+storyDemo.photos+"/3";
+                case Beat.Chase: return PursuitObjective();
                 case Beat.Exit: return "Follow Grandma outside.";
                 case Beat.Name: return "Write a name for the box.";
                 case Beat.Garden: return "Walk to the garden bench.";
