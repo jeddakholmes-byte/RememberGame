@@ -36,7 +36,7 @@ namespace RememberMe
             if(storyDemo.step==Beat.Chase && CanExplore && !hud.BagIsOpen && (currentRoom==Room.Parlor || currentRoom==Room.Foyer)){
                 bool parlor=currentRoom==Room.Parlor;
                 Badge(WorldUI(new Vector2(parlor?214:430,parlor?250:356)),"Front door",PorchLight);
-                Badge(WorldUI(new Vector2(parlor?852:836,parlor?250:356)),"Grandma",MemoryLight);
+                Badge(WorldUI(new Vector2(parlor?1004:836,parlor?619:356)),"Grandma",MemoryLight);
             }
             if(storyDemo.step==Beat.Chase && CanExplore &&
                 (handAction==HandAction.SlidePrint || handAction==HandAction.FreePrint)){

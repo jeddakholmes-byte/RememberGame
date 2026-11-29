@@ -23,6 +23,8 @@ Shader "RememberMe/Memory Wash"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex;
+            float4 _HouseDark;
+            float _WrongRoom;
             float _Decay;
             float _Path;
             float _Room;
@@ -117,6 +119,14 @@ Shader "RememberMe/Memory Wash"
                 float gray = dot(color.rgb,float3(.2126,.7152,.0722));
                 float3 cold = lerp(float3(.046,.055,.075),gray * float3(.54,.64,.77),.72);
                 color.rgb = lerp(color.rgb,cold,loss);
+                if (_HouseDark.z > .5) {
+                    float d = length((input.uv-_HouseDark.xy)*float2(1.33,1));
+                    float halo=1-smoothstep(.10+.12*_HouseDark.w,.34+.18*_HouseDark.w,d);
+                    float luma=dot(color.rgb,float3(.26,.56,.18));
+                    float3 moon=lerp(color.rgb,luma*float3(.66,.80,.94),.68);
+                    float3 bruise=luma*float3(1.21,.38,.36);
+                    color.rgb=lerp(moon,bruise,_WrongRoom)*lerp(.022,.92,halo);
+                }
                 return color;
             }
             ENDCG

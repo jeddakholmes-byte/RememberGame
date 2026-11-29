@@ -8,10 +8,9 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom,Room.Bedroom,Room.Foyer};
-        static readonly Vector2[] entrances={new Vector2(575,640),new Vector2(246,583),new Vector2(576,640),new Vector2(576,735),new Vector2(836,388)};
+        static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom,Room.Bedroom,Room.Foyer,Room.Porch};
         static readonly Vector2[] prints={new Vector2(291,435),new Vector2(832,365),new Vector2(509,532)};
-        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,347),new Vector2(430,346)};
+        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,347),new Vector2(430,346),new Vector2(146,517)};
         static string[] PhotoArt => MemoryPhotos.Names;
         static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
@@ -54,7 +53,7 @@ namespace RememberMe
         void BakeTogether()
         {
             choiceFrame=Time.frameCount;
-            if(baking==0){mixing=true;return;}
+            if(baking==0){mixStarted=Time.time;mixing=true;return;}
             if(baking==1){shaping=true;return;}
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
                 BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
@@ -74,55 +73,72 @@ namespace RememberMe
         }
         void StartChase(Room room, bool comingBack=false)
         {
-            storyDemo.step=Beat.Chase;
-            int n=Array.IndexOf(chaseRooms,room);
-            Vector2 entry=entrances[n];
-            if(comingBack)entry=room==Room.Parlor?new Vector2(774,410):room==Room.Hall?new Vector2(835,402):new Vector2(578,417);
-            Travel(room,(int)entry.x,(int)entry.y);
-            if(room==Room.Bedroom && !comingBack && !storyDemo.enteredBedroomChase){
-                storyDemo.enteredBedroomChase=true;
-                Notice(null,"The bare boards creak. On the rug I can hardly hear my own steps.",3.6f);
+            if(!storyDemo.alarmRaised){
+                storyDemo.step=Beat.Lamp;
+                if(currentRoom!=Room.Dining)Travel(Room.Dining,680,521);
+                var origin=new Vector2(438,458);
+                dadInRoom.enabled=true;dadInRoom.transform.position=World(origin);
+                dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
+                shadowDad.transform.position=World(origin);shadowDad.sortingOrder=dadInRoom.sortingOrder+1;
+                shadowDad.color=new Color(1,1,1,0);dadHallLight.SetFloat(Tension,0);
+                RingFromRight();
+                Say("Grandma",Expression.Concern,new[]{"Help! Is someone there? I can’t find the latch!"},()=>
+                Say("Dad",Expression.Concern,new[]{"Mum? I heard her too. Gracie, stay behind me."},()=>
+                Say("Grace",Expression.Surprise,new[]{"Dad’s got icing on his cuff. He still has it when his hand closes into a fist."},()=>{
+                    shadowDad.enabled=true;Play("RM_DoorCreak",.38f);
+                    PauseBeat(2.4f,()=>{
+                        storyDemo.alarmRaised=storyDemo.dadTracked=true;
+                        storyDemo.dadRoom=(int)Room.Dining;storyDemo.dadPosition=origin;
+                        storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;PlayMusic("Night41");
+                        Cross(Room.Parlor);
+                        Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. The front door is to my left. Grandma called from the other end of the house."});
+                    },t=>{
+                        shadowDad.color=new Color(1,1,1,Mathf.SmoothStep(0,1,t));
+                        dadInRoom.color=new Color(1,1,1,1-t);
+                        dadHallLight.SetFloat(Tension,t);memoryFade=.16f*Mathf.Sin(t*Mathf.PI);
+                    });
+                })));
+                return;
             }
-            if(n==0 && !comingBack && !storyDemo.chaseForkSeen){
-                storyDemo.chaseForkSeen=true;
-                PlayMusic("Night41");
-                Say("Grace",Expression.Concern,new[]{"Grandma? Your pictures are on the floor."},()=>
-                Say("Dad",Expression.Tense,new[]{"Gracie! Stay where I can see you!"},()=>
-                Say("Grace",Expression.Concern,new[]{"The front door’s open on my left. But I can hear Grandma coughing, all the way off to my right."})));
+            Cross(room);
+            if(room==Room.Bedroom && !storyDemo.enteredBedroomChase){
+                storyDemo.enteredBedroomChase=true;
+                Notice(null,"The rug swallows the sound of my shoes. I can catch my breath here.",2.6f);
             }
         }
         void ChaseTargets(List<Target> list)
         {
-            int n=ChaseRoom;if(n<0)return;
             if(storyDemo.step==Beat.Exit){
-                list.Add(FrontDoor(576,"Follow Grandma into the garden",()=>{
-                    Play("RM_DoorCreak",.21f);PauseBeat(1.25f,()=>{
-                         EnterGarden();
-                    },t=>memoryFade=.4f*Mathf.Sin(t*Mathf.PI));
+                Room next= currentRoom==Room.DeepRoom?Room.Hall:currentRoom==Room.Hall?Room.Parlor:
+                    currentRoom==Room.Parlor?Room.Foyer:currentRoom==Room.Foyer?Room.Porch:Room.Garden;
+                list.Add(HouseDoor(next,"Walk with Grandma to the "+houseLabels[(int)next],()=>{
+                    if(next==Room.Garden)EnterGarden();else Cross(next);
                 }));return;
             }
-            if(currentRoom==Room.Foyer){
-                list.Add(FrontDoor(430,"Step outside",ChoosePorch));
-                list.Add(FrontDoor(836,"Back inside to Grandma",()=>StartChase(Room.Parlor,true)));
-                return;
+            int n=ChaseRoom;if(n<0)return;
+            void Way(Room to,string label)=>list.Add(HouseDoor(to,label,()=>StartChase(to)));
+            if(currentRoom==Room.Porch){
+                list.Add(HouseDoor(Room.Garden,"Step outside",ChoosePorch));
+                Way(Room.Foyer,"Back inside");return;
             }
-            if(currentRoom==Room.Parlor)list.Add(FrontDoor(214,"Out to the front hall",()=>StartChase(Room.Foyer)));
-            else list.Add(LowerDoor("Back toward the front door",()=>StartChase(
-                currentRoom==Room.DeepRoom?Room.Bedroom:currentRoom==Room.Bedroom?Room.Hall:Room.Parlor,true)));
-            if(currentRoom==Room.Bedroom){
-                list.Add(FrontDoor(576,"Beyond the bedroom",()=>StartChase(Room.DeepRoom)));return;
-            }
+            if(currentRoom==Room.Foyer){Way(Room.Porch,"Through to the front porch");Way(Room.Parlor,"Back inside to Grandma");return;}
+            if(currentRoom==Room.Bedroom){Way(Room.Hall,"Back to the clock hall");return;}
+            if(currentRoom==Room.Parlor)Way(Room.Foyer,"Out to the front hall");
+            if(currentRoom==Room.Hall){Way(Room.Parlor,"Back toward the front door");Way(Room.Bedroom,"Duck into Grace’s bedroom");}
+            if(currentRoom==Room.DeepRoom)Way(Room.Hall,"Back to the inner hall");
             if(storyDemo.photos==n)AddPhotoEncounter(list,n);
-            list.Add(new Target(exits[n].x,exits[n].y,n==2?"Go to Grandma":"Follow Grandma’s voice",()=>{
+            Action advance=()=>{
                 if(storyDemo.photos<=n){Notice(null,"A photograph is catching the light nearby.",2.5f);return;}
-                if(n<2) StartChase(n==0?Room.Hall:Room.Bedroom);else Reunite();
-            },n==2?Reach.Spot:Reach.DoorEnd));
+                if(n<2)StartChase(n==0?Room.Hall:Room.DeepRoom);else Reunite();
+            };
+            if(n==2)list.Add(Spot(581,475,"Go to Grandma",advance));
+            else list.Add(HouseDoor(n==0?Room.Hall:Room.DeepRoom,"Follow Grandma’s voice",advance));
         }
         void ChoosePorch()
         {
             Required("The front door swings open. The rain is within reach.",
                 new[]{"Step outside and call Dad","Turn back for Grandma"},choice=>{
-                if(choice==1){StartChase(Room.Parlor,true);return;}
+                if(choice==1){StartChase(Room.Foyer,true);return;}
                 storyDemo.leftThroughPorch=true;
                 Play("RM_DoorCreak",.25f);
                 PauseBeat(.9f,()=>{
@@ -140,12 +156,13 @@ namespace RememberMe
             var stride=feet-shadowFeet;
             if(stride.sqrMagnitude>.01f)dadHeading=stride.normalized;
             shadowFeet=feet;
+            if(storyDemo.step==Beat.Chase && storyDemo.dadTracked && storyDemo.dadRoom==(int)currentRoom)storyDemo.dadPosition=feet;
             shadowDad.transform.position=World(feet);
             shadowDad.sortingOrder=ActorView.Depth(shadowDad.transform.position.y);
         }
         Material dadHallLight;
         static readonly int Tension = Shader.PropertyToID("_Tension");
-        float PhotoTension => 1f - storyDemo.photos * .21f;
+        float PhotoTension => Mathf.Max(.08f,1f - storyDemo.photos * .29f);
         SpriteRenderer eastDoor;
         void ConfigureChaseProps()
         {
@@ -171,22 +188,24 @@ namespace RememberMe
                     115f/1448*parlor.width,165f/1086*parlor.height);
                 eastDoor=Prop("Door toward the inner hall",InventorySprite(parlor,frame),new Vector2(852,156),92,132);
             }
+            dadInRoom.color=Color.white;
             bool chasing=storyDemo.step==Beat.Chase;
             ResetEncounter(chasing);
-            eastDoor.enabled=chasing && currentRoom==Room.Parlor;
+            eastDoor.enabled=!chasing && currentRoom==Room.Parlor;
             shadowDad.enabled=chasing;shadowDad.flipX=false;
             loosePrint.enabled=chasing && ChaseRoom<prints.Length && storyDemo.photos==ChaseRoom;
             if(chasing){
                 int n=ChaseRoom;
-                Vector2[] starts={new Vector2(469,514),HallGuard,new Vector2(447,568),new Vector2(513,608),new Vector2(567,498)};
-                var spawn=starts[n];
-                if(Vector2.Distance(grace.Feet,spawn)<100 && Vector2.Distance(grace.Feet,entrances[n])>=100)
-                    spawn=entrances[n];
-                PlaceShade(spawn);
-                surgeClock=1.8f;lostSightTime=0;
-                lastSeenFeet=currentRoom==Room.Hall?HallGuard:shadowFeet;lostSightTime=2;
+                if(!storyDemo.dadTracked){
+                    storyDemo.dadTracked=storyDemo.alarmRaised=true;storyDemo.dadRoom=(int)Room.Dining;
+                    storyDemo.dadPosition=new Vector2(438,458);
+                }
+                shadowDad.enabled=storyDemo.dadRoom==(int)currentRoom;
+                if(n==2 && !shadowDad.enabled)loosePrint.enabled=false;
+                PlaceShade(storyDemo.dadPosition);shadowDad.color=Color.white;
                 shadowDad.GetComponent<FatherGait>().ResetPosition();
-                gracePeriod=1.65f;stun=0;shadowDad.transform.localScale=shadowScale;
+                lastSeenFeet=grace.Feet;lostSightTime=0;
+                gracePeriod=.85f;stun=0;shadowDad.transform.localScale=shadowScale;
                 dadHallLight.SetFloat(Tension,PhotoTension);
                 if(loosePrint.enabled){
                     loosePrint.sprite=Plate41(PhotoArt[n]);loosePrint.transform.position=World(prints[n]-new Vector2(0,6));
@@ -194,7 +213,7 @@ namespace RememberMe
                 }
             }
             trailLight.enabled=chasing || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
-            if(storyDemo.step==Beat.Exit){
+            if(storyDemo.step==Beat.Exit && currentRoom==Room.DeepRoom){
                 dadInRoom.transform.position=World(DadRestingPlace);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
             }
@@ -231,8 +250,9 @@ namespace RememberMe
                 int n=ChaseRoom;
                 if(n<prints.Length && storyDemo.photos==n)
                     point=n==1 && !hallKeyTurned?KeyReach:n==2?CallSpot:prints[n];
-                else point=exits[n];
+                else point=n==0?DoorPoint(Room.Parlor,Room.Hall):exits[n];
             }
+            else if(storyDemo.step==Beat.Exit && targets.Length>0)point=targets[0].Feet;
             else point=storyDemo.step==Beat.Search?new Vector2(909,477):new Vector2(576,catalog.rooms[(int)currentRoom].top+17);
             float time=Time.time;
             trailLight.transform.position=World(point+new Vector2(0,3*Mathf.Sin(time*1.7f)));
@@ -244,6 +264,13 @@ namespace RememberMe
         {
             if(!InNewStory)return false;
             if(InPassages){ExplorePassages();return false;}
+            if(storyDemo.step==Beat.Chase && !shadowDad.enabled){
+                FollowBetweenRooms(dt);
+                if(!shadowDad.enabled){
+                    if(handAction==HandAction.SlidePrint || handAction==HandAction.FreePrint)TickEncounter(dt);
+                    return false;
+                }
+            }
             if(storyDemo.step!=Beat.Chase || ChaseRoom<0 || !shadowDad.enabled)return false;
             dadHallLight.SetFloat(Tension, Mathf.MoveTowards(dadHallLight.GetFloat(Tension),PhotoTension,dt*.42f));
             if(TickEncounter(dt))return lines!=null;
@@ -267,7 +294,8 @@ namespace RememberMe
             if(melodyTime<=0 && delta.magnitude<24 && ShadowClear(shadowFeet,grace.Feet)){
                 storyDemo.touches++;
                 PauseBeat(1.2f,()=>{
-                    int n=ChaseRoom;Travel(currentRoom,(int)entrances[n].x,(int)entrances[n].y);
+                    var start=currentRoom==Room.Porch?new Vector2(945,515):new Vector2(576,615);
+                    motor.Place(World(start));grace.Feet=start;gracePeriod=2.8f;stun=.9f;handAction=HandAction.None;
                     memoryFade=0;Notice(null,storyDemo.photos==0?"A breath. Her voice is still ahead.":"The photograph is still in your hand.",2.4f);
                 },t=>memoryFade=.42f*Mathf.Sin(t*Mathf.PI));
                 return true;
@@ -421,7 +449,13 @@ namespace RememberMe
                     PlaceShade(Vector2.Lerp(from,DadRestingPlace,arrival));
                     dadHallLight.SetFloat(Tension,Mathf.Lerp(strain,0,Ease(.39f,.89f,t)));
                     shadowDad.transform.localScale=Vector3.Lerp(shadowScale,dadInRoom.transform.localScale,arrival);
-                    if(t >= .52f) shadowDad.GetComponent<FatherGait>().ResetPosition();
+                    if(t>=.42f){
+                        float blend=Ease(.42f,.95f,t);
+                        dadInRoom.enabled=true;dadInRoom.transform.position=shadowDad.transform.position;
+                        dadInRoom.sortingOrder=shadowDad.sortingOrder+1;
+                        dadInRoom.color=new Color(1,1,1,blend);
+                        shadowDad.color=new Color(1,1,1,1-blend);
+                    }
                     reunionFocus=Ease(0,.85f,t);
                 });
             }));

@@ -76,7 +76,7 @@ namespace RememberMe
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
             Offer("Inventory", new[] { "Back" }, _ => { if (fromPause) PauseChapter(); }, false);
-            hud.Inventory(items, () => Choose(0));
+            hud.Inventory(items, () => Choose(0),ToolLabel,name=>{if(fromPause)CloseChoices();UseHouseTool(name);});
         }
 
         void SaveChapter()
@@ -119,6 +119,9 @@ namespace RememberMe
             if(storyDemo.step==Beat.Window && save.room==Room.Compass){
                 Enter(Room.Hall,new Vector2(317,390));return;
             }
+            if(storyDemo.step==Beat.Maze && save.room==Room.Compass){BeginHouseMaze();return;}
+            if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return;}
+            lanternTime=toolCooldown=houseShock=0;
             Enter(save.room, save.feet);
         }
     }

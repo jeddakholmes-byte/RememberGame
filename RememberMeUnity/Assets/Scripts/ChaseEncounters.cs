@@ -119,7 +119,7 @@ namespace RememberMe
         bool BehindSofaBack => currentRoom==Room.Parlor && motor.Crouched &&
             Within(SofaReach,47) && (shadowFeet.y>435 || shadowFeet.x>354 || shadowFeet.x<191);
         bool DadHasSight => !BehindSofaBack && ShadowClear(shadowFeet,grace.Feet);
-        bool ExposedAtSofa => Vector2.Distance(shadowFeet,grace.Feet)<110 && DadHasSight &&
+        bool ExposedAtSofa => shadowDad.enabled && Vector2.Distance(shadowFeet,grace.Feet)<110 && DadHasSight &&
             Vector2.Dot((grace.Feet-shadowFeet).normalized,dadHeading)>.35f;
 
         void StartSofaReach()
@@ -143,7 +143,7 @@ namespace RememberMe
             Notice(null,"The first notes catch. Dad turns toward the little table.",2.6f);
         }
 
-        bool PrintClearOfDad => hallKeyTurned && Vector2.Distance(shadowFeet,prints[1])>170;
+        bool PrintClearOfDad => hallKeyTurned && (!shadowDad.enabled || Vector2.Distance(shadowFeet,prints[1])>170);
         void StartHallReach()
         {
             if(handAction!=HandAction.None)return;

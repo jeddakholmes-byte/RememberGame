@@ -12,7 +12,7 @@ namespace RememberMe
         const float Height = 864f;
         const float Ppu = 134f;
 
-        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom, Foyer }
+        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom, Foyer, Dining, Court, Porch }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
         enum Reach { Fixture, Object, Character, Threshold, DoorEnd, Spot }
@@ -208,7 +208,7 @@ namespace RememberMe
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
             else if(Story41Link.Passages){
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
-                storyDemo.step=Beat.Maze;Enter(Room.Compass);
+                BeginHouseMaze();
             }
             else if (Story41Link.Pantry)
             {
@@ -355,7 +355,7 @@ namespace RememberMe
         void Enter(Room room, Vector2? entry = null)
         {
             currentRoom = room;
-            Story41Link.HideReviewMap(storyDemo.step==Beat.Window || room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
+            Story41Link.HideReviewMap(storyDemo.step==Beat.Window || storyDemo.step==Beat.Maze || room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
             view.backgroundColor=InPassages?new Color(.019f,.026f,.034f):new Color(.041f,.045f,.058f);
             backdrop.sharedMaterial=roomMaterial;
             backdrop.transform.position=World(new Vector2(0,Height));
@@ -603,6 +603,7 @@ namespace RememberMe
                 view.orthographicSize*=Mathf.Lerp(1,.65f,benchFraming);
             }
             var destination = World(center);
+            if(IsHouseMaze) destination+=World(new Vector2(Mathf.Sin(Time.time*29),.63f*Mathf.Sin(Time.time*22))*houseShock*15);
             var cameraPoint = kitchen && !snap
                 ? Vector2.SmoothDamp(view.transform.position, destination, ref cameraVelocity, .14f)
                 : destination;
@@ -1155,6 +1156,7 @@ namespace RememberMe
             if (!mixing || lines != null || choiceFrame == Time.frameCount) return;
             choiceFrame = Time.frameCount;
             Play("RM_StoryTap", .18f);
+            if(storyDemo.step==Beat.Cooperate && !SpoonInTime){mixMiss=Time.time+.85f;return;}
             if (++mixCount < MixSteps) return;
             mixing = false;
             baking = 1;

@@ -80,6 +80,42 @@
       "art": "Vestibule",
       "top": 329,
       "furniture": []
+    },
+    {
+      "art": "DiningRoom",
+      "top": 336,
+      "furniture": [
+        {
+          "x": 340,
+          "y": 322,
+          "width": 365,
+          "height": 73
+        }
+      ]
+    },
+    {
+      "art": "LightCourt",
+      "top": 315,
+      "furniture": [
+        {
+          "x": 854,
+          "y": 326,
+          "width": 90,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "art": "RainPorch",
+      "top": 320,
+      "furniture": [
+        {
+          "x": 819,
+          "y": 332,
+          "width": 150,
+          "height": 51
+        }
+      ]
     }
   ]
 }

@@ -441,14 +441,19 @@ namespace RememberMe
 
         List<(string Name, Sprite Art)> bagItems;
         int bagIndex;
+        Action<string> itemUse;
+        Func<string,string> useLabel;
+        Text itemAction;
+        Button useButton;
         Image bagArt;
         Text bagLabel, bagCounter;
         Button previousItem, nextItem;
         readonly Image[] inventoryCells = new Image[6];
         readonly Image[] inventoryIcons = new Image[6];
 
-        public void Inventory(List<(string Name, Sprite Art)> items, Action back)
+        public void Inventory(List<(string Name, Sprite Art)> items, Action back, Func<string,string> actionLabel=null, Action<string> onUse=null)
         {
+            itemUse=onUse;useLabel=actionLabel;
             Menu("Inventory", "", new[] { "Close" }, _ => back());
             bagBack = back;
             bagItems = items;
@@ -472,6 +477,14 @@ namespace RememberMe
             bagArt.raycastTarget = false;
             bagLabel = Copy(sheet,"",25,Ink,TextAnchor.MiddleCenter,new(32,181),new(640,225));
             bagCounter = Copy(sheet,"",17,Ink,TextAnchor.MiddleCenter,new(28,74),new(644,105));
+            useButton=null;
+            if(onUse!=null){
+                closeRect.offsetMin=new Vector2(349,22);closeRect.offsetMax=new Vector2(606,65);
+                var use=Surface(sheet,"Use item",Night,Vector2.zero,Vector2.zero,new(66,22),new(331,65));
+                useButton=use.gameObject.AddComponent<Button>();useButton.targetGraphic=use;
+                itemAction=Copy(use.transform,"",19,Paper,TextAnchor.MiddleCenter,new(0,0),new(265,43));
+                useButton.onClick.AddListener(()=>{if(StoryInput.Consume(true))UseSelectedItem();});
+            }
             previousItem = BagArrow(sheet, "Previous", "‹", 42, -1);
             nextItem = BagArrow(sheet, "Next", "›", 573, 1);
             for (int i = 0; i < inventoryCells.Length; i++)
@@ -521,6 +534,11 @@ namespace RememberMe
                 inventoryIcons[i].sprite = item < count ? bagItems[item].Art : null;
                 inventoryIcons[i].enabled = item < count;
             }
+            if(useButton){
+                string action=count>0?useLabel?.Invoke(bagItems[bagIndex].Name):null;
+                useButton.gameObject.SetActive(!string.IsNullOrEmpty(action));
+                itemAction.text=action+"  [E]";
+            }
             bagArt.enabled = count > 0;
             if (count == 0)
             {
@@ -535,10 +553,20 @@ namespace RememberMe
 
         public void HandleBagInput(bool cancel = false, bool confirm = false)
         {
-            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || BagKeyPressed ||
-                confirm || StoryInput.ConfirmPressed)) { bagBack(); return; }
+            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || BagKeyPressed)) {bagBack();return;}
+            if (StoryInput.Consume(confirm || StoryInput.ConfirmPressed)){
+                if(useButton && useButton.gameObject.activeSelf)UseSelectedItem();else bagBack();return;
+            }
             if (StoryInput.Consume(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))) BrowseBag(-1);
             if (StoryInput.Consume(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))) BrowseBag(1);
+        }
+
+        void UseSelectedItem()
+        {
+            if(!BagIsOpen || bagItems.Count==0)return;
+            var action=itemUse;var name=bagItems[bagIndex].Name;
+            if(string.IsNullOrEmpty(useLabel?.Invoke(name)))return;
+            bagBack();action?.Invoke(name);
         }
 
         internal bool BagContains(string name) => BagIsOpen && bagItems.Exists(item => item.Name == name && item.Art);
