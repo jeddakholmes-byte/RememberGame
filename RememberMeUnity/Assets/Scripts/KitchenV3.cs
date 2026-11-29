@@ -26,7 +26,7 @@ namespace RememberMe
         SpriteRenderer dadInRoom, deskNotes, storyChair, waitingBox, studyDesk, studyRug, notebook, photoOnShelf, boxOnTable;
         Sprite endPlate;
         SpriteRenderer[] draftScraps;
-        Sprite gardenClose, gardenWave;
+        Sprite gardenClose;
         AudioClip firstPhrase, fullPhrase;
         string StoryObjective()
         {
@@ -154,8 +154,13 @@ namespace RememberMe
             else if(step==Beat.Chase || step==Beat.Exit) ChaseTargets(list);
             else if (currentRoom == Room.Garden)
             {
-                list.Add(Spot(770,580,"Sit on the bench",GardenBench));
-                list.Add(Spot(245,544,"Garden gate",GardenGate));
+                if (step != Beat.Goodbye)
+                    list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y, "Sit on the bench", GardenBench));
+                else
+                {
+                    list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y, "Look back at Grandma", LookBackFromGarden));
+                    list.Add(Spot(GardenGateSpot.x, GardenGateSpot.y, "Garden gate", GardenGate));
+                }
             }
             else if (step==Beat.Photograph)
                 list.Add(new Target(411,487,"Take the kitchen photograph",TakeEndPhoto,Reach.Object));
@@ -173,7 +178,6 @@ namespace RememberMe
             grandma.Renderer.enabled=grandmaShadow.enabled=withGrandma;
             grandmaFeet.enabled=withGrandma;
             if(currentRoom==Room.DeepRoom) PutGrandma(step==Beat.Exit?495:581,429);
-            if(currentRoom==Room.Garden) PutGrandma(799,560);
             bool dadAtDesk=step==Beat.GiveCake || step==Beat.ReturnFromDad;
             dadInRoom.enabled=dadAtDesk || step==Beat.Sit || step==Beat.End || step==Beat.Exit;
             if(dadAtDesk){
@@ -185,7 +189,6 @@ namespace RememberMe
             deskNotes.enabled=studyDesk.enabled=studyRug.enabled=notebook.enabled=currentRoom==Room.Study;
             photoOnShelf.enabled=boxOnTable.enabled=waitingBox.enabled=false;
             if(step==Beat.Sit || step==Beat.End)SeatDad();
-            if(currentRoom==Room.Garden && !gardenWave) gardenWave=Plate41("WaveV3");
             hud.Picture(null);
             ConfigureChaseProps();
             dadInRoom.GetComponent<FatherGait>().ResetPosition();
@@ -227,7 +230,6 @@ namespace RememberMe
             if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",(.63f-.08f*storyDemo.photos)*(1-reunionFocus));
             if (!revealingDad && reunionFocus>0) reunionFocus=Mathf.MoveTowards(reunionFocus,0,Time.deltaTime/.85f);
             if (storyDemo.step==Beat.Search) roomMaterial.SetFloat("_Decay",.24f);
-            if (storyDemo.step==Beat.Goodbye) roomMaterial.SetFloat("_Decay",.54f);
         }
 
         Sprite cakeIcon;
@@ -284,6 +286,7 @@ namespace RememberMe
                 Say("Grace",Expression.Surprise,new[]{"That tipped-over G. Dad handed me this box at the funeral.",
                     "I thought I'd never seen her write it. But I was holding down the paper."},() => {
                     storyDemo.copied=true;
+                    gardenBox.enabled = false;
                     Say("Grandma",Expression.Warm,new[]{"Then it got where it was going, didn’t it?"},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
                 });
             });
@@ -291,7 +294,7 @@ namespace RememberMe
 
         void GardenBench()
         {
-            if(storyDemo.step==Beat.Goodbye){LookBack();return;}
+            SetGardenSeating(true);
             if(storyDemo.step==Beat.Name){WriteName();return;}
             if(storyDemo.step==Beat.LastSong){OfferLastSong();return;}
             storyDemo.packed=true;storyDemo.step=Beat.Name;
@@ -321,23 +324,17 @@ namespace RememberMe
                 PlayPhrase(true);
                 PauseBeat(fullPhrase.length+.2f,() => {
                     storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
-                    hud.Picture(null); Travel(Room.Garden,570,585);
+                     hud.Picture(null);
+                     Travel(Room.Garden, GardenBenchSpot.x, GardenBenchSpot.y);
                     Say("Grandma",Expression.Quiet,new[]{"I'll sit here a little longer, pet. Go on. Your dad’s waiting."});
                 },hud.EveningLight);
             });
-        }
-        void LookBack()
-        {
-            storyDemo.lookedBack=true;
-            if(!gardenWave) gardenWave=StoryPlate("WaveV3");
-            hud.Picture(gardenWave);
-            Say("Grace",Expression.Reflective,new[]{"She's sitting with her hands folded where the box used to be. I lift my hand. She lifts hers."},()=>hud.Picture(null));
         }
         void GardenGate()
         {
             if(storyDemo.step!=Beat.Goodbye){Say("Grace",new[]{"There's room for two on that bench."});return;}
             Offer("The gate is open.",new[]{"Look back","Stay a little","Walk home"},i => {
-                if(i==0) LookBack();
+                if(i==0) LookBackFromGarden();
                 if(i==1) { Say("Grace",Expression.Quiet,new[]{"A pear leaf lands by her shoe. I wait for the next one."},()=>hud.Picture(null));return; }
                 if(i!=2) return;
                 LeaveGarden();
@@ -358,8 +355,14 @@ namespace RememberMe
         }
         void SitWithDad()
         {
-            Say("Grace",Expression.Warm,new[]{"Do you remember the crooked star she put on your cake?"},() =>
-            Say("Dad",Expression.Quiet,new[]{"I remember. She let me lick the spoon.", "Come here, Gracie."},() => {
+            var opening = storyDemo.leftThroughPorch
+                ? "Do you remember the crooked star she put on your cake?"
+                : "Grandma saved you the biggest one.";
+            var reply = storyDemo.leftThroughPorch
+                ? "I remember. She let me lick the spoon."
+                : "She always did.";
+            Say("Grace",Expression.Warm,new[]{opening},() =>
+            Say("Dad",Expression.Quiet,new[]{reply, "Come here, Gracie."},() => {
                 var start=dadInRoom.transform.position;
                 PauseBeat(.85f,() => Offer("Dad makes room.",new[]{"Sit beside him"},_ => {
                     motor.Place(World(new Vector2(322,579))); grace.Feet=new Vector2(322,579);

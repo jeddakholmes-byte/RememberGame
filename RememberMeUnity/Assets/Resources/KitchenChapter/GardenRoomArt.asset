@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a741ca65ed972b545b49ddad2db7a224, type: 3}
+  m_Name: GardenRoomArt
+  m_EditorClassIdentifier: Assembly-CSharp::RememberMe.GardenRoomArt
+  Ground: {fileID: 2800000, guid: 26ca2808ef261cc4fb504237875ad264, type: 3}
+  PearTree: {fileID: 21300000, guid: 740514930252b0944aa7c053cabd164e, type: 3}
+  Bench: {fileID: 21300000, guid: d49baf6513936d24d80cd2ef45924f31, type: 3}
+  Birdbath: {fileID: 21300000, guid: f1f8072ce4f341c489814c4001e69cf9, type: 3}
+  Daisies: {fileID: 21300000, guid: 699b826faeee4bc419182fff2e1d09e5, type: 3}
+  Lilies: {fileID: 21300000, guid: d368db9eae4b84249b9b12aac4537c48, type: 3}
+  Fence: {fileID: 21300000, guid: 9f17553aac77b4349ac1069361eebfa0, type: 3}
+  FenceSide: {fileID: 21300000, guid: e62ba3234bddc3a45be370554deb5b91, type: 3}
+  Box: {fileID: 21300000, guid: 606cac2f53b96c749aa413e5d5a47420, type: 3}
+  GrandmaSeated: {fileID: 21300000, guid: e2606dc953e5057419419e32ec252b8e, type: 3}
+  GraceSeated: {fileID: 21300000, guid: d0f28fb7d95b28643827ad83974cf9f9, type: 3}

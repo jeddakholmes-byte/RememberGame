@@ -23,8 +23,8 @@ namespace RememberMe
         AudioSource directional;
         Vector2 shadowFeet;
         Vector3 shadowScale;
-        float gracePeriod,stun,toastLeft, noteClock,lookTime;
-        bool requiredChoice, walkStarted;
+        float gracePeriod,stun,toastLeft, noteClock;
+        bool requiredChoice;
         RectTransform toast;
         RawImage toastArt;
         Text toastText;
@@ -97,7 +97,7 @@ namespace RememberMe
             if(storyDemo.step==Beat.Exit){
                 list.Add(FrontDoor(576,"Follow Grandma into the garden",()=>{
                     Play("RM_DoorCreak",.21f);PauseBeat(1.25f,()=>{
-                        memoryFade=0;storyDemo.step=Beat.Garden;Travel(Room.Garden,428,585);PlayMusic("RM_StoryKeepsake");
+                         EnterGarden();
                     },t=>memoryFade=.4f*Mathf.Sin(t*Mathf.PI));
                 }));return;
             }
@@ -244,11 +244,6 @@ namespace RememberMe
         {
             if(!InNewStory)return false;
             if(InPassages){ExplorePassages();return false;}
-            if(storyDemo.step==Beat.Goodbye && !storyDemo.lookedBack){
-                if(grace.Feet.x<537)walkStarted=true;
-                if(walkStarted && (motor.Motion.sqrMagnitude<.000006f || motor.Motion.x>.010f))lookTime+=dt; else lookTime=0;
-                if(lookTime>.68f){storyDemo.lookedBack=true;Notice(null,"Grandma lifts her hand.  “Take your time, love.”",3);}
-            }
             if(storyDemo.step!=Beat.Chase || ChaseRoom<0 || !shadowDad.enabled)return false;
             dadHallLight.SetFloat(Tension, Mathf.MoveTowards(dadHallLight.GetFloat(Tension),PhotoTension,dt*.42f));
             if(TickEncounter(dt))return lines!=null;

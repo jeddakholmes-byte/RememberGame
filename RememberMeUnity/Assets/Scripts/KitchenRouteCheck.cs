@@ -228,16 +228,28 @@ namespace RememberMe
                 Vector2.Distance(dadInRoom.transform.position,World(DadRestingPlace))>.01f)
                 throw new InvalidOperationException("Dad's reveal did not preserve his final position.");
             yield return Visit("Follow Grandma into the garden",576,418);
-            yield return Visit("Sit on the bench",761,595);
+            if (!gardenProps || !gardenProps.activeInHierarchy || !grace.Renderer.enabled || graceAtBench.enabled)
+                throw new InvalidOperationException("Garden props and the waiting bench were not visible on arrival.");
+            grace.Feet = new Vector2(576, 788);
+            motor.Place(World(grace.Feet));
+            SaveChapter();
+            LoadChapter();
+            if (Vector2.Distance(grace.Feet, GardenEntry) > .1f)
+                throw new InvalidOperationException("An older garden save was not moved clear of the new boundary.");
+            yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
+            if (grace.Renderer.enabled || !graceAtBench.enabled)
+                throw new InvalidOperationException("Grace did not take her place beside Grandma.");
             yield return Select(0);yield return Select(1);yield return Select(0);
-            if(!storyDemo.copied || !storyDemo.songPlayed)throw new InvalidOperationException("Garden writing or melody failed.");
-            yield return Visit("Garden gate",245,544);yield return Select(1);
+            if (!storyDemo.copied || !storyDemo.songPlayed || !grace.Renderer.enabled || graceAtBench.enabled || gardenBox.enabled)
+                throw new InvalidOperationException("The name, last melody or return to walking failed.");
+            yield return Visit("Look back at Grandma", GardenBenchSpot.x, GardenBenchSpot.y);
+            yield return Visit("Garden gate", GardenGateSpot.x, GardenGateSpot.y);yield return Select(1);
             if(currentRoom!=Room.Garden || storyDemo.step!=Beat.Goodbye || insert)
                 throw new InvalidOperationException("Staying in the garden advanced the farewell.");
-            yield return Visit("Garden gate",245,544);yield return Select(0);
-            yield return Visit("Garden gate",245,544);yield return Select(2);
-            if(currentRoom!=Room.Bedroom || insert || memoryFade>0)
-                throw new InvalidOperationException("The garden image did not release the bedroom.");
+            yield return Visit("Garden gate", GardenGateSpot.x, GardenGateSpot.y);yield return Select(0);
+            yield return Visit("Garden gate", GardenGateSpot.x, GardenGateSpot.y);yield return Select(2);
+            if(currentRoom!=Room.Bedroom || gardenProps.activeInHierarchy || insert || memoryFade>0)
+                throw new InvalidOperationException("The garden props or fade did not release the bedroom.");
             yield return Visit("Take the kitchen photograph",450,497);
             yield return Visit("Sit beside Dad",349,609);yield return Select(0);
             if(storyDemo.step!=Beat.End || !storyDemo.lookedBack || !storyDemo.foundPhoto || Story41Log.Data.key_behaviors.chase_caught_count<2)

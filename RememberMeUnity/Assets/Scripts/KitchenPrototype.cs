@@ -232,6 +232,7 @@ namespace RememberMe
             }
             else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
             else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
+            else if (Story41Link.Garden) StartGardenPreview();
             StartPlaythroughIfRequested();
         }
 
@@ -360,12 +361,11 @@ namespace RememberMe
             backdrop.sharedMaterial=roomMaterial;
             backdrop.transform.position=World(new Vector2(0,Height));
             lastPassageShake=Vector2.zero;
-            // The garden is an eye-level bench illustration; the interiors are overhead rooms.
-            grace.View.transform.localScale=indoorGraceScale*(room==Room.Garden?1.68f:1f);
+            grace.View.transform.localScale = indoorGraceScale;
             motor.Feet.radius=.115f/grace.View.transform.localScale.x;
             roomMaterial.SetFloat("_Room", (int)room);
             transition = .45f;
-            var art = LoadTexture(room==Room.Garden?"WaveV3":catalog.rooms[(int)room].art);
+            var art = room == Room.Garden ? GardenGround() : LoadTexture(catalog.rooms[(int)room].art);
             if (backdrop.sprite != null) Destroy(backdrop.sprite);
             backdrop.sprite = Sprite.Create(art, new Rect(0, 0, art.width, art.height),
                 Vector2.zero, Ppu, 0, SpriteMeshType.FullRect);
@@ -418,6 +418,7 @@ namespace RememberMe
                 : Array.Empty<Target>();
             nearby = null;
             ConfigureStoryRoom();
+            ConfigureGarden();
         }
 
         void Update()
@@ -626,6 +627,12 @@ namespace RememberMe
             if (obstacles != null) { obstacles.SetActive(false); Destroy(obstacles); }
             obstacles = new GameObject("Walkable room boundaries");
             if(InPassages){BuildPassageWalls();return;}
+            if (currentRoom == Room.Garden)
+            {
+                AddGardenWalls();
+                Physics2D.SyncTransforms();
+                return;
+            }
             var data = catalog.rooms[(int)currentRoom];
             doorwayPassage = new Rect(523, 675, 107, 131);
             AddWall(new Rect(0,0,Width,data.top));
