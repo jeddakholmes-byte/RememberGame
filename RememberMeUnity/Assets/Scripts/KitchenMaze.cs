@@ -14,8 +14,34 @@ namespace RememberMe
         float passageAlarm, pendingFade;
         int mazeFootCell = -1;
         Vector2[] passageSounds;
-        float nextPassageNote;
+        float nextPassageNote, corridorBreath, lastKnock;
         bool InPassages => currentRoom == Room.Compass && storyDemo.step == Beat.Maze;
+
+        Vector2[,] echoDirection;
+        float listening;
+
+        // Sound travels around corners along the connected floor, including a way back out of a false room.
+        void BuildEchoDirections()
+        {
+            int w=passages[0].Length,h=passages.Length;
+            echoDirection=new Vector2[w,h];
+            var visited=new bool[w,h];
+            var queue=new System.Collections.Generic.Queue<Vector2Int>();
+            var exit=Vector2Int.FloorToInt(passageExit/PassageTile);
+            queue.Enqueue(exit);
+            visited[exit.x,exit.y]=true;
+            var directions=new[]{Vector2Int.left,Vector2Int.right,Vector2Int.up,Vector2Int.down};
+            while(queue.Count>0){
+                var cell=queue.Dequeue();
+                foreach(var direction in directions){
+                    var next=cell+direction;
+                    if(PassageSolid(PassageAt(next.x,next.y)) || visited[next.x,next.y])continue;
+                    visited[next.x,next.y]=true;
+                    echoDirection[next.x,next.y]=-direction;
+                    queue.Enqueue(next);
+                }
+            }
+        }
 
         void ReadPassages()
         {
@@ -65,9 +91,12 @@ namespace RememberMe
             mazeFootCell = -1;
             nextPassageNote=Time.time+2;
             lastPassageShake=Vector2.zero;
-            passageAlarm = 0;
+            passageAlarm = corridorBreath = 0;
+            lastKnock = Time.time;
             pendingFade = storyDemo.fadingWing>0 ? 1 : 0;
             RefreshPassageGrid();
+            BuildEchoDirections();
+            listening=0;
             backdrop.sharedMaterial = passagePaint;
             var art = backdrop.sprite.texture;
             backdrop.transform.position = World(new Vector2(0,passages.Length*PassageTile));
@@ -111,9 +140,16 @@ namespace RememberMe
 
         void ExplorePassages()
         {
+            float noise=motor.Running?1f:motor.Body.velocity.sqrMagnitude>.03f && !motor.Crouched?.48f:0f;
+            corridorBreath=Mathf.MoveTowards(corridorBreath,noise,Time.deltaTime*(noise>corridorBreath?.27f:.65f));
+            if(Time.time-lastKnock>Mathf.Lerp(8,2.5f,corridorBreath)){
+                lastKnock=Time.time;
+                Play("RM_DoorCreak",.08f+.24f*corridorBreath);
+            }
+            passagePaint.SetFloat("_Breath",corridorBreath);
             Vector2 at = grace.Feet/PassageTile;
             if(storyDemo.fadingWing==0 && Time.time>=nextPassageNote){
-                nextPassageNote=Time.time+4.5f;
+                nextPassageNote=Time.time+(noise==0?2.4f:5f);
                 foreach(Vector2 soundPoint in passageSounds){
                     Vector2 delta=soundPoint-grace.Feet;
                     if(delta.sqrMagnitude>2.4f*2.4f*PassageTile*PassageTile)continue;
@@ -124,6 +160,10 @@ namespace RememberMe
                 }
             }
             int x=Mathf.FloorToInt(at.x), y=Mathf.FloorToInt(at.y);
+            bool still=motor.Body.velocity.sqrMagnitude<.025f;
+            listening=Mathf.MoveTowards(listening,still?1:0,Time.deltaTime*(still?.7f:2f));
+            var toward=echoDirection[x,y];
+            passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,listening,0));
             char tile=PassageAt(x,y);
             int wing=PassageWing(tile);
             Vector2 center=new Vector2(x+.5f,y+.5f);
@@ -144,7 +184,9 @@ namespace RememberMe
                 storyDemo.fadingWing=0;
                 pendingFade=0;
                 RefreshPassageGrid(); BuildObstacles(); Physics2D.SyncTransforms();
-                Notice(null,"Behind you, the doorway folds into the wall.",2.4f);
+                Play("RM_DoorCreak",.35f);
+                passageAlarm=.72f;
+                Notice(null,"The latch clicks behind you. There is only wallpaper where the door was.",3f);
             }
             if(wing!=0 && storyDemo.fadingWing==0)
             {

@@ -7,7 +7,6 @@ namespace RememberMe
     public sealed partial class KitchenPrototype
     {
         CanvasGroup insert;
-        Material pen;
         float reunionFocus;
         bool revealingDad;
         static readonly Vector2 DadRestingPlace = new Vector2(690,495);
@@ -124,25 +123,13 @@ namespace RememberMe
 
         void TraceName(System.Action finished)
         {
-            BeginInsert("Grandma writes");
-            var wood=PlacePainting("NamedParcel41");
-            if(!pen){
-                pen=new Material(Resources.Load<Shader>("KitchenChapter/Art/HandwrittenName"));
-                pen.SetTexture("_StrokeMap",Resources.Load<Texture2D>("KitchenChapter/Art/GraceInkTime"));
-            }
-            wood.material=pen;
-            pen.SetFloat("_Progress",-.03f);
-            var letters=new Vector2(.553f,.418f);
-            FramePainting(wood,letters,new Vector2(.50f,.49f),1.95f);
-            insert.alpha=0;
-            PauseBeat(4.6f,()=>{
-                hud.Picture(Plate41("NamedParcel41"));
-                EndInsert();
+            var start=gardenBox.transform.localPosition;
+            PauseBeat(2.8f,()=>{
+                gardenBox.transform.localPosition=start;
                 finished();
             },t=>{
-                insert.alpha=Ease(0,.10f,t);
-                pen.SetFloat("_Progress",Mathf.Lerp(-.03f,1.03f,Mathf.InverseLerp(.12f,.72f,t)));
-                FramePainting(wood,letters,new Vector2(.50f,.49f),Mathf.Lerp(1.95f,1,Ease(.75f,1,t)));
+                // Grandma draws the box between them, then pushes it into Grace’s lap.
+                gardenBox.transform.localPosition=start+new Vector3(-.21f*Mathf.SmoothStep(0,1,t),.028f*Mathf.Sin(Mathf.PI*t),0);
             });
         }
 

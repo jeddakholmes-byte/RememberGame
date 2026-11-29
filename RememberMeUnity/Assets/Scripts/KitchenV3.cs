@@ -26,7 +26,6 @@ namespace RememberMe
         SpriteRenderer dadInRoom, deskNotes, storyChair, waitingBox, studyDesk, studyRug, notebook, photoOnShelf, boxOnTable;
         Sprite endPlate;
         SpriteRenderer[] draftScraps;
-        Sprite gardenClose;
         AudioClip firstPhrase, fullPhrase;
         string StoryObjective()
         {
@@ -268,7 +267,7 @@ namespace RememberMe
             storyDemo.step=Beat.Window;Travel(Room.Hall,317,390);
             RingFromRight();
             Say("Grandma",Expression.Concern,new[]{"Grace? I set your plate down. Was the kitchen through here, love?"},()=>
-            Say("Grace",Expression.Concern,new[]{"I’m by the clock again. The door was straight across from here."}));
+            Say("Grace",Expression.Concern,new[]{"Another step, another creak. When I stand still I can just hear her tune."}));
         }
 
         void WriteName()
@@ -302,11 +301,6 @@ namespace RememberMe
         }
         void CollarBeat()
         {
-            if(!gardenClose) {
-                var tex=LoadTexture("CollarV3"); gardenClose=InventorySprite(tex,new Rect(0,0,tex.width,tex.height));
-            }
-            hud.Picture(gardenClose);
-
             Say("Grandma",Expression.Warm,new[]{"Hold still. Your collar's tucked in again."},() =>
             Required("Grandma smooths the fold with her thumb.",new[]{"Hold her hand","Lean against her"},i =>
             Say("Grace",Expression.Quiet,new[]{i==0?"Her hand feels cool. I cover it with both of mine.":"Her cardigan scratches my cheek a little. I stay there."},() => {
@@ -326,7 +320,7 @@ namespace RememberMe
                     storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
                      hud.Picture(null);
                      Travel(Room.Garden, GardenBenchSpot.x, GardenBenchSpot.y);
-                    Say("Grandma",Expression.Quiet,new[]{"I'll sit here a little longer, pet. Go on. Your dad’s waiting."});
+                    Say("Grandma",Expression.Quiet,new[]{"Leave the door on the latch, Gracie. I like to hear the house."});
                 },hud.EveningLight);
             });
         }
@@ -335,7 +329,7 @@ namespace RememberMe
             if(storyDemo.step!=Beat.Goodbye){Say("Grace",new[]{"There's room for two on that bench."});return;}
             Offer("The gate is open.",new[]{"Look back","Stay a little","Walk home"},i => {
                 if(i==0) LookBackFromGarden();
-                if(i==1) { Say("Grace",Expression.Quiet,new[]{"A pear leaf lands by her shoe. I wait for the next one."},()=>hud.Picture(null));return; }
+                if(i==1) { Travel(Room.Garden,GardenBenchSpot.x,GardenBenchSpot.y); SetGardenSeating(true); Say("Grace",Expression.Quiet,new[]{"She pats the place where I was sitting. I go back and sit with her."},()=>{ SetGardenSeating(false); motor.LookAt(World(GrandmaSeat)); });return; }
                 if(i!=2) return;
                 LeaveGarden();
             });

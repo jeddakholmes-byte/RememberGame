@@ -25,7 +25,7 @@ namespace RememberMe
             gait.body = renderer;
             gait.actor = renderer.GetComponent<ActorView>();
             gait.chase = pursue;
-            var sheet = Resources.Load<Texture2D>("KitchenChapter/Art/FatherStride");
+            var sheet = Resources.Load<Texture2D>(pursue ? "KitchenChapter/Art/FatherRemembered" : "KitchenChapter/Art/FatherStride");
             int width = sheet.width / 9, height = sheet.height / 3;
             float ppu = height * renderer.sprite.pixelsPerUnit / renderer.sprite.rect.height;
             gait.poses = new Sprite[3,9];

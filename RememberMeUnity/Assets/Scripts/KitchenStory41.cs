@@ -11,7 +11,7 @@ namespace RememberMe
         static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom,Room.Bedroom,Room.Foyer};
         static readonly Vector2[] entrances={new Vector2(575,640),new Vector2(246,583),new Vector2(576,640),new Vector2(576,735),new Vector2(836,388)};
         static readonly Vector2[] prints={new Vector2(291,435),new Vector2(832,365),new Vector2(509,532)};
-        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,347),new Vector2(317,346)};
+        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,347),new Vector2(430,346)};
         static string[] PhotoArt => MemoryPhotos.Names;
         static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
@@ -102,7 +102,7 @@ namespace RememberMe
                 }));return;
             }
             if(currentRoom==Room.Foyer){
-                list.Add(FrontDoor(317,"Step outside",ChoosePorch));
+                list.Add(FrontDoor(430,"Step outside",ChoosePorch));
                 list.Add(FrontDoor(836,"Back inside to Grandma",()=>StartChase(Room.Parlor,true)));
                 return;
             }

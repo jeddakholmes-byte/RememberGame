@@ -787,7 +787,10 @@ namespace RememberMe
             var delta=next-(Vector2)flashMom.transform.position;
             momDistance+=delta.magnitude;
             flashMom.transform.position=next;
-            int frame=Mathf.FloorToInt(momDistance/.15f)%4;
+            // Each drawing covers a quarter stride. Keep the sole planted as speed changes.
+            int frame=Mathf.FloorToInt(momDistance/.28f)%4;
+            if(Mathf.Abs(delta.x)>.001f)
+                flashMom.Renderer.flipX=row==0 ? delta.x>0 : delta.x<0;
             flashMom.Renderer.sprite=momSteps[row,frame];
             flashMom.Renderer.sortingOrder=ActorView.Depth(next.y);
         }
@@ -802,11 +805,12 @@ namespace RememberMe
             flashMom.gameObject.SetActive(true);
             for(float time=0;time<1;)
             {
-                time=Mathf.Min(1,time+Time.deltaTime/(qa?1.45f:3.2f));
+                time=Mathf.Min(1,time+Time.deltaTime/Mathf.Max(2.6f,Vector2.Distance(start,end)/1.45f));
                 float t=Mathf.SmoothStep(0,1,time);
                 MoveMom(Vector2.Lerp(Vector2.Lerp(start,bend,t),Vector2.Lerp(bend,end,t),t),0);
                 yield return null;
             }
+            flashMom.Renderer.flipX=false;
             flashMom.Look(Grace.Body.position-end);
             Grace.LookAt(end);
         }
@@ -852,14 +856,14 @@ namespace RememberMe
         {
             var feet=(Vector2)room.Grandma.transform.position;
             var hand=feet+new Vector2(.19f,.59f);
-            var landings=new[]{new Vector2(-.49f,-.26f),new Vector2(.09f,-.48f),new Vector2(.64f,-.28f)};
+            var landings=new[]{new Vector2(-.13f,-.17f),new Vector2(.25f,-.33f),new Vector2(.46f,-.19f)};
             var prints=new SpriteRenderer[3];
             for(int i=0;i<prints.Length;i++)
             {
                 var print=new GameObject("Fallen "+MemoryPhotos.Names[i]).AddComponent<SpriteRenderer>();
                 print.transform.SetParent(room.transform);
                 print.sprite=MemoryPrint(MemoryPhotos.Names[i]);
-                print.transform.localScale=Vector3.one*(.53f/print.sprite.bounds.size.x);
+                print.transform.localScale=Vector3.one*(.25f/print.sprite.bounds.size.x);
                 print.transform.position=hand;
                 print.sortingOrder=room.Grandma.Renderer.sortingOrder+2;
                 prints[i]=print;
@@ -868,10 +872,14 @@ namespace RememberMe
             {
                 for(int i=0;i<prints.Length;i++)
                 {
-                    float t=Mathf.Clamp01((time-.11f*i)/.88f);
+                    float t=Mathf.Clamp01((time-.085f*i)/(.62f+.04f*i));
                     var p=prints[i];
-                    p.transform.position=Vector2.Lerp(hand,feet+landings[i],t)+Vector2.up*(.84f*t*(1-t));
-                    p.transform.rotation=Quaternion.Euler(28*Mathf.Sin(t*Mathf.PI*2+i)*t,0,(i-1)*23*t+12*Mathf.Sin(t*Mathf.PI*2));
+                    var floor=feet+landings[i];
+                    var drift=Vector2.Lerp(new Vector2(hand.x,feet.y),floor,t);
+                    float height=.59f*(1-t*t);
+                    p.transform.position=drift+Vector2.up*height;
+                    float flutter=Mathf.Sin(t*Mathf.PI*2+i)*Mathf.Sin(t*Mathf.PI);
+                    p.transform.rotation=Quaternion.Euler(56*t+15*flutter,0,(i-1)*19*t+7*flutter);
                     if(t>=1)p.sortingOrder=ActorView.Depth(feet.y)-2;
                 }
                 yield return null;
@@ -894,7 +902,7 @@ namespace RememberMe
             var momStart=(Vector2)flashMom.transform.position;
             var momEnd=new Vector2(6.16f,1.28f);
             var graceEnd=new Vector2(5.67f,1.56f);
-            float duration=qa?1.65f:3.05f;
+            float duration=Mathf.Max(2.7f,Vector2.Distance(momStart,momEnd)/1.32f);
             momDistance=0;
             for(float time=0;time<duration+.28f;time+=Time.deltaTime)
             {
@@ -908,6 +916,7 @@ namespace RememberMe
             Grace.MoveScripted(graceEnd);
             if(qa && Vector2.Distance(graceStart,Grace.Body.position)<1.4f)
                 throw new InvalidOperationException("Grace could not walk out with Mom.");
+            flashMom.Renderer.flipX=false;
             flashMom.Look(Vector2.down);
         }
 

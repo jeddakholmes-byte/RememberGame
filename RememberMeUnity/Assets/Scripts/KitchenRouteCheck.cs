@@ -142,9 +142,9 @@ namespace RememberMe
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
             SaveChapter();
             yield return Visit("Out to the front hall",214,242);
-            yield return Visit("Step outside",317,346);yield return Select(1);
+            yield return Visit("Step outside",430,346);yield return Select(1);
             if(currentRoom!=Room.Parlor || storyDemo.leftThroughPorch)throw new InvalidOperationException("Could not turn back from the front door.");
-            yield return Visit("Out to the front hall",214,242);yield return Visit("Step outside",317,346);yield return Select(0);
+            yield return Visit("Out to the front hall",214,242);yield return Visit("Step outside",430,346);yield return Select(0);
             if(!storyDemo.leftThroughPorch || storyDemo.step!=Beat.Photograph)throw new InvalidOperationException("Front exit did not reach Grace’s alternative ending.");
             LoadChapter();yield return null;
             Debug.Log("CHASE_TWO_PATHS_PASS");

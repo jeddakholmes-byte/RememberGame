@@ -21,7 +21,7 @@ Shader "RememberMe/Fading passages"
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Layout;
             float4 _Board,_Walker;
-            float _FailWing;
+            float _FailWing, _Breath; float4 _Echo;
             struct Vertex {float4 pos:POSITION; float2 uv:TEXCOORD0;};
             struct Pixel {float4 pos:SV_POSITION; float2 uv:TEXCOORD0;};
             Pixel vert(Vertex v){Pixel o;o.pos=UnityObjectToClipPos(v.pos);o.uv=v.uv;return o;}
@@ -40,7 +40,8 @@ Shader "RememberMe/Fading passages"
                 #ifndef UNITY_COLORSPACE_GAMMA
                     ink=GammaToLinearSpace(ink);
                 #endif
-                float radius=2.18-.46*_Walker.z;
+                float pulse=.5+.5*cos(_Time.y*(3.1+_Breath*2.));
+                float radius=2.24-.46*_Walker.z-_Breath*(.63+.19*pulse);
                 if(dist>radius)return float4(ink,1);
                 float sight=1.;
                 [unroll]for(int n=1;n<=10;n++){
@@ -82,7 +83,10 @@ Shader "RememberMe/Fading passages"
                 float warm=1.-smoothstep(.24,1.85,dist);
                 float fail=(_FailWing>.5 && abs(state.b*255.-_FailWing)<.5)?_Walker.w:0.;
                 color*=lerp(float3(.65,.71,.79),float3(1.20,1.08,.91),warm);
+                float glint=exp(-7.*length((p-_Echo.xy)*float2(1.,1.5)));
+                color+=float3(.52,.32,.12)*glint*smoothstep(.48,1.,_Echo.z)*(.55+.45*sin(_Time.y*2.4))*state.r;
                 color*=1.-.53*fail;
+                color=lerp(color,color*float3(.55,.65,.85),_Breath*(.36+.24*pulse));
                 return float4(lerp(ink,color,lamp*sight*(1.-.22*_Walker.z)),1);
             }
             ENDCG

@@ -297,7 +297,6 @@ namespace RememberMe
             if (roomMaterial) Destroy(roomMaterial);
             if (backdrop && backdrop.sprite) Destroy(backdrop.sprite);
             if (circle) Destroy(circle);
-            if (pen) Destroy(pen);
             foreach (var sprite in roomPropSprites) Destroy(sprite);
         }
 
@@ -597,10 +596,23 @@ namespace RememberMe
                 center=Vector2.Lerp(center,new Vector2(612,408),close);
                 view.orthographicSize*=Mathf.Lerp(1,.62f,close);
             }
+            if(currentRoom==Room.Garden){
+                float gardenFocus=graceAtBench && graceAtBench.enabled?1f:0f;
+                benchFraming=Mathf.MoveTowards(benchFraming,gardenFocus,Time.deltaTime*.72f);
+                center=Vector2.Lerp(center,new Vector2(593,420),benchFraming);
+                view.orthographicSize*=Mathf.Lerp(1,.65f,benchFraming);
+            }
             var destination = World(center);
             var cameraPoint = kitchen && !snap
                 ? Vector2.SmoothDamp(view.transform.position, destination, ref cameraVelocity, .14f)
                 : destination;
+            if(shadowDad && storyDemo.step==Beat.Chase && shadowDad.enabled && !revealingDad && CanExplore){
+                float near=1-Mathf.InverseLerp(48,340,Vector2.Distance(grace.Feet,shadowFeet));
+                float strength=(.5f+4.5f*near)*(lostSightTime<1.45f?1:.34f);
+                float beat=Time.time;
+                cameraPoint+=World(new Vector2(Mathf.Sin(beat*16)+.32f*Mathf.Sin(beat*29),
+                    .62f*Mathf.Cos(beat*21))*strength);
+            }
             view.transform.position = new Vector3(cameraPoint.x,cameraPoint.y,-10);
         }
 
