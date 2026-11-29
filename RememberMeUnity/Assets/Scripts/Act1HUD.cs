@@ -569,6 +569,9 @@ namespace RememberMe
             bagBack();action?.Invoke(name);
         }
 
+        internal bool SelectedItemIs(string name)=>BagIsOpen && bagItems[bagIndex].Name==name;
+        internal void NextItemForRoute()=>BrowseBag(1);
+
         internal bool BagContains(string name) => BagIsOpen && bagItems.Exists(item => item.Name == name && item.Art);
 
         public void VerifyInventory(int expected)

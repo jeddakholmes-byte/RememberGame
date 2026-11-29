@@ -71,7 +71,9 @@ namespace RememberMe
             float dx = Mathf.Abs(change.x), dy = Mathf.Abs(change.y);
             bool side = dx > dy * ((direction == 1 || direction == 2) ? .82f : 1.16f);
             direction = side ? (change.x < 0 ? 1 : 2) : (change.y > 0 ? 3 : 0);
-            float speed = distance / Mathf.Max(Time.deltaTime,.0001f);
+            // Pursuit advances on the chapter's capped movement tick under browser load.
+            float elapsed=chase?Mathf.Min(Time.deltaTime,.05f):Time.deltaTime;
+            float speed = distance / Mathf.Max(elapsed,.0001f);
             running = chase && speed > (running ? 1.45f : 1.75f);
             phase = Mathf.Repeat(phase + distance / (running ? 1.24f : .78f),1);
             int frame = Mathf.FloorToInt(phase * 4);

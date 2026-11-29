@@ -143,6 +143,11 @@ namespace RememberMe
                 if(currentRoom!=Room.Court || storyDemo.tintRoom==0)throw new InvalidOperationException("Missing wrong-room reaction.");
                 yield return Visit("Retreat through the fading doorway",576,788);
                 if(Array.Exists(targets,t=>t.Label=="Through the dripping arch"))throw new InvalidOperationException("Collapsed room reopened.");
+                ShowInventory(false);
+                if(!hud.BagContains("Folded recipe card"))throw new InvalidOperationException("Missing route card.");
+                while(!hud.SelectedItemIs("Folded recipe card"))hud.NextItemForRoute();
+                yield return null;routeConfirm=true;yield return null;yield return null;
+                if(hud.BagIsOpen || lanternTime<=0)throw new InvalidOperationException("Using the card failed to light the route.");
                 yield return Visit("Follow the worn runner",145,514);
                 yield return Visit("Follow the draught",214,242);
                 yield return Visit("Retreat through the fading doorway",836,346);
@@ -202,10 +207,21 @@ namespace RememberMe
                 routeInput=Vector2.zero;
                 if(storyDemo.photos!=1)throw new InvalidOperationException("Retry dropped a photo.");
             }
+            // Walk the clear strip in front of the sofa. Running *towards* Dad for the
+            // catch checks above can end a chase before his first full stride.
+            for(int lap=0;lap<4 && shadowDad.GetComponent<FatherGait>().RunFramesSeen!=15;lap++){
+                yield return WalkTo(new Vector2(lap%2==0?825:400,630));
+                yield return Read();
+            }
             var gait = shadowDad.GetComponent<FatherGait>();
             if (gait.RunFramesSeen != 15) throw new InvalidOperationException("Pursuit did not display all four running poses.");
             Debug.Log("FATHER_PURSUIT_GAIT_PASS");
             yield return CheckBag(PhotoTitles[0]);
+            ShowInventory(false);
+            while(!hud.SelectedItemIs(PhotoTitles[0]))hud.NextItemForRoute();
+            yield return null;routeConfirm=true;yield return null;yield return null;
+            if(hud.BagIsOpen || stun<3)throw new InvalidOperationException("Showing the print did not interrupt pursuit.");
+
             yield return Visit("Follow Grandma’s voice",1004,619);
             yield return Visit("Wind the music box",344,451);
             if(!hallKeyTurned || melodyTime<=0)throw new InvalidOperationException("The music box failed to divert Dad.");

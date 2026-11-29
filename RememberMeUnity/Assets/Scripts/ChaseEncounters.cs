@@ -110,7 +110,7 @@ namespace RememberMe
         void RefreshPursuitTargets()
         {
             var list=new List<Target>();
-            ChaseTargets(list); targets=list.ToArray(); nearby=null;
+            ChaseTargets(list); LivedInRoom(list);targets=list.ToArray(); RefreshThresholdLights();nearby=null;
         }
 
         bool Within(Vector2 point,float radius) => (grace.Feet-point).sqrMagnitude<=radius*radius;
