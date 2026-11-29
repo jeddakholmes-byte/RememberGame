@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v49-dad-in-the-hall';
+    const buildRevision = 'v50-three-photographs';
     const config = {
-      dataUrl: 'Build/remember-dads-hall.data.unityweb',
-      frameworkUrl: 'Build/remember-dads-hall.framework.js.unityweb',
-      codeUrl: 'Build/remember-dads-hall.wasm.unityweb',
+      dataUrl: 'Build/remember-three-prints.data.unityweb',
+      frameworkUrl: 'Build/remember-three-prints.framework.js.unityweb',
+      codeUrl: 'Build/remember-three-prints.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,7 +104,7 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-dads-hall.loader.js';
+    loader.src = 'Build/remember-three-prints.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {
