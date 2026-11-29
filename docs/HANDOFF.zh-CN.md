@@ -2,6 +2,8 @@
 
 # 协作者接力说明
 
+[花园终幕交接](handoff/Garden-Finale.zh-CN.md)提供完整预览与花园直达入口，并记录三张相片重逢、梨树长椅和现实尾声之间的衔接。
+
 [从祖孙相册开始试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=album)。三张相片掉落后妈妈带 Grace 离开，回到墓园直接由爸爸交付遗物。追逐关找回相同的相片后，会补上父亲独自捡相片的回忆。过门时走到门洞尽头再按 E。
 
 更新于 2026-11-25。首次接力先读本页，再读[工程入口](../RememberMeUnity/README.zh-CN.md)和[交互约定](../RememberMeUnity/Docs/Interaction.zh-CN.md)。

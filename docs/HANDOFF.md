@@ -2,6 +2,8 @@
 
 # Contributor handoff
 
+The [garden finale handoff](handoff/Garden-Finale.md) links to the integrated preview and records the transition from the three-photo reunion to the garden and back to Dad.
+
 Open the [photo memory](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=album) to rehearse the family scene and Dad’s direct handoff. The three prints that fall here reappear during the chase. Walk to the end of each doorway before pressing E.
 
 Updated November 25, 2026. Start here, then read the [Unity project guide](../RememberMeUnity/README.md) and [interaction rules](../RememberMeUnity/Docs/Interaction.md).
