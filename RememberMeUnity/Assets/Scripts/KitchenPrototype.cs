@@ -15,7 +15,7 @@ namespace RememberMe
         enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
-        enum Reach { Fixture, Object, Character, Threshold, Spot }
+        enum Reach { Fixture, Object, Character, Threshold, DoorEnd, Spot }
         const int FlourBit = 1, ButterBit = 2, EggsBit = 4, SugarBit = 8;
         const int AllIngredients = FlourBit | ButterBit | EggsBit | SugarBit;
         const int AllCards = 7;
@@ -391,9 +391,9 @@ namespace RememberMe
                 new Target(576, 781, "Kitchen doorway", LeaveKitchen, Reach.Threshold)
             } : room == Room.Hall ? new[]
             {
-                new Target(317, 343, "Inspect the left door", () => InspectDoor(Door.Clock)),
-                new Target(576, 343, "Inspect the middle door", () => InspectDoor(Door.Curtains)),
-                new Target(836, 343, "Inspect the right door", () => InspectDoor(Door.Water)),
+                FrontDoor(317, "Inspect the left door", () => InspectDoor(Door.Clock)),
+                FrontDoor(576, "Inspect the middle door", () => InspectDoor(Door.Curtains)),
+                FrontDoor(836, "Inspect the right door", () => InspectDoor(Door.Water)),
                 new Target(576, 781, "Back to the kitchen", () => Enter(Room.Kitchen), Reach.Threshold)
             } : room == Room.Bedroom ? new[] {new Target(411, 487, "Open the keepsake box", OpenBox, Reach.Object)} :
                 room == Room.Parlor && chapter == Chapter.ReturnForGrandma
@@ -742,11 +742,12 @@ namespace RememberMe
             float footRadius = motor.Feet.bounds.extents.x * Ppu;
             if (target.Kind == Reach.Threshold)
             {
-                // Grace's collision radius places her standing limit just short of the end wall.
-                if (grace.Feet.y < doorwayPassage.yMax - 53 ||
-                    grace.Feet.y > doorwayPassage.yMax - footRadius + 2 ||
-                    grace.Feet.x < doorwayPassage.xMin + footRadius - 1 ||
-                    grace.Feet.x > doorwayPassage.xMax - footRadius + 1) return false;
+                approach.y=doorwayPassage.yMax-footRadius;
+                if(Mathf.Abs(grace.Feet.y-approach.y)>9 || Mathf.Abs(grace.Feet.x-approach.x)>25)return false;
+            }
+            else if (target.Kind == Reach.DoorEnd)
+            {
+                if(Mathf.Abs(grace.Feet.y-approach.y)>9 || Mathf.Abs(grace.Feet.x-approach.x)>22)return false;
             }
             else if (target.Kind == Reach.Fixture)
             {

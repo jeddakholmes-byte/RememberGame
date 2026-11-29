@@ -11,8 +11,8 @@ namespace RememberMe
         static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom};
         static readonly Vector2[] entrances={new Vector2(575,640),new Vector2(246,583),new Vector2(576,640)};
         static readonly Vector2[] prints={new Vector2(397,558),new Vector2(832,409),new Vector2(509,532)};
-        static readonly Vector2[] exits={new Vector2(836,405),new Vector2(573,390),new Vector2(581,475)};
-        static readonly string[] PhotoArt={"Boy41","Bench41","Baking41"};
+        static readonly Vector2[] exits={new Vector2(214,242),new Vector2(576,346),new Vector2(581,475)};
+        static string[] PhotoArt => MemoryPhotos.Names;
         static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
         static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
             "Her music box is open on her lap. That’s the bench under the pear tree.",
@@ -82,17 +82,17 @@ namespace RememberMe
         {
             int n=ChaseRoom;if(n<0)return;
             if(storyDemo.step==Beat.Exit){
-                list.Add(Spot(580,467,"Follow Grandma into the garden",()=>{
+                list.Add(FrontDoor(576,"Follow Grandma into the garden",()=>{
                     Play("RM_DoorCreak",.21f);PauseBeat(1.25f,()=>{
                         memoryFade=0;storyDemo.step=Beat.Garden;Travel(Room.Garden,428,585);PlayMusic("RM_StoryKeepsake");
                     },t=>memoryFade=.4f*Mathf.Sin(t*Mathf.PI));
                 }));return;
             }
             if(storyDemo.photos==n)list.Add(Spot((int)prints[n].x,(int)prints[n].y,"Pick up the photograph",()=>PickPhoto(n)));
-            list.Add(Spot((int)exits[n].x,(int)exits[n].y,n==2?"Go to Grandma":"Follow Grandma’s voice",()=>{
+            list.Add(new Target(exits[n].x,exits[n].y,n==2?"Go to Grandma":"Follow Grandma’s voice",()=>{
                 if(storyDemo.photos<=n){Notice(null,"A photograph is catching the light nearby.",2.5f);return;}
                 if(n<2) StartChase(chaseRooms[n+1]);else Reunite();
-            }));
+            },n==2?Reach.Spot:Reach.DoorEnd));
         }
         void PlaceShade(Vector2 feet)
         {
@@ -103,7 +103,7 @@ namespace RememberMe
         void ConfigureChaseProps()
         {
             if(!shadowDad){
-                shadowDad=RoomProp("Footsteps behind Grace","FatherV3",Vector2.zero,77,135);
+                shadowDad=FatherFigure("Footsteps behind Grace",Vector2.zero,135);
                 FatherGait.Attach(shadowDad,true);
                 shadowScale=shadowDad.transform.localScale;
                 loosePrint=Prop("A dropped photograph",Plate41("Boy41"),Vector2.zero,50,41);
@@ -162,7 +162,7 @@ namespace RememberMe
             if(!trailLight || !trailLight.enabled)return;
             Vector2 point;
             if(storyDemo.step==Beat.Chase)point=storyDemo.photos==ChaseRoom?prints[ChaseRoom]:exits[ChaseRoom];
-            else point=storyDemo.step==Beat.Search?new Vector2(909,477):new Vector2(580,443);
+            else point=storyDemo.step==Beat.Search?new Vector2(909,477):new Vector2(576,catalog.rooms[(int)currentRoom].top+17);
             float time=Time.time;
             trailLight.transform.position=World(point+new Vector2(0,3*Mathf.Sin(time*1.7f)));
 
@@ -311,16 +311,7 @@ namespace RememberMe
                 grace.View.Look(World(DadRestingPlace-grace.Feet));
                 PauseBeat(3.65f,()=>{
                     if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes to a stop");
-                    Say("Grace",Expression.Surprise,new[]{"Dad?"},()=>
-                    Say("Grandma",Expression.Concern,new[]{"When you shouted, I was frightened. For a minute I didn’t know these walls."},()=>
-                    Say("Dad",Expression.Grief,new[]{"I’m sorry, Mum. I kept telling you where you were. I never asked why you wanted to go.","Would it be all right if I sat here a little?"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Yes. Here, beside me. Give me a moment."},()=>{
-                        Play("Key",.30f);
-                        Say("Grace",Expression.Reflective,new[]{"She slides her thumb under the brass catch. I had been looking for a key."},()=>
-                        Say("Grandma",Expression.Warm,new[]{"It sticks in wet weather. Lift it a little. There! Come see my garden."},()=>{
-                            revealingDad=false;storyDemo.step=Beat.Exit;ConfigureStoryRoom();
-                        }));
-                    }))));
+                    Say("Grace",Expression.Surprise,new[]{"Dad? That’s the bent corner. It landed by your shoe."},RememberDadsFootsteps);
                 },t=>{
                     float arrival=Ease(0,.48f,t);
                     PlaceShade(Vector2.Lerp(from,DadRestingPlace,arrival));
@@ -329,6 +320,34 @@ namespace RememberMe
                     if(t >= .52f) shadowDad.GetComponent<FatherGait>().ResetPosition();
                     reunionFocus=Ease(0,.85f,t);
                 });
+            }));
+        }
+        void RememberDadsFootsteps()
+        {
+            hud.Picture(Plate41("DadDoor41"));
+            Say("Dad",Expression.Quiet,new[]{
+                "I could see the rain on the steps. I kept thinking, if she slips again, I won’t get there in time.",
+                "After your mum took you out, I was still down there picking up the pictures. I could hear her asking to go home."
+            },()=>{
+                hud.Picture(null);
+                Say("Grandma",Expression.Concern,new[]{"When you shouted, I was frightened. For a minute I didn’t know these walls."},()=>
+                Say("Dad",Expression.Grief,new[]{"I’m sorry, Mum. I kept telling you where you were. I never asked why you wanted to go.","Would it be all right if I sat here a little?"},()=>
+                Say("Grandma",Expression.Warm,new[]{"Yes. Here, beside me. Give me a moment."},OpenGardenLatch)));
+            });
+        }
+
+        void OpenGardenLatch()
+        {
+            Play("Key",.30f);
+            Say("Grace",Expression.Reflective,new[]{"She slides her thumb under the brass catch. I had been looking for a key."},()=>
+            Say("Grandma",Expression.Warm,new[]{"It sticks in wet weather. Lift it a little. There! Come see my garden."},()=>{
+                var from=grandma.Feet;
+                PauseBeat(1.15f,()=>{
+                    revealingDad=false;
+                    storyDemo.step=Beat.Exit;
+                    ConfigureStoryRoom();
+                    grandma.View.Look(World(grace.Feet-grandma.Feet));
+                },t=>MoveGrandma(Vector2.Lerp(from,new Vector2(495,429),Mathf.SmoothStep(0,1,t))));
             }));
         }
         void EndCard()

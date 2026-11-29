@@ -22,7 +22,7 @@ namespace RememberMe
             if (passages != null) return;
             passages = Resources.Load<TextAsset>("KitchenChapter/Data/FadingPassages").text.Trim().Replace("\r", "").Split('\n');
             passageStart = PassagePoint('S');
-            passageExit = PassagePoint('L');
+            passageExit = PassagePoint('L')+Vector2.up*(PassageTile*.5f-17); // terminal wall is south in map coordinates
             passageSounds = new[]{PassagePoint('1'),PassagePoint('2'),PassagePoint('3'),passageExit};
             passageGrid = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false, true);
             passageGrid.filterMode = FilterMode.Point;

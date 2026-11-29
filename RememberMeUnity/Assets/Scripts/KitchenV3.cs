@@ -65,6 +65,16 @@ namespace RememberMe
         }
 
         Target Spot(int x, int y, string label, Action use) => new Target(x,y,label,use,Reach.Spot);
+        Target LowerDoor(string label, Action use) => new Target(576,790,label,use,Reach.Threshold);
+        Target FrontDoor(float x,string label, Action use) =>
+            new Target(x,catalog.rooms[(int)currentRoom].top+17,label,use,Reach.DoorEnd);
+        SpriteRenderer FatherFigure(string name,Vector2 feet,float height)
+        {
+            var renderer=RoomProp(name,"FatherV3",feet,height,height);
+            float scale=renderer.transform.localScale.y;
+            renderer.transform.localScale=new Vector3(scale,scale,1);
+            return renderer;
+        }
         void Travel(Room room, int x, int y) => Enter(room,new Vector2(x,y));
 
         void ConfigureStoryRoom()
@@ -73,7 +83,7 @@ namespace RememberMe
             if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
             if (!dadInRoom)
             {
-                dadInRoom = RoomProp("Dad by the chair", "FatherV3", new Vector2(665,486), 69,120);
+                dadInRoom = FatherFigure("Dad by the chair",new Vector2(665,486),120);
                 FatherGait.Attach(dadInRoom);
                 deskNotes = RoomProp("Paper from the desk", "NotesV3", new Vector2(490,404), 77,47);
                 storyChair = RoomProp("Dad's chair", "ChairV3", new Vector2(674,484), 105,112);
@@ -107,40 +117,40 @@ namespace RememberMe
                 list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
                 list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"One picture on each card. A spoon. A stamp. Then a tray.","Dad draws the stars with six points. Mine have five."});}));
                 list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) KitchenChoice(); else Say("Grandma",Expression.Warm,new[]{"Burnt the first tray at the school fête talking to the milkman.","We called those the grown-ups’ biscuits."});},Reach.Character));
-                list.Add(new Target(576,781,"Kitchen doorway",()=>{
+                list.Add(LowerDoor("Kitchen doorway",()=>{
                     if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the cake."});return;}
                     storyDemo.step=Beat.ToStudy;Travel(Room.Hall,576,765);Play("RM_DoorCreak",.25f);
                     Say("Grace",Expression.Quiet,new[]{"Kitchen at my back. Dad’s door by the clock. I could do this with my eyes shut."});
-                },Reach.Threshold));
+                }));
             }
             else if(step==Beat.ToStudy)
             {
-                list.Add(Spot(317,371,"Dad’s study by the clock",()=>{
+                list.Add(FrontDoor(317,"Dad’s study by the clock",()=>{
                     storyDemo.step=Beat.GiveCake;Travel(Room.Study,576,765);
                 }));
-                list.Add(Spot(576,660,"Back to Grandma",()=>{
+                list.Add(LowerDoor("Back to Grandma",()=>{
                     storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,620);
                 }));
             }
             else if(step==Beat.GiveCake || step==Beat.ReturnFromDad)
             {
                 if(step==Beat.GiveCake) list.Add(Spot(581,453,"Give Dad the cake",HandDadTheCake));
-                else list.Add(Spot(576,660,"Return to the kitchen",LeaveDadAtHisDesk));
+                else list.Add(LowerDoor("Return to the kitchen",LeaveDadAtHisDesk));
                 list.Add(Spot(490,433,"Unfold Dad's notes",()=>{
                     storyDemo.noteRead=true;
                     Say("Dad",Expression.Quiet,new[]{"Yesterday I wrote everything on one sheet. Mum asked where to start. Today we drew one picture on each card."});
                 }));
             }
             else if(step==Beat.Window)
-                list.Add(Spot(576,660,"Try the kitchen door",()=>{
+                list.Add(LowerDoor("Try the kitchen door",()=>{
                     Say("Grace",Expression.Concern,new[]{"Here’s the mark from the tray. This was the kitchen door.","Grandma? Keep talking. I can hear you."},()=>{
                         storyDemo.step=Beat.Maze;Enter(Room.Compass);
                     });
                 }));
             else if(step==Beat.Maze)
-                list.Add(Spot((int)passageExit.x,(int)passageExit.y,"Follow the light under the door",LeavePassageMaze));
+                list.Add(new Target(passageExit.x,passageExit.y,"Follow the light under the door",LeavePassageMaze,Reach.DoorEnd));
             else if(step==Beat.Lamp)
-                list.Add(Spot(580,402,"Follow Grandma into the parlor",()=>StartChase(Room.Parlor)));
+                list.Add(FrontDoor(576,"Follow Grandma into the parlor",()=>StartChase(Room.Parlor)));
             else if(step==Beat.Chase || step==Beat.Exit) ChaseTargets(list);
             else if (currentRoom == Room.Garden)
             {
@@ -162,7 +172,7 @@ namespace RememberMe
             grandma.View.gameObject.SetActive(withGrandma);
             grandma.Renderer.enabled=grandmaShadow.enabled=withGrandma;
             grandmaFeet.enabled=withGrandma;
-            if(currentRoom==Room.DeepRoom) PutGrandma(581,429);
+            if(currentRoom==Room.DeepRoom) PutGrandma(step==Beat.Exit?495:581,429);
             if(currentRoom==Room.Garden) PutGrandma(799,560);
             bool dadAtDesk=step==Beat.GiveCake || step==Beat.ReturnFromDad;
             dadInRoom.enabled=dadAtDesk || step==Beat.Sit || step==Beat.End || step==Beat.Exit;

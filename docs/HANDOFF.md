@@ -2,6 +2,8 @@
 
 # Contributor handoff
 
+Open the [photo memory](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/?scene=album) to rehearse the family scene and Dad’s direct handoff. The three prints that fall here reappear during the chase. Walk to the end of each doorway before pressing E.
+
 Updated November 25, 2026. Start here, then read the [Unity project guide](../RememberMeUnity/README.md) and [interaction rules](../RememberMeUnity/Docs/Interaction.md).
 
 Before the next upload, run node tools/check-repo.cjs and follow the [upload workflow](UPLOAD.md). release.json records the published version and its source commit.

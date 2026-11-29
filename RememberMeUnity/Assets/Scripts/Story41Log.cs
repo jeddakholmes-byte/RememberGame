@@ -6,6 +6,11 @@ using UnityEngine;
 
 namespace RememberMe
 {
+    internal static class MemoryPhotos
+    {
+        internal static readonly string[] Names={"Boy41","Bench41","Baking41"};
+    }
+
     internal static class Story41Art
     {
         static readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();

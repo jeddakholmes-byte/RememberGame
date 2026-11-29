@@ -106,9 +106,15 @@ namespace RememberMe
             yield return Select(response);yield return Select(0);yield return Select(0);
             if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
             yield return CheckBag("Dad’s star cake");
-            yield return Visit("Kitchen doorway",576,779);
+            var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
+            foreach(var outside in new[]{new Vector2(576,758),new Vector2(543,787)})
+            {
+                yield return WalkTo(outside);yield return null;
+                if(TryReach(portal,out _))throw new InvalidOperationException("The door triggered beside or short of its end.");
+            }
+            yield return Visit("Kitchen doorway",576,787);
             if(currentRoom!=Room.Hall || storyDemo.cakeDelivered || InPassages) throw new InvalidOperationException("The outward corridor changed too soon.");
-            yield return Visit("Dad’s study by the clock",317,371);
+            yield return Visit("Dad’s study by the clock",317,347);
             yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
             yield return Visit("Give Dad the cake",581,453);
             SaveChapter();LoadChapter();yield return null;
@@ -117,12 +123,12 @@ namespace RememberMe
             ShowInventory(false);
             if(hud.BagContains("Dad’s star cake"))throw new InvalidOperationException("Delivered cake still in inventory.");
             routeCancel=true;yield return null;yield return null;
-            yield return Visit("Return to the kitchen",576,660);
+            yield return Visit("Return to the kitchen",576,787);
             if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
-            yield return Visit("Try the kitchen door",576,660);
+            yield return Visit("Try the kitchen door",576,787);
             yield return VerifyFadingPassages();
             yield return Visit("Follow the light under the door",(int)passageExit.x,(int)passageExit.y);
-            yield return Visit("Follow Grandma into the parlor",580,432);
+            yield return Visit("Follow Grandma into the parlor",576,418);
             if(storyDemo.step!=Beat.Chase || grandma.Renderer.enabled)throw new InvalidOperationException("Grandma should be missing.");
             // Test the actual parlor sideboard. The shortest geometric line crosses wood.
             var savedShadow=shadowFeet;var across=new Vector2(367,335);
@@ -150,9 +156,9 @@ namespace RememberMe
             if (gait.RunFramesSeen != 15) throw new InvalidOperationException("Pursuit did not display all four running poses.");
             Debug.Log("FATHER_PURSUIT_GAIT_PASS");
             yield return CheckBag(PhotoTitles[0]);
-            yield return Visit("Follow Grandma’s voice",836,405);
+            yield return Visit("Follow Grandma’s voice",214,244);
             yield return Visit("Pick up the photograph",832,409);
-            yield return Visit("Follow Grandma’s voice",573,390);
+            yield return Visit("Follow Grandma’s voice",576,347);
             yield return Visit("Pick up the photograph",509,532);
             routeInput=new Vector2(1,.15f).normalized;
             float deadline=Time.realtimeSinceStartup+5;
@@ -166,7 +172,7 @@ namespace RememberMe
             if(revealingDad || shadowDad.enabled || !dadInRoom.enabled ||
                 Vector2.Distance(dadInRoom.transform.position,World(DadRestingPlace))>.01f)
                 throw new InvalidOperationException("Dad's reveal did not preserve his final position.");
-            yield return Visit("Follow Grandma into the garden",580,467);
+            yield return Visit("Follow Grandma into the garden",576,418);
             yield return Visit("Sit on the bench",761,595);
             yield return Select(0);yield return Select(1);yield return Select(0);
             if(!storyDemo.copied || !storyDemo.songPlayed)throw new InvalidOperationException("Garden writing or melody failed.");

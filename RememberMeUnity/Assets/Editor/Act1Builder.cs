@@ -371,7 +371,7 @@ namespace RememberMe.Editor
                     Reach(Target(parent, TargetId.Blanket, "Touch the patchwork blanket", sofaX, sofaY + 28), sofa);
                     Reach(Target(parent, TargetId.Tea, "Look at the teacup", teaX, teaY + 25), teaTable, cup);
                     Target(parent, TargetId.Window, "Look out the window", 890, 291);
-                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 248).FocusArt = room.Door;
+                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 238).FocusArt = room.Door;
                 }
             }
             else
