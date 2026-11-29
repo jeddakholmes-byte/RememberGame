@@ -148,20 +148,17 @@ namespace RememberMe
 
         void LeaveGarden()
         {
-            BeginInsert("Garden gate");
-            PlacePainting("WaveV3");
-            insert.alpha=0;
-            PauseBeat(1.5f,()=>{
+            PauseBeat(.85f,()=>{
                 Play("Key",.16f);
                 storyDemo.step=Beat.Photograph;
                 Travel(Room.Bedroom,574,588);
                 transition=0;
                 PlayMusic("Farewell41");
-                PauseBeat(1.4f,()=>{
-                    EndInsert();
+                PauseBeat(.9f,()=>{
+                    hud.Fade(0);
                     Say("Grace",Expression.Quiet,new[]{"I'm home. The little latch is cold."});
-                },t=>insert.alpha=1-Ease(.14f,.96f,t));
-            },t=>insert.alpha=Ease(0,.72f,t));
+                },t=>hud.Fade(1-t));
+            },hud.Fade);
         }
     }
 }
