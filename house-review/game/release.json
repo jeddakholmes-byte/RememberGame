@@ -1,12 +1,13 @@
 {
-  "version": "v55.1",
+  "version": "v55.2",
   "sourceCommit": "5ce8707b9c29f2abb7c388e3ac3871738ccbc4a3",
   "sourceBranch": "release/playtest-hearth-v55.1",
-  "releaseTag": "playtest-hearth-v55.1",
-  "entry": "v55.html",
+  "releaseTag": "playtest-hearth-v55.2",
+  "entry": "v55.2.html",
   "editorVersion": "6000.6.1f1",
   "verified": [
-    "Chrome WebGL: title, opening, cemetery, flashback and baking soundtrack handoff and repeat",
-    "Windows x64: title soundtrack, baking soundtrack handoff and repeat, and full story route"
+    "Chrome: visible progress before a part completes",
+    "Chrome: retry HTTP 503 and resume a disconnected part using HTTP Range",
+    "Chrome: enter New Game after loading the Brotli package"
   ]
 }

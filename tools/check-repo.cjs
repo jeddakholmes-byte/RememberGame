@@ -51,6 +51,14 @@ else {
     const names = new Set(assets.map(([, name]) => name));
     const parts = html.match(/const dataParts = (\[[^\n]+\]);/);
     if (parts) for (const part of JSON.parse(parts[1])) names.add(part);
+    const downloadScript = html.match(/<script src="([^"]+web-playtest-download\.js)"/);
+    if (downloadScript) names.add(downloadScript[1]);
+    const expectedBytes = html.match(/const totalBytes = (\d+);/);
+    if (parts && expectedBytes) {
+      const files = JSON.parse(parts[1]).map(name => path.join(webRoot, name));
+      const bytes = files.reduce((sum, file) => sum + (fs.existsSync(file) ? fs.statSync(file).size : 0), 0);
+      if (bytes !== Number(expectedBytes[1])) errors.push('WebGL parts do not match the download size');
+    }
     for (const name of names) {
       const file = path.join(webRoot, name);
       if (!fs.existsSync(file)) errors.push('Missing web asset ' + name);

@@ -16,10 +16,11 @@ destination = args.output / build
 destination.mkdir(parents=True, exist_ok=True)
 
 data, = (args.input / "Build").glob("*.data.unityweb")
+part_size = 8 * 1024 * 1024
 digest = hashlib.sha256()
 parts = []
 with data.open("rb") as source:
-    while block := source.read(46 * 1024 * 1024):
+    while block := source.read(part_size):
         part = f"{build}/{data.name}.part{len(parts) + 1:02d}"
         (args.output / part).write_bytes(block)
         parts.append(part)
@@ -35,6 +36,8 @@ for file in (args.input / "Build").iterdir():
     if file.is_file() and file != data:
         shutil.copy2(file, destination / file.name)
 shutil.copy2(args.input / "Tinos-LICENSE.txt", args.output / "Tinos-LICENSE.txt")
+downloader = "web-playtest-download.js"
+shutil.copy2(Path(__file__).with_name(downloader), destination / downloader)
 
 page = (args.input / "index.html").read_text(encoding="utf-8")
 page, count = re.subn(r"const buildRevision = '[^']+'", f"const buildRevision = '{args.version}-hearth'", page)
@@ -46,31 +49,42 @@ page = page.replace("Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29",
 page = page.replace("'Build/", f"'{build}/")
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
-start = page.index("    loader.onload = () => {")
+page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n  <script>', 1)
+start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
-page = page[:start] + f"    const dataParts = {json.dumps(parts)};\n" + """    loader.onload = async () => {
+loader = re.search(r"loader\.src = ('[^']+');", page)[1]
+page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
+    const totalBytes = {data.stat().st_size};
+    const partBytes = {part_size};
+    const loader = document.createElement('script');
+    loader.src = {loader};
+""" + """    function showLoadFailure(error) {
+      loading.textContent = `加载失败：${error.message || error}`;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '重试下载 / Retry';
+      retry.onclick = () => location.reload();
+      loading.append(retry);
+      console.error(error);
+    }
+    loader.onerror = () => showLoadFailure(new Error('游戏启动文件下载失败'));
+    loader.onload = async () => {
       let dataObjectUrl;
       try {
-        let downloaded = 0;
-        loading.textContent = `Downloading game data… 0/${dataParts.length}`;
-        const chunks = await Promise.all(dataParts.map(async (part) => {
-          const response = await fetch(`${part}?build=${encodeURIComponent(buildRevision)}`);
-          if (!response.ok) throw new Error(`Game data download failed (${response.status}).`);
-          const chunk = await response.blob();
-          loading.textContent = `Downloading game data… ${++downloaded}/${dataParts.length}`;
-          return chunk;
-        }));
-        dataObjectUrl = URL.createObjectURL(new Blob(chunks, {type: 'application/octet-stream'}));
+        const mb = bytes => (bytes / 1048576).toFixed(1);
+        const payload = await downloadPlaytestData(dataParts, partBytes, totalBytes, (bytes, retrying) => {
+          const percentage = Math.floor(100 * bytes / totalBytes);
+          loading.textContent = `${retrying ? '连接中断，正在重试' : '正在下载游戏'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
+        });
+        dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
-          loading.textContent = `Loading Remember Me… ${Math.round(100 * progress)}%`;
+          loading.textContent = `正在启动游戏 · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
         canvas.focus({ preventScroll: true });
       } catch (error) {
-        loading.style.whiteSpace = 'pre-wrap';
-        loading.textContent = `The game could not start.\\n${String(error)}\\nBuild: ${buildRevision}`;
-        console.error(error);
+        showLoadFailure(error);
       } finally {
         if (dataObjectUrl) URL.revokeObjectURL(dataObjectUrl);
       }

@@ -1,13 +1,14 @@
 {
-  "version": "v55.1",
+  "version": "v55.2",
   "webRoot": "house-review/game",
-  "webEntry": "v55.html",
+  "webEntry": "v55.2.html",
   "sourceCommit": "5ce8707b9c29f2abb7c388e3ac3871738ccbc4a3",
-  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html",
-  "verification": "docs/handoff/v55.1-browser-verification.log",
+  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html",
+  "verification": "docs/handoff/v55.2-browser-verification.log",
   "windows": {
     "architecture": "x64",
     "downloadUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-hearth-v55.1/RememberMe-Hearth-v55.1-Windows.zip",
     "sha256": "0f7f5a0281341206e38679ad397e088e6f5cbff4e9776739651a1f67f5da7497"
-  }
+  },
+  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55.2"
 }
