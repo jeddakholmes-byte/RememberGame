@@ -170,15 +170,18 @@ namespace RememberMe
             Required("The front door swings open. The rain is within reach.",
                 new[]{"Step outside and call Dad","Turn back for Grandma"},choice=>{
                 if(choice==1){StartChase(Room.Foyer,true);return;}
-                storyDemo.leftThroughPorch=true;
                 Play("RM_DoorCreak",.25f);
-                PauseBeat(.9f,()=>{
-                    memoryFade=0;storyDemo.step=Beat.Photograph;
-                    Travel(Room.Bedroom,574,588);PlayMusic("Farewell41");
-                    Say("Grace",Expression.Concern,new[]{"Dad! She’s in the back room. I couldn’t reach her."},()=>
-                    Say("Dad",Expression.Quiet,new[]{"I hear you, Gracie. I’m here. You can let go of the latch now."},()=>
-                    Say("Grace",Expression.Reflective,new[]{"My hand opens. The cold brass is the catch on Grandma’s box."})));
-                },t=>memoryFade=Ease(.15f,1,t));
+                Say("Grace",Expression.Concern,new[]{"Dad! She’s in the back room. Can you hear me?"},()=>
+                Say("Dad",Expression.Quiet,new[]{"I hear you, Gracie. Stay where I can find you."},()=>
+                Required("Grace keeps one hand on the latch.",new[]{"Wait outside for Dad","Go back inside for Grandma"},answer=>{
+                    if(answer==1){StartChase(Room.Foyer,true);return;}
+                    storyDemo.leftThroughPorch=true;
+                    PauseBeat(.9f,()=>{
+                        memoryFade=0;storyDemo.step=Beat.Photograph;
+                        Travel(Room.Bedroom,574,588);PlayMusic("Farewell41");
+                        Say("Grace",Expression.Reflective,new[]{"My hand opens. The cold brass is the catch on Grandma’s box."});
+                    },t=>memoryFade=Ease(.15f,1,t));
+                })));
             });
         }
 
@@ -245,7 +248,7 @@ namespace RememberMe
                     loosePrint.sortingOrder=ActorView.Depth(World(prints[n]).y)-1;
                 }
             }
-            trailLight.enabled=chasing || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
+            trailLight.enabled=(chasing && ChaseRoom>=0 && currentRoom!=Room.Foyer && currentRoom!=Room.Porch) || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Exit || (storyDemo.step==Beat.Search && storyDemo.called);
             if(storyDemo.step==Beat.Exit && currentRoom==Room.DeepRoom){
                 dadInRoom.transform.position=World(DadRestingPlace);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
@@ -286,6 +289,7 @@ namespace RememberMe
                 else if(n<0)return;
                 else point=n==0?DoorPoint(Room.Parlor,Room.Hall):exits[n];
             }
+            else if(storyDemo.step==Beat.Lamp && currentRoom==Room.Dining)point=DoorPoint(Room.Dining,Room.Parlor);
             else if(storyDemo.step==Beat.Exit && targets.Length>0)point=targets[0].Feet;
             else point=storyDemo.step==Beat.Search?new Vector2(909,477):new Vector2(576,catalog.rooms[(int)currentRoom].top+17);
             float time=Time.time;
@@ -522,9 +526,17 @@ namespace RememberMe
                 },t=>MoveGrandma(Vector2.Lerp(from,new Vector2(495,429),Mathf.SmoothStep(0,1,t))));
             }));
         }
-        void EndCard()
+        void ShowEnding()
         {
             Story41Log.Finish(storyDemo.firstChoice,storyDemo.ribbon,storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
+            Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title"},choice=>{
+                if(choice==0) EndCard();
+                else UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+            });
+        }
+
+        void EndCard()
+        {
             hud.Picture(null);
             Say("Remember Me",new[]{"This was Eleanor’s family. Another person may want different help, even on a different day.",
                 "Ask what feels helpful. Offer one step and leave time to answer. People who give care need someone to listen, too."},()=>EndButtons());

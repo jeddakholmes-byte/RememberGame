@@ -52,7 +52,7 @@ namespace RememberMe
                 case Beat.Goodbye: return "Walk home when you’re ready.";
                 case Beat.Photograph: return "Lift the blue cloth.";
                 case Beat.Sit: return "Show Dad the photograph.";
-                case Beat.End: return "Sit with Dad.";
+                case Beat.End: return "The end.";
                 default: return "Remember Me";
             }
         }
@@ -167,7 +167,8 @@ namespace RememberMe
             targets=list.ToArray();
             RefreshThresholdLights();
 
-            string phase=currentRoom==Room.Kitchen?"kitchen":step==Beat.ToStudy || step==Beat.GiveCake || step==Beat.ReturnFromDad?"cake_delivery":step==Beat.Window || step==Beat.Maze || step==Beat.Lamp?"maze":
+            string phase=step==Beat.Window || step==Beat.Maze || step==Beat.Lamp?"maze":
+                step==Beat.ToStudy || step==Beat.GiveCake || step==Beat.ReturnFromDad?"dad_interlude":currentRoom==Room.Kitchen?"kitchen":
                 currentRoom==Room.Garden?"garden":step==Beat.Sit || step==Beat.End || step==Beat.Photograph?"epilogue":"chase";
             Story41Log.Phase(phase);
             bool withGrandma=(currentRoom==Room.Kitchen && !IsHouseMaze) || (currentRoom==Room.DeepRoom && step!=Beat.Lamp);
@@ -364,7 +365,7 @@ namespace RememberMe
                     storyDemo.step=Beat.End; ConfigureStoryRoom();
                     if(!endPlate) endPlate=StoryPlate("TogetherV3");
                     hud.Picture(endPlate);
-                    Say("Grace",Expression.Quiet,new[]{"We hold the photograph between us."},EndCard);
+                    Say("Grace",Expression.Quiet,new[]{"We hold the photograph between us."},ShowEnding);
                 }),t => dadInRoom.transform.position=start+new Vector3(.17f*Mathf.SmoothStep(0,1,t),0,0));
             }));
         }

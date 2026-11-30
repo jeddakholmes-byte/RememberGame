@@ -36,14 +36,25 @@ namespace RememberMe
             RememberHideReviewMap(hidden ? 1 : 0);
 #endif
         }
-        internal static bool Passages => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=passages";
-        internal static bool Pantry => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=pantry";
-        internal static bool Reunion => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=reunion";
-        internal static bool Choices => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=choices";
-        internal static bool Bake => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=bake";
-        internal static bool Maze => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=maze";
-        internal static bool Chase => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=chase";
-        internal static bool Garden => Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var page) && page.Query=="?scene=garden";
+        static string pendingPreview;
+        internal static bool QueuePreview(string query)
+        {
+            switch (query)
+            {
+                case "?scene=passages": case "?scene=pantry": case "?scene=reunion": case "?scene=choices":
+                case "?scene=bake": case "?scene=maze": case "?scene=chase": case "?scene=garden":
+                    pendingPreview = query.Substring("?scene=".Length);
+                    return true;
+                default: return false;
+            }
+        }
+
+        internal static string TakePreview()
+        {
+            var scene = pendingPreview;
+            pendingPreview = null;
+            return scene;
+        }
     }
 
     internal static class Story41Log

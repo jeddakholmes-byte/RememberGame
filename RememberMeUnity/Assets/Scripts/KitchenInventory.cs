@@ -94,7 +94,16 @@ namespace RememberMe
         void LoadChapter()
         {
             if (!PlayerPrefs.HasKey(SaveKey)) { PauseChapter("No saved kitchen chapter yet."); return; }
-            var save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey));
+            ChapterSave save;
+            try { save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey)); }
+            catch (ArgumentException) { save = null; }
+            if (save == null || !Enum.IsDefined(typeof(Room),save.room) || !Enum.IsDefined(typeof(Chapter),save.chapter) ||
+                (save.story != null && !Enum.IsDefined(typeof(Beat),save.story.step)) ||
+                float.IsNaN(save.feet.sqrMagnitude) || float.IsInfinity(save.feet.sqrMagnitude))
+            {
+                PauseChapter("This save could not be read. Resume to keep playing.");
+                return;
+            }
             Story41Log.Restore(save.session);
             cemeteryItems = save.cemeteryItems;
             storyDemo = save.story ?? new StoryProgress();
@@ -108,6 +117,12 @@ namespace RememberMe
             looped = save.looped; largestServed = save.largestServed;
             waterSpace = mixing = shaping = showingFreshCookies = false;
             CloseChoices();
+            hud.Picture(null);
+            if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
+                PlayMusic("Farewell41");
+            else if(storyDemo.step==Beat.Chase || storyDemo.step==Beat.Exit) PlayMusic("Night41");
+            else if(storyDemo.step!=Beat.Opening || chapter!=Chapter.Bedroom) PlayMusic("RM_StoryKeepsake");
+            else PlayMusic("Rain");
             // Earlier playtests reached Dad's study after the maze. Keep their discoveries and
             // place a study save at the handoff so the return still has a starting point.
             if(storyDemo.step==Beat.Search){

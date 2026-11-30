@@ -172,7 +172,16 @@ namespace RememberMe
             yield return Visit("Step outside",146,517);yield return Select(1);
             if(currentRoom!=Room.Foyer || storyDemo.leftThroughPorch)throw new InvalidOperationException("Could not turn back from the porch.");
             yield return Visit("Through to the front porch",430,346);yield return Visit("Step outside",146,517);yield return Select(0);
+            if(currentRoom!=Room.Porch || storyDemo.leftThroughPorch || choices==null || choices[0]!="Wait outside for Dad")
+                throw new InvalidOperationException("Calling Dad committed to an ending before his reply.");
+            yield return Select(1);
+            yield return Visit("Through to the front porch",430,346);yield return Visit("Step outside",146,517);yield return Select(0);yield return Select(0);
             if(!storyDemo.leftThroughPorch || storyDemo.step!=Beat.Photograph)throw new InvalidOperationException("Front exit did not reach Grace’s alternative ending.");
+            yield return Visit("Take the kitchen photograph",450,497);
+            yield return Visit("Sit beside Dad",349,609);yield return Select(0);
+            if(storyDemo.step!=Beat.End || choices==null || choices[0]!="Care and resources")
+                throw new InvalidOperationException("Porch ending skipped Grace’s photograph or the end screen.");
+            yield return Select(0);
             LoadChapter();yield return null;
             Debug.Log("CHASE_TWO_PATHS_PASS");
             // Test the actual parlor sideboard. The shortest geometric line crosses wood.
@@ -271,6 +280,8 @@ namespace RememberMe
                 var doorway=DoorPoint(currentRoom,nextRoom);
                 yield return Visit("Walk with Grandma to the "+houseLabels[(int)nextRoom],(int)doorway.x,(int)doorway.y);
             }
+            if(storyDemo.step!=Beat.Garden || choices!=null || Array.Exists(targets,t=>t.Label=="Garden gate"))
+                throw new InvalidOperationException("The garden opened its exit or menu before the farewell.");
             if (!gardenProps || !gardenProps.activeInHierarchy || !grace.Renderer.enabled || graceAtBench.enabled)
                 throw new InvalidOperationException("Garden props and the waiting bench were not visible on arrival.");
             grace.Feet = new Vector2(576, 788);
@@ -297,6 +308,11 @@ namespace RememberMe
             yield return Visit("Sit beside Dad",349,609);yield return Select(0);
             if(storyDemo.step!=Beat.End || !storyDemo.lookedBack || !storyDemo.foundPhoto || Story41Log.Data.key_behaviors.chase_caught_count<2)
                 throw new InvalidOperationException("Goodbye or telemetry failed.");
+            if(choices==null || choices[0]!="Care and resources")
+                throw new InvalidOperationException("Garden ending skipped the end screen.");
+            yield return Select(0);
+            if(choices==null || !Array.Exists(choices,item=>item=="Save session record"))
+                throw new InvalidOperationException("The resources did not open on request.");
             yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
             Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, cake received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");

@@ -132,8 +132,9 @@ namespace RememberMe
         bool IsHouseMaze=>storyDemo.step==Beat.Maze && storyDemo.houseMaze;
         void BeginHouseMaze()
         {
+            var entry = currentRoom == Room.Hall && storyDemo.step == Beat.Window ? grace.Feet : new Vector2(317,389);
             storyDemo.houseMaze=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
-            Travel(Room.Hall,317,389);
+            Enter(Room.Hall,entry);
             Say("Grace",Expression.Concern,new[]{"There was a door here when I carried the cake. Now I can feel the runner under my shoes, but I can hardly see the wall.","Grandma? Tap your spoon again. I’ll listen."});
         }
         void MazeDoors(List<Target> list)

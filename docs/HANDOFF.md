@@ -2,6 +2,8 @@
 
 # Contributor handoff
 
+The v53 and v54 playtest releases include an editable Unity project ZIP alongside the Windows build. Unzip it and select the folder containing Assets, Packages and ProjectSettings in Unity Hub. The playtest packages use Unity 2022.3.20f1c1. The source branch is demo/nov29-story-v3. In v54, calling Dad at the porch lets Grace wait for him or go back inside. Walking to the garden with Grandma leads to the bench, the music box and the photograph at home. Resources open from the end screen after the scene on the sofa.
+
 The three-photo pursuit uses the sofa as cover, the music box to draw Dad off the hall door, the bedroom rug to quiet Grace’s steps and a hand-to-hand return in the inner room.
 
 The [garden finale handoff](handoff/Garden-Finale.md) links to the integrated preview and records the transition from the three-photo reunion to the garden and back to Dad.

@@ -205,34 +205,35 @@ namespace RememberMe
             Restart();
             cemeteryItems = OnArrival;
             OnArrival = null;
+            var preview = Story41Link.TakePreview();
             if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
-            else if(Story41Link.Passages){
+            else if(preview == "passages"){
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
                 BeginHouseMaze();
             }
-            else if (Story41Link.Pantry)
+            else if (preview == "pantry")
             {
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.step=Beat.Lids;
                 Travel(Room.Kitchen,351,559);OpenLids();
             }
-            else if (Story41Link.Reunion)
+            else if (preview == "reunion")
             {
                 bedroomArrival=0;hud.Fade(0);
                 EnterKitchenMemory();
                 RecognizeGrandma();
             }
-            else if (Story41Link.Bake || Story41Link.Choices)
+            else if (preview == "bake" || preview == "choices")
             {
                 bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients;
                 storyDemo.matched=3; storyDemo.step=Beat.Cooperate;
                 Travel(Room.Kitchen,570,441);
                 grace.View.Look(World(grandma.Feet-grace.Feet));
-                if (Story41Link.Choices) KitchenChoice();
+                if (preview == "choices") KitchenChoice();
                 else BakeTogether();
             }
-            else if (Story41Link.Maze){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
-            else if (Story41Link.Chase) { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
-            else if (Story41Link.Garden) StartGardenPreview();
+            else if (preview == "maze"){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
+            else if (preview == "chase") { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
+            else if (preview == "garden") StartGardenPreview();
             StartPlaythroughIfRequested();
         }
 

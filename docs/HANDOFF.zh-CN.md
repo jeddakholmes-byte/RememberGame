@@ -2,6 +2,8 @@
 
 # 协作者接力说明
 
+GitHub Releases 的 playtest-hearth-v53 和 playtest-hearth-v54 均附有可编辑的 Unity 工程及 Windows 试玩包。解压工程后，在 Unity Hub 中选中包含 Assets、Packages 和 ProjectSettings 的目录。试玩工程使用 Unity 2022.3.20f1c1，源码分支为 demo/nov29-story-v3。v54 中，Grace 在门廊喊到爸爸后，可以等他，也可以折返找奶奶。陪奶奶进花园的路线会经过长椅、八音盒和回家看照片。玩家看完父女坐在沙发上的尾声后，可以主动打开照护资源。
+
 追逐段可以借沙发遮住身形，给八音盒上弦引开爸爸，再借卧室的地毯放轻脚步。到里屋后，Grace 要喊他、等他走过来，接住他递出的最后一张相片。
 
 [花园终幕交接](handoff/Garden-Finale.zh-CN.md)提供完整预览与花园直达入口，并记录三张相片重逢、梨树长椅和现实尾声之间的衔接。
