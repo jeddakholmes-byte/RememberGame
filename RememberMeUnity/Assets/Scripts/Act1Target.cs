@@ -19,6 +19,8 @@ namespace RememberMe
         {
             Vector2 point = ReachPoint(feet);
             distance = Vector2.Distance(feet, point);
+            if ((Id==TargetId.ToStudy || Id==TargetId.ToHall) &&
+                (Mathf.Abs(feet.x-point.x)>.23f || Mathf.Abs(feet.y-point.y)>.115f))return false;
             if (distance > Radius) return false;
             if (distance <= .02f) return true;
             var obstruction = Physics2D.Linecast(feet, point, 1 << 8).collider;

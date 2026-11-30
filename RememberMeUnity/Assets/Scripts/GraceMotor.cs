@@ -8,6 +8,7 @@ namespace RememberMe
         public ActorView View;
         public Rigidbody2D Body;
         public CircleCollider2D Feet;
+        public float WalkCycleScale = 1f;
         public float WalkSpeed = 2.45f;
         public float RunSpeed = 4.15f;
         public float CrouchSpeed = 1.42f;
@@ -165,7 +166,7 @@ namespace RememberMe
             Vector2 movement = CanMove && intent != Vector2.zero ? Motion : Vector2.zero;
             float speed = Crouched ? CrouchSpeed : Running ? RunSpeed : WalkSpeed;
             float strideRate = speed > 0 ? Mathf.Clamp01(movement.magnitude / (speed * Time.fixedDeltaTime)) : 0;
-            View.Pose(movement, Running, Crouched, Time.deltaTime, CanMove ? intent : Vector2.zero, strideRate);
+            View.Pose(movement, Running, Crouched, Time.deltaTime, CanMove ? intent : Vector2.zero, strideRate * (Running || Crouched ? 1f : WalkCycleScale));
         }
     }
 }

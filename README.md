@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**House playtest v54** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v54.html) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54) · [v53 Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v53)
+**House playtest v55.1** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55.1) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 A narrative game about Grace, her grandmother and family memories, made for CSS5190 Game Your Psychology at The Chinese University of Hong Kong, Shenzhen.
 
@@ -24,7 +24,7 @@ Start with the [handoff notes](docs/HANDOFF.md) for November 24–25 changes, up
 
 The Unity project contains Acts I and II. Grace explores the cemetery, sees a family flashback and briefly visits an empty memory house. A rainy journey home leads into her bedroom. Opening the keepsake brings her into Grandma's kitchen, where ingredients, picture cards and baking lead to the hallway and living-room sequence.
 
-The v10 release adds WASD menu navigation, reversible recipe-card placement, illustrated inventory, kitchen save/load, corrected water-door overlays and grounded scripted walking.
+v55.1 loops Title.mp3 on the title screen and starts the baking score while Grandma prepares the ingredients. The second recording joins at the matching passage, loops while Grace stays in the kitchen, and fades as she leaves.
 
 ## Repository layout
 
@@ -34,15 +34,16 @@ The v10 release adds WASD menu navigation, reversible recipe-card placement, ill
 | [art/incoming/](art/incoming/) | Artwork submissions and source references |
 | [script/drafts/](script/drafts/) | Narrative proposals and revisions |
 | [docs/](docs/) | Documentation index, deployment and earlier reference material |
+| [house-review/game/](house-review/game/) | Current playtest and versioned WebGL data |
 | [unity-v10/](unity-v10/) | Published v10 WebGL output |
 | [unity/](unity/) | Stable browser entry that redirects to the current release |
 | [archive/web/](archive/web/) | Archived v2–v9 builds, with redirects from earlier shared entry URLs |
 | [game/](game/) | Original RPG Maker MV project and browser edition |
-| [tools/](tools/) | MV asset, map and audio utilities, plus archived web-entry verification |
+| [tools/](tools/) | MV asset, map and audio utilities, plus archived web-entry verification and [WebGL packaging](tools/pack-web-playtest.py) |
 
 ## Play and edit
 
-Use a desktop browser for the [online game](https://jeddakholmes-byte.github.io/RememberGame/unity-v10/). WASD or arrows move Grace. Shift runs, C crouches, E / Enter / Space confirms, I opens inventory and Esc opens the menu. In menus, A/D selects horizontally and W/S vertically. Backspace undoes a recipe card. Placed cards also accept mouse clicks to undo placement.
+Use a desktop browser for the [online game](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html). WASD or arrows move Grace. Shift runs, C crouches, E / Enter / Space confirms, I opens inventory and Esc opens the menu. In menus, A/D selects horizontally and W/S vertically. Backspace undoes a recipe card. Placed cards also accept mouse clicks to undo placement.
 
 Install Unity **6000.6.1f1**, add RememberMeUnity through Unity Hub, and open Assets/Scenes/RememberMeAct1.unity. The title's Kitchen entry opens Act II directly. Install Web Build Support for WebGL builds and Windows Build Support for Windows builds.
 

@@ -9,7 +9,23 @@ namespace RememberMe
     public sealed class Act1HUD : MonoBehaviour
     {
         bool clickedContinue;
-        bool clickedInteraction;
+        bool clickedInteraction, clickedBag;
+        Action bagBack;
+        Button firstMenuChoice, lastStoryChoice;
+        public bool BagIsOpen => bagBack != null;
+        static bool BagKeyPressed => Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.B);
+        public bool TakeBag()
+        {
+            bool requested = clickedBag || BagKeyPressed;
+            clickedBag = false;
+            return StoryInput.Consume(requested);
+        }
+        public bool TakeCrouchClick()
+        {
+            bool requested = clickedInteraction && cueKey.text == "C";
+            if (requested) clickedInteraction = false;
+            return StoryInput.Consume(requested);
+        }
         public bool TakeInteraction()
         {
             bool requested = clickedInteraction || StoryInput.ConfirmPressed;
@@ -29,12 +45,19 @@ namespace RememberMe
         {
             if (!IsModal) return;
             var events = EventSystem.current;
+            if (!events) return;
             var focused = events.currentSelectedGameObject;
-            if (!focused) return;
             MoveDirection direction = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) ? MoveDirection.Up :
                 Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S) ? MoveDirection.Down :
                 Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? MoveDirection.Left :
                 Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? MoveDirection.Right : MoveDirection.None;
+            if (!focused || !focused.transform.IsChildOf(modal))
+            {
+                var restore = lastStoryChoice ? lastStoryChoice : firstMenuChoice;
+                if (!restore || (!lastStoryChoice && direction == MoveDirection.None && !confirm && !StoryInput.ConfirmPressed)) return;
+                restore.Select();
+                focused = restore.gameObject;
+            }
             if (direction != MoveDirection.None)
                 ExecuteEvents.Execute(focused, new AxisEventData(events) { moveDir = direction }, ExecuteEvents.moveHandler);
             if (StoryInput.Consume(confirm || StoryInput.ConfirmPressed))
@@ -50,6 +73,9 @@ namespace RememberMe
         static readonly Color KeyBackground = new(.94f, .84f, .64f, .18f);
         Font serif;
         RectTransform canvas;
+        Text saveNotice;
+        float saveNoticeUntil;
+        bool saveNoticeOk;
         RectTransform hud;
         RectTransform modal;
         RectTransform dialogue;
@@ -72,6 +98,12 @@ namespace RememberMe
         Text chapterNumber;
         Text chapterTitle;
         RectTransform controls;
+        GameObject runKey,runLabel;
+        public void ShowRunHint(bool available)
+        {
+            if(runKey.activeSelf==available)return;
+            runKey.SetActive(available);runLabel.SetActive(available);
+        }
         RectTransform interaction;
         RectTransform objectiveArrow;
         Canvas stageCanvas;
@@ -143,7 +175,8 @@ namespace RememberMe
             interaction = HintBar(hud, "Interaction");
             interaction.GetComponent<Image>().raycastTarget = true;
             var interactButton = interaction.gameObject.AddComponent<Button>();
-            interactButton.transition = Selectable.Transition.None;
+            interactButton.targetGraphic = interaction.GetComponent<Image>();
+            InteractionColors(interactButton);
             interactButton.onClick.AddListener(() => clickedInteraction = true);
             cueKey = HintKey(interaction, "", 84);
             cue = HintText(interaction, "");
@@ -151,8 +184,22 @@ namespace RememberMe
             controls = HintBar(hud, "Controls");
             HintControl(controls, "WASD", "Move", 52);
             HintControl(controls, "Shift", "Run", 46);
+            runKey=controls.GetChild(controls.childCount-2).gameObject;
+            runLabel=controls.GetChild(controls.childCount-1).gameObject;
             HintControl(controls, "C", "Crouch", 24);
+            HintControl(controls, "E", "Interact", 24);
+            HintControl(controls, "I", "Items", 24);
             HintControl(controls, "Esc", "Menu", 32);
+            var bagAnchor = new Vector2(1f, .5f);
+            var bag = Surface(hud, "Open inventory", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
+            bag.sprite = Resources.Load<Sprite>("Story/InventoryGrid");
+            bag.alphaHitTestMinimumThreshold = .12f;
+            var bagKey = Copy(bag.transform, "I", 13, Paper, TextAnchor.MiddleCenter, new(20,7), new(56,24));
+            bagKey.fontStyle = FontStyle.Bold;
+            var bagButton = bag.gameObject.AddComponent<Button>();
+            bagButton.targetGraphic = bag;
+            InteractionColors(bagButton);
+            bagButton.onClick.AddListener(() => clickedBag = true);
             memoryButterfly = Surface(canvas, "Memory butterfly", Color.white, Vector2.zero, Vector2.zero,
                 new(-18, -13), new(18, 13));
             memoryButterfly.sprite = Resources.Load<Sprite>("Story/GuideButterfly");
@@ -185,7 +232,28 @@ namespace RememberMe
             modal.gameObject.SetActive(false);
             splash = Surface(canvas, "Fade", Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             splash.raycastTarget = false;
+            var savePlate = Surface(canvas, "Autosave notification", HintBackground, Vector2.up, Vector2.up,
+                new Vector2(24, -129), new Vector2(239, -91));
+            savePlate.raycastTarget = false;
+            saveNotice = Copy(savePlate.transform, "", 19, Paper, TextAnchor.MiddleLeft, new(12, 0), new(204, 38));
+            savePlate.gameObject.SetActive(false);
             Fade(0);
+        }
+
+        public void AutosaveNotice(bool saved)
+        {
+            saveNoticeOk = saved;
+            saveNotice.text = saved ? "Autosaving…" : "Autosave failed";
+            saveNoticeUntil = Time.unscaledTime + 2;
+            saveNotice.transform.parent.gameObject.SetActive(true);
+        }
+
+        void Update()
+        {
+            if (!saveNotice || !saveNotice.transform.parent.gameObject.activeSelf) return;
+            float left = saveNoticeUntil - Time.unscaledTime;
+            if (left <= 0) saveNotice.transform.parent.gameObject.SetActive(false);
+            else if (saveNoticeOk && left < 1.3f) saveNotice.text = "Autosaved";
         }
 
         public void Guide(string goal, string key, string action)
@@ -283,7 +351,20 @@ namespace RememberMe
             HintText(parent, label);
         }
 
-        public void ShowHUD(bool shown) => hud.gameObject.SetActive(shown);
+        static void InteractionColors(Button button)
+        {
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.28f, 1.22f, 1.08f);
+            colors.pressedColor = Gold;
+            button.colors = colors;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+        }
+
+        public void ShowHUD(bool shown)
+        {
+            if (!shown) clickedBag = clickedInteraction = false;
+            hud.gameObject.SetActive(shown);
+        }
 
         public bool ShowButterfly(Camera camera, Vector2? point, float opacity = 1)
         {
@@ -334,10 +415,13 @@ namespace RememberMe
         public void Picture(Sprite image)
         {
             illustration.material = null;
+            illustration.color = Color.white;
             illustration.sprite = image;
             illustration.enabled = image != null;
             illustrationBacking.enabled = image != null;
         }
+
+        internal void EveningLight(float amount) => illustration.color = Color.Lerp(Color.white, new Color(.73f,.77f,.83f), Mathf.Clamp01(amount));
 
         public void WindMusicBox(float progress)
         {
@@ -379,41 +463,145 @@ namespace RememberMe
             splash.color = new Color(0.06f, 0.08f, 0.075f, amount);
         }
 
-        public void Inventory(List<(string Name, Sprite Art)> items, Action back)
+        List<(string Name, Sprite Art)> bagItems;
+        int bagIndex;
+        Action<string> itemUse;
+        Func<string,string> useLabel;
+        Text itemAction;
+        Button useButton;
+        Image bagArt;
+        Text bagLabel, bagCounter;
+        Button previousItem, nextItem;
+        readonly Image[] inventoryCells = new Image[6];
+        readonly Image[] inventoryIcons = new Image[6];
+
+        public void Inventory(List<(string Name, Sprite Art)> items, Action back, Func<string,string> actionLabel=null, Action<string> onUse=null)
         {
-            Menu("Inventory", "", new[] { "Back" }, _ => back());
-            // HideMenu defers Destroy until the end of the frame. The newest child
-            // is the active sheet, while Find can return an older inactive sheet.
-            var sheet = modal.GetChild(modal.childCount - 1).GetComponent<RectTransform>();
-            sheet.offsetMin = new Vector2(-440, -290);
-            sheet.offsetMax = new Vector2(440, 290);
+            itemUse=onUse;useLabel=actionLabel;
+            Menu("Inventory", "", new[] { "Close" }, _ => back());
+            bagBack = back;
+            bagItems = items;
+            bagIndex = 0;
+            var sheet = (RectTransform)modal.GetChild(modal.childCount - 1);
+            sheet.offsetMin = new Vector2(-336,-250);
+            sheet.offsetMax = new Vector2(336,250);
+            // Use the common menu frame and focusable close button; lay out the bag inside it.
             foreach (var text in sheet.GetComponentsInChildren<Text>())
-                if (text.text == "Inventory") text.gameObject.SetActive(false);
-            var backButton = sheet.GetComponentInChildren<Button>().GetComponent<RectTransform>();
-            backButton.offsetMin = new Vector2(235, 18);
-            backButton.offsetMax = new Vector2(645, 61);
-            Copy(sheet, "Inventory", 32, Ink, TextAnchor.MiddleCenter, new(20, 520), new(860, 563));
-            if (items.Count == 0)
-                Copy(sheet, "Things Grace finds will be kept here.", 22, Ink, TextAnchor.MiddleCenter, new(25, 220), new(855, 320));
-            for (int i = 0; i < items.Count; i++)
-            {
-                float x = 30 + i % 5 * 165;
-                float y = 365 - i / 5 * 145;
-                var art = Surface(sheet, "Inventory art " + items[i].Name, Color.white, Vector2.zero, Vector2.zero,
-                    new(x + 12, y + 32), new(x + 141, y + 137));
-                art.sprite = items[i].Art;
-                art.preserveAspect = true;
-                art.raycastTarget = false;
-                Copy(sheet, items[i].Name, 18, Ink, TextAnchor.MiddleCenter, new(x, y), new(x + 153, y + 32));
+                if (text.transform.parent == sheet) text.gameObject.SetActive(false);
+            var oldRule = sheet.Find("Rule");
+            if (oldRule) oldRule.gameObject.SetActive(false);
+            var close = sheet.GetComponentInChildren<Button>();
+            var closeRect = (RectTransform)close.transform;
+            closeRect.offsetMin = new Vector2(131,22);
+            closeRect.offsetMax = new Vector2(541,65);
+            Copy(sheet,"Inventory",33,Ink,TextAnchor.MiddleCenter,new(15,424),new(657,483));
+            Stroke(sheet,Edge,new(45,421),new(627,422));
+            bagArt = Surface(sheet,"Keepsake",Color.white,Vector2.zero,Vector2.zero,new(174,229),new(498,406));
+            bagArt.preserveAspect = true;
+            bagArt.raycastTarget = false;
+            bagLabel = Copy(sheet,"",25,Ink,TextAnchor.MiddleCenter,new(32,181),new(640,225));
+            bagCounter = Copy(sheet,"",17,Ink,TextAnchor.MiddleCenter,new(28,74),new(644,105));
+            useButton=null;
+            if(onUse!=null){
+                closeRect.offsetMin=new Vector2(349,22);closeRect.offsetMax=new Vector2(606,65);
+                var use=Surface(sheet,"Use item",Night,Vector2.zero,Vector2.zero,new(66,22),new(331,65));
+                useButton=use.gameObject.AddComponent<Button>();useButton.targetGraphic=use;
+                itemAction=Copy(use.transform,"",19,Paper,TextAnchor.MiddleCenter,new(0,0),new(265,43));
+                useButton.onClick.AddListener(()=>{if(StoryInput.Consume(true))UseSelectedItem();});
             }
+            previousItem = BagArrow(sheet, "Previous", "‹", 42, -1);
+            nextItem = BagArrow(sheet, "Next", "›", 573, 1);
+            for (int i = 0; i < inventoryCells.Length; i++)
+            {
+                int column = i;
+                float x = 87 + i * 84;
+                var cell = Surface(sheet,"Item slot",Paper,Vector2.zero,Vector2.zero,new(x,106),new(x+76,178));
+                inventoryCells[i] = cell;
+                Frame(cell.transform,2,Edge);
+                var icon = Surface(cell.transform,"Item",Color.white,Vector2.zero,Vector2.zero,new(6,6),new(70,66));
+                icon.preserveAspect = true; icon.raycastTarget = false;
+                inventoryIcons[i] = icon;
+                var slot = cell.gameObject.AddComponent<Button>();
+                slot.transition = Selectable.Transition.None;
+                slot.navigation = new Navigation { mode = Navigation.Mode.None };
+                slot.onClick.AddListener(() => {
+                    int target = bagIndex / inventoryCells.Length * inventoryCells.Length + column;
+                    if (BagIsOpen && target < bagItems.Count && StoryInput.Consume(true)) BrowseBag(target-bagIndex);
+                });
+            }
+            BrowseBag(0);
         }
+
+        Button BagArrow(RectTransform sheet, string name, string label, float x, int direction)
+        {
+            var panel = Surface(sheet,name,Night,Vector2.zero,Vector2.zero,new(x,242),new(x+57,298));
+            var button = panel.gameObject.AddComponent<Button>();
+            button.targetGraphic = panel;
+            InteractionColors(button);
+            Copy(panel.transform,label,32,Paper,TextAnchor.MiddleCenter,new(0,1),new(57,55));
+            button.onClick.AddListener(() => { if (BagIsOpen && StoryInput.Consume(true)) BrowseBag(direction); });
+            return button;
+        }
+
+        void BrowseBag(int offset)
+        {
+            int count = bagItems.Count;
+            previousItem.gameObject.SetActive(count > 1);
+            nextItem.gameObject.SetActive(count > 1);
+            bagIndex = count == 0 ? 0 : (bagIndex + offset + count) % count;
+            for (int i = 0; i < inventoryCells.Length; i++)
+            {
+                int item = bagIndex / inventoryCells.Length * inventoryCells.Length + i;
+                var cell = inventoryCells[i];
+                cell.color = item == bagIndex && item < count ? Gold : Paper;
+                cell.GetComponent<Button>().interactable = item < count;
+                inventoryIcons[i].sprite = item < count ? bagItems[item].Art : null;
+                inventoryIcons[i].enabled = item < count;
+            }
+            if(useButton){
+                string action=count>0?useLabel?.Invoke(bagItems[bagIndex].Name):null;
+                useButton.gameObject.SetActive(!string.IsNullOrEmpty(action));
+                itemAction.text=action+"  [E]";
+            }
+            bagArt.enabled = count > 0;
+            if (count == 0)
+            {
+                bagLabel.text = "No items collected yet.";
+                bagCounter.text = "";
+                return;
+            }
+            bagLabel.text = bagItems[bagIndex].Name;
+            bagArt.sprite = bagItems[bagIndex].Art;
+            bagCounter.text = count == 1 ? "1 / 1" : $"{bagIndex + 1} / {count}   ·   A / D to browse";
+        }
+
+        public void HandleBagInput(bool cancel = false, bool confirm = false)
+        {
+            if (StoryInput.Consume(cancel || Input.GetKeyDown(KeyCode.Escape) || BagKeyPressed)) {bagBack();return;}
+            if (StoryInput.Consume(confirm || StoryInput.ConfirmPressed)){
+                if(useButton && useButton.gameObject.activeSelf)UseSelectedItem();else bagBack();return;
+            }
+            if (StoryInput.Consume(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))) BrowseBag(-1);
+            if (StoryInput.Consume(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))) BrowseBag(1);
+        }
+
+        void UseSelectedItem()
+        {
+            if(!BagIsOpen || bagItems.Count==0)return;
+            var action=itemUse;var name=bagItems[bagIndex].Name;
+            if(string.IsNullOrEmpty(useLabel?.Invoke(name)))return;
+            bagBack();action?.Invoke(name);
+        }
+
+        internal bool SelectedItemIs(string name)=>BagIsOpen && bagItems[bagIndex].Name==name;
+        internal void NextItemForRoute()=>BrowseBag(1);
+
+        internal bool BagContains(string name) => BagIsOpen && bagItems.Exists(item => item.Name == name && item.Art);
 
         public void VerifyInventory(int expected)
         {
-            int visible = 0;
-            foreach (var art in modal.GetComponentsInChildren<Image>())
-                if (art.name.StartsWith("Inventory art ") && art.sprite) visible++;
-            if (visible != expected) throw new InvalidOperationException("Inventory artwork is missing from the active menu.");
+            if (!BagIsOpen || bagItems.Count != expected || bagItems.Exists(item => !item.Art))
+                throw new InvalidOperationException("Expected keepsakes and their illustrations in Inventory.");
         }
 
         public void Menu(string title, string description, string[] choices, Action<int> onChoice,
@@ -421,39 +609,65 @@ namespace RememberMe
         {
             HideMenu();
             modal.gameObject.SetActive(true);
-            modal.GetComponent<Image>().color = coverMenu || photoMenu ? Color.clear : new Color(.03f, .05f, .05f, .74f);
+            bool singleAction = photoMenu && choices.Length == 1;
+            bool horizontal = coverMenu;
+            modal.GetComponent<Image>().color = photoMenu ? new Color(.10f,.12f,.10f,.24f) :
+                coverMenu ? Color.clear : new Color(.03f,.05f,.05f,.74f);
             float listExtra = Mathf.Max(0, description.Split('\n').Length - 3) * 25;
-            float height = coverMenu ? 74 : photoMenu ? 102 : 208 + choices.Length * 53 + listExtra;
-            float width = coverMenu ? 585 : photoMenu ? 750 : 570;
-            var anchor = new Vector2(.5f, coverMenu || photoMenu ? 0 : .5f);
-            float minimum = coverMenu || photoMenu ? 22 : -height / 2;
-            var box = Surface(modal, "Menu sheet", coverMenu || photoMenu ? Night : Paper, anchor, anchor,
-                new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
-            Frame(box, 7, coverMenu || photoMenu ? Gold : Edge);
-            if (!coverMenu)
+            float width = photoMenu ? (singleAction ? 656 : 804) : coverMenu ? 585 : 570;
+            float rowHeight = singleAction ? 62 : 54;
+            float gap = 7;
+            float rowBase = singleAction ? 20 : 48;
+            float rowsHeight = choices.Length * rowHeight + (choices.Length - 1) * gap;
+            float headingHeight = 62;
+            if (photoMenu)
             {
-                if (photoMenu) Copy(box, description, 19, Paper, TextAnchor.MiddleCenter,
-                    new Vector2(12, 55), new Vector2(width - 12, 91));
-                else
-                {
-                    Copy(box, title, 38, Ink, TextAnchor.MiddleCenter,
-                        new Vector2(22, height - 86), new Vector2(width - 22, height - 24));
-                    Stroke(box, Edge, new Vector2(44, height - 89), new Vector2(width - 44, height - 88));
-                    Copy(box, description, 19, Ink, TextAnchor.UpperCenter,
-                        new Vector2(32, height - 183 - listExtra), new Vector2(width - 32, height - 108));
-                }
+                var textSettings = new TextGenerationSettings {
+                    font = serif, fontSize = 25, fontStyle = FontStyle.Italic, scaleFactor = 1, lineSpacing = 1,
+                    richText = false, horizontalOverflow = HorizontalWrapMode.Wrap, verticalOverflow = VerticalWrapMode.Overflow,
+                    generationExtents = new Vector2(width - 78, 0)
+                };
+                headingHeight = Mathf.Max(62, Mathf.Ceil(new TextGenerator().GetPreferredHeight(description,textSettings)) + 26);
             }
-            bool horizontal = coverMenu || photoMenu;
+            float height = photoMenu ? rowBase + rowsHeight + headingHeight :
+                coverMenu ? 74 : 208 + choices.Length * 53 + listExtra;
+            var anchor = new Vector2(.5f, coverMenu || photoMenu ? 0 : .5f);
+            float minimum = photoMenu ? 36 : coverMenu ? 22 : -height / 2;
+            if (photoMenu)
+                Surface(modal,"Paper shadow",new Color(.035f,.065f,.055f,.31f),anchor,anchor,
+                    new Vector2(-width/2+3,minimum-5),new Vector2(width/2+3,minimum+height-5)).raycastTarget = false;
+            var box = Surface(modal, "Menu sheet", coverMenu ? Night : Paper, anchor, anchor,
+                new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
+            Frame(box, photoMenu ? 5 : 7, coverMenu ? Gold : Edge);
+            if (photoMenu)
+            {
+                float headerBottom = rowBase + rowsHeight;
+                var prompt = Copy(box,description,25,Ink,TextAnchor.MiddleLeft,
+                    new Vector2(39,headerBottom+3),new Vector2(width-35,height-6));
+                prompt.fontStyle = FontStyle.Italic;
+                Stroke(box, new Color(.53f,.40f,.22f),new Vector2(23,headerBottom+18),new Vector2(26,height-17));
+                if (!singleAction)
+                    Copy(box,"W / S  or  arrow keys to choose     ·     Click or press Enter to confirm",18,
+                        new Color(.28f,.30f,.24f),TextAnchor.MiddleLeft,new Vector2(26,8),new Vector2(width-20,43));
+            }
+            else if (!coverMenu)
+            {
+                Copy(box, title, 38, Ink, TextAnchor.MiddleCenter,
+                    new Vector2(22, height - 86), new Vector2(width - 22, height - 24));
+                Stroke(box, Edge, new Vector2(44, height - 89), new Vector2(width - 44, height - 88));
+                Copy(box, description, 19, Ink, TextAnchor.UpperCenter,
+                    new Vector2(32, height - 183 - listExtra), new Vector2(width - 32, height - 108));
+            }
             var available = new List<Button>(choices.Length);
             for (int index = 0; index < choices.Length; index++)
             {
                 int choice = index;
-                float bottom = horizontal ? 14 : height - 225 - listExtra - index * 53;
-                float buttonWidth = horizontal ? (width - 28 - (choices.Length - 1) * 9) / choices.Length : 410;
+                float bottom = photoMenu ? rowBase + (choices.Length-1-index)*(rowHeight+gap) : horizontal ? 14 : height - 225 - listExtra - index * 53;
+                float buttonWidth = photoMenu ? width-44 : horizontal ? (width - 28 - (choices.Length - 1) * 9) / choices.Length : 410;
                 float left = horizontal ? 14 + index * (buttonWidth + 9) : (width - buttonWidth) / 2;
-                float buttonHeight = coverMenu ? 46 : photoMenu ? 38 : 43;
-                Color normalFill = horizontal ? new Color(.81f, .80f, .73f) : new Color(.18f, .25f, .22f);
-                Color normalText = horizontal ? Ink : Paper;
+                float buttonHeight = photoMenu ? rowHeight : coverMenu ? 46 : 43;
+                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : horizontal ? new Color(.81f, .80f, .73f) : new Color(.18f, .25f, .22f);
+                Color normalText = photoMenu || horizontal ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));
                 var button = image.gameObject.AddComponent<Button>();
@@ -461,14 +675,35 @@ namespace RememberMe
                 button.transition = Selectable.Transition.None;
                 button.interactable = enabled == null || enabled(index);
                 button.onClick.AddListener(() => onChoice(choice));
-                var label = Copy(image.rectTransform, choices[index], 20, normalText, TextAnchor.MiddleCenter,
-                    new Vector2(24, 0), new Vector2(buttonWidth - 12, buttonHeight));
-                var marker = Copy(image.rectTransform, "›", 29, Ink, TextAnchor.MiddleCenter,
-                    new Vector2(7, 0), new Vector2(28, buttonHeight));
+                var label = Copy(image.rectTransform, choices[index], photoMenu ? 26 : 20, normalText,
+                    photoMenu ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
+                    new Vector2(photoMenu ? 46 : 24, 0), new Vector2(buttonWidth - (photoMenu ? 133 : 12), buttonHeight));
+                if (photoMenu) {
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 20;
+                    label.resizeTextMaxSize = 26;
+                }
+                var marker = Copy(image.rectTransform, "›", photoMenu ? 37 : 29, photoMenu ? Gold : Ink, TextAnchor.MiddleCenter,
+                    new Vector2(photoMenu ? 11 : 7, 0), new Vector2(photoMenu ? 36 : 28, buttonHeight));
                 var accent = Surface(image.rectTransform, "Focus rule", new Color(.44f, .29f, .12f),
                     Vector2.zero, Vector2.up, new Vector2(0, 3), new Vector2(4, -3));
                 accent.raycastTarget = false;
-                image.gameObject.AddComponent<Act1MenuChoice>().Initialize(button, image, accent, label, marker, normalFill, normalText);
+                GameObject confirmHint = null;
+                if (photoMenu)
+                {
+                    Frame(image.transform,0,new Color(.42f,.41f,.32f,.45f));
+                    accent.color = Gold;
+                    var hint = Rect(image.transform,"Confirm selected choice",Vector2.right,Vector2.right,
+                        new Vector2(-125,0),new Vector2(-13,buttonHeight));
+                    var key = Surface(hint,"E key",Paper,Vector2.zero,Vector2.zero,
+                        new Vector2(3,(buttonHeight-30)/2),new Vector2(34,(buttonHeight+30)/2));
+                    key.raycastTarget = false;
+                    Copy(key.transform,"E",21,Ink,TextAnchor.MiddleCenter,Vector2.zero,new Vector2(31,30)).fontStyle=FontStyle.Bold;
+                    Copy(hint,"Confirm",18,Paper,TextAnchor.MiddleLeft,new Vector2(41,0),new Vector2(112,buttonHeight));
+                    confirmHint = hint.gameObject;
+                }
+                image.gameObject.AddComponent<Act1MenuChoice>().Initialize(button,image,accent,label,marker,
+                    normalFill,normalText,confirmHint,photoMenu ? (Action<Button>)(selection => lastStoryChoice=selection) : null);
                 if (button.interactable) available.Add(button);
             }
             for (int i = 0; i < available.Count; i++)
@@ -478,12 +713,13 @@ namespace RememberMe
                 {
                     var previous = available[(i + available.Count - 1) % available.Count];
                     var next = available[(i + 1) % available.Count];
-                    if (horizontal) { navigation.selectOnLeft = previous; navigation.selectOnRight = next; }
-                    else { navigation.selectOnUp = previous; navigation.selectOnDown = next; }
+                    if (horizontal || photoMenu) { navigation.selectOnLeft = previous; navigation.selectOnRight = next; }
+                    if (!horizontal) { navigation.selectOnUp = previous; navigation.selectOnDown = next; }
                 }
                 available[i].navigation = navigation;
             }
-            if (available.Count > 0) available[0].Select();
+            firstMenuChoice = available.Count > 0 ? available[0] : null;
+            if (firstMenuChoice) firstMenuChoice.Select();
         }
 
         public void ChooseForVerification(int index)
@@ -523,6 +759,10 @@ namespace RememberMe
                 { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
         }
 
+        internal void ClickInteractionForVerification() =>
+            ExecuteEvents.Execute(interaction.gameObject, new PointerEventData(EventSystem.current)
+                { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
+
         public void HoverForVerification(int index)
         {
             var choices = modal.GetComponentsInChildren<Act1MenuChoice>();
@@ -531,6 +771,9 @@ namespace RememberMe
 
         public void HideMenu()
         {
+            firstMenuChoice = lastStoryChoice = null;
+            bagBack = null;
+            clickedBag = clickedInteraction = false;
             var events = EventSystem.current;
             var selection = events ? events.currentSelectedGameObject : null;
             if (selection && selection.transform.IsChildOf(modal)) events.SetSelectedGameObject(null);

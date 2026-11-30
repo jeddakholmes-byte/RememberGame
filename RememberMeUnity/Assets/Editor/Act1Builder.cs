@@ -78,7 +78,7 @@ namespace RememberMe.Editor
             game.GrandpaPortrait = Image("Portraits/Grandpa");
             game.UnclePortrait = Image("Portraits/Uncle");
             game.AuntPortrait = Image("Portraits/Aunt");
-            game.TitleMusic = Audio("RM_StoryTitle"); game.BoxMusic = Audio("RM_StoryKeepsake");
+            game.TitleMusic = Resources.Load<AudioClip>("Soundtrack/Title"); game.BoxMusic = Audio("RM_StoryKeepsake");
             game.Hinge = Audio("RM_DoorCreak"); game.Latch = Audio("RM_DoorPalm");
             game.Gravel = Audio("RM_StoryStone"); game.Board = Audio("RM_StoryWood"); game.Cloth = Audio("RM_Cloth");
             foreach (var room in game.Rooms) room.gameObject.SetActive(room.Id == RoomId.Hall);
@@ -101,8 +101,9 @@ namespace RememberMe.Editor
         {
             Act1Verification.Verify();
             Assemble();
-            Directory.CreateDirectory("Build/Windows");
-            var report = BuildPipeline.BuildPlayer(new[] { ScenePath, "Assets/Scenes/Kitchen.unity" }, "Build/Windows/RememberMe.exe",
+            string output = WebBuild.ArgumentValue("-customBuildPath") ?? "Build/Windows";
+            Directory.CreateDirectory(output);
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath, "Assets/Scenes/Kitchen.unity" }, Path.Combine(output, "RememberMe.exe"),
                 BuildTarget.StandaloneWindows64, BuildOptions.None);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
@@ -137,7 +138,7 @@ namespace RememberMe.Editor
         static void VerifyScene(Act1Game game)
         {
             if (!game.WorldCamera.orthographic ||
-                UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include).Length > 0 ||
+                UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0 ||
                 game.Grace.Feet.offset != Vector2.zero || game.Grace.View.Run.Length != 12 ||
                 game.Grace.View.Walk.Length != 12 || game.Grace.View.Crouch.Length != 12)
                 throw new InvalidOperationException("Invalid 2D scene or Grace motion sheet.");
@@ -310,7 +311,7 @@ namespace RememberMe.Editor
             room.Dad = dad;
             dad.Look(P(1277, 655) - (Vector2)dad.transform.position);
             NPC(parent, "Mom", 1235, 1250, TargetId.Mom, "Talk to Mom");
-            NPC(parent, "Grandpa", 1925, 813, TargetId.Grandfather, "Talk to Grandpa");
+            NPC(parent, "Grandpa", 1203, 684, TargetId.Grandfather, "Talk to Grandpa").Speaker.Look(Vector2.right);
             NPC(parent, "UncleHD", 783, 891, TargetId.Uncle, "Talk to Uncle James").Speaker.Look(Vector2.left);
             NPC(parent, "AuntHD", 371, 266, TargetId.Aunt, "Talk to Aunt").Speaker.Look(Vector2.right);
             var plaque = Prop(parent, "Plaque", 952, 1283, 44, 65, 24, 16);
@@ -371,7 +372,7 @@ namespace RememberMe.Editor
                     Reach(Target(parent, TargetId.Blanket, "Touch the patchwork blanket", sofaX, sofaY + 28), sofa);
                     Reach(Target(parent, TargetId.Tea, "Look at the teacup", teaX, teaY + 25), teaTable, cup);
                     Target(parent, TargetId.Window, "Look out the window", 890, 291);
-                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 248).FocusArt = room.Door;
+                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 238).FocusArt = room.Door;
                 }
             }
             else

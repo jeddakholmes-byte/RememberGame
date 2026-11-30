@@ -85,12 +85,17 @@ namespace RememberMe
 
         void LateUpdate()
         {
-            surface.enabled = source.enabled;
-            if (!source.enabled) return;
-            if (active != source.sprite && source.sprite != null)
+            var sprite = source.sprite;
+            // The new hand-painted walk poses have no relief maps. Render their sprites directly.
+            Mesh mesh = null;
+            bool hasRelief = sprite && poses.TryGetValue(sprite, out mesh);
+            source.forceRenderingOff = hasRelief;
+            surface.enabled = source.enabled && hasRelief;
+            if (!surface.enabled) return;
+            if (active != sprite)
             {
-                active=source.sprite;
-                filter.sharedMesh=poses[active];
+                active=sprite;
+                filter.sharedMesh=mesh;
                 paint.mainTexture=active.texture;
                 var offset = alignment[active];
                 transform.localScale = new Vector3(1, offset.x, 1);

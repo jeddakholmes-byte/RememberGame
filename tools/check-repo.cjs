@@ -42,13 +42,16 @@ for (const name of changed.filter(file => file.endsWith('.cjs') && fs.existsSync
 const webRoot = path.resolve(root, release.webRoot);
 if (!webRoot.startsWith(root + path.sep)) errors.push('Release path leaves the repository');
 else {
-  const index = path.join(webRoot, 'index.html');
-  if (!fs.existsSync(index) || !fs.existsSync(path.join(webRoot, '.nojekyll'))) errors.push('Missing release entry or .nojekyll');
+  const index = path.join(webRoot, release.webEntry || 'index.html');
+  if (!fs.existsSync(index) || !fs.existsSync(path.join(root, '.nojekyll')) && !fs.existsSync(path.join(webRoot, '.nojekyll'))) errors.push('Missing release entry or .nojekyll');
   else {
     const html = fs.readFileSync(index, 'utf8');
     const assets = [...html.matchAll(/(?:dataUrl|frameworkUrl|codeUrl|loader\.src)\s*[:=]\s*['"]([^'"]+)['"]/g)];
     if (assets.length !== 4) errors.push('Expected four Unity build assets');
-    for (const [, name] of assets) {
+    const names = new Set(assets.map(([, name]) => name));
+    const parts = html.match(/const dataParts = (\[[^\n]+\]);/);
+    if (parts) for (const part of JSON.parse(parts[1])) names.add(part);
+    for (const name of names) {
       const file = path.join(webRoot, name);
       if (!fs.existsSync(file)) errors.push('Missing web asset ' + name);
       else if (fs.statSync(file).size >= 100 * 1024 * 1024) errors.push('Web asset exceeds GitHub file limit ' + name);

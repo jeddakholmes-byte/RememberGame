@@ -6,7 +6,7 @@
       "furniture": []
     },
     {
-      "art": "Hall",
+      "art": "HallDay",
       "top": 329,
       "furniture": []
     },
@@ -45,10 +45,10 @@
           "height": 125
         },
         {
-          "x": 859,
-          "y": 190,
-          "width": 74,
-          "height": 55
+          "x": 891,
+          "y": 207,
+          "width": 34,
+          "height": 38
         }
       ]
     },
@@ -56,6 +56,114 @@
       "art": "Bedroom",
       "top": 330,
       "furniture": []
+    },
+    {
+      "art": "CompassV3",
+      "top": 280,
+      "furniture": []
+    },
+    {
+      "art": "StudyV3",
+      "top": 330,
+      "furniture": []
+    },
+    {
+      "top": 484,
+      "furniture": []
+    },
+    {
+      "art": "DeepRoom41",
+      "top": 400,
+      "furniture": []
+    },
+    {
+      "art": "VestibuleDay",
+      "top": 329,
+      "furniture": []
+    },
+    {
+      "art": "DiningTable41",
+      "top": 246,
+      "furniture": [
+        {
+          "x": 178,
+          "y": 243,
+          "width": 151,
+          "height": 70
+        },
+        {
+          "x": 441,
+          "y": 251,
+          "width": 310,
+          "height": 196
+        },
+        {
+          "x": 477,
+          "y": 445,
+          "width": 80,
+          "height": 30
+        },
+        {
+          "x": 635,
+          "y": 445,
+          "width": 61,
+          "height": 30
+        },
+        {
+          "x": 877,
+          "y": 241,
+          "width": 45,
+          "height": 38
+        },
+        {
+          "x": 949,
+          "y": 247,
+          "width": 43,
+          "height": 50
+        }
+      ]
+    },
+    {
+      "art": "LightCourtDay",
+      "top": 315,
+      "furniture": [
+        {
+          "x": 854,
+          "y": 326,
+          "width": 90,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "art": "RainPorch",
+      "top": 310,
+      "furniture": [
+        {
+          "x": 229,
+          "y": 310,
+          "width": 66,
+          "height": 40
+        },
+        {
+          "x": 327,
+          "y": 310,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "x": 550,
+          "y": 310,
+          "width": 237,
+          "height": 43
+        },
+        {
+          "x": 809,
+          "y": 310,
+          "width": 49,
+          "height": 31
+        }
+      ]
     }
   ]
 }

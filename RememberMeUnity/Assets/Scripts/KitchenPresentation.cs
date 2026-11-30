@@ -31,8 +31,15 @@ namespace RememberMe
 
             if (bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null && !mixing && !shaping && chapter < Chapter.Ending)
             {
-                DrawGuidance(WorldUI);
                 if (currentRoom == Room.Hall && photoSeen) DrawClueReminder();
+            }
+            if(storyDemo.step==Beat.Chase && CanExplore &&
+                (handAction==HandAction.SlidePrint || handAction==HandAction.FreePrint)){
+                var hands=WorldUI(grace.Feet-new Vector2(0,55));
+                float progress=Mathf.Clamp01(handTime/(handAction==HandAction.SlidePrint?1.55f:1.1f));
+                var track=new Rect(hands.x-23,hands.y,46,4);
+                Tint(track,new Color(.12f,.10f,.08f,.84f));
+                Tint(new Rect(track.x+1,track.y+1,44*progress,2),SoftGold);
             }
             if (inspectJars) DrawJarChoice();
             if (showingNote) DrawNote();
@@ -51,29 +58,30 @@ namespace RememberMe
             if (memoryFade > 0) Tint(wholeScreen, new Color(.025f, .035f, .044f, memoryFade));
         }
 
-        void DrawGuidance(System.Func<Vector2, Vector2> worldUI)
+        void LocateKitchenTarget(bool exploring)
         {
-            foreach (var target in targets)
-            {
-                string cue = TargetCue(target, out bool required);
-                if (cue == null || !required || target.Available?.Invoke() == false) continue;
-                Vector2 feet = target == grandmaTarget ? grandma.Feet : target.Feet;
-                float above = target == grandmaTarget ? 137 : currentRoom == Room.Hall && feet.y < 500 ? 101 : 61;
-                Vector2 actual = worldUI(feet - new Vector2(0, above));
-                if (actual.x < 34 || actual.x > Width - 34 || actual.y < 117 || actual.y > Height - 112)
-                    continue;
-                var matrix = GUI.matrix;
-                GUIUtility.RotateAroundPivot(45, actual);
-                var halo = new Rect(actual.x - 5, actual.y - 5, 10, 10);
-                Tint(halo, new Color(.19f, .13f, .08f, .87f));
-                Tint(new Rect(actual.x - 3, actual.y - 3, 6, 6), SoftGold);
-                GUI.matrix = matrix;
+            Target best=null;float distance=float.PositiveInfinity;
+            if(exploring && !hud.BagIsOpen && targets!=null){
+                foreach(var t in targets){
+                    if(TargetCue(t,out bool required)==null || !required || t.Available?.Invoke()==false)continue;
+                    float d=(grace.Feet-t.Feet).sqrMagnitude;
+                    if(d<distance){distance=d;best=t;}
+                }
             }
+            if(best==null){hud.Locate(view,null,null);return;}
+            SpriteRenderer art=null;
+            if(best==grandmaTarget)art=grandma.Renderer;
+            else if(best.Kind==Reach.Object && currentRoom==Room.Bedroom)art=keepsake;
+            else if(best.Label=="Give Dad the cake")art=dadInRoom;
+            else if(best.Label=="Grandma's covered tins")art=table;
+            else if(best.Label=="Sit beside Dad")art=dadInRoom;
+            hud.Locate(view,World(best.Feet),art ? (Bounds?)art.bounds : null);
         }
 
         string TargetCue(Target target, out bool required)
         {
             required = true;
+            if (InNewStory) { required = IsStoryGuide(target); return required ? target.Label : null; }
             float x = target.Feet.x;
             if (currentRoom == Room.Bedroom) return "Keepsake box";
             if (currentRoom == Room.Hall)
