@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**家庭场景试玩 v54** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v54.html) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54) · [v53 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v53)
+**家庭场景试玩 v55.1** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55.1) · [v54 发行版](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 围绕 Grace、奶奶和家庭记忆展开的叙事游戏，香港中文大学（深圳）CSS5190 Game Your Psychology 课程项目。
 
@@ -24,7 +24,7 @@
 
 Unity 工程包含第一、二幕。Grace 在墓园看望奶奶，经历家庭闪回，短暂进入空屋记忆，再经过雨中回家的过场回到卧室。再次接触纪念物后进入奶奶的厨房，通过食材、图片卡与烘焙推进走廊和客厅的剧情。
 
-v10 包含 WASD 菜单导航、配方卡撤回、原画物品栏、厨房存读档、水门遮罩修复和剧情行走动画修复。
+v55.1 在标题界面循环播放 Title.mp3，从奶奶准备食材时开始播放烘焙配乐。两段音乐沿同一处旋律衔接，第二段在厨房里持续循环，Grace 离开时淡出。
 
 ## 仓库目录
 
@@ -42,18 +42,19 @@ RememberGame/
 ├── script/drafts/              剧本草稿，包含第二幕 v0.4
 ├── docs/                       接力说明、更新记录、发布指南
 │   └── handoff/                验证证据和待评审围栏图
-├── unity-v10/                  当前公开网页成品
+├── house-review/game/          当前试玩入口和按版本归档的 WebGL 数据
+├── unity-v10/                  v10 历史网页成品
 ├── unity/、index.html          固定试玩入口和首页
 ├── archive/web/                集中保存 v2 至 v9 成品
 ├── game/                       原 RPG Maker MV 工程
-└── tools/                      MV 工具及旧网页入口验证
+└── tools/                      MV 工具、旧网页入口验证和 WebGL 分包工具
 ~~~
 
 [开发入口](RememberMeUnity/README.zh-CN.md) · [交付与分支流程](CONTRIBUTING.zh-CN.md) · [文档目录](docs/README.zh-CN.md) · [历史成品说明](archive/README.zh-CN.md)
 
 ## 游玩和编辑
 
-使用电脑浏览器打开[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/unity-v10/)。WASD／方向键移动，Shift 跑步，C 蹲下，E／Enter／空格确认，I 打开物品栏，Esc 打开菜单。横向菜单使用 A/D，纵向菜单使用 W/S。配方卡可用 Backspace 或点击已放卡片撤回。
+使用电脑浏览器打开[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html)。WASD／方向键移动，Shift 跑步，C 蹲下，E／Enter／空格确认，I 打开物品栏，Esc 打开菜单。横向菜单使用 A/D，纵向菜单使用 W/S。配方卡可用 Backspace 或点击已放卡片撤回。
 
 安装 Unity **6000.6.1f1**，通过 Unity Hub 添加 RememberMeUnity，打开 Assets/Scenes/RememberMeAct1.unity。标题菜单的 Kitchen 可以直接进入第二幕。构建网页需要 Web Build Support，构建 Windows 需要 Windows Build Support。
 

@@ -1,0 +1,1406 @@
+fileFormatVersion: 2
+guid: 418f3494f3db858428d3300bfa87daec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6403591208022903805
+    second: LightWellDoorway_0
+  - first:
+      213: 2060586086712252179
+    second: LightWellDoorway_1
+  - first:
+      213: 6619495850014645195
+    second: LightWellDoorway_2
+  - first:
+      213: -8782540255723889695
+    second: LightWellDoorway_3
+  - first:
+      213: 3566787144452766654
+    second: LightWellDoorway_4
+  - first:
+      213: 9080309024722913702
+    second: LightWellDoorway_5
+  - first:
+      213: 3818782049985406800
+    second: LightWellDoorway_6
+  - first:
+      213: 6735022718006725242
+    second: LightWellDoorway_7
+  - first:
+      213: -1334876879734872350
+    second: LightWellDoorway_8
+  - first:
+      213: -5237903069406617931
+    second: LightWellDoorway_9
+  - first:
+      213: 483728260390557728
+    second: LightWellDoorway_10
+  - first:
+      213: -5142153709217044858
+    second: LightWellDoorway_11
+  - first:
+      213: 6017517607514866794
+    second: LightWellDoorway_12
+  - first:
+      213: -5637340906531630496
+    second: LightWellDoorway_13
+  - first:
+      213: 6776636657269653443
+    second: LightWellDoorway_14
+  - first:
+      213: -3611166759006815626
+    second: LightWellDoorway_15
+  - first:
+      213: 8366183336311961279
+    second: LightWellDoorway_16
+  - first:
+      213: 3105547120622522419
+    second: LightWellDoorway_17
+  - first:
+      213: -7406634309192083414
+    second: LightWellDoorway_18
+  - first:
+      213: -3479311669737294531
+    second: LightWellDoorway_19
+  - first:
+      213: 2945737497228511181
+    second: LightWellDoorway_20
+  - first:
+      213: -5462442134570439963
+    second: LightWellDoorway_21
+  - first:
+      213: -4117469770723290427
+    second: LightWellDoorway_22
+  - first:
+      213: -9197790112451816804
+    second: LightWellDoorway_23
+  - first:
+      213: 8483711996363809438
+    second: LightWellDoorway_24
+  - first:
+      213: 7521350489295404306
+    second: LightWellDoorway_25
+  - first:
+      213: 1382651088888471193
+    second: LightWellDoorway_26
+  - first:
+      213: -6636514189586160132
+    second: LightWellDoorway_27
+  - first:
+      213: -2964859767365885305
+    second: LightWellDoorway_28
+  - first:
+      213: 7497059355526851788
+    second: LightWellDoorway_29
+  - first:
+      213: 8840030235122201716
+    second: LightWellDoorway_30
+  - first:
+      213: -9205817772730302935
+    second: LightWellDoorway_31
+  - first:
+      213: 3953572574824595953
+    second: LightWellDoorway_32
+  - first:
+      213: 9068325043619819944
+    second: LightWellDoorway_33
+  - first:
+      213: -6353042146039859042
+    second: LightWellDoorway_34
+  - first:
+      213: -6636553469884022543
+    second: LightWellDoorway_35
+  - first:
+      213: 1763238435451739788
+    second: LightWellDoorway_36
+  - first:
+      213: -130307981683427017
+    second: LightWellDoorway_37
+  - first:
+      213: 689733125800695559
+    second: LightWellDoorway_38
+  - first:
+      213: 7829405660857047238
+    second: LightWellDoorway_39
+  - first:
+      213: -7468037947462506852
+    second: LightWellDoorway_40
+  - first:
+      213: -6646481068107191757
+    second: LightWellDoorway_41
+  - first:
+      213: -4648218654476322168
+    second: LightWellDoorway_42
+  - first:
+      213: 4699828764221487210
+    second: LightWellDoorway_43
+  - first:
+      213: -5506429164818481472
+    second: LightWellDoorway_44
+  - first:
+      213: 4255682191297539290
+    second: LightWellDoorway_45
+  - first:
+      213: -9127220269508862104
+    second: LightWellDoorway_46
+  - first:
+      213: 2060341209973342585
+    second: LightWellDoorway_47
+  - first:
+      213: 939497233556304334
+    second: LightWellDoorway_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LightWellDoorway_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 678
+        width: 94
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 304faf659bfd127a0800000000000000
+      internalID: -6403591208022903805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 619
+        width: 33
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 317989fd02ca89c10800000000000000
+      internalID: 2060586086712252179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_2
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 15
+        width: 436
+        height: 859
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcb9b4c676c2ddb50800000000000000
+      internalID: 6619495850014645195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_3
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 394
+        width: 342
+        height: 465
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eb52085b262e1680800000000000000
+      internalID: -8782540255723889695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_4
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 699
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebb798e9206cf7130800000000000000
+      internalID: 3566787144452766654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_5
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 761
+        width: 28
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a9026dc2fcb30e70800000000000000
+      internalID: 9080309024722913702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_6
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 672
+        width: 36
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 057a40caa0a0ff430800000000000000
+      internalID: 3818782049985406800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_7
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 838
+        width: 22
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7a0af47a7b977d50800000000000000
+      internalID: 6735022718006725242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_8
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 660
+        width: 52
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e66584ec80997de0800000000000000
+      internalID: -1334876879734872350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_9
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 579
+        width: 196
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5be1714f8ea3f47b0800000000000000
+      internalID: -5237903069406617931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_10
+      rect:
+        serializedVersion: 2
+        x: 1369
+        y: 516
+        width: 376
+        height: 339
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02895683a4c86b600800000000000000
+      internalID: 483728260390557728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_11
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 656
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68629ad127663a8b0800000000000000
+      internalID: -5142153709217044858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_12
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 621
+        width: 49
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a640591c164828350800000000000000
+      internalID: 6017517607514866794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_13
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 602
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 062576c305424c1b0800000000000000
+      internalID: -5637340906531630496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_14
+      rect:
+        serializedVersion: 2
+        x: 1016
+        y: 628
+        width: 51
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cfb278b2237b0e50800000000000000
+      internalID: 6776636657269653443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_15
+      rect:
+        serializedVersion: 2
+        x: 1516
+        y: 618
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67a33b827fe82edc0800000000000000
+      internalID: -3611166759006815626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 519
+        width: 62
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb6baae1b67aa1470800000000000000
+      internalID: 8366183336311961279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_17
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 565
+        width: 28
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33051fdf6ae191b20800000000000000
+      internalID: 3105547120622522419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_18
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 569
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a28926b7659563990800000000000000
+      internalID: -7406634309192083414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_19
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 499
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d35ff66787007bfc0800000000000000
+      internalID: -3479311669737294531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_20
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 23
+        width: 868
+        height: 487
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc78ad385ac51e820800000000000000
+      internalID: 2945737497228511181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_21
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 459
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ea6dc2e1d18134b0800000000000000
+      internalID: -5462442134570439963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_22
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 452
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c211ae0f0fcbd6c0800000000000000
+      internalID: -4117469770723290427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_23
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 362
+        width: 58
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9295bcef92ea5080800000000000000
+      internalID: -9197790112451816804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_24
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 378
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e922cffac133cb570800000000000000
+      internalID: 8483711996363809438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_25
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 378
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21db9a19b64316860800000000000000
+      internalID: 7521350489295404306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_26
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 368
+        width: 30
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99e1189f6d9203310800000000000000
+      internalID: 1382651088888471193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_27
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 289
+        width: 24
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5a0ee918d56e3a0800000000000000
+      internalID: -6636514189586160132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_28
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 352
+        width: 37
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7822f4500c3bad6d0800000000000000
+      internalID: -2964859767365885305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_29
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 406
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccc623243c7ea0860800000000000000
+      internalID: 7497059355526851788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_30
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 392
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474fb2099a81eaa70800000000000000
+      internalID: 8840030235122201716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_31
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 354
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ebe6d928d5e3080800000000000000
+      internalID: -9205817772730302935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_32
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 342
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f185245f49edd630800000000000000
+      internalID: 3953572574824595953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_33
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 291
+        width: 19
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a1fcb4c49929dd70800000000000000
+      internalID: 9068325043619819944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_34
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 313
+        width: 29
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e98753af3d575d7a0800000000000000
+      internalID: -6353042146039859042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_35
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 259
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f04da6f7c936e3a0800000000000000
+      internalID: -6636553469884022543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_36
+      rect:
+        serializedVersion: 2
+        x: 1387
+        y: 275
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8e9a67d308487810800000000000000
+      internalID: 1763238435451739788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_37
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 24
+        width: 92
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7397c50c49d013ef0800000000000000
+      internalID: -130307981683427017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_38
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 249
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7079b21af9c629900800000000000000
+      internalID: 689733125800695559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_39
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 242
+        width: 31
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c811d177f2a7ac60800000000000000
+      internalID: 7829405660857047238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_40
+      rect:
+        serializedVersion: 2
+        x: 1582
+        y: 251
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c962c5cdd033c5890800000000000000
+      internalID: -7468037947462506852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_41
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 229
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33aac11eea4f2c3a0800000000000000
+      internalID: -6646481068107191757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_42
+      rect:
+        serializedVersion: 2
+        x: 1369
+        y: 215
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88a3895d2c53e7fb0800000000000000
+      internalID: -4648218654476322168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_43
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 217
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a68b59c3c55293140800000000000000
+      internalID: 4699828764221487210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_44
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 192
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ceb42259db3593b0800000000000000
+      internalID: -5506429164818481472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_45
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 90
+        width: 51
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adcee39c7683f0b30800000000000000
+      internalID: 4255682191297539290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_46
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 111
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86fdd21e589955180800000000000000
+      internalID: -9127220269508862104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_47
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 118
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9714f801a6dc79c10800000000000000
+      internalID: 2060341209973342585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightWellDoorway_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 47
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec1f59991c3c90d00800000000000000
+      internalID: 939497233556304334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LightWellDoorway_0: -6403591208022903805
+      LightWellDoorway_1: 2060586086712252179
+      LightWellDoorway_10: 483728260390557728
+      LightWellDoorway_11: -5142153709217044858
+      LightWellDoorway_12: 6017517607514866794
+      LightWellDoorway_13: -5637340906531630496
+      LightWellDoorway_14: 6776636657269653443
+      LightWellDoorway_15: -3611166759006815626
+      LightWellDoorway_16: 8366183336311961279
+      LightWellDoorway_17: 3105547120622522419
+      LightWellDoorway_18: -7406634309192083414
+      LightWellDoorway_19: -3479311669737294531
+      LightWellDoorway_2: 6619495850014645195
+      LightWellDoorway_20: 2945737497228511181
+      LightWellDoorway_21: -5462442134570439963
+      LightWellDoorway_22: -4117469770723290427
+      LightWellDoorway_23: -9197790112451816804
+      LightWellDoorway_24: 8483711996363809438
+      LightWellDoorway_25: 7521350489295404306
+      LightWellDoorway_26: 1382651088888471193
+      LightWellDoorway_27: -6636514189586160132
+      LightWellDoorway_28: -2964859767365885305
+      LightWellDoorway_29: 7497059355526851788
+      LightWellDoorway_3: -8782540255723889695
+      LightWellDoorway_30: 8840030235122201716
+      LightWellDoorway_31: -9205817772730302935
+      LightWellDoorway_32: 3953572574824595953
+      LightWellDoorway_33: 9068325043619819944
+      LightWellDoorway_34: -6353042146039859042
+      LightWellDoorway_35: -6636553469884022543
+      LightWellDoorway_36: 1763238435451739788
+      LightWellDoorway_37: -130307981683427017
+      LightWellDoorway_38: 689733125800695559
+      LightWellDoorway_39: 7829405660857047238
+      LightWellDoorway_4: 3566787144452766654
+      LightWellDoorway_40: -7468037947462506852
+      LightWellDoorway_41: -6646481068107191757
+      LightWellDoorway_42: -4648218654476322168
+      LightWellDoorway_43: 4699828764221487210
+      LightWellDoorway_44: -5506429164818481472
+      LightWellDoorway_45: 4255682191297539290
+      LightWellDoorway_46: -9127220269508862104
+      LightWellDoorway_47: 2060341209973342585
+      LightWellDoorway_48: 939497233556304334
+      LightWellDoorway_5: 9080309024722913702
+      LightWellDoorway_6: 3818782049985406800
+      LightWellDoorway_7: 6735022718006725242
+      LightWellDoorway_8: -1334876879734872350
+      LightWellDoorway_9: -5237903069406617931
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -11,11 +11,15 @@ namespace RememberMe
         public Sprite[] Run;
         public Sprite[] Crouch;
         public Sprite[] Cry;
+        public Sprite[] CarryPoses;
+        public bool HoldingPlate;
         public bool Crying { get; private set; }
         float phase;
         int facing;
         int walkSector = -1;
         int previousRow = -1;
+        Sprite[,] grandmaPoses;
+        Vector3 grandmaScale;
         public int Facing => facing;
         public Vector2 Forward => facing switch { 1 => Vector2.left, 2 => Vector2.right, 3 => Vector2.up, _ => Vector2.down };
 
@@ -30,6 +34,26 @@ namespace RememberMe
         {
             Crying = crying;
             Pose(Vector2.zero, false, false, 0);
+        }
+
+        internal void UseGrandmaWalk()
+        {
+            if (grandmaPoses != null) return;
+            var atlas = Resources.Load<Texture2D>("KitchenChapter/Art/GrandmaFourStep");
+            if (!atlas) return;
+            grandmaScale = transform.localScale;
+            grandmaPoses = new Sprite[3, 4];
+            int[] centers = { 213, 545, 875, 1207 };
+            int[,] soles = { { 335, 333, 335, 331 }, { 691, 691, 691, 691 }, { 1059, 1053, 1059, 1059 } };
+            float pixelScale = atlas.width / 1448f;
+            float ppu = 316 * pixelScale / Idle[0].bounds.size.y;
+            for (int row = 0; row < 3; row++)
+            for (int frame = 0; frame < 4; frame++)
+            {
+                var crop = new Rect((centers[frame] - 83) * pixelScale,
+                    atlas.height - (soles[row, frame] + 3) * pixelScale, 166 * pixelScale, 327 * pixelScale);
+                grandmaPoses[row, frame] = Sprite.Create(atlas, crop, new Vector2(.5f, .009f), ppu, 0, SpriteMeshType.FullRect);
+            }
         }
 
         public static int Direction(Vector2 input, int fallback)
@@ -74,9 +98,39 @@ namespace RememberMe
                 int frame = pose.Length >= 12 ? (moving && (int)phase != 3 ? (int)phase : 1) : 0;
                 Renderer.sprite = pose[poseFacing * (pose.Length >= 12 ? 3 : 1) + frame];
             }
+            Renderer.flipX=false;
+            if (grandmaPoses != null)
+            {
+                float stride = phase * Mathf.PI * .5f;
+                if (row == 1)
+                {
+                    int view = facing == 3 ? 2 : facing == 0 ? 0 : 1;
+                    Renderer.sprite = grandmaPoses[view, (int)phase];
+                    Renderer.flipX = facing == 2;
+                    transform.localScale = Vector3.Scale(grandmaScale, new Vector3(1, 1 + .018f * Mathf.Cos(stride * 2), 1));
+                    transform.localRotation = Quaternion.Euler(0, 0, 1.6f * Mathf.Sin(stride));
+                }
+                else
+                {
+                    transform.localScale = grandmaScale;
+                    transform.localRotation = Quaternion.identity;
+                }
+            }
+            if(HoldingPlate && CarryPoses!=null){
+                int sector=walkSector>=0?walkSector:facing==1?6:facing==2?2:facing==3?4:0;
+                int heading=sector>4?8-sector:sector;
+                int step=moving && (int)phase!=3?(int)phase:1;
+                Renderer.sprite=CarryPoses[heading*3+step];
+                Renderer.flipX=sector>0 && sector<4;
+            }
             Renderer.sortingOrder = Depth(transform.position.y);
         }
 
         public static int Depth(float groundY) => 2000 - Mathf.RoundToInt(groundY * 100);
+
+        void OnDestroy()
+        {
+            if (grandmaPoses != null) foreach (var sprite in grandmaPoses) Destroy(sprite);
+        }
     }
 }

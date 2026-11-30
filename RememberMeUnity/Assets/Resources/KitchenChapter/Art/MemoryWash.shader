@@ -5,10 +5,11 @@ Shader "RememberMe/Memory Wash"
         [PerRendererData] _MainTex ("Room illustration", 2D) = "white" {}
         _Decay ("Memory loss", Range(0, 1)) = 0
         _Path ("Warm path", Range(0, 1)) = 0
-        _Room ("Room index", Float) = 0
         _ClockTime ("Clock time", Float) = 0
         _ClockMissing ("Hide minute hand", Float) = 0
         _DoorFlicker ("Fading threshold", Range(0, 1)) = 0
+        [HideInInspector] _HouseDark ("Maze light", Vector) = (0,0,0,0)
+        [HideInInspector] _HouseMood ("Room state", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -21,11 +22,13 @@ Shader "RememberMe/Memory Wash"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "HousePaint.cginc"
             sampler2D _MainTex;
+            float4 _Sealed;
             float _Decay;
             float _Path;
-            float _Room;
             float _ClockTime;
             float _ClockMissing;
             float _DoorFlicker;
@@ -92,23 +95,48 @@ Shader "RememberMe/Memory Wash"
             }
             fixed4 frag(Pixel input):SV_Target
             {
-                fixed4 color = tex2D(_MainTex,input.uv);
-                float2 artPixel = float2(input.uv.x, 1 - input.uv.y) * float2(1448, 1086);
-                if (_Room < .5) color.rgb = kitchenChanges(color.rgb, artPixel);
-                else if (_Room > 1.5 && _Room < 2.5) color.rgb = parlorChanges(color.rgb, artPixel);
+                float2 uv=input.uv;
+                float room = _HouseMood.x;
+                // Once a false room is abandoned, its painted entrance disappears as well.
+                if(_HouseDark.z>.5){
+                    if(room == 1 && uv.y>.619 && uv.y<.885){
+                        if(_Sealed.x>.5 && uv.x>.217 && uv.x<.327)uv.x=.083+frac(uv.x*4)*.09;
+                        if(_Sealed.y>.5 && uv.x>.439 && uv.x<.557)uv.x=.813+frac(uv.x*4)*.09;
+                    }
+                    if(room == 2 && _Sealed.z>.5 && uv.x>.146 && uv.x<.231 && uv.y>.737 && uv.y<.901)
+                        uv.x+=.205;
+                    if(room == 9 && _Sealed.w>.5 && uv.x>.073 && uv.x<.112 && uv.y>.524 && uv.y<.699)
+                        uv.y=.36+frac(uv.y*9)*.08;
+                }
+                float split;
+                uv = HouseSourceUV(uv, split);
+                fixed4 color = tex2D(_MainTex,saturate(uv));
+                float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
+                if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
+                else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
+                color.rgb *= 1 - split;
+                if (room == 4 && _DoorFlicker > 0)
+                {
+                    float u = input.uv.x - lerp(-.19, 1.19, 1 - _DoorFlicker);
+                    float2 head = float2(u * 1.8, input.uv.y - .63);
+                    float crown = 1 - smoothstep(.044, .09, length(head));
+                    float body = (1 - smoothstep(.065, .16, abs(u))) * smoothstep(.68, .46, input.uv.y);
+                    color.rgb *= 1 - .51 * max(crown, body);
+                }
                 float loss = wash(input.uv);
                 if (_Decay > .5 && loss > .16)
                 {
                     float2 blur = float2(.0014, .0018) * _Decay;
-                    float3 surround = .25 * (tex2D(_MainTex, input.uv + float2(blur.x, 0)).rgb +
-                        tex2D(_MainTex, input.uv - float2(blur.x, 0)).rgb +
-                        tex2D(_MainTex, input.uv + float2(0, blur.y)).rgb +
-                        tex2D(_MainTex, input.uv - float2(0, blur.y)).rgb);
+                    float3 surround = .25 * (tex2D(_MainTex, uv + float2(blur.x, 0)).rgb +
+                        tex2D(_MainTex, uv - float2(blur.x, 0)).rgb +
+                        tex2D(_MainTex, uv + float2(0, blur.y)).rgb +
+                        tex2D(_MainTex, uv - float2(0, blur.y)).rgb);
                     color.rgb = lerp(color.rgb, surround, loss * .25);
                 }
                 float gray = dot(color.rgb,float3(.2126,.7152,.0722));
                 float3 cold = lerp(float3(.046,.055,.075),gray * float3(.54,.64,.77),.72);
                 color.rgb = lerp(color.rgb,cold,loss);
+                color.rgb = HouseGrade(color.rgb, input.uv);
                 return color;
             }
             ENDCG

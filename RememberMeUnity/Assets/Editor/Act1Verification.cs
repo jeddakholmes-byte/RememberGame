@@ -11,9 +11,7 @@ namespace RememberMe.Editor
         {
             if (EditorSettings.defaultBehaviorMode != EditorBehaviorMode.Mode2D)
                 throw new InvalidOperationException("Project must default to 2D.");
-            var pipeline = UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline;
-            if (!pipeline || !pipeline.GetType().Name.Contains("UniversalRenderPipeline"))
-                throw new InvalidOperationException("The Unity 2D URP pipeline is not assigned.");
+
             var controller = Type.GetType("RememberMe.Act1Game, Assembly-CSharp");
             if (controller == null)
                 throw new InvalidOperationException("The Act I playable controller is not implemented.");
@@ -49,6 +47,10 @@ namespace RememberMe.Editor
 
         internal static void VerifyCemetery(Act1Room room)
         {
+            var grave=room.Targets.Single(t=>t.Id==TargetId.Grave);
+            var grandfather=room.Targets.Single(t=>t.Id==TargetId.Grandfather);
+            if(Vector2.Distance(grave.Approach,grandfather.Approach)>1.1f)
+                throw new InvalidOperationException("Grandpa must stand beside Grandma’s grave.");
             var family = new[] { TargetId.Dad, TargetId.Mom, TargetId.Grandfather, TargetId.Uncle, TargetId.Aunt };
             var speakers = room.Targets.Where(target => target.Speaker).ToArray();
             if (!speakers.Select(target => target.Id).OrderBy(id => id).SequenceEqual(family.OrderBy(id => id)) ||

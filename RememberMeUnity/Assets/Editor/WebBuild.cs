@@ -24,10 +24,12 @@ namespace RememberMe.Editor
                 throw new FileNotFoundException("The browser typeface license is required.", fontLicense);
 
             Act1Verification.Verify();
+            GardenArtBuilder.Assemble();
             Act1Builder.Assemble();
 
             Directory.CreateDirectory(output);
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.compressionFormat = Environment.GetCommandLineArgs().Contains("-webBrotli")
+                ? WebGLCompressionFormat.Brotli : WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.template = "PROJECT:RememberMePages";
 
@@ -47,7 +49,7 @@ namespace RememberMe.Editor
             Debug.Log("REMEMBER_CLEAN_WEB_BUILD_PASS: " + report.summary.totalSize + " bytes -> " + output);
         }
 
-        static string ArgumentValue(string name)
+        internal static string ArgumentValue(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)

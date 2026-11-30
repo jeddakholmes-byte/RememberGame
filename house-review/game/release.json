@@ -1,12 +1,12 @@
 {
-  "version": "v54",
-  "sourceCommit": "6ad878c1ab64c49b8192fe6f2ebe7c3b5af20ddf",
-  "sourceBranch": "demo/nov29-story-v3",
-  "releaseTag": "playtest-hearth-v54",
-  "entry": "v54.html",
-  "editorVersion": "2022.3.20f1c1",
+  "version": "v55.1",
+  "sourceCommit": "5ce8707b9c29f2abb7c388e3ac3871738ccbc4a3",
+  "sourceBranch": "release/playtest-hearth-v55.1",
+  "releaseTag": "playtest-hearth-v55.1",
+  "entry": "v55.html",
+  "editorVersion": "6000.6.1f1",
   "verified": [
-    "WebGL and Windows (CrossOver): both porch choices, garden bench and gate, bedroom photograph, sofa and opt-in resources",
-    "WebGL: replay from a scene preview begins in the bedroom"
+    "Chrome WebGL: title, opening, cemetery, flashback and baking soundtrack handoff and repeat",
+    "Windows x64: title soundtrack, baking soundtrack handoff and repeat, and full story route"
   ]
 }
