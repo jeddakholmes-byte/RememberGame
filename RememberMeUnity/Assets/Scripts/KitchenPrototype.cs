@@ -1575,15 +1575,14 @@ namespace RememberMe
             music.Play(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name));
         }
 
-        const float BakingHandoff = 20f;
-        const float BakingOverlap = 11.5165f;
+        const float BakingHandoff = 11.5165f;
         void PlayBakingMusic()
         {
             var intro = Act1Game.LoadSoundtrack("BakingPart1");
             var loop = Act1Game.LoadSoundtrack("BakingPart2");
             // Part 2 starts 11.5165 seconds into the same recording.
             music.Volume = .46f;
-            music.Play(intro, fade: 1.2f, repeatFade: 1.5f, next: loop, overlap: BakingOverlap, handoffAt: BakingHandoff);
+            music.Play(intro, fade: 1.2f, repeatFade: 1.5f, next: loop, handoffAt: BakingHandoff);
         }
 
         void PositionTray()

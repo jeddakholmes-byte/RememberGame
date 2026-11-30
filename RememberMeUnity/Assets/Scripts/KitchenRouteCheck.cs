@@ -500,11 +500,13 @@ namespace RememberMe
                 throw new InvalidOperationException("Baking did not start during the ingredient scene.");
             float deadline = Time.realtimeSinceStartup + BakingHandoff + 4;
             while (music.Current == intro && Time.realtimeSinceStartup < deadline) yield return null;
-            float join = BakingHandoff - BakingOverlap;
-            if (music.Current != loop || Mathf.Abs(music.PositionSeconds - join) > .4f)
-                throw new InvalidOperationException("Baking Part 2 did not join the matching passage.");
-            deadline = Time.realtimeSinceStartup + loop.length - join + 4;
-            while (music.PositionSeconds >= join - .4f && Time.realtimeSinceStartup < deadline) yield return null;
+            if (music.Current != loop || music.PositionSeconds > .4f)
+                throw new InvalidOperationException($"Baking Part 2 did not start at its opening ({music.Current?.name}, {music.PositionSeconds:F2}s).");
+            deadline = Time.realtimeSinceStartup + 4;
+            while (music.PositionSeconds < 2 && Time.realtimeSinceStartup < deadline) yield return null;
+            if (music.PositionSeconds < 2) throw new InvalidOperationException("Baking Part 2 did not advance.");
+            deadline = Time.realtimeSinceStartup + loop.length + 4;
+            while (music.PositionSeconds >= 1 && Time.realtimeSinceStartup < deadline) yield return null;
             if (music.Current != loop || music.PositionSeconds > 1)
                 throw new InvalidOperationException("Baking Part 2 did not repeat.");
             Debug.Log("KITCHEN_BAKING_AUDIO_PASS");

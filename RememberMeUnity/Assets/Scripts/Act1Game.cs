@@ -116,6 +116,12 @@ namespace RememberMe
             HUD.Fade(0);
             if (!qa) GameSaveSlots.ImportLegacy(saveFile, KitchenPrototype.ChapterSaveKey);
             Title();
+            if (qa)
+            {
+                if (!TitleMusic || TitleMusic.name != "Title" || music.Current != TitleMusic)
+                    throw new InvalidOperationException("The title soundtrack did not start.");
+                Debug.Log("REMEMBER_TITLE_AUDIO_PASS");
+            }
             if (RestoreOnStart != null)
             {
                 var saved = RestoreOnStart;
@@ -347,7 +353,7 @@ namespace RememberMe
             Grace.gameObject.SetActive(false);
             HUD.HideDialogue(); HUD.ShowHUD(false); HUD.Picture(Cover);
             music.Volume = .42f;
-            music.Play(TitleMusic);
+            music.Play(TitleMusic, fade: 1.2f, repeatFade: 2f);
             ambience.Play(null);
             HUD.Menu("Remember Me", "A story about love, memory and goodbye.",
 #if UNITY_WEBGL && !UNITY_EDITOR

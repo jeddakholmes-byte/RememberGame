@@ -7,7 +7,7 @@ namespace RememberMe
         readonly AudioSource[] voices;
         int active;
         AudioClip requested, following;
-        float loopFade, elapsed, duration, outgoing, gain, overlap, handoffAt;
+        float loopFade, elapsed, duration, outgoing, gain, handoffAt;
         bool aligned;
 
         internal float Volume { get; set; }
@@ -27,18 +27,17 @@ namespace RememberMe
         }
 
         internal void Play(AudioClip clip, float fade = 1, float repeatFade = 0, AudioClip next = null,
-            float overlap = 0, float handoffAt = 0)
+            float handoffAt = 0)
         {
             if (requested == clip && (clip == null || voices[active].isPlaying)) return;
             requested = clip;
             following = next;
             loopFade = repeatFade;
-            this.overlap = overlap;
             this.handoffAt = handoffAt;
             Switch(clip, fade);
         }
 
-        void Switch(AudioClip clip, float fade, float startAt = 0)
+        void Switch(AudioClip clip, float fade, bool matchingPassage = false)
         {
             // If another cue interrupts a fade, leave the louder source to finish fading out.
             if (voices[1 - active].volume > voices[active].volume) active = 1 - active;
@@ -49,12 +48,8 @@ namespace RememberMe
             incoming.clip = clip;
             incoming.volume = 0;
             incoming.loop = following == null && loopFade <= 0;
-            if (clip)
-            {
-                incoming.Play();
-                if (startAt > 0) incoming.timeSamples = Mathf.RoundToInt(startAt * clip.frequency);
-            }
-            aligned = startAt > 0;
+            if (clip) incoming.Play();
+            aligned = matchingPassage;
             elapsed = 0;
             duration = Mathf.Max(.01f, fade);
         }
@@ -70,11 +65,9 @@ namespace RememberMe
                 if (!source.isPlaying || position >= transitionAt)
                 {
                     AudioClip next = following ? following : source.clip;
-                    float startAt = following && overlap > 0
-                        ? Mathf.Max(0, (source.isPlaying ? position : source.clip.length) - overlap)
-                        : 0;
+                    bool matchingPassage = following && handoffAt > 0 && source.isPlaying;
                     following = null;
-                    Switch(next, loopFade, startAt);
+                    Switch(next, loopFade, matchingPassage);
                     source = voices[active];
                 }
             }
