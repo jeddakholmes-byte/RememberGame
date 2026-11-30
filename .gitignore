@@ -19,3 +19,6 @@ game/save/*.rpgsave
 .vscode/
 .idea/
 *.swp
+
+# macOS Finder duplicate copies
+* 2.*

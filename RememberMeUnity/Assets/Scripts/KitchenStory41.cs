@@ -42,7 +42,7 @@ namespace RememberMe
         void KitchenChoice()
         {
             if(!string.IsNullOrEmpty(storyDemo.firstChoice)){BakeTogether();return;}
-            Say("Grandma",Expression.Concern,new[]{"Shall we stamp a biscuit for the top of Dad’s cake?"},()=>
+            Say("Grandma",Expression.Concern,new[]{"Shall we press a star on the biggest biscuit? That piece is always for your dad."},()=>
             Required("Grandma holds the stamp over the soft biscuit dough.",new[]{"Point to the card","Offer to finish the tray"},i=>{
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
                 if(i==0) Say("Grace",Expression.Warm,new[]{"Here’s the star on your card. Shall I hold the tray?"},()=>
@@ -57,13 +57,13 @@ namespace RememberMe
         {
             PlayBakingMusic();
             choiceFrame=Time.frameCount;
-            if(baking==0){mixStarted=Time.time;mixing=true;return;}
+            if(baking==0){mixStarted=Time.time;mixing=true;mixPhase=0;return;}
             if(baking==1){shaping=true;return;}
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
                 BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
                 Required("A little biscuit is cooling beside Dad’s slice.",new[]{"Take a bite"},n=>{
                     Say("Grace",Expression.Warm,new[]{"It’s still warm in the middle."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"That crooked star is just right for him. He’s in his study, by the clock. I’ll put the kettle on."},()=>{
+                    Say("Grandma",Expression.Warm,new[]{"One crooked star for your dad—I press one on his piece every year. He always looks for it. He’s in his study, by the clock. I’ll put the kettle on."},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
                 })));
@@ -116,7 +116,7 @@ namespace RememberMe
                         storyDemo.dadRoom=(int)Room.Dining;storyDemo.dadPosition=origin;
                         storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;PlayMusic("Night41");
                         Cross(Room.Parlor);
-                        Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. The front hall is beyond the runner. The oak door leads to the clock hall and Grandma."});
+                        Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. When Dad is angry he stops looking like himself—but it is still Dad, and I am just scared of him. The front hall is beyond the runner. The oak door leads to the clock hall and Grandma. Her lost photographs are somewhere between."});
                     },t=>{
                         float recoil=Mathf.Sin(Mathf.PI*Ease(0,.36f,t));
                         float brace=Ease(.22f,.59f,t)*(1-Ease(.64f,.96f,t));

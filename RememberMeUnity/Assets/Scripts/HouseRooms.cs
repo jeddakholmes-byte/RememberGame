@@ -149,7 +149,7 @@ namespace RememberMe
             storyDemo.houseMaze=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
             storyDemo.houseMazePhase = 0;
             Enter(Room.Hall,entry);
-            Say("Grace",Expression.Concern,new[]{"The hall looks wrong. The worn runner still leads to the parlor. I’ll follow the warm light under its door.","If a room starts to fold, I can go back through the same doorway."});
+            Say("Grace",Expression.Concern,new[]{"The hall looks wrong—the rooms are not where they should be. I have to get back to Grandma in the kitchen.","The worn runner still leads to the parlor. I’ll follow the warm light under its door.","If a room starts to fold, I can go back through the same doorway. But once I leave a wrong room, its door is gone for good."});
         }
 
         string HouseMazeObjective() => storyDemo.tintRoom != 0 ? "Turn back through the entrance." :
@@ -169,7 +169,7 @@ namespace RememberMe
                     storyDemo.tintRoom=(int)to+1;storyDemo.wrongTotal++;storyDemo.assistedMaze|=storyDemo.wrongTotal>=2;
                     Cross(to);houseShock=1;Play("RM_DoorCreak",.46f);
                     if(storyDemo.wrongTotal==1){
-                        Say("Grace",Expression.Surprise,new[]{"That was the floor. It moved under my feet!","I need to get out. The door I came through… it’s still there."});
+                        Say("Grace",Expression.Surprise,new[]{"Wrong room! The floor moved under my feet—this place is folding up.","I have to get back out the way I came, before it shuts. Once I leave, this door will be gone."});
                     } else Notice(null,WrongRoomCue(to),2.9f);
                 }));
             }

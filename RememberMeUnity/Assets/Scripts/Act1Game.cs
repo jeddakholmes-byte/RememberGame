@@ -392,8 +392,30 @@ namespace RememberMe
             }
             yield return Delay(.52f);
             Grace.View.Renderer.enabled = true;
+            yield return RiseFromBed();
             yield return Say("Grace", "That thunder sounded close. I’ll get some water.", expression: Expression.Surprise);
             Enable();
+        }
+
+        // Grace wakes in bed: start her lying beside the pillow, then roll upright and
+        // slide to her feet instead of popping into the room already standing.
+        IEnumerator RiseFromBed()
+        {
+            Vector2 upright = Grace.Body.position;
+            Vector2 lying = upright + new Vector2(-.82f, .10f);
+            var view = Grace.View.transform;
+            float duration = 1.2f;
+            Grace.Place(lying);
+            view.rotation = Quaternion.Euler(0, 0, 76f);
+            for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / duration));
+                Grace.Place(Vector2.Lerp(lying, upright, k));
+                view.rotation = Quaternion.Euler(0, 0, 76f * (1 - k));
+                yield return null;
+            }
+            Grace.Place(upright);
+            view.rotation = Quaternion.identity;
         }
 
         void EnterPrologue(Vector2? savedFeet = null)
@@ -1184,7 +1206,7 @@ namespace RememberMe
         IEnumerator ReceiveGrandmasBox()
         {
             FaceSpeaker(TargetInRoom(TargetId.Dad));
-            yield return Say("Dad","Your grandma left this for you, Gracie. Both hands, love. It’s a little heavy.",expression:Expression.Warm);
+            yield return Say("Dad","Your grandma left this for you, Gracie. Both hands, love. It’s a little heavy.",expression:Expression.Quiet);
             yield return PhotoCloseup("HandoffV1","Grace","It’s heavier than it looks. That’s my name on the front.");
             story.ParcelOpened=true;Story41Log.Data.act1_received_box=true;
             yield return Say("Dad","She wrote that G herself. Tuck the box under your coat. Let’s go home.",expression:Expression.Quiet);

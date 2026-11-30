@@ -38,12 +38,12 @@ namespace RememberMe
         Button stirButton, doughSource;
         RectTransform beatNeedle, foldWindow;
         Image foldWindowColor;
-        float mixStarted, mixMiss, lastFold;
+        float mixStarted, mixMiss, lastFold, mixPhase;
         const float TrackLeft = 102, TrackWidth = 380, TrackTop = 223;
         static readonly float[] FoldCenters = { .30f, .72f, .44f, .79f };
         float FoldWidth => Mathf.Max(.23f, .32f - .025f * mixCount);
         float FoldCenter => FoldCenters[mixCount % FoldCenters.Length];
-        float SpoonPosition => Mathf.PingPong((Time.time - mixStarted) * .68f, 1);
+        float SpoonPosition => Mathf.PingPong(mixPhase, 1);
         bool SpoonInTime => Mathf.Abs(SpoonPosition - FoldCenter) <= FoldWidth * .5f;
         RectTransform spoon, draggedDough;
 
@@ -108,6 +108,10 @@ namespace RememberMe
                 "Drag dough to a slot, click a slot, or press E.";
             if (mixing)
             {
+                // Stir speed rises with each good fold and breathes a little, so the
+                // timing window cannot be learned as a single fixed rhythm.
+                float rate = .68f * (1f + .22f * mixCount) * (1f + .11f * Mathf.Sin(mixPhase * 2.4f));
+                mixPhase += Time.unscaledDeltaTime * rate;
                 stirButton.interactable = lines == null && choices == null;
                 float position = SpoonPosition;
                 beatNeedle.anchoredPosition = new Vector2(TrackLeft + position * TrackWidth - 5, -TrackTop + 4);

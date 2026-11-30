@@ -1209,7 +1209,7 @@ namespace RememberMe
             }
             PlayBakingMusic();
             choiceFrame = Time.frameCount;
-            if (baking == 0) { mixStarted = Time.time; mixing = true; }
+            if (baking == 0) { mixStarted = Time.time; mixing = true; mixPhase = 0; }
             else if (baking == 1) shaping = true;
             else
             {

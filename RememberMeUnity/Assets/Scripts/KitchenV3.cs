@@ -115,11 +115,14 @@ namespace RememberMe
             grandmaTarget = null;
             if (currentRoom == Room.Kitchen && !IsHouseMaze)
             {
-                list.Add(Spot(351,555,"Grandma's covered tins",()=>{if(step==Beat.Lids) OpenLids(); else if(step==Beat.Cooperate) KitchenChoice(); else Say("Grace",new[]{"Dad gets the piece with the sugar star."});}));
+                System.Action tins=()=>{if(step==Beat.Lids) OpenLids(); else if(step==Beat.Cooperate) KitchenChoice(); else Say("Grace",new[]{"Dad gets the piece with the sugar star."});};
+                list.Add(Spot(351,555,"Grandma's covered tins",tins));
+                // The tins sit on the table, so they can be reached from the far side too.
+                list.Add(Spot(351,466,"Grandma's covered tins",tins));
                 list.Add(new Target(520,339,"Family photograph",FamilyPhoto));
                 list.Add(new Target(975,339,"Old baking tray",()=>Say("Grandma",Expression.Warm,new[]{"Feel that dent? Your dad dropped it on his fourth birthday. We still got twelve biscuits out of it."})));
                 list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
-                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"One picture on each card. A spoon. A stamp. Then a tray.","Dad draws the stars with six points. Mine have five."});}));
+                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"Dad drew these cards for Grandma—one card for each step, so she does not have to remember the recipe.","His stars have six points. Mine only have five. He draws better than I do."});}));
                 list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) KitchenChoice(); else Say("Grandma",Expression.Warm,new[]{"Burnt the first tray at the school fête talking to the milkman.","We called those the grown-ups’ biscuits."});},Reach.Character));
                 list.Add(LowerDoor("Kitchen doorway",()=>{
                     if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the cake."});return;}
@@ -268,7 +271,7 @@ namespace RememberMe
                     storyDemo.cakeDelivered=true; cakePass=0;
                     storyDemo.step=Beat.ReturnFromDad;ConfigureStoryRoom();
                     Say("Dad",Expression.Warm,new[]{"Oh, that wonky star. She put it on every birthday cake I had. Thank you, Gracie."},()=>
-                    Say("Grace",Expression.Warm,new[]{"I’ll tell her you remembered. She’s in the kitchen."}));
+                    Say("Grace",Expression.Warm,new[]{"I’ll tell her you remembered. She’s in the kitchen.","His eyes were red, like he had been rubbing them. He is not cross about the cake. He is worried about Grandma."}));
                 },t=>cakePass=Mathf.SmoothStep(0,1,t)));
         }
 
