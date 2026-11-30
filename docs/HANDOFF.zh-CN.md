@@ -2,6 +2,8 @@
 
 # 协作者接力说明
 
+[在线试玩 v55.2](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html)。网页成品按版本放在 `house-review/game/Build/`。按[发布说明](DEPLOY.zh-CN.md)分包，发布前测试分片中断续传和正式在线链接。清理 `publish/*` 分支前确认已合并且没有开放的 PR。发布清单记录在线入口和已验证的 Windows 包。
+
 更新于 2026-11-25。首次接力先读本页，再读[工程入口](../RememberMeUnity/README.zh-CN.md)和[交互约定](../RememberMeUnity/Docs/Interaction.zh-CN.md)。
 
 下一次上传先运行 node tools/check-repo.cjs，后续操作见[固定上传流程](UPLOAD.zh-CN.md)。release.json 记录当前正式版本及对应源码。

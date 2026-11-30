@@ -2,6 +2,8 @@
 
 # Contributor handoff
 
+[Play v55.2](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html). WebGL release data lives under a versioned `house-review/game/Build/` directory. Run the [packaging and deployment steps](DEPLOY.md), test an interrupted part and test the public link before publishing. Remove merged `publish/*` branches after checking for open pull requests. The release record links the playable page and verified Windows package.
+
 Updated November 25, 2026. Start here, then read the [Unity project guide](../RememberMeUnity/README.md) and [interaction rules](../RememberMeUnity/Docs/Interaction.md).
 
 Before the next upload, run node tools/check-repo.cjs and follow the [upload workflow](UPLOAD.md). release.json records the published version and its source commit.
