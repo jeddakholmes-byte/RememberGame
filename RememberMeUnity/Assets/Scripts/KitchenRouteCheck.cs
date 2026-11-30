@@ -104,6 +104,9 @@ namespace RememberMe
                 if (cemeteryItems != null && cemeteryItems.Ribbon) yield return CheckBag("Blue ribbon");
                 yield return Visit("Open the keepsake box",450,497);yield return Select(0);
                 if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
+                bool verifySoundtrack = (nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(), "-verify-soundtrack") >= 0) ||
+                    Application.absoluteURL.EndsWith("#soundtrack", StringComparison.Ordinal);
+                if (verifySoundtrack) yield return VerifyBakingSoundtrack();
                 yield return Visit("Blue ribbon on the sugar",585,373);
                 yield return Visit("One-step picture cards",761,373);
                 yield return Visit("Grandma's covered tins",351,559);
@@ -119,23 +122,6 @@ namespace RememberMe
                 int response=Application.platform==RuntimePlatform.WebGLPlayer?0:1;
                 yield return Select(response);
                 yield return Capture("mixing-first-target");
-                if (nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(), "-verify-soundtrack") >= 0)
-                {
-                    var intro = Act1Game.LoadSoundtrack("BakingPart1");
-                    var loop = Act1Game.LoadSoundtrack("BakingPart2");
-                    if (!intro || !loop || music.Current != intro)
-                        throw new InvalidOperationException("Baking did not start with the intro.");
-                    float deadline = Time.realtimeSinceStartup + intro.length + 4;
-                    while (music.Current == intro && Time.realtimeSinceStartup < deadline) yield return null;
-                    float join = intro.length - 1.5f - 11.5165f;
-                    if (music.Current != loop || Mathf.Abs(music.PositionSeconds - join) > .4f)
-                        throw new InvalidOperationException("Baking Part 2 did not join the matching passage.");
-                    deadline = Time.realtimeSinceStartup + loop.length - join + 4;
-                    while (music.PositionSeconds >= join - .4f && Time.realtimeSinceStartup < deadline) yield return null;
-                    if (music.Current != loop || music.PositionSeconds > 1)
-                        throw new InvalidOperationException("Baking Part 2 did not repeat.");
-                    Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
-                }
                 for (int n = 0; n < MixSteps; n++)
                 {
                     float window = FoldCenter;
@@ -150,6 +136,8 @@ namespace RememberMe
                 for(int n=0;n<DoughPieces;n++){yield return null;VerifyBakingControl(n);yield return Read();}
                 yield return Select(0);yield return Select(0);
                 Debug.Log("KITCHEN_MIX_SHAPE_STAMP_PASS");
+                if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
+                    throw new InvalidOperationException("Baking music stopped while Grace was still in the kitchen.");
                 if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
                 yield return CheckBag("Dad’s star cake");
                 var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
@@ -502,6 +490,24 @@ namespace RememberMe
             yield return WalkToMarker('L');
             if(storyDemo.mazeMemories!=7)throw new InvalidOperationException("Missing a landmark from the walked route.");
             Debug.Log("MAZE_PLAY: found the real exit");
+        }
+
+        IEnumerator VerifyBakingSoundtrack()
+        {
+            AudioClip intro = Act1Game.LoadSoundtrack("BakingPart1");
+            AudioClip loop = Act1Game.LoadSoundtrack("BakingPart2");
+            if (!intro || !loop || music.Current != intro)
+                throw new InvalidOperationException("Baking did not start during the ingredient scene.");
+            float deadline = Time.realtimeSinceStartup + BakingHandoff + 4;
+            while (music.Current == intro && Time.realtimeSinceStartup < deadline) yield return null;
+            float join = BakingHandoff - BakingOverlap;
+            if (music.Current != loop || Mathf.Abs(music.PositionSeconds - join) > .4f)
+                throw new InvalidOperationException("Baking Part 2 did not join the matching passage.");
+            deadline = Time.realtimeSinceStartup + loop.length - join + 4;
+            while (music.PositionSeconds >= join - .4f && Time.realtimeSinceStartup < deadline) yield return null;
+            if (music.Current != loop || music.PositionSeconds > 1)
+                throw new InvalidOperationException("Baking Part 2 did not repeat.");
+            Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
         }
 
         IEnumerator WalkTo(Vector2 goal)

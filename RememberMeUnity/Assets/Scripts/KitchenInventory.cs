@@ -180,7 +180,8 @@ namespace RememberMe
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
                 PlayMusic("Farewell41");
             else if(storyDemo.step==Beat.Chase || storyDemo.step==Beat.Exit) PlayMusic("Night41");
-            else if (chapter == Chapter.Baking || (storyDemo.step == Beat.Cooperate && !string.IsNullOrEmpty(storyDemo.firstChoice)))
+            else if (chapter == Chapter.Baking || (save.room == Room.Kitchen &&
+                (storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate || storyDemo.step == Beat.Cookies)))
                 PlayBakingMusic();
             else if(storyDemo.step!=Beat.Opening || chapter!=Chapter.Bedroom) PlayMusic("RM_StoryKeepsake");
             else PlayMusic("Rain");

@@ -63,6 +63,7 @@ namespace RememberMe
             chapter = Chapter.Ingredients;
             storyDemo.step = Beat.Lids;
             ConfigureStoryRoom();
+            PlayBakingMusic();
             Say("Grandma", Expression.Warm, new[] {"Flour, butter, sugar. Three pairs under these lids. You look and I’ll get the spoon.",
                 "Leave the blue tape on the sugar tin. Your dad tied that knot and I’ve never managed to undo it."});
         }
@@ -123,6 +124,7 @@ namespace RememberMe
                 list.Add(LowerDoor("Kitchen doorway",()=>{
                     if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the cake."});return;}
                     storyDemo.step=Beat.ToStudy;Cross(Room.Dining);Play("RM_DoorCreak",.25f);
+                    PlayMusic("RM_StoryKeepsake");
                     Say("Grace",Expression.Quiet,new[]{"Past our dinner table, through the sitting room, then the clock in the hall. Best hold this plate with both hands."});
                 }));
             }

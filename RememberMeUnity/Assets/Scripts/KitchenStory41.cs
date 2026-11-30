@@ -65,7 +65,6 @@ namespace RememberMe
                     Say("Grace",Expression.Warm,new[]{"It’s still warm in the middle."},()=>
                     Say("Grandma",Expression.Warm,new[]{"That crooked star is just right for him. He’s in his study, by the clock. I’ll put the kettle on."},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
-                        PlayMusic("RM_StoryKeepsake");
                     }));
                 })));
             });
