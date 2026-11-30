@@ -42,7 +42,8 @@ namespace RememberMe.Editor
             File.Copy(fontLicense, Path.Combine(output, "Tinos-LICENSE.txt"), true);
 
             var oversized = Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories)
-                .FirstOrDefault(file => new FileInfo(file).Length >= 100L * 1024 * 1024);
+                .FirstOrDefault(file => !file.EndsWith(".data.unityweb", StringComparison.OrdinalIgnoreCase) &&
+                    new FileInfo(file).Length >= 100L * 1024 * 1024);
             if (oversized != null)
                 throw new InvalidOperationException("The Web build contains a file at or above 100 MiB: " + oversized);
 

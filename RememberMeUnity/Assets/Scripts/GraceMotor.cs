@@ -8,7 +8,6 @@ namespace RememberMe
         public ActorView View;
         public Rigidbody2D Body;
         public CircleCollider2D Feet;
-        public float WalkCycleScale = 1f;
         public float WalkSpeed = 2.45f;
         public float RunSpeed = 4.15f;
         public float CrouchSpeed = 1.42f;
@@ -26,6 +25,7 @@ namespace RememberMe
         bool sprint;
         int scriptedFrame = -1;
         Vector2 scriptedMotion;
+        float gaitDistance;
 
         // Scripted walking retains the gait phase. Place is reserved for room entry
         // and save recovery, since it resets movement and animation state.
@@ -75,6 +75,8 @@ namespace RememberMe
             turnUntil = 0;
             strideProgress = .55f;
             stillFor = 0;
+            gaitDistance = 0;
+            scriptedFrame = -1;
             Physics2D.SyncTransforms();
         }
 
@@ -100,6 +102,7 @@ namespace RememberMe
             Vector2 before = Body.position;
             Motion = Resolve(delta);
             Body.MovePosition(before + Motion);
+            gaitDistance += Motion.magnitude;
             AdvanceFootsteps(Motion.magnitude);
         }
 
@@ -126,7 +129,7 @@ namespace RememberMe
             if (wanted < 0.00001f) return Vector2.zero;
             Vector2 direction = delta / wanted;
             Vector2 normal = Vector2.zero;
-            float distance = Distance(direction, wanted, ref normal);
+            float distance = Distance(Feet.bounds.center, direction, wanted, ref normal);
             if (distance >= wanted || normal == Vector2.zero) return direction * distance;
 
             Vector2 along = direction - normal * Vector2.Dot(direction, normal);
@@ -134,15 +137,16 @@ namespace RememberMe
             if (remaining < 0.00001f) return direction * distance;
             along.Normalize();
             Vector2 unused = Vector2.zero;
-            return direction * distance + along * Distance(along, remaining, ref unused);
+            Vector2 contact = (Vector2)Feet.bounds.center + direction * distance;
+            return direction * distance + along * Distance(contact, along, remaining, ref unused);
         }
 
-        float Distance(Vector2 direction, float length, ref Vector2 normal)
+        float Distance(Vector2 origin, Vector2 direction, float length, ref Vector2 normal)
         {
             const float skin = 0.016f;
             var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true };
             filter.SetLayerMask((1 << 8) | (1 << 9));
-            int count = Feet.Cast(direction, filter, hits, length + skin);
+            int count = Physics2D.CircleCast(origin, Feet.bounds.extents.x, direction, filter, hits, length + skin);
             float distance = length;
             for (int index = 0; index < count; index++)
             {
@@ -159,14 +163,14 @@ namespace RememberMe
         {
             if (scriptedFrame == Time.frameCount)
             {
-                float stride = scriptedMotion.magnitude / .44f;
-                View.Pose(scriptedMotion, false, false, stride * .5f, scriptedMotion);
+                View.Pose(scriptedMotion, false, false, 0, traveled: scriptedMotion.magnitude);
+                gaitDistance = 0;
                 return;
             }
             Vector2 movement = CanMove && intent != Vector2.zero ? Motion : Vector2.zero;
-            float speed = Crouched ? CrouchSpeed : Running ? RunSpeed : WalkSpeed;
-            float strideRate = speed > 0 ? Mathf.Clamp01(movement.magnitude / (speed * Time.fixedDeltaTime)) : 0;
-            View.Pose(movement, Running, Crouched, Time.deltaTime, CanMove ? intent : Vector2.zero, strideRate * (Running || Crouched ? 1f : WalkCycleScale));
+            Vector2 facing = movement.sqrMagnitude > .000004f ? movement : CanMove ? intent : Vector2.zero;
+            View.Pose(movement, Running, Crouched, 0, facing, traveled: gaitDistance);
+            gaitDistance = 0;
         }
     }
 }

@@ -8,6 +8,7 @@ Shader "RememberMe/Memory Wash"
         _ClockTime ("Clock time", Float) = 0
         _ClockMissing ("Hide minute hand", Float) = 0
         _DoorFlicker ("Fading threshold", Range(0, 1)) = 0
+        [HideInInspector] _LiftedGlass ("Glass in Grace’s hands", Float) = 0
         [HideInInspector] _HouseDark ("Maze light", Vector) = (0,0,0,0)
         [HideInInspector] _HouseMood ("Room state", Vector) = (0,0,0,0)
     }
@@ -32,6 +33,7 @@ Shader "RememberMe/Memory Wash"
             float _ClockTime;
             float _ClockMissing;
             float _DoorFlicker;
+            float _LiftedGlass;
             struct Vertex { float4 pos:POSITION; float2 uv:TEXCOORD0; };
             struct Pixel { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
             Pixel vert(Vertex input)
@@ -93,6 +95,19 @@ Shader "RememberMe/Memory Wash"
                 float grain = sin(p.x * .26 + sin(p.y * .11) + sin(p.x * .37) * .65);
                 return lerp(color, tone * (1 + grain * .032), mask);
             }
+            float3 bedroomChanges(float3 color, float2 p)
+            {
+                // Extend the same painted plaster, dado and boards across the unused opening.
+                float mask = smoothstep(670, 684, p.x) * (1 - smoothstep(759, 773, p.x));
+                mask *= smoothstep(130, 143, p.y) * (1 - smoothstep(261, 279, p.y));
+                color = lerp(color, artColor(p - float2(128, 0)), mask);
+                float2 slippers = p - float2(531, 720);
+                float oldPair = 1 - smoothstep(.82, 1, length(slippers / float2(43, 34)));
+                color = lerp(color, artColor(p - float2(90, 0)), oldPair);
+                float2 smallPair = ((p - float2(523, 720)) / .54);
+                float newPair = 1 - smoothstep(.71, .95, length(smallPair / float2(43, 34)));
+                return lerp(color, artColor(float2(531, 720) + smallPair), newPair);
+            }
             fixed4 frag(Pixel input):SV_Target
             {
                 float2 uv=input.uv;
@@ -114,6 +129,14 @@ Shader "RememberMe/Memory Wash"
                 float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
                 if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
                 else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
+                else if (room == 3) color.rgb = bedroomChanges(color.rgb, artPixel);
+                if (_LiftedGlass > 0)
+                {
+                    float2 p = artPixel;
+                    float mask = smoothstep(1192, 1198, p.x) * (1 - smoothstep(1227, 1236, p.x));
+                    mask *= smoothstep(248, 254, p.y) * (1 - smoothstep(297, 305, p.y));
+                    color.rgb = lerp(color.rgb, artColor(float2(1226 + (p.x - 1192) * .47, p.y)), mask * _LiftedGlass);
+                }
                 color.rgb *= 1 - split;
                 if (room == 4 && _DoorFlicker > 0)
                 {

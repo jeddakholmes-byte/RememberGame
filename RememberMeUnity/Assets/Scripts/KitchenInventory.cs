@@ -70,7 +70,7 @@ namespace RememberMe
             var step = storyDemo.step;
             if (chapterPreview || !CanExplore || transition > 0) return;
             if (lastAutoBeat == step && (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase)) return;
-            if (step != Beat.Opening && step != Beat.Lids && step != Beat.ToStudy && step != Beat.Maze &&
+            if (step != Beat.Opening && step != Beat.Lids && step != Beat.Cooperate && step != Beat.ToStudy && step != Beat.Maze &&
                 step != Beat.Lamp && step != Beat.Chase && step != Beat.Exit && step != Beat.Garden &&
                 step != Beat.Goodbye && step != Beat.Photograph && step != Beat.Sit) return;
             lastAutoBeat = step;
@@ -158,6 +158,9 @@ namespace RememberMe
             Story41Log.Restore(save.session);
             cemeteryItems = save.cemeteryItems;
             storyDemo = save.story ?? new StoryProgress();
+            pursuitLead = 0;
+            if (storyDemo.shortHouse && storyDemo.step == Beat.Maze && storyDemo.houseMazePhase == 1 && save.room == Room.Dining)
+                storyDemo.step = Beat.Lamp;
             storyDemo.houseMazePhase = Mathf.Clamp(storyDemo.houseMazePhase, 0, 3);
             chapterPreview = false;
             lastAutoBeat = storyDemo.step;
@@ -179,9 +182,10 @@ namespace RememberMe
             hud.Picture(null);
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
                 PlayMusic("Farewell41");
-            else if(storyDemo.step==Beat.Chase || storyDemo.step==Beat.Exit) PlayMusic("Night41Dread");
-            else if (chapter == Chapter.Baking || (save.room == Room.Kitchen &&
-                (storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate || storyDemo.step == Beat.Cookies)))
+            else if(storyDemo.step==Beat.Chase) PlayChaseMusic();
+            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp) PlayMazeMusic(resumed: true);
+            else if (chapter == Chapter.Baking || storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate ||
+                CarryingCake || (save.room == Room.Kitchen && chapter == Chapter.MeetGrandma) || storyDemo.step == Beat.Search)
                 PlayBakingMusic();
             else if(storyDemo.step!=Beat.Opening || chapter!=Chapter.Bedroom) PlayMusic("RM_StoryKeepsake");
             else PlayMusic("Rain");

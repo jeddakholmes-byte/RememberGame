@@ -63,14 +63,20 @@ namespace RememberMe
             return input.y > 0 ? 3 : 0;
         }
 
-        public void Pose(Vector2 movement, bool fast, bool low, float delta, Vector2? facingIntent = null, float strideRate = 1)
+        public void Pose(Vector2 movement, bool fast, bool low, float delta, Vector2? facingIntent = null,
+            float strideRate = 1, float traveled = -1)
         {
             bool moving = movement.sqrMagnitude > 0.000004f;
             Face(facingIntent ?? movement);
             int row = low ? 3 : moving ? (fast ? 2 : 1) : 0;
             bool sharedStride = (row == 1 || row == 2) && (previousRow == 1 || previousRow == 2);
-            if (row != previousRow && !sharedStride) phase = moving ? 0 : 1;
-            if (moving) phase = Mathf.Repeat(phase + delta * strideRate * (fast ? 11 : low ? 7 : 8), 4);
+            if (row != previousRow && !sharedStride) phase = 1;
+            if (moving)
+            {
+                float stride = fast ? 1.64f : low ? .74f : 1.24f;
+                float advance = traveled >= 0 ? 4 * traveled / stride : delta * strideRate * (fast ? 11 : low ? 7 : 7.2f);
+                phase = Mathf.Repeat(phase + advance, 4);
+            }
             previousRow = row;
             Sprite[] pose = Crying && !moving && Cry != null && Cry.Length == 4 ? Cry :
                 row == 3 ? Crouch : row == 2 ? Run : row == 1 ? Walk : Idle;
@@ -107,8 +113,8 @@ namespace RememberMe
                     int view = facing == 3 ? 2 : facing == 0 ? 0 : 1;
                     Renderer.sprite = grandmaPoses[view, (int)phase];
                     Renderer.flipX = facing == 2;
-                    transform.localScale = Vector3.Scale(grandmaScale, new Vector3(1, 1 + .018f * Mathf.Cos(stride * 2), 1));
-                    transform.localRotation = Quaternion.Euler(0, 0, 1.6f * Mathf.Sin(stride));
+                    transform.localScale = Vector3.Scale(grandmaScale, new Vector3(1, 1 + .008f * Mathf.Cos(stride * 2), 1));
+                    transform.localRotation = Quaternion.Euler(0, 0, .7f * Mathf.Sin(stride));
                 }
                 else
                 {

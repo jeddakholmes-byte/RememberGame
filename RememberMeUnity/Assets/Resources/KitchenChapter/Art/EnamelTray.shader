@@ -3,6 +3,7 @@ Shader "RememberMe/EnamelTray" {
  _RemoveLargest ("Largest cookie served",Float)=0
  _SingleCookie ("Small plate",Float)=0
  _Cake ("Star cake on china",Float)=0
+ _RawDough ("Raw dough portion",Float)=0
  [HideInInspector] _PaintOnDesk ("Room prop",Float)=0
  [HideInInspector] _HouseDark ("Maze light",Vector)=(0,0,0,0)
  [HideInInspector] _HouseMood ("Room state",Vector)=(0,0,0,0)
@@ -14,7 +15,7 @@ Shader "RememberMe/EnamelTray" {
  #pragma target 3.0
  #include "UnityCG.cginc"
  #include "HousePaint.cginc"
- float _RemoveLargest, _SingleCookie, _Cake, _PaintOnDesk;
+ float _RemoveLargest, _SingleCookie, _Cake, _RawDough, _PaintOnDesk;
  struct PlatePixel {
    float4 pos:SV_POSITION;
    float2 uv:TEXCOORD0;
@@ -44,6 +45,26 @@ Shader "RememberMe/EnamelTray" {
    float d=min(polygonEdge(p,a,b),min(polygonEdge(p,b,c),polygonEdge(p,c,a)));
    return smoothstep(-.009,.009,d);
  }
+ fixed4 rawDough(float2 uv){
+   float2 q = (uv - float2(.5,.55)) / float2(.43,.29);
+   float2 broad = q + float2(.02,.34);
+   float radius = length(q) + .025 * cos(7 * atan2(q.y,q.x)) + .018 * sin(11 * q.x + 4 * q.y);
+   float baseRadius = length(broad) + .022 * sin(9 * broad.x);
+   float top = 1 - smoothstep(.96,1.02,radius);
+   float underside = 1 - smoothstep(.96,1.025,baseRadius);
+   float contact = .33 * (1 - smoothstep(.80,1.14,length((q + float2(-.05,.48))*float2(.95,1.1))));
+   float crumbs = grain(floor(uv * 90));
+   float grainWide = grain(floor(uv * 41));
+   float roundedTop = sqrt(saturate(1 - radius * radius));
+   float light = saturate(.25 + .65 * roundedTop + .18 * q.y - .12 * q.x);
+   float3 surface = lerp(float3(.60,.36,.19),float3(.98,.78,.49),light);
+   surface += (crumbs - .5) * .038 + (grainWide - .5) * .024;
+   float fissure = pow(saturate(1 - 17 * abs(q.y + .24 + .17 * sin(q.x * 4))),2);
+   surface *= 1 - .15 * fissure * smoothstep(0,.75,q.x + .50) * roundedTop;
+   float3 side = lerp(float3(.45,.26,.15),float3(.72,.48,.27),saturate(.75 + broad.y));
+   float3 color = lerp(float3(.18,.11,.07),side,underside);
+   return float4(lerp(color,surface,top),max(contact,max(top,underside)));
+ }
  fixed4 starCake(float2 uv){
    float2 p=uv*2.-1.;
    float plate=length((p-float2(0,-.32))/float2(.96,.48));
@@ -71,6 +92,7 @@ Shader "RememberMe/EnamelTray" {
    return float4(color,max(alpha,max(top,crust)));
  }
  fixed4 frag(PlatePixel i):SV_Target {
+   if(_RawDough>.5) return rawDough(i.uv);
    if(_Cake>.5){
      fixed4 cake=starCake(i.uv);
      if(_PaintOnDesk>.5){

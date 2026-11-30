@@ -6,6 +6,10 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
+        static readonly Vector2Int[] PantryApproaches =
+        {
+            new(351, 555), new(351, 487), new(251, 518), new(457, 518)
+        };
         static readonly string[] PantryNames = { "Flour", "Butter", "Eggs", "Sugar" };
         // Grandma always puts the tins back in this arrangement.
         static readonly int[] Pantry = { 0,3,1,1,0,3 };
@@ -21,6 +25,28 @@ namespace RememberMe
         readonly Image[] focusLines = new Image[6];
         readonly RawImage[] lids = new RawImage[6], closedPots = new RawImage[6];
         readonly float[] opening = new float[6];
+        readonly SpriteRenderer[] tableCrocks = new SpriteRenderer[3];
+
+        void ShowPantryTable(bool visible)
+        {
+            if (visible && !tableCrocks[0])
+            {
+                var texture = LoadTexture("PantryCrocks");
+                var cell = CrockCell(0);
+                var crop = new Rect(cell.x * texture.width, cell.y * texture.height,
+                    cell.width * texture.width, cell.height * texture.height);
+                var tin = Sprite.Create(texture, crop, new Vector2(.5f, 0), Ppu);
+                roomPropSprites.Add(tin);
+                for (int i = 0; i < tableCrocks.Length; i++)
+                {
+                    var crock = Prop("Covered pantry tin", tin, new Vector2(299 + i * 33, 455 - i * 3), 40, 39);
+                    crock.sortingOrder = table.sortingOrder + 1 + i;
+                    tableCrocks[i] = crock;
+                }
+            }
+            foreach (var crock in tableCrocks)
+                if (crock) crock.enabled = visible;
+        }
 
         static RawImage PantryImage(RectTransform parent,string name,Rect bounds,Texture2D texture)
         {
@@ -138,7 +164,7 @@ namespace RememberMe
             HideLids();
             storyDemo.step=Beat.Cooperate;
             ConfigureStoryRoom();
-            KitchenChoice();
+            Say("Grace", Expression.Quiet, new[]{"I found all three pairs. The bowl is on the back counter, beside the open recipe book. I’ll stir the dough there."});
         }
     }
 }

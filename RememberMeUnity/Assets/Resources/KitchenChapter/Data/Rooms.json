@@ -22,15 +22,15 @@
         },
         {
           "x": 650,
-          "y": 243,
+          "y": 279,
           "width": 171,
-          "height": 124
+          "height": 88
         },
         {
           "x": 882,
-          "y": 233,
+          "y": 272,
           "width": 114,
-          "height": 137
+          "height": 98
         },
         {
           "x": 183,
@@ -54,7 +54,7 @@
     },
     {
       "art": "Bedroom",
-      "top": 330,
+      "top": 206,
       "furniture": []
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "art": "DeepRoom41",
-      "top": 400,
+      "top": 383,
       "furniture": []
     },
     {
@@ -163,6 +163,14 @@
           "width": 49,
           "height": 31
         }
+      ]
+    },
+    {
+      "art": "GrandmaBedroom",
+      "top": 293,
+      "furniture": [
+        { "x": 220, "y": 283, "width": 187, "height": 203 },
+        { "x": 820, "y": 268, "width": 174, "height": 89 }
       ]
     }
   ]

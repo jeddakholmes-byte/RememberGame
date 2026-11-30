@@ -15,6 +15,7 @@ namespace RememberMe
         bool moving;
         bool chase;
         bool running;
+        internal event System.Action<bool> Footfall;
         public int WalkFramesSeen { get; private set; }
         public int RunFramesSeen { get; private set; }
 
@@ -75,7 +76,9 @@ namespace RememberMe
             float elapsed=chase?Mathf.Min(Time.deltaTime,.05f):Time.deltaTime;
             float speed = distance / Mathf.Max(elapsed,.0001f);
             running = chase && speed > (running ? 1.45f : 1.75f);
-            phase = Mathf.Repeat(phase + distance / (running ? 1.24f : .78f),1);
+            float next = phase + distance / (running ? 1.24f : .78f);
+            if (Mathf.FloorToInt(next * 2) != Mathf.FloorToInt(phase * 2)) Footfall?.Invoke(running);
+            phase = Mathf.Repeat(next,1);
             int frame = Mathf.FloorToInt(phase * 4);
             if (running) RunFramesSeen |= 1 << frame; else WalkFramesSeen |= 1 << frame;
             Draw((running ? 5 : 1) + frame);
@@ -83,7 +86,7 @@ namespace RememberMe
             {
                 float stepWeight = Mathf.Clamp01(speed / 1.15f);
                 transform.localRotation = Quaternion.Euler(0, 0,
-                    stepWeight * (1.7f * Mathf.Sin(phase * 2 * Mathf.PI) - .9f * change.normalized.x));
+                    stepWeight * (.8f * Mathf.Sin(phase * 2 * Mathf.PI) - .4f * change.normalized.x));
             }
             moving = true;
         }

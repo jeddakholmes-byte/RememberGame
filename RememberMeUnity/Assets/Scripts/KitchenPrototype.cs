@@ -12,7 +12,7 @@ namespace RememberMe
         const float Height = 864f;
         const float Ppu = 134f;
 
-        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom, Foyer, Dining, Court, Porch }
+        enum Room { Kitchen, Hall, Parlor, Bedroom, Compass, Study, Garden, DeepRoom, Foyer, Dining, Court, Porch, GrandmaBedroom }
         enum Chapter { Bedroom, MeetGrandma, Ingredients, Cards, Baking, Tray, FirstCollapse, FindDoor, ReturnForGrandma, Escort, Ending, Finished }
         enum Door { Clock, Curtains, Water }
         enum Reach { Fixture, Object, Character, Threshold, DoorEnd, Spot }
@@ -64,8 +64,7 @@ namespace RememberMe
         Collider2D keepsakeCollider;
         Rect doorwayPassage;
         AudioSource footsteps;
-        AudioClip[] woodSteps;
-        int lastStep = -1;
+        int lastStep = -1, lastGrandmaStep = -1, lastDadStep = -1;
         Actor grace;
         Actor grandma;
         CrossfadeAudio music;
@@ -173,12 +172,12 @@ namespace RememberMe
             grandmaShadow = feetShade;
             footsteps = gameObject.AddComponent<AudioSource>();
             footsteps.volume = .55f;
-            woodSteps = Resources.LoadAll<AudioClip>("Footsteps/Wood");
             motor.Footfall += PlayWoodStep;
             music = new CrossfadeAudio(gameObject, .32f);
             sound = gameObject.AddComponent<AudioSource>();
             bed = RoomProp("Grace’s bed", "Bed", new Vector2(300, 489), 177, 242);
-            keepsake = RoomProp("Keepsake box", "Parcel", new Vector2(411, 484), 59, 46);
+            parentsBed = RoomProp("Parents’ double bed", "Bed", new Vector2(274, 499), 225, 244);
+            keepsake = RoomProp("Keepsake box", "Parcel", new Vector2(411, 484), 43, 34);
             familyFrame = RoomProp("Young Dad beside the blue curtains", "LivingRoomPhoto", new Vector2(530, 154), 77, 46);
             photo = LoadTexture("Photograph");
             livingRoomPhoto = LoadTexture("LivingRoomPhoto");
@@ -236,9 +235,9 @@ namespace RememberMe
                 Travel(Room.Kitchen,570,441);
                 grace.View.Look(World(grandma.Feet-grace.Feet));
                 if (preview == "choices") KitchenChoice();
-                else BakeTogether();
+                else { storyDemo.firstChoice = "coop"; BakeTogether(); }
             }
-            else if (preview == "maze"){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);}
+            else if (preview == "maze"){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);PlayBakingMusic();}
             else if (preview == "chase") { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
             else if (preview == "garden") StartGardenPreview();
             StartPlaythroughIfRequested();
@@ -268,17 +267,16 @@ namespace RememberMe
 
         void PlayWoodStep()
         {
-            float surfaceVolume=ListenForStep();
-            if (woodSteps.Length == 0 || (!motor.CanMove && !serving && chapter != Chapter.Ending)) return;
-            int index = lastStep < 0 ? UnityEngine.Random.Range(0, woodSteps.Length) :
-                (lastStep + 1 + UnityEngine.Random.Range(0, Mathf.Max(1, woodSteps.Length - 1))) % woodSteps.Length;
-            lastStep = index;
-            footsteps.pitch = UnityEngine.Random.Range(.94f, 1.06f);
-            float level = motor.Crouched ? .23f : motor.Running ? .58f : .42f;
-            footsteps.PlayOneShot(woodSteps[index], surfaceVolume * level * UnityEngine.Random.Range(.87f, 1.13f));
+            float level = motor.Crouched ? .19f : motor.Running ? .56f : .44f;
+            SceneSounds.Step(footsteps, Outdoors, ref lastStep, ListenForStep() * level);
         }
 
-        SpriteRenderer grandmaShadow;
+        bool Outdoors => currentRoom == Room.Garden || currentRoom == Room.Court;
+        float closeDoorAt;
+        void PlayDadStep(bool sprint) => SceneSounds.Step(footsteps, Outdoors, ref lastDadStep, sprint ? .78f : .53f);
+        void PlayDoor(bool opening, float volume) => SceneSounds.Door(sound, opening, volume);
+
+        SpriteRenderer grandmaShadow, parentsBed;
         SpriteRenderer cookieTray, platedCookie;
         Material enamel, plateMaterial;
         Sprite trayQuad;
@@ -295,6 +293,7 @@ namespace RememberMe
             if (dadHallLight) Destroy(dadHallLight);
             if (trayQuad) Destroy(trayQuad);
             if (enamel) Destroy(enamel);
+            if (doughMaterial) Destroy(doughMaterial);
             if (cakeIcon){Destroy(cakeIcon.texture);Destroy(cakeIcon);}
             if (plateMaterial) Destroy(plateMaterial);
             if (deskPlateMaterial) Destroy(deskPlateMaterial);
@@ -332,6 +331,7 @@ namespace RememberMe
         {
             lastAutoBeat = null;
             storyDemo = new StoryProgress();
+            pursuitLead = 0;
             revealingDad=false; reunionFocus=0;
             HideLids();
             afterBeat = null;
@@ -392,6 +392,7 @@ namespace RememberMe
             grandmaFeet.enabled = room == Room.Kitchen && chapter != Chapter.Escort;
             table.enabled = tableShadow.enabled = familyFrame.enabled = room == Room.Kitchen;
             bed.enabled = keepsake.enabled = room == Room.Bedroom;
+            parentsBed.enabled = room == Room.Study;
             cameraVelocity = Vector2.zero;
             BuildObstacles();
             grandma.Renderer.enabled = (room == Room.Parlor && chapter >= Chapter.Ending) ||
@@ -436,6 +437,11 @@ namespace RememberMe
             float dt = Mathf.Min(Time.deltaTime, .05f);
             FitView();
             music.Tick(Time.unscaledDeltaTime);
+            if (closeDoorAt > 0 && Time.unscaledTime >= closeDoorAt)
+            {
+                closeDoorAt = 0;
+                PlayDoor(false, .27f);
+            }
             if (bedroomArrival > 0)
             {
                 bedroomArrival = Mathf.Max(0, bedroomArrival - dt);
@@ -444,8 +450,7 @@ namespace RememberMe
                 {
                     hud.Fade(0);
                     transition = .45f;
-                    Say("Grace", Expression.Quiet, new[] {"I'm in my room now. Mom left Grandma's box beside my bed.",
-                        "The bottom of the box is damp from the rain. I can open it now."}, () => {
+                    Say("Grace", Expression.Quiet, new[] {"The box is damp underneath. I kept it under my coat all the way home."}, () => {
                         bedroomChime = 2.4f;
                         Play("RM_Chime", .26f);
                     });
@@ -645,7 +650,6 @@ namespace RememberMe
             bool pursuit = storyDemo.step == Beat.Chase;
             motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : pursuit ? 2.12f : 2.45f;
             motor.RunSpeed = pursuit ? 3.12f : 4.15f;
-            motor.WalkCycleScale = carrying ? 1.72f/2.45f : 1f;
             motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && !carrying && (Input.GetKeyDown(KeyCode.C) || routeCrouch));
             routeCrouch=false;
             Vector2 position = motor.Body.position * Ppu;
@@ -664,7 +668,14 @@ namespace RememberMe
                 AddWall(Rect.MinMaxRect(0,0,Width,back));
                 AddWall(Rect.MinMaxRect(0,back,side,Height));
                 AddWall(Rect.MinMaxRect(Width-side,back,Width,Height));
-                AddWall(Rect.MinMaxRect(0,hall?817:810,Width,Height));
+                if (hall || court)
+                    AddWall(Rect.MinMaxRect(0, hall ? 817 : 810, Width, Height));
+                else
+                {
+                    AddWall(Rect.MinMaxRect(0, 800, 438, Height));
+                    AddWall(Rect.MinMaxRect(715, 800, Width, Height));
+                    AddWall(Rect.MinMaxRect(438, 857, 715, Height));
+                }
                 if(hall){
                     AddWall(new Rect(373,397,119,23));
                     AddWall(new Rect(640,346,104,26));
@@ -713,15 +724,17 @@ namespace RememberMe
                 Physics2D.SyncTransforms();
                 return;
             }
-            doorwayPassage = new Rect(523, 675, 107, 131);
-            float floorTop=currentRoom==Room.Bedroom && (IsHouseMaze || storyDemo.step==Beat.Chase)?206:data.top;
-            AddWall(new Rect(0,0,Width,floorTop));
-            AddWall(new Rect(0,0,127,Height));
-            AddWall(new Rect(1025,0,Width-1025,Height));
+            bool innerRoom = currentRoom == Room.DeepRoom;
+            doorwayPassage = innerRoom ? new Rect(506, 761, 138, 67) : new Rect(523, 675, 107, 131);
+            float sideWall = innerRoom ? 45 : 127;
+            AddWall(new Rect(0, 0, Width, data.top));
+            AddWall(new Rect(0, 0, sideWall, Height));
+            AddWall(new Rect(Width - sideWall, 0, sideWall, Height));
             AddWall(Rect.MinMaxRect(0, doorwayPassage.yMin, doorwayPassage.xMin, Height));
             AddWall(Rect.MinMaxRect(doorwayPassage.xMax, doorwayPassage.yMin, Width, Height));
             AddWall(Rect.MinMaxRect(doorwayPassage.xMin, doorwayPassage.yMax, doorwayPassage.xMax, Height));
             foreach (Rect rect in data.furniture) AddWall(rect);
+            if (currentRoom == Room.Study) AddWall(new Rect(178, 326, 192, 169));
             if (currentRoom == Room.Kitchen) AddWall(new Rect(279,507,152,24));
             keepsakeCollider = null;
             if (currentRoom == Room.Bedroom)
@@ -825,7 +838,11 @@ namespace RememberMe
                 grandmaHeading = Mathf.Abs(heading.x) > Mathf.Abs(heading.y)
                     ? Vector2.right * Mathf.Sign(heading.x) : Vector2.up * Mathf.Sign(heading.y);
             grandmaStride += movement.magnitude;
-            if (grandmaStride >= .37f) { grandmaStride -= .37f; PlayWoodStep(); }
+            if (grandmaStride >= .37f)
+            {
+                grandmaStride -= .37f;
+                SceneSounds.Step(footsteps, Outdoors, ref lastGrandmaStep, .34f);
+            }
             grandma.View.Pose(heading, false, false, movement.magnitude / .74f, grandmaHeading);
         }
 
@@ -854,7 +871,7 @@ namespace RememberMe
             }
             else if (target.Kind == Reach.DoorEnd)
             {
-                if(Mathf.Abs(grace.Feet.y-approach.y)>9 || Mathf.Abs(grace.Feet.x-approach.x)>22)return false;
+                if (Mathf.Abs(grace.Feet.y - approach.y) > 12 || Mathf.Abs(grace.Feet.x - approach.x) > 31) return false;
             }
             else if (target.Kind == Reach.Fixture)
             {
@@ -943,11 +960,10 @@ namespace RememberMe
         void OpenBox()
         {
             hud.Picture(Plate41("Stamp41"));
-            Say("Grace",Expression.Reflective,new[]{"Grandma's star stamp. There's flour in the little points.",
-                "There's a corner of something under the blue cloth."},()=>
-                Required("Flour dust catches the light.",new[]{"Lift the star stamp"},_=>{
-                    StampTransition();
-                }));
+            Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>{
+                PlayPhrase(false);
+                Say("Grace",Expression.Reflective,new[]{"There’s still flour in the little points."},StampTransition);
+            });
         }
 
         void EnterKitchenMemory()
@@ -955,7 +971,7 @@ namespace RememberMe
             showPhoto = false;
             chapter = Chapter.MeetGrandma;
             Enter(Room.Kitchen);
-            PlayMusic("RM_StoryKeepsake");
+            PlayBakingMusic();
             grace.View.Look(World(grandma.Feet - grace.Feet));
         }
 
@@ -963,16 +979,14 @@ namespace RememberMe
         {
             grace.View.Look(World(grandma.Feet-grace.Feet));
             PauseBeat(.65f,()=>
-                Say("Grace",Expression.Surprise,new[]{"Grandma?","But we just put flowers by your name."},()=>
-                Say("Grandma",Expression.Warm,new[]{"Gracie? Come here, little baker. Your sleeves are in the flour again."},ContinueReunion)));
+                Say("Grace",Expression.Surprise,new[]{"Grandma? I just…"},()=>
+                Say("Grandma",Expression.Quiet,new[]{"What is it, love?"},ContinueReunion)));
         }
 
         void ContinueReunion()
         {
-            Say("Grace",Expression.Surprise,new[]{"You can see me? You remember my name?"},()=>
-                Say("Grandma",Expression.Warm,new[]{"Of course I can see you, love. Here, roll up that sleeve."},()=>
-                Say("Grace",Expression.Warm,new[]{"Can I stay and bake with you?"},()=>
-                Say("Grandma",Expression.Warm,new[]{"There’s a spoon in the drawer. Let’s save the biggest one for your dad."},ApproachGrandma))));
+            Say("Grace",Expression.Warm,new[]{"Can I make them with you again?"},()=>
+                Say("Grandma",Expression.Warm,new[]{"Of course. Here, hold your side of the bowl."},ApproachGrandma));
         }
 
         void ApproachGrandma()
@@ -1209,7 +1223,7 @@ namespace RememberMe
             }
             PlayBakingMusic();
             choiceFrame = Time.frameCount;
-            if (baking == 0) { mixStarted = Time.time; mixing = true; mixPhase = 0; }
+            if (baking == 0) { StartMixing(); }
             else if (baking == 1) shaping = true;
             else
             {
@@ -1236,11 +1250,14 @@ namespace RememberMe
             if (!SpoonInTime) { mixMiss = Time.time + .65f; return; }
             mixMiss = 0;
             lastFold = Time.time;
+            spoonTravel += (Time.time - spoonUpdated) * FoldSpeeds[Mathf.Min(mixCount, MixSteps - 1)];
+            spoonUpdated = Time.time;
             if (++mixCount < MixSteps) return;
             mixing = false;
             baking = 1;
             if(storyDemo.step==Beat.Cooperate){
-                Say("Grandma",Expression.Warm,new[]{"See how it comes away from the bowl? Now pinch off a little dough for each biscuit."},BakeTogether);
+                ConfigureStoryRoom();
+                Say("Grace",Expression.Quiet,new[]{"The dough’s ready. I’ll take it to the blue tray beside the fridge and shape the biscuits there."});
                 return;
             }
             Say("Grandma", Expression.Warm, new[] {"That's it. I'll keep holding the bowl. Now we can shape the dough."});
@@ -1280,7 +1297,12 @@ namespace RememberMe
             if (shapedCount < DoughPieces) return;
             shaping = false;
             baking = 2;
-            if(storyDemo.step==Beat.Cooperate){BakeTogether();return;}
+            if(storyDemo.step==Beat.Cooperate)
+            {
+                ConfigureStoryRoom();
+                Say("Grace", Expression.Quiet, new[]{"Dad’s biscuit is the biggest. I’ll take the tray over to the oven, then press Grandma’s star into his biscuit."});
+                return;
+            }
             Say("Grandma", Expression.Warm, new[] {"There. That should do it."});
         }
 
@@ -1583,6 +1605,26 @@ namespace RememberMe
             // Part 2 starts 11.5165 seconds into the same recording.
             music.Volume = .46f;
             music.Play(intro, fade: 1.2f, repeatFade: 1.5f, next: loop, handoffAt: BakingHandoff);
+        }
+
+        void PlayMazeMusic(bool resumed = false)
+        {
+            var intro = Act1Game.LoadSoundtrack("Maze-Part1");
+            var loop = Act1Game.LoadSoundtrack("Maze-Part2");
+            music.Volume = .37f;
+            // The loop begins 27.433 seconds into the same recording.
+            music.Play(resumed ? loop : intro, fade: 1.4f, repeatFade: .85f,
+                next: resumed ? null : loop, handoffAt: resumed ? 0 : 27.433f);
+        }
+
+        void PlayChaseMusic()
+        {
+            var intro = Act1Game.LoadSoundtrack("chase-part1");
+            var loop = Act1Game.LoadSoundtrack("chase-part2");
+            music.Volume = .36f;
+            // The two supplied files contain the same recording from this sample onward.
+            music.Play(intro, fade: 1.15f, repeatFade: 1.15f, next: loop, handoffAt: 36.7558f,
+                repeatFrom: 2.76f, repeatAt: 24.32f, introFade: .8f);
         }
 
         void PositionTray()

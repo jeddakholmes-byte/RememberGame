@@ -73,7 +73,6 @@ namespace RememberMe
             if(best==grandmaTarget)art=grandma.Renderer;
             else if(best.Kind==Reach.Object && currentRoom==Room.Bedroom)art=keepsake;
             else if(best.Label=="Give Dad the cake")art=dadInRoom;
-            else if(best.Label=="Grandma's covered tins")art=table;
             else if(best.Label=="Sit beside Dad")art=dadInRoom;
             hud.Locate(view,World(best.Feet),art ? (Bounds?)art.bounds : null);
         }

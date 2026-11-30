@@ -12,7 +12,6 @@ namespace RememberMe
         static readonly Color FolioMuted = new(.38f, .28f, .19f);
         static readonly Color Enamel = new(.16f, .27f, .32f);
         static readonly Color EnamelLip = new(.37f, .50f, .53f);
-        static readonly Color Dough = new(.85f, .60f, .34f);
         static readonly Color DoughLight = new(.98f, .79f, .53f);
         static readonly Color Brass = new(.71f, .51f, .27f);
 
@@ -33,19 +32,31 @@ namespace RememberMe
         SpriteRenderer flourOnCounter;
         readonly Button[] doughSlots = new Button[DoughPieces];
         readonly KitchenOval[] slotRims = new KitchenOval[DoughPieces];
-        readonly KitchenOval[] slotDough = new KitchenOval[DoughPieces];
+        readonly RawImage[] slotDough = new RawImage[DoughPieces];
+        Material doughMaterial;
         readonly KitchenOval[] mixSteps = new KitchenOval[MixSteps];
         Button stirButton, doughSource;
         RectTransform beatNeedle, foldWindow;
         Image foldWindowColor;
-        float mixStarted, mixMiss, lastFold, mixPhase;
+        float mixStarted, mixMiss, lastFold, spoonTravel, spoonUpdated;
         const float TrackLeft = 102, TrackWidth = 380, TrackTop = 223;
         static readonly float[] FoldCenters = { .30f, .72f, .44f, .79f };
         float FoldWidth => Mathf.Max(.23f, .32f - .025f * mixCount);
         float FoldCenter => FoldCenters[mixCount % FoldCenters.Length];
-        float SpoonPosition => Mathf.PingPong(mixPhase, 1);
+        static readonly float[] FoldSpeeds = { .72f, 1.02f, .85f, 1.24f };
+        float SpoonPosition => Mathf.PingPong(spoonTravel +
+            (Time.time - spoonUpdated) * FoldSpeeds[Mathf.Min(mixCount, MixSteps - 1)], 1);
         bool SpoonInTime => Mathf.Abs(SpoonPosition - FoldCenter) <= FoldWidth * .5f;
         RectTransform spoon, draggedDough;
+
+        void StartMixing()
+        {
+            mixStarted = spoonUpdated = Time.time;
+            spoonTravel = 0;
+            mixMiss = 0;
+            lastFold = float.NegativeInfinity;
+            mixing = true;
+        }
 
         void UpdateKitchenCanvas()
         {
@@ -108,10 +119,6 @@ namespace RememberMe
                 "Drag dough to a slot, click a slot, or press E.";
             if (mixing)
             {
-                // Stir speed rises with each good fold and breathes a little, so the
-                // timing window cannot be learned as a single fixed rhythm.
-                float rate = .68f * (1f + .22f * mixCount) * (1f + .11f * Mathf.Sin(mixPhase * 2.4f));
-                mixPhase += Time.unscaledDeltaTime * rate;
                 stirButton.interactable = lines == null && choices == null;
                 float position = SpoonPosition;
                 beatNeedle.anchoredPosition = new Vector2(TrackLeft + position * TrackWidth - 5, -TrackTop + 4);
@@ -234,6 +241,8 @@ namespace RememberMe
                 "Fold dough", 24, FolioPaper, TextAnchor.MiddleCenter, true);
 
             shapingBoard = KitchenRect(craftFolio, "Dough placement board", new Rect(25, 76, 584, 303));
+            doughMaterial = new Material(enamel);
+            doughMaterial.SetFloat("_RawDough", 1);
             KitchenText(shapingBoard, "Shaping together", new Rect(0, 4, 584, 32),
                 "Grandma steadies the tray", 23, FolioMuted);
             KitchenFill(shapingBoard, "Tray shade", new Rect(100, 52, 441, 170), FolioEdge);
@@ -258,22 +267,31 @@ namespace RememberMe
                 doughSlots[i] = button;
                 var target = (RectTransform)button.transform;
                 slotRims[i] = KitchenOvalShape(target, "Inlay", new Rect(0, 0, size, size), EnamelLip, Enamel, .075f);
-                slotDough[i] = KitchenOvalShape(target, "Placed dough", new Rect(8, 8, size - 16, size - 16), Dough, DoughLight);
+                slotDough[i] = DoughPortion(target, new Rect(5, 7, size - 10, size - 14));
                 KitchenText(shapingBoard, "Slot label " + (i + 1), new Rect(location.center.x - 67, 175, 134, 26),
                     i == 2 ? "Dad’s" : (i + 1).ToString(), 20, FolioPaper);
             }
 
             doughSource = KitchenButton(shapingBoard, "Pick up dough", new Rect(145, 239, 294, 51), null);
             var sourceRect = (RectTransform)doughSource.transform;
-            KitchenOvalShape(sourceRect, "Dough portion", new Rect(16, 9, 43, 33), Dough, DoughLight);
+            DoughPortion(sourceRect, new Rect(16, 8, 43, 35));
             nextPiece = KitchenText(sourceRect, "Portion label", new Rect(58, 0, 216, 51), "", 23, FolioPaper);
-            draggedDough = KitchenOvalShape(kitchenCanvas, "Dragged dough", new Rect(0, 0, 62, 51), Dough, DoughLight).rectTransform;
+            draggedDough = DoughPortion(kitchenCanvas, new Rect(0, 0, 62, 51)).rectTransform;
             draggedDough.pivot = new Vector2(.5f, .5f);
             draggedDough.gameObject.SetActive(false);
             EventTrigger events = doughSource.gameObject.AddComponent<EventTrigger>();
             AddDoughEvent(events, EventTriggerType.BeginDrag, StartDoughDrag);
             AddDoughEvent(events, EventTriggerType.Drag, MoveDoughDrag);
             AddDoughEvent(events, EventTriggerType.EndDrag, DropDough);
+        }
+
+        RawImage DoughPortion(RectTransform parent, Rect bounds)
+        {
+            var portion = KitchenRect(parent, "Raw dough portion", bounds).gameObject.AddComponent<RawImage>();
+            portion.texture = Texture2D.whiteTexture;
+            portion.material = doughMaterial;
+            portion.raycastTarget = false;
+            return portion;
         }
 
         static void AddDoughEvent(EventTrigger target, EventTriggerType kind, System.Action<PointerEventData> action)
