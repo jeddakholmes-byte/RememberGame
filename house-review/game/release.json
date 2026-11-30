@@ -1,12 +1,13 @@
 {
-  "version": "v54",
-  "sourceCommit": "6ad878c1ab64c49b8192fe6f2ebe7c3b5af20ddf",
-  "sourceBranch": "demo/nov29-story-v3",
-  "releaseTag": "playtest-hearth-v54",
-  "entry": "v54.html",
-  "editorVersion": "2022.3.20f1c1",
+  "version": "v55",
+  "sourceCommit": "2d35cf0cc62f727a0fc40ccf3d5f677f81380b9f",
+  "sourceBranch": "release/playtest-hearth-v55",
+  "releaseTag": "playtest-hearth-v55",
+  "entry": "v55.html",
+  "editorVersion": "6000.6.1f1",
   "verified": [
-    "WebGL and Windows (CrossOver): both porch choices, garden bench and gate, bedroom photograph, sofa and opt-in resources",
-    "WebGL: replay from a scene preview begins in the bedroom"
-  ]
+    "Chrome WebGL: New Game, waveform-driven thunder, cemetery score, flashback and baking",
+    "Windows x64: baking intro and loop transition, and full story route"
+  ],
+  "url": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html"
 }

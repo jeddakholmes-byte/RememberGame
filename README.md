@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**House playtest v54** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v54.html) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54) · [v53 Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v53)
+**House playtest v55** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.html) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 A narrative game about Grace, her grandmother and family memories, made for CSS5190 Game Your Psychology at The Chinese University of Hong Kong, Shenzhen.
 

@@ -42,8 +42,8 @@
 <body>
   <main>
     <header>
-      <h1>Remember Me — The Biggest One</h1>
-      <nav aria-label="Playtest tools"><a href="https://jeddakholmes-byte.github.io/RememberGame/house-review/#edit=1" target="_blank" rel="noopener">查看与修改地图</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
+      <h1>Remember Me — The Biggest One · v55</h1>
+      <nav aria-label="Playtest tools"><a href="https://jeddakholmes-byte.github.io/RememberGame/house-review/#edit=1" target="_blank" rel="noopener">查看与修改地图</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20v55&amp;body=Remember%20Me%20v55%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
@@ -89,11 +89,11 @@
         }
       });
     }
-    const buildRevision = 'v54-hearth';
+    const buildRevision = 'v55-hearth';
     const config = {
-      dataUrl: 'Build/remember-hearth-v54.data.unityweb',
-      frameworkUrl: 'Build/remember-hearth-v54.framework.js.unityweb',
-      codeUrl: 'Build/remember-hearth-v54.wasm.unityweb',
+      dataUrl: 'Build/v55/WebGL.data.unityweb.part01',
+      frameworkUrl: 'Build/v55/WebGL.framework.js.unityweb',
+      codeUrl: 'Build/v55/WebGL.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Remember Me Team",
       productName: "Remember Me",
@@ -104,20 +104,36 @@
     for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])
       config[key] += `?build=${encodeURIComponent(buildRevision)}`;
     const loader = document.createElement('script');
-    loader.src = 'Build/remember-hearth-v54.loader.js';
+    loader.src = 'Build/v55/WebGL.loader.js';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
     loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
-    loader.onload = () => {
-      createUnityInstance(canvas, config, (progress) => {
-        loading.textContent = `Loading Remember Me… ${Math.round(100 * progress)}%`;
-      }).then(() => {
+    const dataParts = ["Build/v55/WebGL.data.unityweb.part01", "Build/v55/WebGL.data.unityweb.part02", "Build/v55/WebGL.data.unityweb.part03"];
+    loader.onload = async () => {
+      let dataObjectUrl;
+      try {
+        let downloaded = 0;
+        loading.textContent = `Downloading game data… 0/${dataParts.length}`;
+        const chunks = await Promise.all(dataParts.map(async (part) => {
+          const response = await fetch(`${part}?build=${encodeURIComponent(buildRevision)}`);
+          if (!response.ok) throw new Error(`Game data download failed (${response.status}).`);
+          const chunk = await response.blob();
+          loading.textContent = `Downloading game data… ${++downloaded}/${dataParts.length}`;
+          return chunk;
+        }));
+        dataObjectUrl = URL.createObjectURL(new Blob(chunks, {type: 'application/octet-stream'}));
+        config.dataUrl = dataObjectUrl;
+        await createUnityInstance(canvas, config, (progress) => {
+          loading.textContent = `Loading Remember Me… ${Math.round(100 * progress)}%`;
+        });
         loading.hidden = true;
         canvas.focus({ preventScroll: true });
-      }).catch((error) => {
+      } catch (error) {
         loading.style.whiteSpace = 'pre-wrap';
         loading.textContent = `The game could not start.\n${String(error)}\nBuild: ${buildRevision}`;
         console.error(error);
-      });
+      } finally {
+        if (dataObjectUrl) URL.revokeObjectURL(dataObjectUrl);
+      }
     };
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
     document.body.append(loader);
