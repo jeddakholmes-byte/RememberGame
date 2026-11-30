@@ -357,15 +357,14 @@ namespace RememberMe
             ambience.Play(null);
             HUD.Menu("Remember Me", "A story about love, memory and goodbye.",
 #if UNITY_WEBGL && !UNITY_EDITOR
-                new[] {"New Game", "Continue", "Kitchen"}, choice =>
+                new[] {"New Game", "Continue"}, choice =>
 #else
-                new[] {"New Game", "Continue", "Kitchen", "Quit"}, choice =>
+                new[] {"New Game", "Continue", "Quit"}, choice =>
 #endif
                 {
                     if (choice == 0) StartCoroutine(Begin());
                     if (choice == 1) SaveMenu(false);
-                    if (choice == 2) {Story41Log.Begin(); UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");}
-                    if (choice == 3) Application.Quit();
+                    if (choice == 2) Application.Quit();
                 }, coverMenu: true);
         }
 
