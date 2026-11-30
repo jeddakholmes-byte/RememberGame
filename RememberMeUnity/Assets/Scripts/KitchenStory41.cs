@@ -114,9 +114,9 @@ namespace RememberMe
                         origin+=advance;
                         storyDemo.alarmRaised=storyDemo.dadTracked=true;
                         storyDemo.dadRoom=(int)Room.Dining;storyDemo.dadPosition=origin;
-                        storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;PlayMusic("Night41");
+                        storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;PlayMusic("Night41Dread");
                         Cross(Room.Parlor);
-                        Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. When Dad is angry he stops looking like himself—but it is still Dad, and I am just scared of him. The front hall is beyond the runner. The oak door leads to the clock hall and Grandma. Her lost photographs are somewhere between."});
+                        Say("Grace",Expression.Concern,new[]{"Behind me, his chair scrapes back. When Dad is angry he stops looking like himself—but it is still Dad, and I am just scared of him. The front hall is beyond the runner. The oak door leads to the clock hall and Grandma. Her lost photographs are somewhere between.","C crouches—crouched steps stay quiet, and the rugs swallow them. Keep a sofa or a wall between us, and he loses me. I can hear his shoes on the boards long before he is close."});
                     },t=>{
                         float recoil=Mathf.Sin(Mathf.PI*Ease(0,.36f,t));
                         float brace=Ease(.22f,.59f,t)*(1-Ease(.64f,.96f,t));
@@ -403,9 +403,43 @@ namespace RememberMe
                 PauseBeat(1.2f,()=>{
                     var start=currentRoom==Room.Porch?InsideDoor(Room.Foyer,Room.Porch):new Vector2(576,615);
                     motor.Place(World(start));grace.Feet=start;gracePeriod=2.8f;stun=.9f;handAction=HandAction.None;
-                    memoryFade=0;Notice(null,storyDemo.photos==0?"A breath. Her voice is still ahead.":"The photograph is still in your hand.",2.4f);
+                    memoryFade=0;if(storyDemo.touches==1)Notice(null,"His hand closes on your shoulder—but you twist free and run. Crouch (C) to quiet your steps, and keep furniture between you and his gaze.",4.2f);
+                    else Notice(null,storyDemo.photos==0?"A breath. Her voice is still ahead.":"The photograph is still in your hand.",2.4f);
                 },t=>memoryFade=.42f*Mathf.Sin(t*Mathf.PI));
                 return true;
+            }
+            // Heavy footsteps telegraph his distance long before he rounds the door.
+            if(lastShadeFeet==Vector2.zero)lastShadeFeet=shadowFeet;
+            stepAccum+=Vector2.Distance(shadowFeet,lastShadeFeet);
+            lastShadeFeet=shadowFeet;
+            if(stepAccum>54){
+                stepAccum=0;stepAlt=!stepAlt;
+                float audible=Mathf.Clamp01(1-Vector2.Distance(shadowFeet,grace.Feet)/520f)*.74f;
+                if(audible>.05f)Play(stepAlt?"RM_ChaseStepB":"RM_ChaseStepA",audible);
+            }
+            // First-time teaching for each photograph puzzle, then a nudge if the player stalls.
+            if(lines==null){
+                if(lastChaseRoom!=(int)currentRoom){lastChaseRoom=(int)currentRoom;chaseIdle=0;}
+                chaseIdle+=dt;
+                if(!hintedSofa && storyDemo.photos==0 && currentRoom==Room.Parlor){
+                    hintedSofa=true;chaseIdle=0;
+                    Notice(null,"A white corner peeks out behind the sofa—her photograph! Crouch (C) beside it, but only while his back is turned.",4.8f);
+                }
+                else if(!hintedHall && storyDemo.photos==1 && currentRoom==Room.Hall){
+                    hintedHall=true;chaseIdle=0;
+                    Notice(null,"The print is pinned under the far door, right by his shoes. Grandma’s music box is on the little table—wind it and he will follow the tune away.",5.2f);
+                }
+                else if(!hintedDeep && storyDemo.photos==2 && currentRoom==Room.DeepRoom){
+                    hintedDeep=true;chaseIdle=0;
+                    Notice(null,"The last photograph is in Dad’s own hand. Stand beside Grandma and call him—some part of him still hears you.",4.8f);
+                }
+                else if(chaseIdle>26){
+                    chaseIdle=0;
+                    Notice(null,storyDemo.photos==0?"Crouch (C) beside the sofa in the parlor while his back is turned.":
+                        storyDemo.photos==1?"Wind the music box on the hall table, then ease the print free while he listens.":
+                        storyDemo.photos==2?"Stand beside Grandma in the back room and call out to Dad.":
+                        "All three photographs are yours—bring them to Grandma.",3.8f);
+                }
             }
             ChaseGrace(dt);
             return false;
@@ -414,6 +448,10 @@ namespace RememberMe
         readonly List<Vector2> shadowRoute=new List<Vector2>();
         Vector2 shadowGoal,shadowDrift,recoilGoal;
         float nextPath,recoilLeft,surgeClock,lostSightTime;
+        Vector2 lastShadeFeet;
+        float stepAccum, chaseIdle;
+        bool stepAlt, hintedSofa, hintedHall, hintedDeep;
+        int lastChaseRoom=-1;
         Vector2 lastSeenFeet;
         const float ShadowRadius=.14f;
 
@@ -465,7 +503,7 @@ namespace RememberMe
             }
             bool seen=inView && range<(motor.Crouched?169:325) && DadHasSight;
             if(melodyTime>0){
-                MoveDadToward(KeyReach,143,dt);
+                MoveDadToward(KeyReach,118,dt);
                 return;
             }
             if(seen){
@@ -473,14 +511,14 @@ namespace RememberMe
             }else{
                 lostSightTime+=dt;
             }
-            bool searching=lostSightTime>1.45f;
+            bool searching=lostSightTime>3.6f;
             var goal=searching?SearchPoint():lastSeenFeet;
             float last=surgeClock;
             surgeClock=Mathf.Repeat(surgeClock+dt,5.6f);
             if(!searching && last<3.35f && surgeClock>=3.35f)Play("RM_StoryTap",.32f);
             float rush=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.65f,4.15f,surgeClock))*
                        (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.85f,5.55f,surgeClock)));
-            float speed=searching?92:motor.RunSpeed*Ppu*(storyDemo.touches>=2?.52f+.17f*rush:.64f+.21f*rush);
+            float speed=searching?92:motor.RunSpeed*Ppu*(storyDemo.touches>=2?.31f+.09f*rush:.40f+.12f*rush);
             MoveDadToward(goal,speed,dt);
         }
 
