@@ -36,10 +36,15 @@ namespace RememberMe
         readonly KitchenOval[] slotDough = new KitchenOval[DoughPieces];
         readonly KitchenOval[] mixSteps = new KitchenOval[MixSteps];
         Button stirButton, doughSource;
-        RectTransform beatNeedle;
-        float mixStarted,mixMiss;
-        float SpoonPosition=>Mathf.PingPong((Time.time-mixStarted)*.68f,1);
-        bool SpoonInTime=>SpoonPosition>=.36f && SpoonPosition<=.72f;
+        RectTransform beatNeedle, foldWindow;
+        Image foldWindowColor;
+        float mixStarted, mixMiss, lastFold;
+        const float TrackLeft = 102, TrackWidth = 380, TrackTop = 223;
+        static readonly float[] FoldCenters = { .30f, .72f, .44f, .79f };
+        float FoldWidth => Mathf.Max(.23f, .32f - .025f * mixCount);
+        float FoldCenter => FoldCenters[mixCount % FoldCenters.Length];
+        float SpoonPosition => Mathf.PingPong((Time.time - mixStarted) * .68f, 1);
+        bool SpoonInTime => Mathf.Abs(SpoonPosition - FoldCenter) <= FoldWidth * .5f;
         RectTransform spoon, draggedDough;
 
         void UpdateKitchenCanvas()
@@ -98,13 +103,21 @@ namespace RememberMe
             mixingBoard.gameObject.SetActive(mixing);
             shapingBoard.gameObject.SetActive(shaping);
             craftTitle.text = mixing ? "Mix the dough" : "Fill the blue tray";
-            craftHint.text = mixing ? (Time.time<mixMiss?"Let the spoon come around again.":"Fold with E or click when the spoon reaches the gold band.") :
+            craftHint.text = mixing ? (Time.time < mixMiss ? "Wait for the marker to reach the brass inlay." :
+                Time.time < lastFold + .42f ? "Good fold. Watch for the next inlay." : "Press E or click as the marker crosses the brass inlay.") :
                 "Drag dough to a slot, click a slot, or press E.";
             if (mixing)
             {
                 stirButton.interactable = lines == null && choices == null;
-                beatNeedle.anchoredPosition=new Vector2(174+SpoonPosition*230,-216);
-                spoon.localRotation = Quaternion.Euler(0,0,12-45*SpoonPosition);
+                float position = SpoonPosition;
+                beatNeedle.anchoredPosition = new Vector2(TrackLeft + position * TrackWidth - 5, -TrackTop + 4);
+                foldWindow.anchoredPosition = new Vector2(TrackLeft + (FoldCenter - FoldWidth * .5f) * TrackWidth, -TrackTop);
+                foldWindow.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FoldWidth * TrackWidth);
+                foldWindowColor.color = SpoonInTime ? DoughLight : Brass;
+                float turn = (Time.time - mixStarted) * 3.8f;
+                float stroke = 1 - Mathf.Clamp01((Time.time - lastFold) / .42f);
+                spoon.anchoredPosition = new Vector2(292 + 40 * Mathf.Sin(turn), -115 + 7 * Mathf.Cos(turn) - 6 * stroke);
+                spoon.localRotation = Quaternion.Euler(0, 0, 18 - 43 * position + stroke * 16);
                 for (int i = 0; i < mixSteps.Length; i++)
                     mixSteps[i].SetColors(i < mixCount ? Brass : FolioEdge,
                         i < mixCount ? DoughLight : FolioMuted);
@@ -127,70 +140,6 @@ namespace RememberMe
             }
         }
 
-        RectTransform miniMap;
-        RectTransform mapPin;
-        Text mapCaption;
-        readonly Text[] mapLabels=new Text[houseRooms.Length];
-        // Coordinates are taken from the team's 1348 × 477 house plan, in room enum order.
-        static readonly Rect[] houseRooms={
-            new Rect(210,0,252,166),new Rect(740,166,338,178),new Rect(406,166,334,311),
-            new Rect(740,344,338,133),Rect.zero,new Rect(740,0,171,166),
-            new Rect(0,0,210,477),new Rect(1078,0,270,477),new Rect(210,166,196,311),
-            new Rect(462,0,278,166),new Rect(911,0,167,166),new Rect(15,195,187,180)};
-        static readonly string[] houseLabels={"Kitchen","Inner hall","Parlor","Grace’s room","","Dad’s study","Garden","Inner room","Front hall","Dining room","Light well","Front porch"};
-
-
-        void UpdateHousePlan()
-        {
-            var beat=storyDemo.step;
-            bool show=CanExplore && !hud.BagIsOpen && !InPassages && beat!=Beat.Window &&
-                beat!=Beat.Maze && beat!=Beat.Lamp && !waterSpace;
-            if(!show){if(miniMap)miniMap.gameObject.SetActive(false);return;}
-            if(!miniMap){
-                miniMap=KitchenRect(hud.OverlayRoot,"House minimap",new Rect(0,0,336,156));
-                miniMap.anchorMin=miniMap.anchorMax=miniMap.pivot=Vector2.one;
-                miniMap.anchoredPosition=new Vector2(-14,-48);
-                KitchenFill(miniMap,"Map mount",new Rect(0,0,336,156),new Color(.095f,.15f,.135f,.96f));
-                for(int i=0;i<houseRooms.Length;i++){
-                    Rect r=houseRooms[i];if(r.width==0)continue;
-                    Rect cell=new Rect(6+r.x*324/1348,7+r.y*114/477,r.width*324/1348-1,r.height*114/477-1);
-                    roomTiles[i]=KitchenFill(miniMap,houseLabels[i],cell,new Color(.25f,.32f,.28f));
-                    var ink=cell;
-                    if(i==(int)Room.Garden)ink.height=36;
-                    mapLabels[i]=KitchenText(miniMap,"Map room label",ink,MapNames[i],12,Parchment,TextAnchor.MiddleCenter);
-                }
-                mapPin=KitchenOvalShape(miniMap,"Grace",new Rect(0,0,8,8),FolioInk,SoftGold,.20f).rectTransform;
-                mapCaption=KitchenText(miniMap,"Location",new Rect(5,124,326,29),"",15,Parchment);
-                var open=KitchenButton(miniMap,"Enlarge map",new Rect(0,0,336,156),()=>mapExpanded=!mapExpanded);
-                open.GetComponent<Image>().color=Color.clear;
-            }
-            if(Input.GetKeyDown(KeyCode.M) && mapInputFrame!=Time.frameCount){
-                mapInputFrame=Time.frameCount;mapExpanded=!mapExpanded;
-            }
-            miniMap.gameObject.SetActive(true);
-            miniMap.localScale=Vector3.one*(mapExpanded?1.50f:.49f);
-            mapPin.sizeDelta=Vector2.one*(mapExpanded?8:18);
-            mapCaption.fontSize=mapExpanded?15:24;
-            bool chased=beat==Beat.Chase;
-            for(int i=0;i<roomTiles.Length;i++){
-                if(!roomTiles[i])continue;
-                mapLabels[i].enabled=mapExpanded;
-                roomTiles[i].color=i==(int)currentRoom?new Color(.50f,.37f,.20f):
-                    chased && i==(int)Room.DeepRoom?new Color(.44f,.26f,.18f):
-                    chased && i==(int)Room.Porch?new Color(.15f,.41f,.38f):new Color(.24f,.30f,.27f);
-            }
-            Rect room=houseRooms[(int)currentRoom];
-            float u=Mathf.InverseLerp(125,1025,grace.Feet.x),v=Mathf.InverseLerp(catalog.rooms[(int)currentRoom].top,805,grace.Feet.y);
-            mapPin.anchoredPosition=new Vector2(6+(room.x+Mathf.Lerp(.10f,.86f,u)*room.width)*324/1348,
-                -7-(room.y+Mathf.Lerp(.14f,.82f,v)*room.height)*114/477);
-            mapCaption.text=!mapExpanded?houseLabels[(int)currentRoom]+"   +":chased?"‹ Porch     ·     "+houseLabels[(int)currentRoom]+"     ·     Grandma ›":
-                houseLabels[(int)currentRoom]+"     ·     M  zoom";
-        }
-        readonly Image[] roomTiles=new Image[houseRooms.Length];
-        static readonly string[] MapNames={"Kitchen","Hall","Parlor","Bedroom","","Study","Garden","Gran’s","Foyer","Dining","Court","Porch"};
-        bool mapExpanded;
-        int mapInputFrame=-1;
-        static readonly Color PorchLight=new Color(.51f,.85f,.84f),MemoryLight=new Color(1,.77f,.43f);
         void CreateKitchenCanvas()
         {
             kitchenCanvas = KitchenRect(hud.OverlayRoot, "Kitchen UI", new Rect(0, 0, Width, Height));
@@ -257,18 +206,26 @@ namespace RememberMe
             craftHint = KitchenText(craftFolio, "Controls", new Rect(22, 385, 590, 39), "", 23, FolioMuted);
 
             mixingBoard = KitchenRect(craftFolio, "Mixing board", new Rect(25, 76, 584, 303));
-            KitchenText(mixingBoard, "Mixing together", new Rect(0, 4, 584, 29), "Grandma holds the bowl", 23, FolioMuted);
-            var bowlPainting = KitchenRect(mixingBoard, "Painted mixing bowl", new Rect(202, 35, 180, 156)).gameObject.AddComponent<RawImage>();
-            bowlPainting.texture = cardArt[1];
+            KitchenText(mixingBoard, "Mixing together", new Rect(0, 0, 584, 28), "Grandma holds the bowl", 20, FolioMuted);
+            var atlas = LoadTexture("StirringAtlas");
+            var bowlPainting = KitchenRect(mixingBoard, "Painted mixing bowl", new Rect(186, 51, 212, 147)).gameObject.AddComponent<RawImage>();
+            bowlPainting.texture = atlas;
+            bowlPainting.uvRect = new Rect(34f / 1536, 209f / 1024, 738f / 1536, 570f / 1024);
             bowlPainting.raycastTarget = false;
-            spoon = KitchenRect(mixingBoard, "Wooden spoon", new Rect(292, 105, 1, 1));
+            spoon = KitchenRect(mixingBoard, "Wooden spoon pivot", new Rect(292, 115, 1, 1));
+            var spoonArt = KitchenRect(spoon, "Painted wooden spoon", new Rect(-14, -92, 28, 99)).gameObject.AddComponent<RawImage>();
+            spoonArt.texture = atlas;
+            spoonArt.uvRect = new Rect(1078f / 1536, 92f / 1024, 221f / 1536, 862f / 1024);
+            spoonArt.raycastTarget = false;
             for (int i = 0; i < mixSteps.Length; i++)
-                mixSteps[i] = KitchenOvalShape(mixingBoard, "Stir progress", new Rect(234 + i * 34, 196, 18, 18),
+                mixSteps[i] = KitchenOvalShape(mixingBoard, "Stir progress", new Rect(237 + i * 33, 198, 15, 15),
                     FolioEdge, FolioMuted);
-            KitchenFill(mixingBoard,"Bowl rhythm",new Rect(174,218,234,6),FolioEdge);
-            KitchenFill(mixingBoard,"Fold window",new Rect(174+230*.36f,218,230*.36f,6),Brass);
-            beatNeedle=KitchenFill(mixingBoard,"Spoon position",new Rect(174,216,4,12),FolioInk).rectTransform;
-            stirButton = KitchenButton(mixingBoard, "Stir", new Rect(175, 237, 234, 53), MixDough);
+            KitchenFill(mixingBoard, "Brass edge", new Rect(TrackLeft - 3, TrackTop - 3, TrackWidth + 6, 18), Brass);
+            KitchenFill(mixingBoard, "Enamel rhythm track", new Rect(TrackLeft, TrackTop, TrackWidth, 12), Enamel);
+            foldWindowColor = KitchenFill(mixingBoard, "Fold window", new Rect(TrackLeft, TrackTop, 1, 12), Brass);
+            foldWindow = foldWindowColor.rectTransform;
+            beatNeedle = KitchenFill(mixingBoard, "Spoon position", new Rect(TrackLeft, TrackTop - 4, 10, 20), FolioPaper).rectTransform;
+            stirButton = KitchenButton(mixingBoard, "Stir", new Rect(175, 242, 234, 48), MixDough);
             KitchenText((RectTransform)stirButton.transform, "Stir label", new Rect(0, 0, 234, 53),
                 "Fold dough", 24, FolioPaper, TextAnchor.MiddleCenter, true);
 

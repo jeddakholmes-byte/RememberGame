@@ -101,8 +101,9 @@ namespace RememberMe.Editor
         {
             Act1Verification.Verify();
             Assemble();
-            Directory.CreateDirectory("Build/Windows");
-            var report = BuildPipeline.BuildPlayer(new[] { ScenePath, "Assets/Scenes/Kitchen.unity" }, "Build/Windows/RememberMe.exe",
+            string output = WebBuild.ArgumentValue("-customBuildPath") ?? "Build/Windows";
+            Directory.CreateDirectory(output);
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath, "Assets/Scenes/Kitchen.unity" }, Path.Combine(output, "RememberMe.exe"),
                 BuildTarget.StandaloneWindows64, BuildOptions.None);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
@@ -137,7 +138,7 @@ namespace RememberMe.Editor
         static void VerifyScene(Act1Game game)
         {
             if (!game.WorldCamera.orthographic ||
-                UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include).Length > 0 ||
+                UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0 ||
                 game.Grace.Feet.offset != Vector2.zero || game.Grace.View.Run.Length != 12 ||
                 game.Grace.View.Walk.Length != 12 || game.Grace.View.Crouch.Length != 12)
                 throw new InvalidOperationException("Invalid 2D scene or Grace motion sheet.");

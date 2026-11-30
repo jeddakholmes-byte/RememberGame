@@ -140,7 +140,7 @@ namespace RememberMe
 
         void ExplorePassages()
         {
-            float noise=motor.Running?1f:motor.Body.velocity.sqrMagnitude>.03f && !motor.Crouched?.48f:0f;
+            float noise=motor.Running?1f:motor.Body.linearVelocity.sqrMagnitude>.03f && !motor.Crouched?.48f:0f;
             corridorBreath=Mathf.MoveTowards(corridorBreath,noise,Time.deltaTime*(noise>corridorBreath?.27f:.65f));
             if(Time.time-lastKnock>Mathf.Lerp(8,2.5f,corridorBreath)){
                 lastKnock=Time.time;
@@ -160,7 +160,7 @@ namespace RememberMe
                 }
             }
             int x=Mathf.FloorToInt(at.x), y=Mathf.FloorToInt(at.y);
-            bool still=motor.Body.velocity.sqrMagnitude<.025f;
+            bool still=motor.Body.linearVelocity.sqrMagnitude<.025f;
             listening=Mathf.MoveTowards(listening,still?1:0,Time.deltaTime*(still?.7f:2f));
             var toward=echoDirection[x,y];
             passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,listening,0));

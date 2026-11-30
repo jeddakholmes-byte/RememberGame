@@ -6,10 +6,12 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        const string ChapterSaveKey = "RememberMe.Kitchen.StoryV41.v1";
-        internal static bool RestoreOnStart;
-        internal static bool HasLatestSave => PlayerPrefs.GetInt("RememberMe.v41.resume",0)==1 && PlayerPrefs.HasKey(ChapterSaveKey);
+        internal const string ChapterSaveKey = "RememberMe.Kitchen.StoryV41.v1";
+        internal static string RestoreOnStart;
         internal static Act1Story OnArrival;
+        Beat? lastAutoBeat;
+        int lastAutoMazePhase = -1;
+        bool chapterPreview, saveSlotMenu;
         Act1Story cemeteryItems;
         [SerializeField] Sprite cemeteryRibbon, musicBoxArt, letterArt;
         readonly Dictionary<(Texture2D, Rect), Sprite> bagSprites = new Dictionary<(Texture2D, Rect), Sprite>();
@@ -23,6 +25,7 @@ namespace RememberMe
             public Room room;
             public Vector2 feet;
             public int ingredients, cards, baking, mixCount, shapedSlots, anchors, inspectedDoors, wrongDoors;
+            public int[] recipeOrder;
             public bool photoSeen, sugarClueFound, looped, largestServed, flourSetOut;
         }
 
@@ -32,11 +35,50 @@ namespace RememberMe
             motor.SetInput(Vector2.zero, false, false);
             Offer(message ?? "Paused", new[] { "Resume", "Inventory", "Save Game", "Load Game", "Return to title" }, index => {
                 if (index == 1) ShowInventory();
-                else if (index == 2) { SaveChapter(); PauseChapter("Game saved."); }
-                else if (index == 3) LoadChapter();
+                else if (index == 2) ChooseChapterSlot(true);
+                else if (index == 3) ChooseChapterSlot(false);
                 else if (index == 4) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
             }, false);
         }
+
+        void ChooseChapterSlot(bool saving, string message = null)
+        {
+            string title = saving ? "Save Game" : "Load Game";
+            Offer(title, GameSaveSlots.Labels(), slot =>
+            {
+                if (slot == GameSaveSlots.Count) { PauseChapter(); return; }
+                if (saving)
+                {
+                    ChooseChapterSlot(true, StoreChapterSlot(slot) ? "Game saved." : "Couldn’t save the game.");
+                    return;
+                }
+                var entry = GameSaveSlots.Read(slot);
+                if (entry?.kitchen == true) LoadChapter(entry.data);
+                else if (entry != null && Act1Story.TryDecode(entry.data, out var saved))
+                {
+                    Act1Game.RestoreOnStart = saved;
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+                }
+                else ChooseChapterSlot(false, "This save could not be read.");
+            }, false, slot => GameSaveSlots.CanChoose(slot, saving), message ?? (saving ?
+                "Choose a manual slot. An occupied slot will be replaced." : "Choose a saved game."));
+            saveSlotMenu = true;
+        }
+
+        void MaybeAutosaveChapter()
+        {
+            var step = storyDemo.step;
+            if (chapterPreview || !CanExplore || transition > 0) return;
+            if (lastAutoBeat == step && (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase)) return;
+            if (step != Beat.Opening && step != Beat.Lids && step != Beat.ToStudy && step != Beat.Maze &&
+                step != Beat.Lamp && step != Beat.Chase && step != Beat.Exit && step != Beat.Garden &&
+                step != Beat.Goodbye && step != Beat.Photograph && step != Beat.Sit) return;
+            lastAutoBeat = step;
+            lastAutoMazePhase = storyDemo.houseMazePhase;
+            hud.AutosaveNotice(StoreChapterSlot(GameSaveSlots.Auto));
+        }
+
+        bool StoreChapterSlot(int slot) => GameSaveSlots.Write(slot, true, "Act II · " + houseLabels[(int)currentRoom], CaptureChapter());
 
         Sprite InventorySprite(Texture2D texture, Rect region)
         {
@@ -79,23 +121,32 @@ namespace RememberMe
             hud.Inventory(items, () => Choose(0),ToolLabel,name=>{if(fromPause)CloseChoices();UseHouseTool(name);});
         }
 
-        void SaveChapter()
+        string CaptureChapter()
         {
             var save = new ChapterSave { cemeteryItems = cemeteryItems, session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
-                flourSetOut = flourSetOut };
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
-            if(!verifyingRoute)PlayerPrefs.SetInt("RememberMe.v41.resume",1);
+                flourSetOut = flourSetOut, recipeOrder = recipeOrder.ToArray() };
+            return JsonUtility.ToJson(save);
+        }
+
+        void SaveChapter()
+        {
+            PlayerPrefs.SetString(SaveKey, CaptureChapter());
             PlayerPrefs.Save();
         }
 
         void LoadChapter()
         {
             if (!PlayerPrefs.HasKey(SaveKey)) { PauseChapter("No saved kitchen chapter yet."); return; }
+            LoadChapter(PlayerPrefs.GetString(SaveKey));
+        }
+
+        void LoadChapter(string data)
+        {
             ChapterSave save;
-            try { save = JsonUtility.FromJson<ChapterSave>(PlayerPrefs.GetString(SaveKey)); }
+            try { save = JsonUtility.FromJson<ChapterSave>(data); }
             catch (ArgumentException) { save = null; }
             if (save == null || !Enum.IsDefined(typeof(Room),save.room) || !Enum.IsDefined(typeof(Chapter),save.chapter) ||
                 (save.story != null && !Enum.IsDefined(typeof(Beat),save.story.step)) ||
@@ -107,9 +158,17 @@ namespace RememberMe
             Story41Log.Restore(save.session);
             cemeteryItems = save.cemeteryItems;
             storyDemo = save.story ?? new StoryProgress();
+            storyDemo.houseMazePhase = Mathf.Clamp(storyDemo.houseMazePhase, 0, 3);
+            chapterPreview = false;
+            lastAutoBeat = storyDemo.step;
+            lastAutoMazePhase = storyDemo.houseMazePhase;
             HideLids();
             chapter = save.chapter;
             ingredients = save.ingredients; cards = save.cards; baking = save.baking;
+            recipeOrder.Clear();
+            if (save.recipeOrder != null)
+                foreach (int card in save.recipeOrder)
+                    if (card >= 0 && card < 3 && !recipeOrder.Contains(card)) recipeOrder.Add(card);
             flourSetOut = save.flourSetOut || chapter > Chapter.Ingredients;
             mixCount = save.mixCount; shapedSlots = save.shapedSlots; shapedCount = CountFinds(shapedSlots);
             anchors = save.anchors; inspectedDoors = save.inspectedDoors; wrongDoors = save.wrongDoors;
@@ -121,6 +180,8 @@ namespace RememberMe
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
                 PlayMusic("Farewell41");
             else if(storyDemo.step==Beat.Chase || storyDemo.step==Beat.Exit) PlayMusic("Night41");
+            else if (chapter == Chapter.Baking || (storyDemo.step == Beat.Cooperate && !string.IsNullOrEmpty(storyDemo.firstChoice)))
+                PlayBakingMusic();
             else if(storyDemo.step!=Beat.Opening || chapter!=Chapter.Bedroom) PlayMusic("RM_StoryKeepsake");
             else PlayMusic("Rain");
             // Earlier playtests reached Dad's study after the maze. Keep their discoveries and
@@ -138,7 +199,8 @@ namespace RememberMe
             if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return;}
             lanternTime=toolCooldown=houseShock=0;
             Enter(save.room, save.feet);
-            if((save.room==Room.Dining || save.room==Room.Hall || save.room==Room.Court || save.room==Room.Foyer) &&
+            if((save.room==Room.Dining || save.room==Room.Hall || save.room==Room.Court ||
+                save.room==Room.Foyer || save.room==Room.Porch) &&
                 Physics2D.OverlapCircle(World(grace.Feet),motor.Feet.bounds.extents.x,1<<8)){
                 grace.Feet=save.room==Room.Dining?new Vector2(575,574):new Vector2(575,535);
                 motor.Place(World(grace.Feet));

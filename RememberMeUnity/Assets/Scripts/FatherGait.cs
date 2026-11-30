@@ -61,7 +61,7 @@ namespace RememberMe
             {
                 if (moving)
                 {
-                    if (actor) { body.flipX = false; actor.Pose(Vector2.zero,false,false,0); }
+                    if (actor) { body.flipX = false; transform.localRotation = Quaternion.identity; actor.Pose(Vector2.zero,false,false,0); }
                     else Draw(0);
                 }
                 moving = running = false;
@@ -79,6 +79,12 @@ namespace RememberMe
             int frame = Mathf.FloorToInt(phase * 4);
             if (running) RunFramesSeen |= 1 << frame; else WalkFramesSeen |= 1 << frame;
             Draw((running ? 5 : 1) + frame);
+            if (actor)
+            {
+                float stepWeight = Mathf.Clamp01(speed / 1.15f);
+                transform.localRotation = Quaternion.Euler(0, 0,
+                    stepWeight * (1.7f * Mathf.Sin(phase * 2 * Mathf.PI) - .9f * change.normalized.x));
+            }
             moving = true;
         }
 

@@ -5,10 +5,10 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        static readonly Vector2Int GardenEntry = new Vector2Int(156, 693);
+        static readonly Vector2Int GardenEntry = new Vector2Int(1038, 650);
         static readonly Vector2Int GardenBenchSpot = new Vector2Int(612, 505);
-        static readonly Vector2Int GardenGateSpot = new Vector2Int(1008, 566);
-        static readonly Vector2Int GrandmaSeat = new Vector2Int(558, 451);
+        static readonly Vector2Int GardenGateSpot = new Vector2Int(1040, 650);
+        static readonly Vector2Int GrandmaSeat = new Vector2Int(558, 454);
         float benchFraming;
         GardenRoomArt gardenArt;
         GameObject gardenProps;
@@ -38,13 +38,13 @@ namespace RememberMe
                 var bench = GardenProp("Garden bench", gardenArt.Bench, 597, 458, 108);
                 var contact = GardenProp("Bench contact shadow", shadow, 597, 460, 22);
                 contact.sortingOrder = bench.sortingOrder - 1;
-                GardenProp("Grandma seated", gardenArt.GrandmaSeated, GrandmaSeat.x, GrandmaSeat.y, 122)
+                GardenProp("Grandma seated", gardenArt.GrandmaSeated, GrandmaSeat.x, GrandmaSeat.y, 102)
                     .sortingOrder = bench.sortingOrder + 1;
-                graceAtBench = GardenProp("Grace seated", gardenArt.GraceSeated, 618, 438, 91);
+                graceAtBench = GardenProp("Grace seated", gardenArt.GraceSeated, 616, 450, 84);
                 graceAtBench.sortingOrder = bench.sortingOrder + 1;
-                gardenBox = GardenProp("Keepsake box on the bench", gardenArt.Box, 651, 427, 33);
+                gardenBox = GardenProp("Keepsake box on the bench", gardenArt.Box, 654, 426, 28);
                 gardenBox.sortingOrder = bench.sortingOrder + 2;
-                GardenProp("Birdbath", gardenArt.Birdbath, 842, 444, 100);
+                GardenProp("Birdbath", gardenArt.Birdbath, 842, 444, 86);
 
             }
             gardenProps.SetActive(true);
@@ -90,7 +90,12 @@ namespace RememberMe
         {
             memoryFade = 0;
             storyDemo.step = Beat.Garden;
-            Travel(Room.Garden, GardenEntry.x, GardenEntry.y);
+            if (currentRoom == Room.DeepRoom || currentRoom == Room.Porch)
+            {
+                Cross(Room.Garden);
+                motor.View.Look(Vector2.up + Vector2.left);
+            }
+            else Travel(Room.Garden, GardenEntry.x, GardenEntry.y);
         }
 
         void StartGardenPreview()

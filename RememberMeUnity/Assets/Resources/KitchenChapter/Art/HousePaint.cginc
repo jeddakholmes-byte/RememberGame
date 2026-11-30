@@ -1,0 +1,71 @@
+#ifndef REMEMBER_ME_HOUSE_PAINT
+#define REMEMBER_ME_HOUSE_PAINT
+
+float4 _HouseDark; // Grace's painting coordinates, maze active, lantern active
+float4 _HouseMood; // Room index, failure active, alarm
+float4 _HouseCoordinates; // Scale and offset from world XY to room UV
+
+float2 HouseRoomUV(float2 world)
+{
+    return world * _HouseCoordinates.xy + _HouseCoordinates.zw;
+}
+
+float2 HouseSourceUV(float2 uv, out float split)
+{
+    split = 0;
+    if (_HouseMood.y < .5) return uv;
+
+    // The distortion falls away at Grace's feet and the doorway.
+    float wall = smoothstep(.08, .55, uv.y);
+    float t = _Time.y;
+    if (_HouseMood.x == 5 || _HouseMood.x == 8)
+    {
+        float strip = floor(uv.x * 9);
+        float slip = .5 + .5 * sin(t * 1.65 + strip * 2.3);
+        uv.y += wall * .058 * slip;
+        split = (1 - smoothstep(.004, .032, frac(uv.x * 9))) * slip * wall * .65;
+    }
+    else if (_HouseMood.x == 10)
+    {
+        uv.x += wall * (uv.x - .5) * (.12 + .06 * sin(t * 1.8));
+        uv.y += .028 * wall * cos(uv.x * 13 - t);
+    }
+    else if (_HouseMood.x == 3)
+    {
+        uv.x += .036 * wall * sin(uv.y * 12 - t * 2.1);
+    }
+    else
+    {
+        uv.x += wall * .016 * sin(uv.y * 26 + t * 2.6);
+        uv.y += wall * .010 * sin(uv.x * 19 - t * 1.5);
+    }
+    return uv;
+}
+
+float3 HouseDrawWorld(float3 world)
+{
+    if (_HouseMood.y < .5) return world;
+
+    // The backdrop pulls from the source painting; sprites move to where it reads those pixels.
+    float2 source = HouseRoomUV(world.xy);
+    float2 draw = source;
+    float split;
+    [unroll] for (int step = 0; step < 3; step++)
+        draw += source - HouseSourceUV(draw, split);
+    world.xy += (draw - source) / _HouseCoordinates.xy;
+    return world;
+}
+
+float3 HouseGrade(float3 color, float2 roomUV)
+{
+    if (_HouseDark.z < .5) return color;
+
+    float d = length((roomUV - _HouseDark.xy) * float2(1.33, 1));
+    float halo = 1 - smoothstep(.10 + .12 * _HouseDark.w, .34 + .18 * _HouseDark.w, d);
+    float luma = dot(color, float3(.26, .56, .18));
+    float3 moon = lerp(color, luma * float3(.66, .80, .94), .68);
+    float3 bruise = luma * float3(1.21, .38, .36);
+    return lerp(moon, bruise, _HouseMood.z) * lerp(.022, .92, halo);
+}
+
+#endif

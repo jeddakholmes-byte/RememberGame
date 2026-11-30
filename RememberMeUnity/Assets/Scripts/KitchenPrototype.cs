@@ -68,7 +68,7 @@ namespace RememberMe
         int lastStep = -1;
         Actor grace;
         Actor grandma;
-        AudioSource music;
+        CrossfadeAudio music;
         AudioSource sound;
         Sprite[] graceFaces, grandmaFaces;
         Expression mood;
@@ -154,6 +154,7 @@ namespace RememberMe
             motor.Feet.offset = Vector2.zero;
             indoorGraceScale=grace.View.transform.localScale;
             grandma = CreateActor("Grandma", grandmaIdle, grandmaWalk, 1.03f);
+            grandma.View.UseGrandmaWalk();
             var figure = new GameObject("Grandma figure");
             figure.transform.SetParent(grandma.View.transform,false);
             figure.AddComponent<GrandmaFigure>().Bind(grandma.View);
@@ -174,9 +175,7 @@ namespace RememberMe
             footsteps.volume = .55f;
             woodSteps = Resources.LoadAll<AudioClip>("Footsteps/Wood");
             motor.Footfall += PlayWoodStep;
-            music = gameObject.AddComponent<AudioSource>();
-            music.loop = true;
-            music.volume = .32f;
+            music = new CrossfadeAudio(gameObject, .32f);
             sound = gameObject.AddComponent<AudioSource>();
             bed = RoomProp("Grace’s bed", "Bed", new Vector2(300, 489), 177, 242);
             keepsake = RoomProp("Keepsake box", "Parcel", new Vector2(411, 484), 59, 46);
@@ -198,7 +197,7 @@ namespace RememberMe
             platedCookie.sprite = trayQuad;
             plateMaterial = new Material(enamel);
             plateMaterial.SetFloat("_SingleCookie", 1);
-            platedCookie.sharedMaterial = plateMaterial;
+            InitializeRoomLayers();
             platedCookie.transform.position = World(new Vector2(754, 291));
             platedCookie.transform.localScale = new Vector3(.33f, .21f, 1);
             platedCookie.sortingOrder = 4;
@@ -206,7 +205,15 @@ namespace RememberMe
             cemeteryItems = OnArrival;
             OnArrival = null;
             var preview = Story41Link.TakePreview();
-            if(RestoreOnStart){RestoreOnStart=false;bedroomArrival=0;hud.Fade(0);LoadChapter();}
+            chapterPreview = !string.IsNullOrEmpty(preview);
+            if (RestoreOnStart != null)
+            {
+                string data = RestoreOnStart;
+                RestoreOnStart = null;
+                bedroomArrival = 0;
+                hud.Fade(0);
+                LoadChapter(data);
+            }
             else if(preview == "passages"){
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
                 BeginHouseMaze();
@@ -281,8 +288,6 @@ namespace RememberMe
         readonly List<int> recipeOrder = new List<int>(3);
         readonly List<Sprite> roomPropSprites = new List<Sprite>();
         int exitWaypoint;
-        float musicFade;
-        AudioClip queuedMusic;
         readonly Vector2[] coatRoute = {new Vector2(508,503), new Vector2(418,380), new Vector2(371,244), new Vector2(319,246)};
 
         void OnDestroy()
@@ -292,6 +297,8 @@ namespace RememberMe
             if (enamel) Destroy(enamel);
             if (cakeIcon){Destroy(cakeIcon.texture);Destroy(cakeIcon);}
             if (plateMaterial) Destroy(plateMaterial);
+            if (deskPlateMaterial) Destroy(deskPlateMaterial);
+            if (housePropMaterial) Destroy(housePropMaterial);
             Story41Link.HideReviewMap(false);
             if (passagePaint) Destroy(passagePaint);
             if (passageGrid) Destroy(passageGrid);
@@ -323,6 +330,7 @@ namespace RememberMe
 
         void Restart()
         {
+            lastAutoBeat = null;
             storyDemo = new StoryProgress();
             revealingDad=false; reunionFocus=0;
             HideLids();
@@ -361,9 +369,9 @@ namespace RememberMe
             backdrop.sharedMaterial=roomMaterial;
             backdrop.transform.position=World(new Vector2(0,Height));
             lastPassageShake=Vector2.zero;
-            grace.View.transform.localScale = indoorGraceScale;
+            float graceScale = room switch { Room.Hall => .93f, Room.Garden => .95f, _ => 1f };
+            grace.View.transform.localScale = indoorGraceScale * graceScale;
             motor.Feet.radius=.115f/grace.View.transform.localScale.x;
-            roomMaterial.SetFloat("_Room", (int)room);
             transition = .45f;
             var art = room == Room.Garden ? GardenGround() : LoadTexture(catalog.rooms[(int)room].art);
             if (backdrop.sprite != null) Destroy(backdrop.sprite);
@@ -419,13 +427,15 @@ namespace RememberMe
             nearby = null;
             ConfigureStoryRoom();
             ConfigureGarden();
+            BindRoomLayers();
+            PaintRoomLayers();
         }
 
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, .05f);
             FitView();
-            UpdateMusic(dt);
+            music.Tick(Time.unscaledDeltaTime);
             if (bedroomArrival > 0)
             {
                 bedroomArrival = Mathf.Max(0, bedroomArrival - dt);
@@ -444,6 +454,7 @@ namespace RememberMe
             }
             bedroomChime = Mathf.Max(0, bedroomChime - dt);
             transition = Mathf.Max(0, transition - dt);
+            MaybeAutosaveChapter();
             handCue = Mathf.Max(0, handCue - dt);
             doorFlicker = Mathf.Max(0, doorFlicker - dt);
             if (chapter < Chapter.Cards) clockTime += dt;
@@ -542,7 +553,9 @@ namespace RememberMe
         void CancelInteraction()
         {
             choiceFrame = Time.frameCount;
+            if (CanExplore && CloseHousePlan()) return;
             if (choices != null && requiredChoice) return;
+            else if (choices != null && saveSlotMenu) { CloseChoices(); PauseChapter(); }
             else if (choices != null) CloseChoices();
             else if (mixing || shaping) mixing = shaping = false;
             else if (whenGrandmaArrives != null) whenGrandmaArrives = null;
@@ -554,7 +567,8 @@ namespace RememberMe
         void UpdateRoomMood(float dt)
         {
             float goal = 0;
-            if (currentRoom == Room.Kitchen)
+            if (InNewStory) goal = IsHouseMaze ? .18f : 0;
+            else if (currentRoom == Room.Kitchen)
             {
                 if (chapter >= Chapter.Cards && chapter <= Chapter.FirstCollapse) goal = .30f;
                 else if (chapter == Chapter.FindDoor) goal = .87f;
@@ -608,7 +622,7 @@ namespace RememberMe
             var cameraPoint = kitchen && !snap
                 ? Vector2.SmoothDamp(view.transform.position, destination, ref cameraVelocity, .14f)
                 : destination;
-            if(shadowDad && storyDemo.step==Beat.Chase && shadowDad.enabled && !revealingDad && CanExplore){
+            if(shadowDad && storyDemo.step==Beat.Chase && storyDemo.photos<prints.Length && shadowDad.enabled && !revealingDad && CanExplore){
                 float near=1-Mathf.InverseLerp(48,340,Vector2.Distance(grace.Feet,shadowFeet));
                 float strength=(.5f+4.5f*near)*(lostSightTime<1.45f?1:.34f);
                 float beat=Time.time;
@@ -686,6 +700,19 @@ namespace RememberMe
                 return;
             }
             var data = catalog.rooms[(int)currentRoom];
+            if (currentRoom == Room.Porch)
+            {
+                // Match the back wall, front sill and gap in the west rail at the steps.
+                AddWall(Rect.MinMaxRect(0, 0, Width, data.top));
+                AddWall(Rect.MinMaxRect(0, data.top, 125, 351));
+                AddWall(Rect.MinMaxRect(0, 351, 76, 446));
+                AddWall(Rect.MinMaxRect(0, 446, 125, Height));
+                AddWall(Rect.MinMaxRect(1078, data.top, Width, Height));
+                AddWall(Rect.MinMaxRect(0, 673, Width, Height));
+                foreach (Rect rect in data.furniture) AddWall(rect);
+                Physics2D.SyncTransforms();
+                return;
+            }
             doorwayPassage = new Rect(523, 675, 107, 131);
             float floorTop=currentRoom==Room.Bedroom && (IsHouseMaze || storyDemo.step==Beat.Chase)?206:data.top;
             AddWall(new Rect(0,0,Width,floorTop));
@@ -877,20 +904,24 @@ namespace RememberMe
         string[] choices;
 
         Action<int> choose;
+        Func<int, bool> choiceEnabled;
 
-        void Offer(string title, string[] options, Action<int> callback, bool compact = true)
+        void Offer(string title, string[] options, Action<int> callback, bool compact = true,
+            Func<int, bool> enabled = null, string description = null)
         {
             hud.HideDialogue();
             hud.ShowHUD(false);
-            hud.Menu(title,title,options,Choose,photoMenu:compact);
+            hud.Menu(title,description ?? title,options,Choose,enabled,photoMenu:compact);
             choices = options;
             choose = callback;
+            choiceEnabled = enabled;
             nearby = null;
         }
 
         void Choose(int index)
         {
-            if (choices == null || index < 0 || index >= choices.Length || choiceFrame == Time.frameCount) return;
+            if (choices == null || index < 0 || index >= choices.Length || choiceFrame == Time.frameCount ||
+                (choiceEnabled != null && !choiceEnabled(index))) return;
             choiceFrame = Time.frameCount;
             var callback = choose;
             CloseChoices();
@@ -900,11 +931,13 @@ namespace RememberMe
         void CloseChoices()
         {
             requiredChoice=false;
+            saveSlotMenu = false;
             hud.HideMenu();
             inspectJars = sortingCards = viewRecipe = false;
             shownDoor = null;
             choices = null;
             choose = null;
+            choiceEnabled = null;
         }
 
         void OpenBox()
@@ -1174,8 +1207,9 @@ namespace RememberMe
                 Say("Grace", new[] { BakingHint() });
                 return;
             }
+            PlayBakingMusic();
             choiceFrame = Time.frameCount;
-            if (baking == 0) mixing = true;
+            if (baking == 0) { mixStarted = Time.time; mixing = true; }
             else if (baking == 1) shaping = true;
             else
             {
@@ -1186,7 +1220,11 @@ namespace RememberMe
                 showingFreshCookies = true;
                 Say("Grace", Expression.Warm, new[] {"They smell good!"}, () =>
                     Say("Grandma", Expression.Warm, new[] {"They do, don't they? We made them together.",
-                        "All done. Let's bring these to your dad."}, () => showingFreshCookies = false));
+                        "All done. Let's bring these to your dad."}, () =>
+                        {
+                            showingFreshCookies = false;
+                            PlayMusic("RM_StoryKeepsake");
+                        }));
             }
         }
 
@@ -1195,7 +1233,9 @@ namespace RememberMe
             if (!mixing || lines != null || choiceFrame == Time.frameCount) return;
             choiceFrame = Time.frameCount;
             Play("RM_StoryTap", .18f);
-            if(storyDemo.step==Beat.Cooperate && !SpoonInTime){mixMiss=Time.time+.85f;return;}
+            if (!SpoonInTime) { mixMiss = Time.time + .65f; return; }
+            mixMiss = 0;
+            lastFold = Time.time;
             if (++mixCount < MixSteps) return;
             mixing = false;
             baking = 1;
@@ -1497,7 +1537,9 @@ namespace RememberMe
                         ? "Inspect the picture card" : nearby.Label);
             hud.ShowRunHint(!CarryingCake && chapter!=Chapter.Escort);
             LocateKitchenTarget(exploring);
+            bool needsFlourLayer = !flourOnCounter;
             UpdateKitchenCanvas();
+            if (needsFlourLayer) BindRoomLayer(flourOnCounter);
             AmbientTrail(Time.deltaTime);DrawPulse(Time.deltaTime);
             DrawStoryProps();
         }
@@ -1527,25 +1569,14 @@ namespace RememberMe
         void Play(string name, float volume) =>
             sound.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name), volume);
 
-        void PlayMusic(string name)
-        {
-            queuedMusic = Resources.Load<AudioClip>("KitchenChapter/Audio/" + name);
-            if (music.clip == queuedMusic && music.isPlaying) { queuedMusic = null; return; }
-            musicFade = music.isPlaying ? .38f : 0f;
-        }
+        void PlayMusic(string name) => music.Play(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name));
 
-        void UpdateMusic(float dt)
+        void PlayBakingMusic()
         {
-            if (queuedMusic != null)
-            {
-                musicFade = Mathf.Max(0,musicFade-dt);
-                music.volume = Mathf.Min(music.volume,.32f*musicFade/.38f);
-                if (musicFade > 0) return;
-                music.clip = queuedMusic;
-                queuedMusic = null;
-                music.Play();
-            }
-            music.volume = Mathf.MoveTowards(music.volume,.32f,dt*.46f);
+            var intro = Act1Game.LoadSoundtrack("BakingPart1");
+            var loop = Act1Game.LoadSoundtrack("BakingPart2");
+            // Part 2 starts 11.5165 seconds into the same recording.
+            music.Play(intro, fade: 1.2f, repeatFade: 1.5f, next: loop, overlap: 11.5165f);
         }
 
         void PositionTray()

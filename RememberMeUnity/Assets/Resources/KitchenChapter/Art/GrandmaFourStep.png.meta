@@ -1,0 +1,1120 @@
+fileFormatVersion: 2
+guid: 124b6998d9bf0934e8799f625e596609
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3613539772653312504
+    second: GrandmaFourStep_0
+  - first:
+      213: 7786318116254622210
+    second: GrandmaFourStep_1
+  - first:
+      213: 5040431915925527262
+    second: GrandmaFourStep_2
+  - first:
+      213: -196747611623409883
+    second: GrandmaFourStep_3
+  - first:
+      213: 1659842864976730653
+    second: GrandmaFourStep_4
+  - first:
+      213: 5879929644601035628
+    second: GrandmaFourStep_5
+  - first:
+      213: -5664444977487071534
+    second: GrandmaFourStep_6
+  - first:
+      213: 8037902410116320305
+    second: GrandmaFourStep_7
+  - first:
+      213: 5292709584158738320
+    second: GrandmaFourStep_8
+  - first:
+      213: 6074303274436896514
+    second: GrandmaFourStep_9
+  - first:
+      213: -4855407631898734358
+    second: GrandmaFourStep_10
+  - first:
+      213: -1982949224137332901
+    second: GrandmaFourStep_11
+  - first:
+      213: -1690154934160659099
+    second: GrandmaFourStep_12
+  - first:
+      213: -4984631518604953082
+    second: GrandmaFourStep_13
+  - first:
+      213: 3074412615024255033
+    second: GrandmaFourStep_14
+  - first:
+      213: -9012998114531028315
+    second: GrandmaFourStep_15
+  - first:
+      213: 4503678635415933613
+    second: GrandmaFourStep_16
+  - first:
+      213: 2368260797675477721
+    second: GrandmaFourStep_17
+  - first:
+      213: -6151839974510054092
+    second: GrandmaFourStep_18
+  - first:
+      213: -2874253595392774350
+    second: GrandmaFourStep_19
+  - first:
+      213: 1347728676678992693
+    second: GrandmaFourStep_20
+  - first:
+      213: -422862190698836422
+    second: GrandmaFourStep_21
+  - first:
+      213: -8914399383073702123
+    second: GrandmaFourStep_22
+  - first:
+      213: -8538389584964226462
+    second: GrandmaFourStep_23
+  - first:
+      213: -8578392386692078379
+    second: GrandmaFourStep_24
+  - first:
+      213: -5835394086654678805
+    second: GrandmaFourStep_25
+  - first:
+      213: -3353295233804051042
+    second: GrandmaFourStep_26
+  - first:
+      213: -3516196943939468802
+    second: GrandmaFourStep_27
+  - first:
+      213: 3133110949187281344
+    second: GrandmaFourStep_28
+  - first:
+      213: 5959990561667240091
+    second: GrandmaFourStep_29
+  - first:
+      213: -9219997243630724008
+    second: GrandmaFourStep_30
+  - first:
+      213: -7333347445141799990
+    second: GrandmaFourStep_31
+  - first:
+      213: 8795758425486857082
+    second: GrandmaFourStep_32
+  - first:
+      213: 7706402959125282850
+    second: GrandmaFourStep_33
+  - first:
+      213: 2682952066319727217
+    second: GrandmaFourStep_34
+  - first:
+      213: 2920858601524248223
+    second: GrandmaFourStep_35
+  - first:
+      213: -513085545851826560
+    second: GrandmaFourStep_36
+  - first:
+      213: -5150075247970879382
+    second: GrandmaFourStep_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GrandmaFourStep_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 389
+        height: 1086
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f91fb2274fd52230800000000000000
+      internalID: 3613539772653312504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 998
+        width: 86
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 202ab83b21f8e0c60800000000000000
+      internalID: 7786318116254622210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_2
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 0
+        width: 352
+        height: 1086
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eda58474f1633f540800000000000000
+      internalID: 5040431915925527262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_3
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 0
+        width: 379
+        height: 1080
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 527b7c2f613054df0800000000000000
+      internalID: -196747611623409883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_4
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1004
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1a97ed9a42f80710800000000000000
+      internalID: 1659842864976730653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_5
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 0
+        width: 402
+        height: 1086
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6bcbbacbd4b99150800000000000000
+      internalID: 5879929644601035628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_6
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 955
+        width: 33
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d63323fd49d361b0800000000000000
+      internalID: -5664444977487071534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_7
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 934
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13c4d36c7ad5c8f60800000000000000
+      internalID: 8037902410116320305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 868
+        width: 43
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0974617235b737940800000000000000
+      internalID: 5292709584158738320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 899
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 207adc225a24c4450800000000000000
+      internalID: 6074303274436896514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_10
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 799
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae094fcdb702e9cb0800000000000000
+      internalID: -4855407631898734358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_11
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 777
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5768afcf262b74e0800000000000000
+      internalID: -1982949224137332901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_12
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 771
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56deafdca0d5b88e0800000000000000
+      internalID: -1690154934160659099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_13
+      rect:
+        serializedVersion: 2
+        x: 1367
+        y: 639
+        width: 32
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60af5552b0803dab0800000000000000
+      internalID: -4984631518604953082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 593
+        width: 5
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93020830cf18aaa20800000000000000
+      internalID: 3074412615024255033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_15
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 623
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a2dc1eb7f56be280800000000000000
+      internalID: -9012998114531028315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_16
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 601
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da29b7e7bd7408e30800000000000000
+      internalID: 4503678635415933613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_17
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 605
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9da1eecd5a0cdd020800000000000000
+      internalID: 2368260797675477721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 566
+        width: 5
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 435b744132640aaa0800000000000000
+      internalID: -6151839974510054092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_19
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 552
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f693c55999c18d0800000000000000
+      internalID: -2874253595392774350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_20
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 508
+        width: 15
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5330f03471814b210800000000000000
+      internalID: 1347728676678992693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_21
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 539
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ec376f311b12af0800000000000000
+      internalID: -422862190698836422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_22
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 506
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51f3ee9ddf0b94480800000000000000
+      internalID: -8914399383073702123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_23
+      rect:
+        serializedVersion: 2
+        x: 1428
+        y: 497
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 262ff4a29eb818980800000000000000
+      internalID: -8538389584964226462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_24
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 414
+        width: 29
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d4ad47139d63f880800000000000000
+      internalID: -8578392386692078379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_25
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 419
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be86884def3840fa0800000000000000
+      internalID: -5835394086654678805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_26
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 327
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9d591a50c3b671d0800000000000000
+      internalID: -3353295233804051042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_27
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 277
+        width: 17
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef18c245285f33fc0800000000000000
+      internalID: -3516196943939468802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 216
+        width: 5
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c1e130fecb0b7b20800000000000000
+      internalID: 3133110949187281344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_29
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 183
+        width: 43
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b905bd4a6d326b250800000000000000
+      internalID: 5959990561667240091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_30
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 220
+        width: 35
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85c5f474b5dfb0080800000000000000
+      internalID: -9219997243630724008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_31
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 117
+        width: 45
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acbfdc53a57ba3a90800000000000000
+      internalID: -7333347445141799990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_32
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 72
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a731b41afafc01a70800000000000000
+      internalID: 8795758425486857082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_33
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 71
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2208eaa39a4a2fa60800000000000000
+      internalID: 7706402959125282850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_34
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 56
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17a336e70b2cb3520800000000000000
+      internalID: 2682952066319727217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_35
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 11
+        width: 49
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9e3ff63c69f88820800000000000000
+      internalID: 2920858601524248223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_36
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 7
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08e4d1c1a6721e8f0800000000000000
+      internalID: -513085545851826560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrandmaFourStep_37
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 0
+        width: 24
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a68f92629d14788b0800000000000000
+      internalID: -5150075247970879382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GrandmaFourStep_0: 3613539772653312504
+      GrandmaFourStep_1: 7786318116254622210
+      GrandmaFourStep_10: -4855407631898734358
+      GrandmaFourStep_11: -1982949224137332901
+      GrandmaFourStep_12: -1690154934160659099
+      GrandmaFourStep_13: -4984631518604953082
+      GrandmaFourStep_14: 3074412615024255033
+      GrandmaFourStep_15: -9012998114531028315
+      GrandmaFourStep_16: 4503678635415933613
+      GrandmaFourStep_17: 2368260797675477721
+      GrandmaFourStep_18: -6151839974510054092
+      GrandmaFourStep_19: -2874253595392774350
+      GrandmaFourStep_2: 5040431915925527262
+      GrandmaFourStep_20: 1347728676678992693
+      GrandmaFourStep_21: -422862190698836422
+      GrandmaFourStep_22: -8914399383073702123
+      GrandmaFourStep_23: -8538389584964226462
+      GrandmaFourStep_24: -8578392386692078379
+      GrandmaFourStep_25: -5835394086654678805
+      GrandmaFourStep_26: -3353295233804051042
+      GrandmaFourStep_27: -3516196943939468802
+      GrandmaFourStep_28: 3133110949187281344
+      GrandmaFourStep_29: 5959990561667240091
+      GrandmaFourStep_3: -196747611623409883
+      GrandmaFourStep_30: -9219997243630724008
+      GrandmaFourStep_31: -7333347445141799990
+      GrandmaFourStep_32: 8795758425486857082
+      GrandmaFourStep_33: 7706402959125282850
+      GrandmaFourStep_34: 2682952066319727217
+      GrandmaFourStep_35: 2920858601524248223
+      GrandmaFourStep_36: -513085545851826560
+      GrandmaFourStep_37: -5150075247970879382
+      GrandmaFourStep_4: 1659842864976730653
+      GrandmaFourStep_5: 5879929644601035628
+      GrandmaFourStep_6: -5664444977487071534
+      GrandmaFourStep_7: 8037902410116320305
+      GrandmaFourStep_8: 5292709584158738320
+      GrandmaFourStep_9: 6074303274436896514
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

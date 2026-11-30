@@ -2,13 +2,40 @@ Shader "RememberMe/EnamelTray" {
  Properties { _MainTex ("Surface",2D)="white" {}
  _RemoveLargest ("Largest cookie served",Float)=0
  _SingleCookie ("Small plate",Float)=0
- _Cake ("Star cake on china",Float)=0 }
+ _Cake ("Star cake on china",Float)=0
+ [HideInInspector] _PaintOnDesk ("Room prop",Float)=0
+ [HideInInspector] _HouseDark ("Maze light",Vector)=(0,0,0,0)
+ [HideInInspector] _HouseMood ("Room state",Vector)=(0,0,0,0)
+ [HideInInspector] _HouseCoordinates ("Room coordinates",Vector)=(1,1,0,0) }
  SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass { CGPROGRAM
- #pragma vertex vert_img
+ #pragma vertex vert
  #pragma fragment frag
+ #pragma target 3.0
  #include "UnityCG.cginc"
- float _RemoveLargest, _SingleCookie, _Cake;
+ #include "HousePaint.cginc"
+ float _RemoveLargest, _SingleCookie, _Cake, _PaintOnDesk;
+ struct PlatePixel {
+   float4 pos:SV_POSITION;
+   float2 uv:TEXCOORD0;
+   float4 room:TEXCOORD1;
+   UNITY_VERTEX_OUTPUT_STEREO
+ };
+ PlatePixel vert(appdata_img input){
+   PlatePixel output;
+   UNITY_SETUP_INSTANCE_ID(input);
+   UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+   output.pos=UnityObjectToClipPos(input.vertex);
+   output.uv=input.texcoord;
+   output.room=0;
+   if(_PaintOnDesk>.5){
+     float3 world=mul(unity_ObjectToWorld,input.vertex).xyz;
+     float3 draw=HouseDrawWorld(world);
+     output.pos=UnityWorldToClipPos(draw);
+     output.room=float4(HouseRoomUV(draw.xy),HouseRoomUV(world.xy));
+   }
+   return output;
+ }
  float grain(float2 p){return frac(sin(dot(p,float2(35.1,73.4)))*2418.32);}
  float rounded(float2 p,float2 h,float r){float2 q=abs(p)-h+r;return length(max(q,0))+min(max(q.x,q.y),0)-r;}
  // A layered wedge on an oval plate. The same drawing is used in the bag and during the handoff.
@@ -43,8 +70,16 @@ Shader "RememberMe/EnamelTray" {
    color=lerp(color,float3(.72,.37,.10),star);
    return float4(color,max(alpha,max(top,crust)));
  }
- fixed4 frag(v2f_img i):SV_Target {
-   if(_Cake>.5) return starCake(i.uv);
+ fixed4 frag(PlatePixel i):SV_Target {
+   if(_Cake>.5){
+     fixed4 cake=starCake(i.uv);
+     if(_PaintOnDesk>.5){
+       float split;
+       HouseSourceUV(i.room.xy,split);
+       cake.rgb=HouseGrade(cake.rgb*(1-split),i.room.xy);
+     }
+     return cake;
+   }
    float2 u=i.uv; float2 p=(u-.5)*float2(2.15,1);
    float d=_SingleCookie>.5?length(p*float2(.48,1))-.42:rounded(p,float2(1.01,.42),.16);
    float aa=max(fwidth(d),.005);

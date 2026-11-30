@@ -17,6 +17,7 @@ namespace RememberMe
             public int sealedWings, fadingWing, mazeMemories;
             public bool houseMaze, alarmRaised, dadTracked;
             public int lostDoors, tintRoom, dadRoom;
+            public int houseMazePhase;
             public Vector2 dadPosition;
             public string firstChoice="";
         }
@@ -41,15 +42,15 @@ namespace RememberMe
                 case Beat.GiveCake: return "Give Dad the cake.";
                 case Beat.ReturnFromDad: return "Go back to Grandma in the kitchen.";
                 case Beat.Window: return "Retrace your steps through the sitting room.";
-                case Beat.Maze: return "Find a way back to Grandma.";
+                case Beat.Maze: return IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
                 case Beat.Chase: return PursuitObjective();
-                case Beat.Exit: return "Follow Grandma outside.";
+                case Beat.Exit: return "Follow Grandma to the glasshouse.";
                 case Beat.Name: return "Write a name for the box.";
-                case Beat.Garden: return "Walk to the garden bench.";
+                case Beat.Garden: return "Walk to Grandma’s bench.";
                 case Beat.LastSong: return "Wind the music box.";
-                case Beat.Goodbye: return "Walk home when you’re ready.";
+                case Beat.Goodbye: return "Return to the glasshouse door.";
                 case Beat.Photograph: return "Lift the blue cloth.";
                 case Beat.Sit: return "Show Dad the photograph.";
                 case Beat.End: return "The end.";
@@ -85,7 +86,7 @@ namespace RememberMe
             if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
             if (!dadInRoom)
             {
-                dadInRoom = FatherFigure("Dad by the chair",new Vector2(665,486),120);
+                dadInRoom = FatherFigure("Dad by the chair",new Vector2(665,486),DadHeight);
                 FatherGait.Attach(dadInRoom);
                 deskNotes = RoomProp("Paper from the desk", "NotesV3", new Vector2(490,404), 77,47);
                 storyChair = RoomProp("Dad's chair", "ChairV3", new Vector2(674,484), 105,112);
@@ -154,7 +155,7 @@ namespace RememberMe
                 else
                 {
                     list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y, "Look back at Grandma", LookBackFromGarden));
-                    list.Add(Spot(GardenGateSpot.x, GardenGateSpot.y, "Garden gate", GardenGate));
+                    list.Add(new Target(GardenGateSpot.x, GardenGateSpot.y, "Garden gate", GardenGate, Reach.DoorEnd));
                 }
             }
             else if (step==Beat.Photograph)
@@ -220,6 +221,8 @@ namespace RememberMe
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
             if (currentRoom==Room.Garden) return t.Label=="Sit on the bench";
             if(storyDemo.step==Beat.Cooperate) return t==grandmaTarget;
+            if (IsHouseMaze) return IsMazeGuide(t) || t.Label == TableClue || t.Label == StudyFoldClue ||
+                t.Label == CourtFoldClue || t.Label == FinalFoldClue;
             if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Chase) return false;
             return true;
         }
@@ -228,7 +231,10 @@ namespace RememberMe
             if (!InNewStory) return;
             PaintPassageLight();
             PaintHouseLight();
-            if (storyDemo.step==Beat.Chase) roomMaterial.SetFloat("_Decay",(.63f-.08f*storyDemo.photos)*(1-reunionFocus));
+            if (storyDemo.step==Beat.Chase){
+                float decay=storyDemo.photos==prints.Length?.23f:.63f-.08f*storyDemo.photos;
+                roomMaterial.SetFloat("_Decay",decay*(1-reunionFocus));
+            }
             if (!revealingDad && reunionFocus>0) reunionFocus=Mathf.MoveTowards(reunionFocus,0,Time.deltaTime/.85f);
             if (storyDemo.step==Beat.Search) roomMaterial.SetFloat("_Decay",.24f);
         }
@@ -329,7 +335,7 @@ namespace RememberMe
         void GardenGate()
         {
             if(storyDemo.step!=Beat.Goodbye){Say("Grace",new[]{"There's room for two on that bench."});return;}
-            Offer("The gate is open.",new[]{"Look back","Stay a little","Walk home"},i => {
+            Offer("The door is on the latch.",new[]{"Look back","Stay a little","Walk home"},i => {
                 if(i==0) LookBackFromGarden();
                 if(i==1) { Travel(Room.Garden,GardenBenchSpot.x,GardenBenchSpot.y); SetGardenSeating(true); Say("Grace",Expression.Quiet,new[]{"She pats the place where I was sitting. I go back and sit with her."},()=>{ SetGardenSeating(false); motor.LookAt(World(GrandmaSeat)); });return; }
                 if(i!=2) return;
@@ -346,26 +352,32 @@ namespace RememberMe
         }
         void SeatDad()
         {
-            dadInRoom.transform.position=World(new Vector2(286,566));
+            dadInRoom.transform.position=World(new Vector2(286,589));
             dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
         }
         void SitWithDad()
         {
             var opening = storyDemo.leftThroughPorch
-                ? "Do you remember the crooked star she put on your cake?"
-                : "Grandma saved you the biggest one.";
+                ? "I called for you from the porch. Did I ever tell you that?"
+                : "I found the picture from the day we put the star on your cake.";
             var reply = storyDemo.leftThroughPorch
-                ? "I remember. She let me lick the spoon."
-                : "She always did.";
+                ? "I remember. I heard you over the rain. Bring the photograph here, Gracie."
+                : "That crooked star. She put one on my cake every year. Bring it here, Gracie.";
             Say("Grace",Expression.Warm,new[]{opening},() =>
-            Say("Dad",Expression.Quiet,new[]{reply, "Come here, Gracie."},() => {
+            Say("Dad",Expression.Quiet,new[]{reply},() => {
                 var start=dadInRoom.transform.position;
                 PauseBeat(.85f,() => Offer("Dad makes room.",new[]{"Sit beside him"},_ => {
-                    motor.Place(World(new Vector2(322,579))); grace.Feet=new Vector2(322,579);
-                    storyDemo.step=Beat.End; ConfigureStoryRoom();
+                    storyDemo.step=Beat.End;
+                    ConfigureStoryRoom();
+                    grace.Feet=new Vector2(328,608);
+                    motor.Place(World(grace.Feet));
                     if(!endPlate) endPlate=StoryPlate("TogetherV3");
+                    hud.PresentationOpacity=0;
                     hud.Picture(endPlate);
-                    Say("Grace",Expression.Quiet,new[]{"We hold the photograph between us."},ShowEnding);
+                    PauseBeat(2.5f,()=>
+                        Say("Dad",Expression.Quiet,new[]{"Tell me what you remember."},()=>
+                        Say("Grace",Expression.Quiet,new[]{"The flour on her sleeve. Look, some of it got on mine."},ShowEnding)),
+                        t=>hud.PresentationOpacity=Ease(0,.56f,t));
                 }),t => dadInRoom.transform.position=start+new Vector3(.17f*Mathf.SmoothStep(0,1,t),0,0));
             }));
         }

@@ -49,7 +49,7 @@ namespace RememberMe.Editor
             Debug.Log("REMEMBER_CLEAN_WEB_BUILD_PASS: " + report.summary.totalSize + " bytes -> " + output);
         }
 
-        static string ArgumentValue(string name)
+        internal static string ArgumentValue(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)

@@ -5,10 +5,11 @@ Shader "RememberMe/Memory Wash"
         [PerRendererData] _MainTex ("Room illustration", 2D) = "white" {}
         _Decay ("Memory loss", Range(0, 1)) = 0
         _Path ("Warm path", Range(0, 1)) = 0
-        _Room ("Room index", Float) = 0
         _ClockTime ("Clock time", Float) = 0
         _ClockMissing ("Hide minute hand", Float) = 0
         _DoorFlicker ("Fading threshold", Range(0, 1)) = 0
+        [HideInInspector] _HouseDark ("Maze light", Vector) = (0,0,0,0)
+        [HideInInspector] _HouseMood ("Room state", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -21,13 +22,13 @@ Shader "RememberMe/Memory Wash"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "HousePaint.cginc"
             sampler2D _MainTex;
-            float4 _HouseDark, _Sealed;
-            float _WrongRoom, _Failure;
+            float4 _Sealed;
             float _Decay;
             float _Path;
-            float _Room;
             float _ClockTime;
             float _ClockMissing;
             float _DoorFlicker;
@@ -95,43 +96,26 @@ Shader "RememberMe/Memory Wash"
             fixed4 frag(Pixel input):SV_Target
             {
                 float2 uv=input.uv;
-                float split=0;
+                float room = _HouseMood.x;
                 // Once a false room is abandoned, its painted entrance disappears as well.
                 if(_HouseDark.z>.5){
-                    if(abs(_Room-1)<.1 && uv.y>.619 && uv.y<.885){
+                    if(room == 1 && uv.y>.619 && uv.y<.885){
                         if(_Sealed.x>.5 && uv.x>.217 && uv.x<.327)uv.x=.083+frac(uv.x*4)*.09;
                         if(_Sealed.y>.5 && uv.x>.439 && uv.x<.557)uv.x=.813+frac(uv.x*4)*.09;
                     }
-                    if(abs(_Room-2)<.1 && _Sealed.z>.5 && uv.x>.146 && uv.x<.231 && uv.y>.737 && uv.y<.901)
+                    if(room == 2 && _Sealed.z>.5 && uv.x>.146 && uv.x<.231 && uv.y>.737 && uv.y<.901)
                         uv.x+=.205;
-                    if(abs(_Room-9)<.1 && _Sealed.w>.5 && uv.x>.073 && uv.x<.112 && uv.y>.524 && uv.y<.699)
+                    if(room == 9 && _Sealed.w>.5 && uv.x>.073 && uv.x<.112 && uv.y>.524 && uv.y<.699)
                         uv.y=.36+frac(uv.y*9)*.08;
                 }
-                if(_Failure>.5){
-                    // The distortion falls away at her feet; the doorway and playable floor stay legible.
-                    float wall=smoothstep(.08,.55,uv.y);
-                    float t=_Time.y;
-                    if(abs(_Room-5)<.1 || abs(_Room-8)<.1){
-                        float strip=floor(uv.x*9);
-                        float slip=.5+.5*sin(t*1.65+strip*2.3);
-                        uv.y+=wall*.058*slip;
-                        split=(1-smoothstep(.004,.032,frac(uv.x*9)))*slip*wall*.65;
-                    }else if(abs(_Room-10)<.1){
-                        uv.x+=wall*(uv.x-.5)*(.12+.06*sin(t*1.8));
-                        uv.y+=.028*wall*cos(uv.x*13-t);
-                    }else if(abs(_Room-3)<.1){
-                        uv.x+=.036*wall*sin(uv.y*12-t*2.1);
-                    }else{
-                        uv.x+=wall*.016*sin(uv.y*26+t*2.6);
-                        uv.y+=wall*.010*sin(uv.x*19-t*1.5);
-                    }
-                }
+                float split;
+                uv = HouseSourceUV(uv, split);
                 fixed4 color = tex2D(_MainTex,saturate(uv));
-                color.rgb*=1-split;
-                float2 artPixel = float2(input.uv.x, 1 - input.uv.y) * float2(1448, 1086);
-                if (_Room < .5) color.rgb = kitchenChanges(color.rgb, artPixel);
-                else if (_Room > 1.5 && _Room < 2.5) color.rgb = parlorChanges(color.rgb, artPixel);
-                if (_Room > 3.5 && _Room < 4.5 && _DoorFlicker > 0)
+                float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
+                if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
+                else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
+                color.rgb *= 1 - split;
+                if (room == 4 && _DoorFlicker > 0)
                 {
                     float u = input.uv.x - lerp(-.19, 1.19, 1 - _DoorFlicker);
                     float2 head = float2(u * 1.8, input.uv.y - .63);
@@ -143,23 +127,16 @@ Shader "RememberMe/Memory Wash"
                 if (_Decay > .5 && loss > .16)
                 {
                     float2 blur = float2(.0014, .0018) * _Decay;
-                    float3 surround = .25 * (tex2D(_MainTex, input.uv + float2(blur.x, 0)).rgb +
-                        tex2D(_MainTex, input.uv - float2(blur.x, 0)).rgb +
-                        tex2D(_MainTex, input.uv + float2(0, blur.y)).rgb +
-                        tex2D(_MainTex, input.uv - float2(0, blur.y)).rgb);
+                    float3 surround = .25 * (tex2D(_MainTex, uv + float2(blur.x, 0)).rgb +
+                        tex2D(_MainTex, uv - float2(blur.x, 0)).rgb +
+                        tex2D(_MainTex, uv + float2(0, blur.y)).rgb +
+                        tex2D(_MainTex, uv - float2(0, blur.y)).rgb);
                     color.rgb = lerp(color.rgb, surround, loss * .25);
                 }
                 float gray = dot(color.rgb,float3(.2126,.7152,.0722));
                 float3 cold = lerp(float3(.046,.055,.075),gray * float3(.54,.64,.77),.72);
                 color.rgb = lerp(color.rgb,cold,loss);
-                if (_HouseDark.z > .5) {
-                    float d = length((input.uv-_HouseDark.xy)*float2(1.33,1));
-                    float halo=1-smoothstep(.10+.12*_HouseDark.w,.34+.18*_HouseDark.w,d);
-                    float luma=dot(color.rgb,float3(.26,.56,.18));
-                    float3 moon=lerp(color.rgb,luma*float3(.66,.80,.94),.68);
-                    float3 bruise=luma*float3(1.21,.38,.36);
-                    color.rgb=lerp(moon,bruise,_WrongRoom)*lerp(.022,.92,halo);
-                }
+                color.rgb = HouseGrade(color.rgb, input.uv);
                 return color;
             }
             ENDCG

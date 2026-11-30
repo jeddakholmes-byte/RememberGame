@@ -73,6 +73,9 @@ namespace RememberMe
         static readonly Color KeyBackground = new(.94f, .84f, .64f, .18f);
         Font serif;
         RectTransform canvas;
+        Text saveNotice;
+        float saveNoticeUntil;
+        bool saveNoticeOk;
         RectTransform hud;
         RectTransform modal;
         RectTransform dialogue;
@@ -229,7 +232,28 @@ namespace RememberMe
             modal.gameObject.SetActive(false);
             splash = Surface(canvas, "Fade", Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             splash.raycastTarget = false;
+            var savePlate = Surface(canvas, "Autosave notification", HintBackground, Vector2.up, Vector2.up,
+                new Vector2(24, -129), new Vector2(239, -91));
+            savePlate.raycastTarget = false;
+            saveNotice = Copy(savePlate.transform, "", 19, Paper, TextAnchor.MiddleLeft, new(12, 0), new(204, 38));
+            savePlate.gameObject.SetActive(false);
             Fade(0);
+        }
+
+        public void AutosaveNotice(bool saved)
+        {
+            saveNoticeOk = saved;
+            saveNotice.text = saved ? "Autosaving…" : "Autosave failed";
+            saveNoticeUntil = Time.unscaledTime + 2;
+            saveNotice.transform.parent.gameObject.SetActive(true);
+        }
+
+        void Update()
+        {
+            if (!saveNotice || !saveNotice.transform.parent.gameObject.activeSelf) return;
+            float left = saveNoticeUntil - Time.unscaledTime;
+            if (left <= 0) saveNotice.transform.parent.gameObject.SetActive(false);
+            else if (saveNoticeOk && left < 1.3f) saveNotice.text = "Autosaved";
         }
 
         public void Guide(string goal, string key, string action)
@@ -734,6 +758,10 @@ namespace RememberMe
             ExecuteEvents.Execute(dialogue.gameObject, new PointerEventData(EventSystem.current)
                 { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
         }
+
+        internal void ClickInteractionForVerification() =>
+            ExecuteEvents.Execute(interaction.gameObject, new PointerEventData(EventSystem.current)
+                { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
 
         public void HoverForVerification(int index)
         {

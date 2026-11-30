@@ -35,19 +35,23 @@ namespace RememberMe
 
         string PursuitObjective()
         {
-            if(currentRoom==Room.Foyer) return "Step outside or turn back.";
+            if(currentRoom==Room.Foyer) return "Head to the porch, or return for Grandma.";
+            if(currentRoom==Room.Porch) return "Call Dad from the rain or go back inside.";
             if(currentRoom==Room.Bedroom) return "The rug muffles your steps. Grandma is beyond the bed.";
             if(currentRoom==Room.Parlor && storyDemo.photos==0)
                 return "Front door, or search behind the sofa.";
-            if(currentRoom==Room.Hall && storyDemo.photos==1)
-                return melodyTime>0 ? "Slip past Dad. Free the print at the far door." : "Draw Dad away from the far door.";
+            if(currentRoom==Room.Hall){
+                if(storyDemo.photos>1) return "Go through the far door to Grandma.";
+                if(PrintClearOfDad) return "Free the photograph at the far door.";
+                return melodyTime>0 ? "Wait for Dad to turn toward the music." : "Wind Grandma’s music box to draw Dad away.";
+            }
             if(currentRoom==Room.DeepRoom && storyDemo.photos==2)
                 return handAction==HandAction.Offered ? "Take the photograph from Dad." :
                        handAction==HandAction.WaitForDad ? "Stay where Dad can see you." : "Grandma is here. Call Dad over.";
             return currentRoom==Room.DeepRoom ? "Give Grandma her three photographs." : "Follow Grandma’s voice.";
         }
 
-        void ResetEncounter(bool chasing)
+        void ResetEncounter()
         {
             handAction=HandAction.None;
             handTime=melodyTime=0;
@@ -57,10 +61,10 @@ namespace RememberMe
             bool hall=InNewStory && currentRoom==Room.Hall;
             if(hall && !hallDesk){
                 hallDesk=Prop("Hall console",studyDeskArt,MusicTable,139,86);
-                windingBox=Prop("Wind-up music box",HallBoxSprite(),MusicTable-new Vector2(0,59),57,46);
+                windingBox=Prop("Wind-up music box",HallBoxSprite(),MusicTable-new Vector2(0,59),49,39);
                 windingBox.sortingOrder=hallDesk.sortingOrder+1;
                 boxRest=windingBox.transform.position;
-                hallBench=RoomProp("Scarf on the oak settle","HallSettle41",new Vector2(692,371),117,102);
+                hallBench=RoomProp("Scarf on the oak settle","HallSettle41",new Vector2(692,371),112,96);
             }
             if(hallDesk){hallBench.enabled=hallDesk.enabled=windingBox.enabled=hall; windingBox.transform.position=boxRest;}
             if(directional)directional.Stop();
@@ -141,7 +145,9 @@ namespace RememberMe
             directional.Stop(); directional.panStereo=-.55f; directional.volume=.43f;
             directional.clip=Resources.Load<AudioClip>("KitchenChapter/Audio/PhraseV3");
             directional.Play();
-            Notice(null,"The first notes catch. Dad turns toward the little table.",2.6f);
+            Notice(null,shadowDad.enabled
+                ? "The notes catch his ear. Wait for his shoes to move away from the paper."
+                : "The melody carries into the next room. The paper is loose for now.",2.8f);
         }
 
         bool PrintClearOfDad => hallKeyTurned && (!shadowDad.enabled || Vector2.Distance(shadowFeet,prints[1])>170);
@@ -167,7 +173,7 @@ namespace RememberMe
                 melodyTime=Mathf.Max(0,melodyTime-dt);
                 windingBox.transform.position=boxRest+Vector3.up*(.012f*Mathf.Abs(Mathf.Sin(melodyTime*6)));
             }
-            if(handAction==HandAction.WaitForDad || handAction==HandAction.Offered){
+            if(shadowDad.enabled && (handAction==HandAction.WaitForDad || handAction==HandAction.Offered)){
                 if(!Within(CallSpot,112)){
                     handAction=HandAction.None; handTime=0;gracePeriod=1.2f;RefreshPursuitTargets();
                     Notice(null,"He stops reaching. You can call him again from beside Grandma.",2.5f);return false;
