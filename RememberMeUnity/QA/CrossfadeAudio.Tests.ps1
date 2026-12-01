@@ -94,6 +94,27 @@ namespace RememberMe
         public static void Run()
         {
             int failures = 0;
+            Test("two-part cues finish the whole intro and keep Part 2 across repeated requests", delegate {
+                var audio=Create(); var intro=new UnityEngine.AudioClip(63.36f); var loop=new UnityEngine.AudioClip(75.336f);
+                audio.Play(intro,.1f,2.4f,loop,completeIntro:true,repeatFrom:5.55238f);
+                Step(audio,.1f); Step(audio,61);
+                Check(audio.Current==intro,"intro switched at the old middle passage or repeat fade");
+                Step(audio,2); Check(audio.Current==intro,"last intro notes were omitted");
+                Step(audio,.3f); Check(audio.Current==loop,"whole intro did not advance to Part 2");
+                audio.Play(intro,.1f,2.4f,loop,completeIntro:true,repeatFrom:5.55238f);
+                Check(audio.Current==loop,"opening a station restarted Part 1");
+                Step(audio,73); Check(audio.Current==loop,"Part 2 repeat changed cue");
+                Check(audio.PositionSeconds>5.5f && audio.PositionSeconds<6,"Part 2 lost its aligned repeat phrase");
+            }, ref failures);
+            Test("a separate one-shot music box preserves the advancing background", delegate {
+                var background=Create(); var score=new UnityEngine.AudioClip(100);
+                background.Play(score,.1f); Step(background,3);
+                var box=new CrossfadeAudio(new UnityEngine.GameObject(),.42f); var phrase=new UnityEngine.AudioClip(6);
+                box.Play(phrase,.1f,oneShot:true);
+                UnityEngine.AudioSource.Advance(7); background.Tick(.1f); box.Tick(.1f);
+                Check(background.Current==score && background.PositionSeconds>=10,"music box displaced or stopped BGM");
+                Check(!UnityEngine.AudioSource.All[3].isPlaying,"one-shot box restarted itself");
+            }, ref failures);
             Test("browser decoding never seeks to a negative or end sample", delegate {
                 var audio=Create();
                 var loading=new UnityEngine.AudioClip(0) { loadState=UnityEngine.AudioDataLoadState.Unloaded };

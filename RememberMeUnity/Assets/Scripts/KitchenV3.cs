@@ -166,7 +166,8 @@ namespace RememberMe
             else if (currentRoom == Room.Garden)
             {
                 if (step != Beat.Goodbye)
-                    list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y, "Sit on the bench", GardenBench));
+                    list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y,
+                        step==Beat.Name || step==Beat.LastSong ? "Continue beside Grandma" : "Sit on the bench", GardenBench));
                 else
                 {
                     list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y, "Look back at Grandma", LookBackFromGarden));
@@ -234,7 +235,7 @@ namespace RememberMe
             if (storyDemo.step==Beat.GiveCake) return t.Label=="Give Dad the star biscuit";
             if (storyDemo.step==Beat.ReturnFromDad) return t.Label=="Return to the kitchen";
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
-            if (currentRoom==Room.Garden) return t.Label=="Sit on the bench";
+            if (currentRoom==Room.Garden) return t.Label=="Sit on the bench" || t.Label=="Continue beside Grandma";
             if(storyDemo.step==Beat.Cooperate) return t.Label==BakingStation;
             if (IsHouseMaze) return IsMazeGuide(t) || t.Label == TableClue || t.Label == StudyFoldClue ||
                 t.Label == CourtFoldClue || t.Label == FinalFoldClue;
@@ -318,8 +319,13 @@ namespace RememberMe
         void GardenBench()
         {
             SetGardenSeating(true);
-            if(storyDemo.step==Beat.Name){WriteName();return;}
-            if(storyDemo.step==Beat.LastSong){OfferLastSong();return;}
+            if(storyDemo.packed || storyDemo.step==Beat.Name || storyDemo.step==Beat.LastSong)
+            {
+                if(!storyDemo.copied) WriteName();
+                else if(string.IsNullOrEmpty(storyDemo.comfortChoice)) CollarBeat();
+                else OfferLastSong();
+                return;
+            }
             bool allPhotos = storyDemo.photos == PhotoArt.Length;
             string returned = allPhotos ? "Grandma, I brought all three photographs back!" :
                 storyDemo.photos >= 2 ? "Look, Grandma. We’re sitting on the same bench as in the picture." :
@@ -352,9 +358,9 @@ namespace RememberMe
         void OfferLastSong()
         {
             Required("The brass key rests against your thumb.",new[]{"Open the music box"},_ => {
-                music.Play(null,fade:2.5f);
                 PlayPhrase(true);
-                Play("Key",.16f);
+                var winding=Resources.Load<AudioClip>("MusicBox/Winding");
+                if(winding)sound.PlayOneShot(winding,.16f);
                 float began=Time.realtimeSinceStartup;
                 int previousRate=Application.targetFrameRate;
                 if(verifyingRoute && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-slow-song-check")>=0)

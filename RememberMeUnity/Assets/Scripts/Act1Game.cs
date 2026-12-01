@@ -25,7 +25,6 @@ namespace RememberMe
         public AudioClip TitleMusic, BoxMusic, Hinge, Latch, Gravel, Board, Cloth;
         CrossfadeAudio music, ambience, rememberedSong;
         float nightClock;
-        bool countingAlone;
         AudioSource effects, footsteps;
         AudioClip prologueRain, cemeteryRain, funeralMusic, argumentMusic;
         // Onsets of thunder rolls measured in 50 ms RMS windows of thunder&rain.wav.
@@ -168,8 +167,8 @@ namespace RememberMe
         {
             music.Tick(Time.unscaledDeltaTime);
             rememberedSong.Tick(Time.unscaledDeltaTime);
-            music.SetFocus(HUD.HasIllustration || countingAlone,countingAlone?0:.63f);
-            music.SetFilter(HUD.HasIllustration ? 3800 : 22000);
+            music.SetFocus(HUD.HasIllustration,.82f);
+            music.SetFilter(22000);
             if(InPrologue && !atTitle && Time.deltaTime>0)
             {
                 nightClock-=Time.deltaTime;
@@ -457,6 +456,7 @@ namespace RememberMe
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:
                     SceneSounds.Door(effects, true, .42f);
+                    yield return prologue.CrackDoor(.88f);
                     yield return Fade(0, 1);
                     prologue.EnterGrandmaRoom(story);
                     yield return Fade(1, 0);
@@ -500,24 +500,25 @@ namespace RememberMe
 
         IEnumerator CountAtGrandmasDoor()
         {
-            rememberedSong.Play(LoadSoundtrack("musicbox"),fade:1.5f);
+            rememberedSong.Play(LoadSoundtrack("musicbox"),fade:1.5f,oneShot:true);
             ambience.Volume = .08f;
             prologue.FlashAtDoor();
             yield return Delay(.20f);
             var thunder = LoadSoundtrack("DoorThunder");
             if (thunder) effects.PlayOneShot(thunder, .62f);
             yield return Delay(.32f);
+            if(qa && (music.Current != LoadSoundtrack(AudioTiming57.NightScore) || music.AudibleLevel < .1f))
+                throw new InvalidOperationException("The night music box muted or replaced the background score.");
+            if(qa)Debug.Log("V58_NIGHT_MUSICBOX_BGM_PASS");
             var memory = Resources.Load<Sprite>("Story/Night/CountingHands");
             HUD.Picture(memory);
             yield return Say("Grace", "One.", expression: Expression.Quiet);
             yield return Say("Grandma", "Two.", expression: Expression.Warm);
             HUD.Picture(null);
             rememberedSong.Play(null,fade:2);
-            countingAlone=true;
             yield return Say("Grace", "One…", expression: Expression.Quiet);
             yield return Delay(2.6f);
             yield return Say("Grace", "Two.", expression: Expression.Quiet);
-            countingAlone=false;
             story.Prologue = PrologueStep.OpenGrandma;
             story.NightHeardParents = false;
             music.Volume = .35f;
@@ -527,12 +528,12 @@ namespace RememberMe
         IEnumerator BedsideToMorning()
         {
             prologue.PlaceAtBed(story);
-            prologue.ShowBedside();
             yield return Fade(1, 0);
+            yield return prologue.GetIntoBed(footsteps, qa ? () => Capture("00a-v58-getting-into-bed") : null);
             yield return Say("Grace", "Will you wait until I’m asleep?", expression: Expression.Quiet);
             yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
             yield return Delay(.75f);
-            prologue.ShowSleeping();
+            yield return prologue.SettleToSleep();
             yield return Say("Grace", "...One.", expression: Expression.Quiet);
             yield return Delay(1.1f);
             yield return Say("Dad", "...Two.", expression: Expression.Warm);
@@ -651,7 +652,8 @@ namespace RememberMe
             music.Volume = cemetery || album ? .36f : .42f;
             // The cemetery bed is continuous. It never takes a silent breathing rest.
             music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0);
+                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0,
+                next: cemetery || album ? argumentMusic : null, completeIntro: cemetery || album);
             AmbientBridge57.Set(cemetery?cemeteryRain:LoadSoundtrack("HouseRain"),
                 cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f,
                 loopFade:AudioTiming57.CemeteryLoopFade);
@@ -960,12 +962,12 @@ namespace RememberMe
                 if (!playing && progress >= .76f)
                 {
                     playing = true;
-                    music.Play(BoxMusic);
+                    rememberedSong.Play(BoxMusic,fade:AudioTiming57.MusicBoxFadeIn,oneShot:true);
                 }
                 yield return null;
             }
             HUD.WindMusicBox(1);
-            if (!playing) music.Play(BoxMusic);
+            if (!playing) rememberedSong.Play(BoxMusic,fade:AudioTiming57.MusicBoxFadeIn,oneShot:true);
             yield return Delay(.45f);
             ambience.Play(null, fade: .45f);
             ambience.Volume = originalRain;
@@ -1057,7 +1059,7 @@ namespace RememberMe
 
         ActorView flashMom;
         FlashbackEscort flashEscort;
-        readonly Sprite[] momSteps=new Sprite[8];
+        readonly Sprite[] momSteps=new Sprite[4];
         readonly Sprite[] reactionFaces=new Sprite[2], reactionBodies=new Sprite[2];
         readonly Sprite[,] doorActions = new Sprite[2, 4];
         float momDistance;
@@ -1123,9 +1125,9 @@ namespace RememberMe
             if (Mathf.FloorToInt(momDistance / .495f) != planted)
                 SceneSounds.Step(footsteps, false, ref lastMomStep, .41f);
             flashMom.transform.position=next;
-            // Each drawing covers a quarter stride. Keep the sole planted as speed changes.
+            // Use the mother's own authored stride, with the same material as her idle pose.
             float stride = momDistance / .99f;
-            int frame = Mathf.FloorToInt(stride * 8) % 8;
+            int frame = Mathf.FloorToInt(stride * 4) % 4;
             if(Mathf.Abs(delta.x)>.001f) flashMom.Renderer.flipX=delta.x>0;
             flashMom.Renderer.sprite=momSteps[frame];
             flashMom.Renderer.sortingOrder=ActorView.Depth(next.y);
@@ -1168,12 +1170,14 @@ namespace RememberMe
                 flashMom=new GameObject("Mom at the entrance").AddComponent<ActorView>();
                 flashMom.transform.SetParent(room.transform);
                 flashMom.Idle=source.Idle;
-                var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/FamilyMotion57");
-                int w=sheet.width/4, h=sheet.height/3;
-                float ppu=h*.88f/source.Idle[0].bounds.size.y;
-                for(int f=0;f<8;f++)
-                    momSteps[f]=Sprite.Create(sheet,new Rect((f%4+.49f)*w,(2-f/4)*h,w*.46f,h),new Vector2(.5f,.09f),ppu,0,SpriteMeshType.FullRect);
+                var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/MomStride");
+                int w=sheet.width/4, h=sheet.height/2;
+                float ppu=h*.96f/source.Idle[0].bounds.size.y;
+                for(int f=0;f<4;f++)
+                    momSteps[f]=Sprite.Create(sheet,new Rect(f*w,h,w,h),new Vector2(.5f,.025f),ppu,0,SpriteMeshType.FullRect);
                 flashMom.Renderer=flashMom.gameObject.AddComponent<SpriteRenderer>();
+                flashMom.Renderer.sharedMaterial=source.Renderer.sharedMaterial;
+                flashMom.Renderer.color=source.Renderer.color;
                 flashMom.transform.localScale=source.transform.lossyScale;
                 momScale = flashMom.transform.localScale;
                 flashEscort = FlashbackEscort.Create(room.transform, Grace.View);
@@ -1264,7 +1268,7 @@ namespace RememberMe
                     SceneSounds.Step(footsteps, false, ref lastWoodStep, .34f);
                 if (Mathf.FloorToInt((distance + .13f) / .365f) != momPlant)
                     SceneSounds.Step(footsteps, false, ref lastMomStep, .42f);
-                int frame = Mathf.FloorToInt(distance * (8 / .98f)) % 8;
+                int frame = Mathf.FloorToInt(distance * (4 / .98f)) % 4;
                 int pose = distance < .15f ? FlashbackEscort.FirstStep : FlashbackEscort.Walk + frame;
                 if (pose >= FlashbackEscort.Walk) frames |= 1 << frame;
                 ShowEscort(pose);
@@ -1279,12 +1283,12 @@ namespace RememberMe
             ShowEscort(FlashbackEscort.Clasp);
             if (qa)
             {
-                if (!capturedWalk || frames != 255 || Vector2.Distance(Grace.Body.position, end) > .06f)
+                if (!capturedWalk || frames != 15 || Vector2.Distance(Grace.Body.position, end) > .06f)
                     throw new InvalidOperationException("The hand-held escort did not finish all its walking poses at the entrance.");
                 if (Grace.View.Renderer.enabled || flashMom.Renderer.enabled || !flashEscort.IsShowing ||
                     Vector2.Distance(flashEscort.transform.position, Grace.Body.position) > .001f)
                     throw new InvalidOperationException("The paired escort separated from Grace's feet.");
-                Debug.Log("FAMILY_ESCORT_HANDHOLD_PASS: offer, reach, clasp and eight distance-driven walk poses.");
+                Debug.Log("FAMILY_ESCORT_HANDHOLD_PASS: original offer, reach, clasp and four registered walk poses.");
             }
         }
 
@@ -1413,10 +1417,9 @@ namespace RememberMe
             yield return WalkActor(room.Grandma, grandmaMark);
             room.Grandma.Renderer.sprite = doorActions[0, 0];
             music.Volume = .22f;
-            music.Play(argumentMusic, fade: 1.65f, repeatFade: AudioTiming57.CemeteryLoopFade);
             if (qa)
             {
-                if (music.Current != argumentMusic || !argumentMusic)
+                if ((music.Current != funeralMusic && music.Current != argumentMusic) || !argumentMusic)
                     throw new InvalidOperationException("The argument soundtrack did not start.");
                 Debug.Log("REMEMBER_ARGUMENT_AUDIO_PASS");
             }
@@ -1466,7 +1469,7 @@ namespace RememberMe
             ClearPrints();
             if(qa)
             {
-                if (!funeralMusic || !cemeteryRain || music.Current != funeralMusic || ambience.Current != cemeteryRain)
+                if (!funeralMusic || !cemeteryRain || (music.Current != funeralMusic && music.Current != argumentMusic) || ambience.Current != cemeteryRain)
                     throw new InvalidOperationException("The cemetery soundtrack did not return after the flashback.");
                 Debug.Log("REMEMBER_CEMETERY_AUDIO_PASS");
                 if(!doorOpened || !doorClosedBeside)throw new InvalidOperationException("Dad missed the door beside Grandma.");
@@ -1673,8 +1676,13 @@ namespace RememberMe
         IEnumerator UseNightSpot(string action, PrologueRoom destination, params Vector2[] waypoints)
         {
             foreach (Vector2 point in waypoints) yield return WalkPrologueTo(point);
+            // Physics and HUD update on different ticks; wait for the displayed player prompt.
+            float promptDeadline=Time.realtimeSinceStartup+.75f;
+            while(!HUD.ShowsPrompt("E / Enter",action) && Time.realtimeSinceStartup<promptDeadline)
+                yield return null;
             if (!HUD.ShowsPrompt("E / Enter", action))
-                throw new InvalidOperationException("The night interaction is unreachable: " + action);
+                throw new InvalidOperationException("The night interaction is unreachable: " + action+
+                    " room="+story.NightRoom+" feet="+Grace.Body.position+" nearby="+prologue.Nearby(story)?.Action);
             HUD.ClickInteractionForVerification();
             yield return null;
             yield return new WaitUntil(() => !busy);

@@ -71,14 +71,12 @@ namespace RememberMe
             AmbientBridge57.Set(storm>.001f?Act1Game.LoadSoundtrack("HouseRain"):null,
                 storm*(outside?.22f:ending?.055f:.10f),outside?22000:ending?1600:1400,
                 garden?.035f:outside?.025f:.12f);
-            bool closeup=insert || hud.HasIllustration || musicBoxVoice && musicBoxVoice.isPlaying ||
-                musicBoxTail && musicBoxTail.isPlaying;
-            bool boxPlaying=musicBoxVoice && musicBoxVoice.isPlaying || musicBoxTail && musicBoxTail.isPlaying ||
-                directional && directional.isPlaying && directional.clip && directional.clip.name=="musicbox";
-            music.SetFocus(closeup || boxPlaying,boxPlaying?.18f:.63f);
+            bool closeup=insert || hud.HasIllustration;
+            // Keepsake and directional music-box voices play above the continuing score.
+            music.SetFocus(closeup,.82f);
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;
-            music.SetFilter(closeup?Mathf.Min(cutoff,3800):cutoff);
+            music.SetFilter(cutoff);
             clockTick57-=Time.deltaTime;
             if(clockTick57<=0 && currentRoom==Room.Hall && !hud.IsModal)
             {

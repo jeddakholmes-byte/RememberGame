@@ -22,6 +22,7 @@ namespace RememberMe
         void ComfortGrandma57(int choice, Action after)
         {
             storyDemo.comfortChoice=choice==0?"hold_hand":"lean_against";
+            SaveChapter();
             var origin=graceAtBench.transform.position;
             PauseBeat(2.1f,()=>
                 Say("Grace",Expression.Warm,new[]{choice==0?"Your hands are so warm, Grandma.":"You still smell like warm butter, Grandma."},after),t=>

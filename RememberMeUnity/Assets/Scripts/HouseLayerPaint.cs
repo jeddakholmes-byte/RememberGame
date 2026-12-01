@@ -9,7 +9,7 @@ namespace RememberMe
         static readonly int HouseCoordinates = Shader.PropertyToID("_HouseCoordinates");
         static readonly int HouseWeather = Shader.PropertyToID("_HouseWeather");
         static readonly int WindowLayout = Shader.PropertyToID("_WindowLayout");
-        Material housePropMaterial, deskPlateMaterial;
+        Material housePropMaterial, deskPlateMaterial, glazedDoorMaterial;
         readonly Texture2D[] stormPaintings = new Texture2D[13];
         float houseRain, weatherUpdatedAt = -1;
         bool weatherInitialized;
@@ -48,11 +48,17 @@ namespace RememberMe
             var coordinates = new Vector4(Ppu / Width, Ppu / Height, 0, 1);
             housePropMaterial = new Material(Resources.Load<Shader>("KitchenChapter/Art/HouseProp"));
             roomMaterial.SetTexture("_WeatherView", LoadTexture("Bedroom"));
-            roomMaterial.SetTexture("_SunnyView", LoadTexture("Kitchen"));
+            roomMaterial.SetTexture("_SunnyView", LoadTexture("InnerWallDay58"));
+            roomMaterial.SetTexture("_InnerWallDay",LoadTexture("InnerWallDay58"));
+            roomMaterial.SetTexture("_InnerWallNight",LoadTexture("InnerWallNight58"));
             foreach (var room in new[] { Room.Kitchen, Room.Hall, Room.Parlor, Room.Bedroom, Room.Study, Room.Foyer, Room.Dining })
                 stormPaintings[(int)room] = Resources.Load<Sprite>("Story/Night/" + room)?.texture;
             stormPaintings[(int)Room.DeepRoom] = Resources.Load<Sprite>("Story/Night/InnerRoom")?.texture;
             housePropMaterial.SetVector(HouseCoordinates, coordinates);
+            glazedDoorMaterial = new Material(housePropMaterial);
+            glazedDoorMaterial.SetFloat("_GlazedDoor",1);
+            glazedDoorMaterial.SetTexture("_SunnyView",LoadTexture("InnerWallDay58"));
+            glazedDoorMaterial.SetTexture("_WeatherView",LoadTexture("Bedroom"));
             deskPlateMaterial = new Material(plateMaterial);
             deskPlateMaterial.SetVector(HouseCoordinates, coordinates);
             deskPlateMaterial.SetFloat("_Cake", 1);
@@ -85,7 +91,7 @@ namespace RememberMe
                     BindRoomLayer(hallDesk);
                     BindRoomLayer(windingBox);
                     BindRoomLayer(hallBench);
-                    BindRoomLayer(lightWellDoor);
+                    if(lightWellDoor) lightWellDoor.sharedMaterial=glazedDoorMaterial;
                     BindRoomLayer(lightWellSill);
                     break;
                 case Room.Court:
@@ -134,9 +140,11 @@ namespace RememberMe
             roomMaterial.SetTexture("_StormRoom", stormArt ? stormArt : backdrop.sprite.texture);
             roomMaterial.SetFloat("_StormBlend", storm && stormArt ? weather.x : 0);
             housePropMaterial.SetVector(HouseWeather, weather);
+            glazedDoorMaterial.SetVector(HouseWeather, weather);
             deskPlateMaterial.SetVector(HouseWeather, weather);
             PaintRoomLayer(roomMaterial, light, mood);
             PaintRoomLayer(housePropMaterial, light, mood);
+            PaintRoomLayer(glazedDoorMaterial, light, mood);
             if (currentRoom == Room.Study) PaintRoomLayer(deskPlateMaterial, light, mood);
 
             Color FigureLight(Vector2 point)

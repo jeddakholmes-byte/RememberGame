@@ -18,6 +18,8 @@ Shader "RememberMe/Memory Wash"
         [HideInInspector] _DreamDay ("Dream daylight active", Float) = 0
         [HideInInspector] _StormRoom ("Same room in storm light", 2D) = "black" {}
         [HideInInspector] _StormBlend ("Storm painting crossfade", Float) = 0
+        [HideInInspector] _InnerWallDay ("Repaired inner wall daylight", 2D) = "gray" {}
+        [HideInInspector] _InnerWallNight ("Repaired inner wall night", 2D) = "gray" {}
     }
     SubShader
     {
@@ -39,6 +41,7 @@ Shader "RememberMe/Memory Wash"
             float _DreamDay;
             sampler2D _StormRoom;
             float _StormBlend;
+            sampler2D _InnerWallDay, _InnerWallNight;
             float _WindowLayout;
             float4 _Sealed;
             float _Decay;
@@ -152,7 +155,15 @@ Shader "RememberMe/Memory Wash"
                     return max(glassGrid(p,float4(263,120,354,195),float2(2,2)),
                         glassGrid(p,float4(1052,120,1145,195),float2(2,2)));
                 if (_WindowLayout == 5)
-                    return glassGrid(p,float4(276,143,440,298),float2(4,3));
+                {
+                    float leftX = saturate((p.x-191)/53);
+                    float rightX = saturate((p.x-479)/54);
+                    float leftY = (p.y-lerp(183,158,leftX))/lerp(161,148,leftX);
+                    float rightY = (p.y-lerp(158,186,rightX))/lerp(148,157,rightX);
+                    float left = glassGrid(100*float2(leftX,leftY),float4(0,0,100,100),float2(2,3));
+                    float right = glassGrid(100*float2(rightX,rightY),float4(0,0,100,100),float2(2,3));
+                    return max(glassGrid(p,float4(276,143,440,298),float2(4,3)),max(left,right));
+                }
                 if (_WindowLayout == 7)
                 {
                     float open = saturate((p.y-107)/212);
@@ -191,7 +202,7 @@ Shader "RememberMe/Memory Wash"
                 outside *= lerp(float3(.80,.91,1.03),float3(.24,.36,.56),_HouseWeather.y);
                 if (clear > 0)
                 {
-                    float2 sunnyView = float2(265,134) + (.5+.5*sin(p/float2(127,163))) * float2(37,26);
+                    float2 sunnyView = float2(259,230) + (.5+.5*sin(p/float2(127,163))) * float2(31,45);
                     float3 sunny = tex2D(_SunnyView,float2(sunnyView.x/1448,1-sunnyView.y/1086)).rgb;
                     outside = lerp(sunny,outside,_HouseWeather.x);
                 }
@@ -233,6 +244,15 @@ Shader "RememberMe/Memory Wash"
                     storm = lerp(storm,tex2D(_StormRoom,bareBoards).rgb,oldDesk);
                 }
                 color.rgb = lerp(color.rgb,storm,_StormBlend);
+                if (_WindowLayout == 7)
+                {
+                    // Clear the old pictures behind the new doorway with adjacent matching plaster.
+                    float wall = smoothstep(883,900,artPixel.x)*(1-smoothstep(1350,1375,artPixel.x));
+                    wall *= smoothstep(27,42,artPixel.y)*(1-smoothstep(313,327,artPixel.y));
+                    float3 repaired = lerp(tex2D(_InnerWallDay,uv).rgb,tex2D(_InnerWallNight,uv).rgb,
+                        max(_StormBlend,_HouseWeather.y));
+                    color.rgb = lerp(color.rgb,repaired,wall);
+                }
                 if (room == -2)
                 {
                     // The night hallway painting contains a baked amber leak at a closed door.

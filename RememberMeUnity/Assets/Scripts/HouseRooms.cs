@@ -282,9 +282,9 @@ namespace RememberMe
             if (!grandmaBedroomDoor && currentRoom == Room.DeepRoom)
             {
                 var hall = LoadTexture("HallDay");
-                var frame = new Rect(779 * hall.width / Width, (Height - 332) * hall.height / Height,
-                    122 * hall.width / Width, 221 * hall.height / Height);
-                grandmaBedroomDoor = Prop("Grandma’s bedroom door", InventorySprite(hall, frame), new Vector2(882, 237), 120, 255);
+                var frame = new Rect(762 * hall.width / Width, (Height - 331) * hall.height / Height,
+                    151 * hall.width / Width, 230 * hall.height / Height);
+                grandmaBedroomDoor = Prop("Grandma’s bedroom door", InventorySprite(hall, frame), new Vector2(882, 238), 158, 276);
                 grandmaBedroomDoor.sortingOrder = 2;
             }
             if (grandmaBedroomDoor) grandmaBedroomDoor.enabled = currentRoom == Room.DeepRoom;

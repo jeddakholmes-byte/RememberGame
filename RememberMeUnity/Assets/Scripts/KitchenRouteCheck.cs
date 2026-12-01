@@ -256,7 +256,7 @@ namespace RememberMe
                 if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal))
                     throw new InvalidOperationException("The maze must retain the delivery score through the room transitions.");
                 if (verifySoundtrack)
-                    yield return VerifyScoreLoop("Maze-Part1", "Maze-Part2", 27.433f);
+                    yield return VerifyScoreLoop("Maze-Part1", "Maze-Part2");
                 yield return VerifyMazeAutosave(0);
                 Debug.Log("KITCHEN_AUTOSAVE_PASS");
                 ShowInventory(false);
@@ -289,10 +289,10 @@ namespace RememberMe
             string chaseCheckpoint = CaptureChapter();
             if (!music.Current || music.Current.name != "chase-part1" || !Act1Game.LoadSoundtrack("chase-part2"))
                 throw new InvalidOperationException("The chase is missing its intro or loop.");
-            if (fromParlor && verifySoundtrack)
+            if (verifySoundtrack)
             {
                 Time.timeScale = 0;
-                yield return VerifyScoreLoop("chase-part1", "chase-part2", 36.7558f, 2.76f);
+                yield return VerifyScoreLoop("chase-part1", "chase-part2", AudioTiming57.ChaseRepeatFrom);
                 Time.timeScale = 2;
             }
             yield return VisitDoor(Room.Foyer,"Toward the front porch");
@@ -308,7 +308,7 @@ namespace RememberMe
             if (!music.Current || !music.Current.name.StartsWith("relax-part", StringComparison.Ordinal))
                 throw new InvalidOperationException("The pursuit resolution must lead into the supplied relax score.");
             if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2",
-                AudioTiming57.RelaxHandoff, AudioTiming57.RelaxRepeatFrom);
+                AudioTiming57.RelaxRepeatFrom);
             Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
             yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
@@ -441,7 +441,22 @@ namespace RememberMe
             yield return Select(0);
             if (!storyDemo.packed || storyDemo.photos != prints.Length)
                 throw new InvalidOperationException("Grace did not return all three photos in the garden.");
-            yield return Select(0);yield return Select(1);yield return Select(0);
+            // Reload the real intermediate checkpoint; resume writing and comfort from the bench.
+            SaveChapter(); LoadChapter(); yield return null;
+            if(lines!=null || choices!=null || WaitingForBeat || !grace.Renderer.enabled)
+                throw new InvalidOperationException("A garden checkpoint retained a stale callback or hid Grace.");
+            yield return Visit("Continue beside Grandma",GardenBenchSpot.x,GardenBenchSpot.y);
+            yield return Select(0);yield return Select(1);
+            if(storyDemo.comfortChoice!="lean_against" || !storyDemo.copied || choices==null)
+                throw new InvalidOperationException("Garden continuation skipped writing or comfort.");
+            yield return Capture("v58-garden-before-last-song");
+            AudioClip gardenScore=music.Current;
+            PlayPhrase(false);
+            yield return new WaitForSecondsRealtime(.9f);
+            if(!gardenScore || music.Current!=gardenScore || music.AudibleLevel<.15f || !musicBoxVoice.isPlaying)
+                throw new InvalidOperationException("The garden music box muted or replaced the background score.");
+            Debug.Log("V58_GARDEN_CONTINUATION_AND_BGM_PASS");
+            yield return Select(0);
             if (!storyDemo.copied || !storyDemo.songPlayed || !grace.Renderer.enabled || graceAtBench.enabled || gardenBox.enabled)
                 throw new InvalidOperationException("The name, last melody or return to walking failed.");
             yield return Visit("Look back at Grandma", GardenBenchSpot.x, GardenBenchSpot.y);
@@ -562,7 +577,7 @@ namespace RememberMe
 
         IEnumerator VerifyBakingSoundtrack()
         {
-            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", AudioTiming57.BakingHandoff);
+            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", AudioTiming57.BakingRepeatFrom);
             Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
         }
 
@@ -584,17 +599,22 @@ namespace RememberMe
             throw new InvalidOperationException($"The changed route was not autosaved in phase {phase}.");
         }
 
-        IEnumerator VerifyScoreLoop(string introName, string loopName, float handoff, float restart = 0)
+        IEnumerator VerifyScoreLoop(string introName, string loopName, float restart = 0)
         {
             AudioClip intro = Act1Game.LoadSoundtrack(introName);
             AudioClip loop = Act1Game.LoadSoundtrack(loopName);
             if (!intro || !loop || (music.Current != intro && music.Current != loop))
                 throw new InvalidOperationException($"Music did not start with {introName}.");
             bool startedInIntro = music.Current == intro;
-            float deadline = Time.realtimeSinceStartup + handoff + 4;
+            float remaining = startedInIntro ? intro.length - music.PositionSeconds : 0;
+            float began = Time.realtimeSinceStartup;
+            float deadline = began + intro.length + 4;
             while (music.Current == intro && Time.realtimeSinceStartup < deadline) yield return null;
             if (music.Current != loop || (startedInIntro && music.PositionSeconds > .4f))
                 throw new InvalidOperationException($"{loopName} did not start at its opening ({music.Current?.name}, {music.PositionSeconds:F2}s).");
+            if(startedInIntro && Time.realtimeSinceStartup-began < remaining-.15f)
+                throw new InvalidOperationException($"{introName} was cut short before its natural end.");
+            if(startedInIntro)Debug.Log($"V58_COMPLETE_INTRO_PASS: {introName} length={intro.length:F3}s remaining={remaining:F3}s played={Time.realtimeSinceStartup-began:F3}s");
             float expectedPosition = restart + 2;
             deadline = Time.realtimeSinceStartup + Mathf.Max(0, expectedPosition - music.PositionSeconds) + 3;
             while (music.PositionSeconds < expectedPosition && Time.realtimeSinceStartup < deadline) yield return null;
