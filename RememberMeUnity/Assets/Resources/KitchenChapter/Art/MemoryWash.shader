@@ -17,6 +17,7 @@ Shader "RememberMe/Memory Wash"
         [HideInInspector] _SunnyView ("Painted dream daylight", 2D) = "gray" {}
         [HideInInspector] _DreamDay ("Dream daylight active", Float) = 0
         [HideInInspector] _StormRoom ("Same room in storm light", 2D) = "black" {}
+        [HideInInspector] _IndependentRoom ("Independent room furniture", Float) = 0
         [HideInInspector] _StormBlend ("Storm painting crossfade", Float) = 0
         [HideInInspector] _InnerWallDay ("Repaired inner wall daylight", 2D) = "gray" {}
         [HideInInspector] _InnerWallNight ("Repaired inner wall night", 2D) = "gray" {}
@@ -40,7 +41,7 @@ Shader "RememberMe/Memory Wash"
             sampler2D _SunnyView;
             float _DreamDay;
             sampler2D _StormRoom;
-            float _StormBlend;
+            float _StormBlend, _IndependentRoom;
             sampler2D _InnerWallDay, _InnerWallNight;
             float _WindowLayout;
             float4 _Sealed;
@@ -118,6 +119,7 @@ Shader "RememberMe/Memory Wash"
                 float mask = smoothstep(670, 684, p.x) * (1 - smoothstep(759, 773, p.x));
                 mask *= smoothstep(130, 143, p.y) * (1 - smoothstep(261, 279, p.y));
                 color = lerp(color, artColor(p - float2(128, 0)), mask);
+                if(_IndependentRoom > .5)return color;
                 float2 slippers = p - float2(531, 720);
                 float oldPair = 1 - smoothstep(.82, 1, length(slippers / float2(43, 34)));
                 color = lerp(color, artColor(p - float2(90, 0)), oldPair);
@@ -172,8 +174,11 @@ Shader "RememberMe/Memory Wash"
                     return glassGrid(p,float4(214,107,382,319),float2(4,4)) * curtain;
                 }
                 if (_WindowLayout == 8)
+                {
+                    if(_IndependentRoom>.5) p=(p-float2(548,411))/.67+float2(548,411);
                     return max(max(glassRect(p,float4(357,45,391,241)),glassRect(p,float4(710,45,745,241))),
                         max(glassRect(p,float4(456,45,540,191)),glassRect(p,float4(560,45,644,191))));
+                }
                 if (_WindowLayout == 9)
                 {
                     float open = saturate((p.y-129)/126);
@@ -234,7 +239,7 @@ Shader "RememberMe/Memory Wash"
                 fixed4 color = tex2D(_MainTex,saturate(uv));
                 float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
                 float3 storm = tex2D(_StormRoom,saturate(uv)).rgb;
-                if (room == 5)
+                if (room == 5 && _IndependentRoom < .5)
                 {
                     // The night source includes an office desk; this room already has the actual
                     // biscuit desk as a separate prop. Extend neighboring unoccupied wall and boards.
@@ -262,7 +267,7 @@ Shader "RememberMe/Memory Wash"
                     color.rgb = lerp(color.rgb, artColor(artPixel + float2(185, 0)), mask);
                 }
                 else if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
-                else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
+                else if (room == 2 && _IndependentRoom < .5) color.rgb = parlorChanges(color.rgb, artPixel);
                 else if (room == 3) color.rgb = bedroomChanges(color.rgb, artPixel);
                 if (_WindowLayout == 10 && _DreamDay > .5 && _HouseWeather.x < 1)
                 {

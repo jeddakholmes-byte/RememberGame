@@ -13,7 +13,7 @@ namespace RememberMe
         static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,225),new Vector2(430,346)};
         static readonly Vector2 PorchDadStop = new Vector2(205, 416);
         const float PorchAisle = 397;
-        const float DadHeight = 136;
+        const float DadHeight = 104.64f;
         static string[] PhotoArt => MemoryPhotos.Names;
         static readonly string[] PhotoTitles={"Childhood Photo","Pear-Tree Bench Photo","Baking Photo"};
         static readonly string[] photoLines={"Dad on Grandma’s knee! So this was the white corner he saw.",
@@ -49,11 +49,11 @@ namespace RememberMe
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
                 Story41Log.Data.key_behaviors.kitchen_coop_first_choice=storyDemo.firstChoice;
                 if(i==0) Say("Grace",Expression.Warm,new[]{"Look, Grandma—the wooden spoon card! Can you hold the bowl steady for me? I always spill when I stir alone."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Oh, of course! Without me holding this bowl, you’d have flour on the ceiling!"},BakeTogether));
+                    Say("Grandma",Expression.Warm,new[]{"Give it here. Last time I let go, your dad was picking flour out of his eyebrows till tea."},BakeTogether));
                 else Say("Grace",Expression.Concern,new[]{"You can sit down and rest, Grandma. I’ll do the rest myself."},()=>
-                    Say("Grandma",Expression.Quiet,new[]{"...Oh. Alright, dear. I suppose my hands are only in the way now."},()=>
-                    Say("Grace",Expression.Concern,new[]{"Wait—no! The bowl spins when I stir by myself. I really need you to hold it steady, Grandma!"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Alright then—come on, I’ve got it nice and steady."},BakeTogether))));
+                    Say("Grandma",Expression.Quiet,new[]{"Sit down? With that bowl halfway to the edge? Look at it, Gracie. It’s making a run for it."},()=>
+                    Say("Grace",Expression.Concern,new[]{"Oh! I’ve got the spoon. Catch the bowl?"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Caught it. Carry on, chef."},BakeTogether))));
             }));
         }
         void BakeTogether()
@@ -324,12 +324,7 @@ namespace RememberMe
                     115f/1448*parlor.width,165f/1086*parlor.height);
                 eastDoor=Prop("Door toward the inner hall",InventorySprite(parlor,frame),new Vector2(852,156),92,132);
             }
-            float roomScale=currentRoom switch{
-                Room.Hall=>.93f,
-                Room.Foyer=>.93f,
-                Room.DeepRoom=>.98f,
-                _=>1f
-            };
+            float roomScale=1f;
             var dadScale=new Vector3(dadBaseScale.x*roomScale,dadBaseScale.y*roomScale,1);
             dadInRoom.transform.localScale=shadowDad.transform.localScale=dadScale;
             dadInRoom.color=Color.white;

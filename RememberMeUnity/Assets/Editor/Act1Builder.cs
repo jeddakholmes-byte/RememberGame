@@ -163,7 +163,7 @@ namespace RememberMe.Editor
             const int samplesPerUnit = 10;
             int width = (int)room.Size.x * samplesPerUnit + 1;
             int height = (int)room.Size.y * samplesPerUnit + 1;
-            const float footClearance = .131f;
+            float footClearance = room.Id==RoomId.Cemetery?.131f:.2035f;
             Vector2 Position(Vector2Int cell) => (Vector2)cell / samplesPerUnit;
             bool Blocked(Vector2 feet) => Physics2D.OverlapCircle(feet, footClearance, 1 << 8);
             var visited = new bool[width, height];
@@ -329,13 +329,9 @@ namespace RememberMe.Editor
             room.Music = Audio(flash ? "RM_StoryFlashback" : "RM_StoryKeepsake");
             room.Ambience = Audio(flash ? "RM_StoryRoom" : "RM_StoryRain");
             room.Entry = P(576, study ? 777 : 621);
-            room.ReturnEntry = P(576, 265);
+            room.ReturnEntry = P(576, study ? 340 : 265);
             float north = study ? 306 : 224;
-            Boundary(parent, 576, north - 14, 920, 25);
-            Boundary(parent, 117, 453, 22, 455); Boundary(parent, 1034, 453, 23, 455);
-            Boundary(parent, 325, 672, 416, 21); Boundary(parent, 829, 672, 410, 21);
-            Boundary(parent, 525, 738, 22, 137); Boundary(parent, 626, 738, 22, 137);
-            Boundary(parent, 576, 820, 115, 20);
+            RoomLayout59.Walls(parent,study?"MemoryStudy":"MemoryHall",Pixels,layoutHeight);
             if (study)
                 ArtAt(parent, "Props/Rug", 568, 580, 294, 177).sortingOrder = -100;
 
@@ -367,12 +363,12 @@ namespace RememberMe.Editor
                 else
                 {
                     Reach(Target(parent, TargetId.Book, "Take the blue storybook", 760, 392, book), console, book);
-                    Reach(Target(parent, TargetId.Sewing, "Check the sewing basket", 397, 482), sewing);
+                    Reach(Target(parent, TargetId.Sewing, "Check the sewing basket", 409, 486), sewing);
                     Reach(Target(parent, TargetId.Photo, "Look at the photograph", 260, 371), sideboard);
-                    Reach(Target(parent, TargetId.Blanket, "Touch the patchwork blanket", sofaX, sofaY + 28), sofa);
+                    Reach(Target(parent, TargetId.Blanket, "Touch the patchwork blanket", 270, 524), sofa);
                     Reach(Target(parent, TargetId.Tea, "Look at the teacup", teaX, teaY + 25), teaTable, cup);
                     Target(parent, TargetId.Window, "Look out the window", 890, 291);
-                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 238).FocusArt = room.Door;
+                    Target(parent, TargetId.ToStudy, "Follow the music", 576, 246).FocusArt = room.Door;
                 }
             }
             else
@@ -388,10 +384,10 @@ namespace RememberMe.Editor
                 On(parent, "Cup", 910, 482, 12, 10, 34);
                 var book = On(parent, "Book", 922, 365, 24, 21, 47);
                 Reach(Target(parent, TargetId.Shelf, "Inspect the cabinet", 924, 390, book), cabinet);
-                Target(parent, TargetId.Window, "Look through the bay window", 268, 323);
+                Target(parent, TargetId.Window, "Look through the bay window", 268, 330);
                 Reach(Target(parent, TargetId.Letters, "Read the letters", 654, 426), console);
                 Reach(Target(parent, TargetId.Tea, "Look at the two cups", 902, 507), teaTable);
-                Target(parent, TargetId.ToHall, "Return to the front room", 576, 796);
+                Target(parent, TargetId.ToHall, "Return to the front room", 576, 784);
                 Target(parent, TargetId.LeaveMemory, "Leave the memory", 831, 491).FocusArt = chair;
                 WallDetail(parent, "WallPhoto", 644, 233, 32, 33, .88f);
                 WallDetail(parent, "SillIvy", 345, 253, 26, 27, .94f);
@@ -437,10 +433,8 @@ namespace RememberMe.Editor
 
         static void DressParlour(Transform parent)
         {
-            // Footprints for the hearth, bookcase, and window seat baked into the room painting.
-            Boundary(parent, 437, 246, 180, 72);
-            Boundary(parent, 723, 235, 190, 63);
-            Boundary(parent, 925, 235, 166, 64);
+            var memory=RoomLayout59.Furnish(parent,"MemoryHall",Pixels,layoutHeight,material,
+                parent.GetComponent<Act1Room>().Id==RoomId.Hall?new Color(.62f,.70f,.83f):Color.white);
 
             ParlourFurniture(parent, "ParlourTable", 342, 574, 100, 63, 93, 33);
             ParlourFurniture(parent, "PleatedLamp", 217, 482, 35, 99, 19, 14);
@@ -578,7 +572,8 @@ namespace RememberMe.Editor
         }
         static Sprite Image(string key)
         {
-            string path = Art + key + ".png";
+            string path = key=="Ground/Hall"?"Assets/Resources/RoomLayers59/MemoryHallBase.png":
+                key=="Ground/HallRain"?"Assets/Resources/RoomLayers59/MemoryHallRainBase.png":Art + key + ".png";
             if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
                 throw new FileNotFoundException("Missing art " + path);
             // Double-resolution actors have the same world-space footprint at double PPU.

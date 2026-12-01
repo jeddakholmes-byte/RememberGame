@@ -243,7 +243,8 @@ namespace RememberMe
             if (visible && !cardAtPlace)
             {
                 cardAtPlace = Prop("Folded corner at Grace’s plate", Plate41("RecipeFold41"),
-                    new Vector2(570,284),31,17);
+                    new Vector2(570,342),31,17);
+                cardAtPlace.sortingOrder=ActorView.Depth(World(new Vector2(0,446)).y)+2;
                 cardAtPlace.transform.rotation = Quaternion.Euler(0,0,-12);
                 BindRoomLayer(cardAtPlace);
             }

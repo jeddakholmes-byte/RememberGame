@@ -37,6 +37,9 @@ namespace RememberMe
 
         IEnumerator VerifyChapter()
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-spatial-check") >= 0) { yield return VerifySpatial59(); yield break; }
+#endif
             verifyingRoute=true;
             float previousScale=Time.timeScale;
             // A real-time run allows review recordings to keep the player's timing.
@@ -241,13 +244,16 @@ namespace RememberMe
                 Debug.Log("HOUSE_PLAN_PASS");
                 yield return Capture("hall-glazed-door-day");
                 yield return VisitDoor(Room.Court, LightWellDoor);
-                if (!lightWellSill || !lightWellSill.enabled || backdrop.sprite.texture.name != "LightCourtDay" ||
+                if (!lightWellSill || !lightWellSill.enabled || backdrop.sprite.texture != LoadTexture("LightCourtDay") ||
                     roomMaterial.GetVector("_HouseDark").z != 0)
                     throw new InvalidOperationException("The light well lost its return threshold or normal daylight.");
                 yield return Capture("light-well-day");
                 yield return Visit("Listen to the rain barrel",964,455);
                 yield return VisitDoor(Room.Hall,"Back to the inner hall");
                 yield return VisitDoor(Room.DeepRoom,"Go into the inner room");
+                if(grandma.Renderer.enabled || grandmaFeet.enabled)
+                    throw new InvalidOperationException("Grandma teleported from the kitchen during cake delivery.");
+                Debug.Log("V59_DELIVERY_GRANDMA_PASS: inner room remains empty while Grandma stays in the kitchen.");
                 yield return VisitDoor(Room.GrandmaBedroom,"Open Grandma’s bedroom door");
                 yield return Capture("grandmas-bedroom-day");
                 yield return VisitDoor(Room.DeepRoom,"Back to the inner room");
@@ -303,13 +309,17 @@ namespace RememberMe
                 yield return VisitDoor(Room.Dining,RibbonDoor);
                 string untouchedDiningRoom = CaptureChapter();
                 yield return Visit("Examine the plain plate",787,495);
-                yield return Visit("Examine the flowered plate",544,495);
+                yield return Visit("Examine the flowered plate",560,535);
                 yield return Select(1);
                 if (storyDemo.diningMemory != DiningMemory.None) throw new InvalidOperationException("Putting the plate down opened the door.");
                 yield return UseBagKeepsake("Folded recipe card");
                 yield return Select(0);
                 if (!cardAtPlace.enabled || storyDemo.diningMemory != DiningMemory.SteadiedPlate)
                     throw new InvalidOperationException("The paper did not steady the plate.");
+                var diningObjects=obstacles.transform.Find("Independent room objects · Dining");
+                if(cardAtPlace.sortingOrder<=diningObjects.Find("Dining table").GetComponent<SpriteRenderer>().sortingOrder)
+                    throw new InvalidOperationException("The dining memory paper is hidden beneath the table.");
+                yield return Capture("dining-steady-plate");
                 LoadChapter(untouchedDiningRoom); yield return null;
                 yield return Visit("Listen at the west door",109,342);
                 yield return Visit("Knock on the wood",109,342);
@@ -702,7 +712,12 @@ namespace RememberMe
             Vector2 CurrentFeet() => new Vector2(motor.Body.position.x, -motor.Body.position.y) * Ppu;
             while (Vector2.Distance(CurrentFeet(),goal)>5f)
             {
-                if (Time.realtimeSinceStartup>deadline)throw new InvalidOperationException("Route blocked in "+chapter+" / "+currentRoom+" at "+CurrentFeet()+" going to "+goal);
+                if (Time.realtimeSinceStartup>deadline) {
+                    Debug.Log("ROUTE_DIAG: waypoint="+FirstWaypoint(CurrentFeet(),goal)+" radius="+motor.Feet.bounds.extents.x*Ppu+" canMove="+motor.CanMove);
+                    foreach(var c in Physics2D.OverlapCircleAll(World(goal),motor.Feet.bounds.extents.x+.02f,(1<<8)|(1<<9)))
+                        Debug.Log("ROUTE_GOAL_SOLID: "+c.name+" "+c.bounds+" parent="+c.transform.parent?.name);
+                    throw new InvalidOperationException("Route blocked in "+chapter+" / "+currentRoom+" at "+CurrentFeet()+" going to "+goal);
+                }
                 if (lines != null || WaitingForBeat)
                 {
                     routeInput = Vector2.zero;
@@ -712,7 +727,10 @@ namespace RememberMe
                     continue;
                 }
                 Vector2 waypoint = goal;
-                if (!ClearSegment(CurrentFeet(),goal)) waypoint=FirstWaypoint(CurrentFeet(),goal);
+                if (!ClearSegment(CurrentFeet(),goal)) {
+                    var nearSide=Vector2.MoveTowards(goal,CurrentFeet(),4.5f);
+                    waypoint=ClearSegment(CurrentFeet(),nearSide)?nearSide:FirstWaypoint(CurrentFeet(),goal);
+                }
                 float end=Time.time+.12f;
                 do {
                     // Physics can catch up through many ticks during one slow browser frame.
@@ -765,7 +783,10 @@ namespace RememberMe
             while(queue.Count>0)
             {
                 var node=queue.Dequeue();Vector2 point=node==origin?start:(Vector2)node*step;
-                if(node!=origin && ClearSegment(point,goal))return first[node];
+                // WalkTo accepts a five-pixel arrival radius. A doorway mark can touch the
+                // foot-circle boundary, so plan to its reachable near side within that radius.
+                if(node!=origin && (ClearSegment(point,goal) ||
+                    ClearSegment(point,Vector2.MoveTowards(goal,point,4))))return first[node];
                 for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
                 {
                     var next=node+new Vector2Int(x,y);Vector2 at=(Vector2)next*step;

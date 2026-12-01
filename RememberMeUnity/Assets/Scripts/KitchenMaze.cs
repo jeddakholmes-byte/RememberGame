@@ -225,7 +225,7 @@ namespace RememberMe
 
         void FitPassageView(bool snap,float ratio)
         {
-            view.orthographicSize=Mathf.Max(243,318/ratio)/Ppu;
+            view.orthographicSize=RoomLayout59.ViewHalfHeight/Ppu;
             Vector2 center=World(grace.Feet+new Vector2(0,-31));
             Vector2 pos=snap?center:Vector2.SmoothDamp((Vector2)view.transform.position-lastPassageShake,center,ref cameraVelocity,.105f);
             float beat=1-passageAlarm;

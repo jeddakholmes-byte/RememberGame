@@ -251,7 +251,7 @@ namespace RememberMe
                 HUD.Locate(WorldCamera, !busy && !HUD.IsModal ? prologue.ObjectiveFeet(story) : (Vector2?)null, prologue.ObjectiveArt(story));
                 return;
             }
-            if (atTitle || room == null || room.Id == RoomId.Flashback || qaWideView || cemeteryPan) return;
+            if (atTitle || room == null || (room.Id == RoomId.Flashback && busy) || qaWideView || cemeteryPan) return;
             // The Rigidbody interpolates the rendered position. Read that same position
             // for the camera, so it stops with Grace and does not ease past her.
             WorldCamera.transform.position = CameraPosition(Grace.transform.position);
@@ -292,8 +292,6 @@ namespace RememberMe
         Vector3 CameraPosition(Vector2 feet)
         {
             Vector2 size = room.Size;
-            if (room.Id == RoomId.Hall)
-                return new Vector3(size.x / 2, size.y / 2, -10);
             float ext = Mathf.Min(size.x / 2, WorldCamera.orthographicSize * WorldCamera.aspect);
             return new Vector3(Mathf.Clamp(feet.x, ext, size.x - ext),
                 Mathf.Clamp(feet.y + .28f, WorldCamera.orthographicSize, size.y - WorldCamera.orthographicSize), -10);
@@ -660,13 +658,8 @@ namespace RememberMe
                 room.Dad.SetCrying(story.Stage == StoryStage.FindDad);
                 room.Dad.Look(TargetInRoom(TargetId.Grave).FocusArt.transform.position - room.Dad.transform.position);
             }
-            WorldCamera.orthographicSize = id switch
-            {
-                RoomId.Flashback => 4.4f,
-                RoomId.Hall => 4.3f,
-                RoomId.Cemetery => 3.38f,
-                _ => 3.22f
-            };
+            WorldCamera.orthographicSize = 3.38f;
+            Grace.Feet.radius=(id==RoomId.Cemetery?.115f:RoomLayout59.FootRadius/96f)/Grace.transform.localScale.x;
             WorldCamera.transform.position = id == RoomId.Flashback ? new Vector3(6, 4.5f, -10) : CameraPosition(Grace.Body.position);
             foreach (var target in room.Targets)
             {
@@ -1081,7 +1074,7 @@ namespace RememberMe
                 actor.Pose(travel, false, false, travel.magnitude / (2 * stride));
                 if (frameDoor)
                 {
-                    WorldCamera.orthographicSize = Mathf.Lerp(viewSize, 3.68f, travelFraction);
+                    WorldCamera.orthographicSize = Mathf.Lerp(viewSize, 3.38f, travelFraction);
                     WorldCamera.transform.position = Vector3.Lerp(cameraStart, new Vector3(6, 4.85f, -10), travelFraction);
                 }
                 yield return null;
@@ -1185,7 +1178,7 @@ namespace RememberMe
                 time=Mathf.Min(1,time+Time.deltaTime/duration);
                 float t=Mathf.SmoothStep(0,1,time);
                 MoveMom(Vector2.Lerp(Vector2.Lerp(start,bend,t),Vector2.Lerp(bend,end,t),t));
-                WorldCamera.orthographicSize = Mathf.Lerp(framing, 3.22f, t);
+                WorldCamera.orthographicSize = Mathf.Lerp(framing, 3.38f, t);
                 WorldCamera.transform.position = Vector3.Lerp(view, new Vector3(6, 4.13f, -10), t);
                 yield return null;
             }

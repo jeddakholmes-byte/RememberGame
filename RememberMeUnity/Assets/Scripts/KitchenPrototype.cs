@@ -139,7 +139,7 @@ namespace RememberMe
             tableShadow.sortingOrder = 1;
             graceFaces = Act1Game.LoadGraceExpressions();
             grandmaFaces = Act1Game.LoadGrandmaExpressions();
-            grace = CreateActor("Grace", graceIdle, graceWalk, .88f);
+            grace = CreateActor("Grace", graceIdle, graceWalk, RoomLayout59.GraceHeight/Ppu);
             grace.View.WalkDiagonal = graceDiagonal;
             grace.View.Run = graceRun;
             grace.View.Crouch = graceCrouch;
@@ -150,10 +150,10 @@ namespace RememberMe
             motor.Body.interpolation = RigidbodyInterpolation2D.Interpolate;
             motor.Body.gravityScale = 0;
             motor.Feet = motor.GetComponent<CircleCollider2D>();
-            motor.Feet.radius = .115f / motor.transform.localScale.x;
+            motor.Feet.radius = RoomLayout59.FootRadius / Ppu / motor.transform.localScale.x;
             motor.Feet.offset = Vector2.zero;
             indoorGraceScale=grace.View.transform.localScale;
-            grandma = CreateActor("Grandma", grandmaIdle, grandmaWalk, 1.03f);
+            grandma = CreateActor("Grandma", grandmaIdle, grandmaWalk, RoomLayout59.GrandmaHeight/Ppu);
             grandma.View.UseGrandmaWalk();
             var figure = new GameObject("Grandma figure");
             figure.transform.SetParent(grandma.View.transform,false);
@@ -186,7 +186,7 @@ namespace RememberMe
             counterCards[0] = RoomProp("Picture card beside the bowl", "Card0", new Vector2(677, 324), 40, 40);
             counterCards[1] = RoomProp("Picture card on the baking counter", "Card1", new Vector2(460, 324), 40, 40);
             counterCards[2] = RoomProp("Picture card on the refrigerator", "Card2", new Vector2(775, 313), 40, 40);
-            kitchenArt = LoadTexture("Kitchen");
+            kitchenArt = Resources.Load<Texture2D>("KitchenChapter/Art/Kitchen");
             cookieTray = new GameObject("Grandma’s enamel tray").AddComponent<SpriteRenderer>();
             enamel = new Material(Resources.Load<Shader>("KitchenChapter/Art/EnamelTray"));
             var white = Texture2D.whiteTexture;
@@ -246,7 +246,8 @@ namespace RememberMe
 
         static Texture2D LoadTexture(string name)
         {
-            var texture = Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
+            var texture = RoomLayout59.Ground(name);
+            if(!texture) texture = Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
             if(!texture)texture=Story41Art.Load(name);
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
@@ -372,11 +373,11 @@ namespace RememberMe
             Story41Link.HideReviewMap(storyDemo.step==Beat.Window || storyDemo.step==Beat.Maze || room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
             view.backgroundColor=InPassages?new Color(.019f,.026f,.034f):new Color(.041f,.045f,.058f);
             backdrop.sharedMaterial=roomMaterial;
+            roomMaterial.SetFloat("_IndependentRoom",RoomLayout59.Ground(catalog.rooms[(int)room].art ?? "") ? 1 : 0);
             backdrop.transform.position=World(new Vector2(0,Height));
             lastPassageShake=Vector2.zero;
-            float graceScale = room switch { Room.Hall => .93f, Room.Garden => .95f, _ => 1f };
-            grace.View.transform.localScale = indoorGraceScale * graceScale;
-            motor.Feet.radius=.115f/grace.View.transform.localScale.x;
+            grace.View.transform.localScale = indoorGraceScale;
+            motor.Feet.radius=RoomLayout59.FootRadius/Ppu/grace.View.transform.localScale.x;
             transition = .45f;
             var art = room == Room.Garden ? GardenGround() : LoadTexture(catalog.rooms[(int)room].art);
             if (backdrop.sprite != null) Destroy(backdrop.sprite);
@@ -435,6 +436,28 @@ namespace RememberMe
             ConfigureGarden();
             BindRoomLayers();
             PaintRoomLayers();
+            RecoverRoomFeet59();
+        }
+
+        void RecoverRoomFeet59()
+        {
+            if(InPassages)return;
+            Physics2D.SyncTransforms();
+            bool Clear(Vector2 p) => p.x>0 && p.x<Width && p.y>0 && p.y<Height &&
+                !Physics2D.OverlapCircle(World(p),motor.Feet.bounds.extents.x,1<<8);
+            if(Clear(grace.Feet))return;
+            Vector2 original=new Vector2(Mathf.Clamp(grace.Feet.x,0,Width),Mathf.Clamp(grace.Feet.y,0,Height));
+            // An old checkpoint can lie inside a newly separated prop. Use its nearest floor,
+            // rather than keeping the player embedded or sending them to another room.
+            for(float radius=8;radius<1440;radius+=8)
+                for(int i=0;i<32;i++)
+                {
+                    float angle=i*Mathf.PI/16;
+                    Vector2 point=original+radius*new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                    if(!Clear(point))continue;
+                    grace.Feet=point;motor.Place(World(point));FitView(true);return;
+                }
+            throw new InvalidOperationException("No clear floor for the saved position in "+currentRoom);
         }
 
         void Update()
@@ -604,31 +627,21 @@ namespace RememberMe
             float aspect = Mathf.Clamp(ratio, 1.25f, 1.72f);
             trayFocus = Mathf.MoveTowards(trayFocus, showingFreshCookies ? 1f : 0f, Time.deltaTime / .85f);
             float focus = Mathf.SmoothStep(0f,1f,trayFocus);
-            float halfHeight = kitchen ? Mathf.Lerp(273f,142f,focus) : Height / 2;
-            float halfWidth = kitchen ? halfHeight * aspect : Width / 2f;
-            view.orthographicSize = Mathf.Max(halfHeight, halfWidth / ratio) / Ppu;
-            Vector2 center = new Vector2(Width / 2, Height / 2);
-            if (kitchen)
-            {
-                center = new Vector2(Mathf.Clamp(grace.Feet.x,92+halfWidth,1060-halfWidth),
-                    Mathf.Clamp(grace.Feet.y - 105, 38+halfHeight, 827-halfHeight));
-                // Frame the tray above the dialogue panel and ease back when control returns.
-                center = Vector2.Lerp(center, new Vector2(895,243), focus);
-            }
-            if(currentRoom==Room.DeepRoom && reunionFocus>0){
-                float close=Mathf.SmoothStep(0,1,reunionFocus);
-                center=Vector2.Lerp(center,new Vector2(612,408),close);
-                view.orthographicSize*=Mathf.Lerp(1,.62f,close);
-            }
+            float halfHeight = Mathf.Lerp(RoomLayout59.ViewHalfHeight,142f,focus);
+            float halfWidth = halfHeight * ratio;
+            view.orthographicSize = halfHeight / Ppu;
+            Vector2 center = RoomLayout59.CameraCenter(grace.Feet,halfWidth);
+            if (kitchen) center = Vector2.Lerp(center, new Vector2(895,243), focus);
+            if(currentRoom==Room.DeepRoom && reunionFocus>0)
+                center=Vector2.Lerp(center,new Vector2(612,408),Mathf.SmoothStep(0,1,reunionFocus));
             if(currentRoom==Room.Garden){
                 float gardenFocus=graceAtBench && graceAtBench.enabled?1f:0f;
                 benchFraming=Mathf.MoveTowards(benchFraming,gardenFocus,Time.deltaTime*.72f);
                 center=Vector2.Lerp(center,new Vector2(593,420),benchFraming);
-                view.orthographicSize*=Mathf.Lerp(1,.65f,benchFraming);
             }
             var destination = World(center);
             if(IsHouseMaze) destination+=World(new Vector2(Mathf.Sin(Time.time*29),.63f*Mathf.Sin(Time.time*22))*houseShock*15);
-            var cameraPoint = kitchen && !snap
+            var cameraPoint = !snap
                 ? Vector2.SmoothDamp(view.transform.position, destination, ref cameraVelocity, .14f)
                 : destination;
             if(shadowDad && storyDemo.step==Beat.Chase && storyDemo.photos<prints.Length && shadowDad.enabled && !revealingDad && CanExplore){
@@ -665,91 +678,29 @@ namespace RememberMe
             if (obstacles != null) { obstacles.SetActive(false); Destroy(obstacles); }
             obstacles = new GameObject("Walkable room boundaries");
             if(InPassages){BuildPassageWalls();return;}
-            if(InNewStory && (currentRoom==Room.Hall || currentRoom==Room.Court || currentRoom==Room.Foyer)){
-                bool hall=currentRoom==Room.Hall, court=currentRoom==Room.Court;
-                float side=hall?31:court?58:24;
-                float back=hall?327:court?387:329;
-                AddWall(Rect.MinMaxRect(0,0,Width,back));
-                AddWall(Rect.MinMaxRect(0,back,side,Height));
-                AddWall(Rect.MinMaxRect(Width-side,back,Width,Height));
-                if (hall || court)
-                    AddWall(Rect.MinMaxRect(0, hall ? 817 : 810, Width, Height));
-                else
-                {
-                    AddWall(Rect.MinMaxRect(0, 800, 438, Height));
-                    AddWall(Rect.MinMaxRect(715, 800, Width, Height));
-                    AddWall(Rect.MinMaxRect(438, 857, 715, Height));
-                }
-                if(hall){
-                    AddWall(new Rect(373,397,119,23));
-                    AddWall(new Rect(640,346,104,26));
-                } else if(court){
-                    AddWall(new Rect(139,379,106,35));
-                    AddWall(new Rect(916,371,115,54));
-                } else {
-                    AddWall(new Rect(45,323,238,35));
-                    AddWall(new Rect(668,323,173,33));
-                    AddWall(new Rect(932,321,132,32));
-                }
-                Physics2D.SyncTransforms();
-                return;
-            }
-            if(currentRoom==Room.Dining){
-                // Coordinates traced against the illustration at its 1152 x 864 game size.
-                // The kitchen opens in the west wall; the parlor opens through the southern runner.
-                AddWall(Rect.MinMaxRect(0,0,Width,246));
-                AddWall(Rect.MinMaxRect(0,0,128,276));
-                AddWall(Rect.MinMaxRect(0,276,91,404));
-                AddWall(Rect.MinMaxRect(0,404,128,Height));
-                AddWall(Rect.MinMaxRect(1025,0,Width,Height));
-                AddWall(Rect.MinMaxRect(0,666,518,Height));
-                AddWall(Rect.MinMaxRect(629,666,Width,Height));
-                AddWall(Rect.MinMaxRect(518,805,629,Height));
-                foreach(var footprint in catalog.rooms[(int)currentRoom].furniture)AddWall(footprint);
-                Physics2D.SyncTransforms();return;
-            }
-            if (currentRoom == Room.Garden)
-            {
-                AddGardenWalls();
-                Physics2D.SyncTransforms();
-                return;
-            }
-            var data = catalog.rooms[(int)currentRoom];
-            if (currentRoom == Room.Porch)
-            {
-                // Match the back wall, front sill and gap in the west rail at the steps.
-                AddWall(Rect.MinMaxRect(0, 0, Width, data.top));
-                AddWall(Rect.MinMaxRect(0, data.top, 125, 351));
-                AddWall(Rect.MinMaxRect(0, 351, 76, 446));
-                AddWall(Rect.MinMaxRect(0, 446, 125, Height));
-                AddWall(Rect.MinMaxRect(1078, data.top, Width, Height));
-                AddWall(Rect.MinMaxRect(0, 673, Width, Height));
-                foreach (Rect rect in data.furniture) AddWall(rect);
-                Physics2D.SyncTransforms();
-                return;
-            }
-            bool innerRoom = currentRoom == Room.DeepRoom;
-            doorwayPassage = innerRoom ? new Rect(506, 761, 138, 67) : new Rect(523, 675, 107, 131);
-            float sideWall = innerRoom ? 45 : 127;
-            AddWall(new Rect(0, 0, Width, data.top));
-            AddWall(new Rect(0, 0, sideWall, Height));
-            AddWall(new Rect(Width - sideWall, 0, sideWall, Height));
-            AddWall(Rect.MinMaxRect(0, doorwayPassage.yMin, doorwayPassage.xMin, Height));
-            AddWall(Rect.MinMaxRect(doorwayPassage.xMax, doorwayPassage.yMin, Width, Height));
-            AddWall(Rect.MinMaxRect(doorwayPassage.xMin, doorwayPassage.yMax, doorwayPassage.xMax, Height));
-            foreach (Rect rect in data.furniture) AddWall(rect);
-            if (currentRoom == Room.Study) AddWall(new Rect(178, 326, 192, 169));
-            if (currentRoom == Room.Kitchen) AddWall(new Rect(279,507,152,24));
-            keepsakeCollider = null;
-            if (currentRoom == Room.Bedroom)
-            {
-                AddWall(new Rect(218, 263, 160, 217));
-                keepsakeCollider = AddWall(new Rect(390, 461, 42, 22));
-                AddWall(new Rect(925, 215, 110, 136));
-                AddWall(new Rect(730, 215, 165, 168));
-                AddWall(new Rect(113, 215, 97, 136));
-            }
+            doorwayPassage = currentRoom == Room.DeepRoom ? new Rect(506,761,138,67) :
+                currentRoom == Room.Foyer ? new Rect(438,800,277,57) : new Rect(516,675,119,131);
+            if (currentRoom == Room.Garden) AddGardenWalls();
+            else RoomLayout59.Walls(obstacles.transform,currentRoom.ToString(),Ppu,0);
+            if(currentRoom!=Room.Garden)
+                RoomLayout59.Furnish(obstacles.transform,currentRoom.ToString(),Ppu,0,housePropMaterial,Color.white);
+            SetSolid(bed,currentRoom==Room.Bedroom,new Rect(227,330,146,150));
+            keepsakeCollider=SetSolid(keepsake,currentRoom==Room.Bedroom,new Rect(390,461,42,22));
+            SetSolid(parentsBed,currentRoom==Room.Study,new Rect(178,326,192,169));
+            SetSolid(table,currentRoom==Room.Kitchen,new Rect(279,507,152,24));
+            SetSolid(studyDesk,currentRoom==Room.Study,new Rect(408,353,145,37));
+            SetSolid(storyChair,currentRoom==Room.Study,new Rect(635,455,80,18));
+            SetSolid(hallDesk,currentRoom==Room.Hall,new Rect(373,397,119,23));
+            SetSolid(hallBench,currentRoom==Room.Hall,new Rect(640,346,104,26));
             Physics2D.SyncTransforms();
+        }
+
+        BoxCollider2D SetSolid(SpriteRenderer renderer,bool active,Rect footprint)
+        {
+            if(!renderer)return null;
+            var collider=RoomLayout59.Solid(renderer,footprint,Ppu,0);
+            collider.enabled=active;
+            return collider;
         }
 
         Collider2D AddWall(Rect rect)
