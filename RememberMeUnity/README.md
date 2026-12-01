@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[Repository home](../README.md) · [Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html) · [Contributing](../CONTRIBUTING.md)
+[Repository home](../README.md) · [Play v57](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html) · [Contributing](../CONTRIBUTING.md)
 
 ## Open and play
 

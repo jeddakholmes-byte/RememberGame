@@ -1,9 +1,9 @@
 {
-  "version": "v56.1",
-  "sourceCommit": "88e60fc90d6609b87c970cc674d882c95e4dcd6b",
-  "sourceBranch": "release/playtest-hearth-v56.1",
-  "releaseTag": "playtest-hearth-v56.1",
-  "entry": "v56.1.html",
+  "version": "v57",
+  "sourceCommit": "8b810668dd9cbc64175d0c6fc6d1284523748fba",
+  "sourceBranch": "release/playtest-hearth-v57",
+  "releaseTag": "playtest-hearth-v57",
+  "entry": "v57.html",
   "editorVersion": "6000.6.1f1",
   "verified": [
     "Windows complete story route",

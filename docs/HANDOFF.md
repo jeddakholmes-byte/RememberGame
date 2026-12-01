@@ -2,7 +2,7 @@
 
 # Contributor handoff
 
-[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html). WebGL release data lives under a versioned `house-review/game/Build/` directory. Run the [packaging and deployment steps](DEPLOY.md), test an interrupted part and test the public link before publishing. Remove merged `publish/*` branches after checking for open pull requests. The release record links the playable page and verified Windows package.
+[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html). WebGL release data lives under a versioned `house-review/game/Build/` directory. Run the [packaging and deployment steps](DEPLOY.md), test an interrupted part and test the public link before publishing. Remove merged `publish/*` branches after checking for open pull requests. The release record links the playable page and verified Windows package.
 
 Updated November 25, 2026. Start here, then read the [Unity project guide](../RememberMeUnity/README.md) and [interaction rules](../RememberMeUnity/Docs/Interaction.md).
 
@@ -69,6 +69,14 @@ The desktop package uses v10 gameplay revision 98c6c90, the Unity 2022.3.20f1c1 
 
 ## v56.1 · Grandma’s Room
 
-[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html). Grandma’s bedroom, the funeral and both pursuit routes now share the revised story. Windows and Chrome completed the full route.
+[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html). Grandma’s bedroom, the funeral and both pursuit routes now share the revised story. Windows and Chrome completed the full route.
 
 Future scene edits should match existing character palettes, local lighting, prop scale and floor clearance. Test connected doors in both directions against the map. Sync oven.mp3 with the tray reveal, lead pursuit with chase-part1 and loop chase-part2. Check score joins against the action and keep footsteps tied to the gait.
+
+## v57 · Count to Two
+
+[Play v57](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html). This release implements the full v57 production script: the night and bedside counts, the bent childhood photograph, collaborative baking, the wrong doorway and its biscuit evidence, both pursuit resolutions, the garden photograph transfer and large-G prompt, and both sofa endings. Dad is a frightened caregiver; the familiar count stops his pursuit. The porch route shows his reconciliation through rain-spattered glass.
+
+Night furniture has foreground occlusion as well as footprints. Wake poses share the gameplay foot position, scale and light; Mom and the hand-held escort use eight walk poses. Door guides point at the painted doorway. The music box uses the supplied `musicbox.mp3`; delivery begins `Maze-Part1` immediately. Pursuit resolution plays `relax-part1`, then `relax-part2`, aligned at 57.03683 seconds with a two-second repeating overlap (13.050–107.606 seconds).
+
+Windows and Chrome verification covers both routes, both final choices, saved ending restoration, and low-frame-rate garden movement. Native audio verification covers the chase and relax intro/loop handoffs and repeated playback; the audio-controller tests cover gentle repeats, breathing gaps, ducking and filtering. Rain bridges chapter loads. New story images show Grace falling asleep, the porch reunion, copying GRACE, the floury photograph, and the warm sofa ending. Review captures and logs are retained locally under `.diag/hearth-v57/`; the published verification log records pass markers. Activity exports use `script_version: v57.0`, route, comfort and ending choices, photograph counts, optional NPC visits, and adaptive pursuit counts.

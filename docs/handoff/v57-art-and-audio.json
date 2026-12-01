@@ -1,0 +1,46 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/FamilyMotion57.png",
+      "prompt": "Transparent regular 4x3 atlas matching FamilyEscort and Grandma references. First two rows: eight consecutive gentle hand-held walking poses, child left, mother right, connected hands and consistent baseline. Third row: four Grandma poses, rest, raise index and middle fingers, two-finger wave, return. Watercolor/pencil, muted original costumes."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/PhotoCornerBent57.bytes",
+      "prompt": "4:3 watercolor/pencil closeup matching Boy41: Dad’s rough hands and raincoat hold a yellowed sepia childhood photo of the same boy on his mother’s knee, muddy boots visible, clearly folded upper-right corner. Blurred cool rainy cemetery behind, no text."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/GraceDream57.png",
+      "promptSummary": "Watercolor/pencil story insert matching Grace: she falls asleep over schoolwork in a warm room; gentle dream transition, original character design, no text."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/PorchReunion57.png",
+      "promptSummary": "Rain-spattered glass in foreground; Grace watches Dad quietly reconcile with Grandma indoors, watercolor/pencil matching existing family portraits, no text."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/WriteGrace57.png",
+      "promptSummary": "Close-up of Grandma copying GRACE on paper, large clear G, hands and familiar box, painterly family-game palette."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/SofaEnding57.png",
+      "promptSummary": "Grace sits beside Dad on a sofa under a warm lamp, quiet shared comfort, consistent family costumes and watercolor/pencil treatment, no text."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/BakingPhoto57.png",
+      "promptSummary": "Family photograph of Grace with flour on her nose and the blue cloth during baking with Grandma, watercolor/pencil matching the remembered family photographs."
+    },
+    {
+      "path": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/GrandmaWave57.png",
+      "promptSummary": "Transparent regular four-frame atlas matching seated Grandma: hand resting, raising two fingers, small two-finger wave, returning; consistent chair, proportions, palette and baseline."
+    }
+  ],
+  "audioAlignment": {
+    "handoff": 57.03683,
+    "correlation": 0.98468,
+    "introSeconds": 166.98049886621314,
+    "loopSeconds": 109.90585034013606,
+    "repeatFrom": 13.05,
+    "repeatAt": 107.606,
+    "overlapRmsError": 0.008903902059055025
+  }
+}

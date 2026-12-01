@@ -2,13 +2,13 @@
 
 # 构建和发布
 
-当前源码位于 RememberMeUnity/，公开版本为 [v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。GitHub Pages 从 main 分支的仓库根目录发布静态文件，提交已构建的 WebGL 输出后由 Pages 执行部署。
+当前源码位于 RememberMeUnity/，公开版本为 [v57](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html)。GitHub Pages 从 main 分支的仓库根目录发布静态文件，提交已构建的 WebGL 输出后由 Pages 执行部署。
 
 ## 当前家庭场景试玩
 
-[在线试玩 v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。可编辑工程位于 `RememberMeUnity/`。网页包按版本放在 `house-review/game/Build/`，发布时更新试玩入口和 `release.json`。v10 及更早链接为历史版本。
+[在线试玩 v57](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html)。可编辑工程位于 `RememberMeUnity/`。网页包按版本放在 `house-review/game/Build/`，发布时更新试玩入口和 `release.json`。v10 及更早链接为历史版本。
 
-构建时使用 `-webBrotli`。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v56.1` 准备 Pages 文件。Unity 构建成功后仍可能提示原始数据文件超出 GitHub 限制。分包工具会切分该文件，并核对各分片拼接后的内容。
+构建时使用 `-webBrotli`。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v57` 准备 Pages 文件。Unity 构建成功后仍可能提示原始数据文件超出 GitHub 限制。分包工具会切分该文件，并核对各分片拼接后的内容。
 
 ## 构建
 
