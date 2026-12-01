@@ -31,9 +31,9 @@ jobs:
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="en"><head><meta charset="utf-8">
-          <meta http-equiv="refresh" content="0;url=house-review/game/v58.html">
+          <meta http-equiv="refresh" content="0;url=house-review/game/v60.html">
           <title>Remember Me</title></head>
-          <body><a href="house-review/game/v58.html">Play Remember Me</a></body></html>
+          <body><a href="house-review/game/v60.html">Play Remember Me</a></body></html>
           HTML
           du -sh _site
       - uses: actions/configure-pages@v5
