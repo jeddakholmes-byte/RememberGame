@@ -1,0 +1,44 @@
+name: Deploy Remember Me web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'house-review/game/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the current web build
+        run: |
+          mkdir -p _site
+          cp -a house-review/game/. _site/
+          find _site/Build -mindepth 1 -maxdepth 1 ! -name 'v57-1' -exec rm -rf {} +
+          cp .nojekyll _site/.nojekyll
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
