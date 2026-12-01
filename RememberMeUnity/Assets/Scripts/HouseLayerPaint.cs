@@ -54,6 +54,10 @@ namespace RememberMe
             foreach (var room in new[] { Room.Kitchen, Room.Hall, Room.Parlor, Room.Bedroom, Room.Study, Room.Foyer, Room.Dining })
                 stormPaintings[(int)room] = Resources.Load<Sprite>("Story/Night/" + room)?.texture;
             stormPaintings[(int)Room.DeepRoom] = Resources.Load<Sprite>("Story/Night/InnerRoom")?.texture;
+            for(int i=0;i<stormPaintings.Length;i++) {
+                var clean=RoomLayout59.Ground(((Room)i).ToString());
+                if(clean)stormPaintings[i]=clean;
+            }
             housePropMaterial.SetVector(HouseCoordinates, coordinates);
             glazedDoorMaterial = new Material(housePropMaterial);
             glazedDoorMaterial.SetFloat("_GlazedDoor",1);

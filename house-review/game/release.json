@@ -1,14 +1,18 @@
 {
-  "version": "v58",
-  "sourceCommit": "b1a89ddcd9975cefc4ba0cf596122dcf44b8988e",
-  "sourceBranch": "release/playtest-hearth-v58",
-  "releaseTag": "playtest-hearth-v58",
-  "entry": "v58.html",
+  "version": "v60",
+  "sourceCommit": "1700a28cd587421892cd5d40e18aaf322c7acd23",
+  "sourceBranch": "release/playtest-hearth-v60",
+  "releaseTag": "playtest-hearth-v60",
+  "entry": "v60.html",
   "editorVersion": "6000.6.1f1",
+  "upstreamStoryCommit": "9321235",
+  "upstreamPaintedCommit": "9ece49e",
+  "musicReference": "v58 approved policy",
   "verified": [
-    "Windows complete story route",
-    "Chrome WebGL complete story route",
-    "Complete Part 1 playback and Part 2 repeats",
-    "Audio cue map, cemetery continuity and scene weather checks"
+    "Windows full story",
+    "Chrome WebGL full story",
+    "Twelve-room spatial regression",
+    "Latest story and artwork integration",
+    "75 unchanged soundtrack files and unchanged music controllers"
   ]
 }

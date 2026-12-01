@@ -10,6 +10,10 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
+## Opening and painted artwork review
+
+On a fresh launch the English epigraph fades into the title. E, Enter, Space or a click can shorten the hold. The memorial, family stills and dialogue portraits use Eleanor’s grey bob and drawn facial proportions. She is composed in the memorial and quick to joke while baking. The texture importer softens small variations within flat paint and reduces excess amber while retaining sprite coverage. Encoded kitchen illustrations receive the same finish on first load. UV and timing maps are excluded. The released v58 WebGL player predates these changes.
+
 ## Dining-room maze
 
 In the shifting dining room, examine the table and steady the rocking plate with a corner of Dad’s recipe card, or listen at the west door and answer with two separate knocks. The door can be opened after either response. Captions identify the rhythm. The QA route checks both solutions and restores a save between knocks.
@@ -106,3 +110,7 @@ Windows and Chrome verification covers both routes, both final choices, saved en
 Windows and Chrome full routes, native soundtrack timing, score-controller regression checks, and release preflight are recorded under .diag/hearth-v58 and in the published verification log. AudioScenes.md describes the current complete-intro policy.
 
 [Nine-point verification](../RememberMeUnity/Docs/Release58.md) · [Native audio and story checks](handoff/v58-native-verification.log)
+
+## v60 · Rooms and independent review
+
+[Play v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html) · [Changes and review guide](../RememberMeUnity/Docs/Release60.md). Independent furniture images own their collision, walls follow room edges, and all house cameras use the cemetery character framing. Grandma stays in the kitchen during delivery. Latest upstream story through 9321235 and Eleanor artwork through 9ece49e are retained; approved v58 music assets and timing remain unchanged. Windows and Chrome full routes, twelve-room spatial tests, audio-policy comparisons and repository preflight are recorded with this release.

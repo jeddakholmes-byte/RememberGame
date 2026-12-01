@@ -1,0 +1,71 @@
+{
+  "result": "V60_PAINTED_ART_MERGE_PASS",
+  "upstreamRevision": "9ece49e65fb4418d774a87a5f3a28ff56a6ba322",
+  "identicalArtworkFiles": [
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/Chapter.png",
+      "sha256": "9d69f857936bb112573ec43dd13446cfac83fdec450aea084f1546b18337b425"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/ClosedParcel.png",
+      "sha256": "c2e87a663f595e31438b26ef01897cac015abe22ac539e5ebe6b26e68ad2017d"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/Cover.png",
+      "sha256": "e301a6288e4ed035f57c775c07b488c997dd9fd93762e7985a0f90a1f7593edb"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/Gravestone.png",
+      "sha256": "89be825ef28fe1d0e86949408c3ccad424110d136c758dc84b1211b777776a1b"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/Mechanism.png",
+      "sha256": "1a41f0c131764f80116182bb173021cb7eb88fa933a17ef43377fab314b77295"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/OpenParcel.png",
+      "sha256": "9afde202a84b4ae033cfbf16cde2193cdddf92c5923395566385363d0f5637e8"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/PuddleReflection.png",
+      "sha256": "060416fbb5a97ae190d2e12fd61a7ee836f7421090ee8296644e5a1b5f47b6a6"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/Reunion.png",
+      "sha256": "82bab8c1827abf42fa27579d3236d90e0a7a4cdb207a3fe93b43195ee8634e08"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/WalkHomeInRain.png",
+      "sha256": "5a1f8de311f12652dd290f06abd40f10cfb46f583dc5b0e68bc0a8e7d9724d71"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Art/Story/WindowView.png",
+      "sha256": "2775690ab794439116ca047d847c9a5b324071253f61fb870f027e8b7fc317a0"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/ExpressionSheets/Grandma.png",
+      "sha256": "13928d9182d488fa3e05b02ecc0cffa93b2115a29162184de64fb2fc8485a5a7"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/Baking41.bytes",
+      "sha256": "b2f7a0f72ff70eaabe3c0381728766bc8adcd16e3e31eccbdde901f9eee2eb10"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/BakingPhoto57.png",
+      "sha256": "3eb6950a39de40cb5302c96152b224a1574b6945cbff3f2890c8e459ea9b1822"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/Bench41.bytes",
+      "sha256": "2a5f3cb3c177de2bfc353f8b4e2fb3ec24b1a282af04d42fe81d20675230d3ae"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/Boy41.bytes",
+      "sha256": "05e48254e898a7d603423358941c571f155e2230782f021091ff49bd8aa2aa80"
+    },
+    {
+      "file": "RememberMeUnity/Assets/Resources/KitchenChapter/Art/PorchReunion57.png",
+      "sha256": "69640a490bd3d497aa33d290db2f5524f5f358618b1156caf3d123d8af251010"
+    }
+  ],
+  "codeIntegration": "Act1HUD and KitchenStory41 merged with current physics, scale and music policy retained."
+}

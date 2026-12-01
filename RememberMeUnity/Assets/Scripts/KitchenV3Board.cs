@@ -66,6 +66,13 @@ namespace RememberMe
                 coolingTray.sortingOrder = table.sortingOrder + 2;
             }
             if (!mixingBowl) return;
+            int counterDepth=ActorView.Depth(World(new Vector2(0,331)).y);
+            mixingBowl.sortingOrder=counterDepth+2;
+            woodenSpoon.sortingOrder=counterDepth+3;
+            ovenStamp.sortingOrder=counterDepth+2;
+            BindRoomLayer(mixingBowl);
+            BindRoomLayer(woodenSpoon);
+            BindRoomLayer(ovenStamp);
             mixingBowl.enabled = woodenSpoon.enabled = visible && baking == 0;
             ovenStamp.enabled = visible && baking <= 2;
             coolingTray.enabled = visible && baking == 3;

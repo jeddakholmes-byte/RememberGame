@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**家庭场景试玩 v58** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html) · [v58 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v58) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v58) · [v54 发行版](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
+**家庭场景试玩 v60** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html) · [v60 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [v54 发行版](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 围绕 Grace、奶奶和家庭记忆展开的叙事游戏，香港中文大学（深圳）CSS5190 Game Your Psychology 课程项目。
 

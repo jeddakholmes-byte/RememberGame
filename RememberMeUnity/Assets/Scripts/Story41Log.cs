@@ -95,7 +95,7 @@ namespace RememberMe
         }
         [Serializable] internal class Session
         {
-            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v58",script_version="v57.0",act2_route="";
+            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v60",script_version="v57.0",act2_route="";
             public float total_duration_sec;
             public Durations scene_durations_sec=new Durations();
             public Behaviors key_behaviors=new Behaviors();

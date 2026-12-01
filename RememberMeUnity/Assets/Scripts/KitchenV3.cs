@@ -232,12 +232,12 @@ namespace RememberMe
                 step==Beat.ToStudy || step==Beat.GiveCake || step==Beat.ReturnFromDad?"dad_interlude":currentRoom==Room.Kitchen?"kitchen":
                 currentRoom==Room.Garden?"garden":step==Beat.Sit || step==Beat.End || step==Beat.Photograph?"epilogue":"chase";
             Story41Log.Phase(phase);
-            bool withGrandma=(currentRoom==Room.Kitchen && !IsHouseMaze) || (currentRoom==Room.DeepRoom && step!=Beat.Lamp);
+            bool withGrandma=(currentRoom==Room.Kitchen && !IsHouseMaze) || (currentRoom==Room.DeepRoom && (step==Beat.Chase || step==Beat.Exit));
             withGrandma|=StoryFollowing;
             grandma.View.gameObject.SetActive(withGrandma);
             grandma.Renderer.enabled=grandmaShadow.enabled=withGrandma;
             grandmaFeet.enabled=withGrandma && !StoryFollowing;
-            if(currentRoom==Room.DeepRoom) PutGrandma(step==Beat.Exit?495:581,429);
+            if(withGrandma && currentRoom==Room.DeepRoom) PutGrandma(step==Beat.Exit?495:581,429);
             if(StoryFollowing && currentRoom!=Room.DeepRoom)PutGrandma((int)grace.Feet.x,(int)grace.Feet.y);
             bool dadAtDesk=step==Beat.GiveCake || step==Beat.ReturnFromDad;
             dadInRoom.enabled=dadAtDesk || step==Beat.Sit || step==Beat.End || (step==Beat.Exit && currentRoom==Room.DeepRoom);
@@ -253,11 +253,10 @@ namespace RememberMe
             hud.Picture(null);
             ConfigureChaseProps();
             dadInRoom.GetComponent<FatherGait>().ResetPosition();
-            if (currentRoom==Room.Study)
-            {
-                if(obstacles.transform.Find("Writing desk")==null){ AddWall(new Rect(408,353,145,37)).name="Writing desk";
-                AddWall(new Rect(635,455,80,18)); }
-            }
+            SetSolid(studyDesk,currentRoom==Room.Study,new Rect(408,353,145,37));
+            SetSolid(storyChair,currentRoom==Room.Study,new Rect(635,455,80,18));
+            SetSolid(hallDesk,currentRoom==Room.Hall,new Rect(373,397,119,23));
+            SetSolid(hallBench,currentRoom==Room.Hall,new Rect(640,346,104,26));
             Physics2D.SyncTransforms();
         }
 

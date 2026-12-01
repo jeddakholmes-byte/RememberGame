@@ -49,7 +49,8 @@ Shader "RememberMe/House Prop"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 float3 world = mul(unity_ObjectToWorld, UnityFlipSprite(input.vertex.xyz, _Flip)).xyz;
-                float3 draw = HouseDrawWorld(world);
+                // Physical props render at the same transform used by their colliders.
+                float3 draw = world;
                 output.vertex = UnityWorldToClipPos(draw);
                 output.color = input.color * _Color * _RendererColor;
                 output.texcoord = input.texcoord;

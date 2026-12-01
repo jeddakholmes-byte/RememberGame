@@ -660,9 +660,9 @@ namespace RememberMe
             if (photoMenu)
                 Surface(modal,"Paper shadow",new Color(.035f,.065f,.055f,.31f),anchor,anchor,
                     new Vector2(-width/2+3,minimum-5),new Vector2(width/2+3,minimum+height-5)).raycastTarget = false;
-            var box = Surface(modal, "Menu sheet", coverMenu ? Night : Paper, anchor, anchor,
+            var box = Surface(modal, "Menu sheet", coverMenu ? new Color(.11f,.17f,.21f,.90f) : Paper, anchor, anchor,
                 new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
-            Frame(box, photoMenu ? 5 : 7, coverMenu ? Gold : Edge);
+            if (!coverMenu) Frame(box, photoMenu ? 5 : 7, Edge);
             if (photoMenu)
             {
                 float headerBottom = rowBase + rowsHeight;
@@ -690,7 +690,7 @@ namespace RememberMe
                 float buttonWidth = photoMenu ? width-44 : horizontal ? (width - 28 - (choices.Length - 1) * 9) / choices.Length : 410;
                 float left = horizontal ? 14 + index * (buttonWidth + 9) : (width - buttonWidth) / 2;
                 float buttonHeight = photoMenu ? rowHeight : coverMenu ? 46 : 43;
-                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : horizontal ? new Color(.81f, .80f, .73f) : new Color(.18f, .25f, .22f);
+                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : horizontal ? new Color(.84f, .87f, .86f) : new Color(.18f, .25f, .22f);
                 Color normalText = photoMenu || horizontal ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));

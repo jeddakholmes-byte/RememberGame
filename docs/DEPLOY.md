@@ -2,13 +2,13 @@
 
 # Build and publish
 
-The source project is in RememberMeUnity/. The current public release is [v58](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html). GitHub Pages publishes static files from the root of main.
+The source project is in RememberMeUnity/. The current public release is [v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html). GitHub Pages publishes static files from the root of main.
 
 ## Current house playtest
 
-[Play v58](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html). The editable project is in `RememberMeUnity/`. Keep each web payload in a versioned folder under `house-review/game/Build/`, then update the playtest entry and `release.json`. The v10 and older URLs are historical releases.
+[Play v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html). The editable project is in `RememberMeUnity/`. Keep each web payload in a versioned folder under `house-review/game/Build/`, then update the playtest entry and `release.json`. The v10 and older URLs are historical releases.
 
-Build with `-webBrotli`. After Unity exports WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v58` to prepare the Pages files. Unity can report the raw data file exceeds the GitHub limit after building successfully. The packaging tool splits that file and checks that the parts reproduce the original bytes.
+The review player uses default gzip compression; omit `-webBrotli`. After Unity exports WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v60` to prepare the Pages files. Unity can report the raw data file exceeds the GitHub limit after building successfully. The packaging tool splits that file and checks that the parts reproduce the original bytes.
 
 ## Build
 
@@ -22,7 +22,7 @@ $projectPath = (Resolve-Path RememberMeUnity).Path
 $outputPath = Join-Path $projectPath 'Build/GitHubPages/docs'
 $logPath = Join-Path $projectPath 'Build/Review/WebBuild.log'
 New-Item -ItemType Directory -Path (Split-Path $logPath) -Force | Out-Null
-& $unityEditor -batchmode -nographics -quit -projectPath $projectPath -buildTarget WebGL -executeMethod RememberMe.Editor.WebBuild.Build -customBuildPath $outputPath -logFile $logPath
+& $unityEditor -batchmode -nographics -quit -projectPath $projectPath -buildTarget WebGL -executeMethod RememberMe.Editor.RoomBuild59.Web -customBuildPath $outputPath -logFile $logPath
 ~~~
 
 Check the exit code and REMEMBER_CLEAN_WEB_BUILD_PASS in the log. Building regenerates the Act I scene.

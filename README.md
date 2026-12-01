@@ -2,7 +2,9 @@
 
 # Remember Me
 
-**House playtest v58** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html) · [v58 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v58) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v58) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
+**House playtest v60** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html) · [v60 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
+
+[v60 review guide](RememberMeUnity/Docs/Release60.md) · Latest story and Eleanor artwork, corrected room physics and framing, approved music retained.
 
 A narrative game about Grace, her grandmother and family memories, made for CSS5190 Game Your Psychology at The Chinese University of Hong Kong, Shenzhen.
 

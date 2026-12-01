@@ -19,6 +19,13 @@ float2 HouseSourceUV(float2 uv, out float split)
 
     // The distortion falls away at Grace's feet and the doorway.
     float wall = smoothstep(.08, .55, uv.y);
+    // The floor and the wall/floor junction are physical geometry. Distort only the
+    // upper wallpaper, leaving room edges, doorway feet and furniture contacts fixed.
+    float back = _HouseMood.x == 3 ? 206 : _HouseMood.x == 2 ? 225 :
+        _HouseMood.x == 9 ? 246 : _HouseMood.x == 7 ? 383 :
+        _HouseMood.x == 10 ? 387 : _HouseMood.x == 11 ? 310 :
+        _HouseMood.x == 12 ? 293 : 330;
+    wall *= smoothstep(1-back/864+.04,1-back/864+.13,uv.y);
     float t = _Time.y;
     if (_HouseMood.x == 5 || _HouseMood.x == 8)
     {

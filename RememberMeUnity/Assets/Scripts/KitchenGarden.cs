@@ -36,6 +36,7 @@ namespace RememberMe
                 gardenProps = new GameObject("Garden props and seated characters");
                 gardenProps.transform.SetParent(transform, false);
                 var bench = GardenProp("Garden bench", gardenArt.Bench, 597, 458, 108);
+                RoomLayout59.Solid(bench,new Rect(519,424,156,32),Ppu,0);
                 var contact = GardenProp("Bench contact shadow", shadow, 597, 460, 22);
                 contact.sortingOrder = bench.sortingOrder - 1;
                 seatedGrandma57 = GardenProp("Grandma seated", gardenArt.GrandmaSeated, GrandmaSeat.x, GrandmaSeat.y, 102);
@@ -44,7 +45,8 @@ namespace RememberMe
                 graceAtBench.sortingOrder = bench.sortingOrder + 1;
                 gardenBox = GardenProp("Keepsake box on the bench", gardenArt.Box, 654, 426, 28);
                 gardenBox.sortingOrder = bench.sortingOrder + 2;
-                GardenProp("Birdbath", gardenArt.Birdbath, 842, 444, 86);
+                var birdbath=GardenProp("Birdbath", gardenArt.Birdbath, 842, 444, 86);
+                RoomLayout59.Solid(birdbath,new Rect(815,415,54,28),Ppu,0);
 
             }
             gardenProps.SetActive(true);
@@ -84,8 +86,6 @@ namespace RememberMe
             AddWall(new Rect(0, 0, 70, Height));
             AddWall(new Rect(1080, 0, 72, Height));
             AddWall(new Rect(0, 795, Width, 69));
-            AddWall(new Rect(519, 424, 156, 32)).name = "Garden bench footprint";
-            AddWall(new Rect(815, 415, 54, 28)).name = "Birdbath footprint";
         }
 
         void EnterGarden()

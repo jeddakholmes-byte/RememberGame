@@ -90,7 +90,7 @@ namespace RememberMe
         static readonly Spot[][] Spots =
         {
             null,
-            new[] { BedroomExit, Bed, new Spot(809, 416, new Rect(727, 187, 179, 205),
+            new[] { BedroomExit, Bed, new Spot(809, 456, new Rect(727, 187, 179, 205),
                 "Look at your homework", Interaction.Inspect, "I didn’t finish my spelling sheet. Grandma said she’d check it with me today.") },
             new[] { HallBedroom, ClosedParentsDoor, HallParlor, HallInner, new Spot(432, 370, new Rect(398, 71, 85, 132),
                 "Look at the clock", Interaction.Inspect, "I never hear the wall clock when Grandma’s talking. Tonight every tick sounds like knocking."),
@@ -163,10 +163,7 @@ namespace RememberMe
                 WindowBolt(bedroom, 2.5f, At(257, 128), At(254, 139), At(250, 151)),
                 WindowBolt(bedroom, 1.6f, At(261, 110), At(252, 110), At(248, 115))
             };
-            Wall(bedroom, 218, 318, 379, 480);
-            Wall(bedroom, 730, 250, 894, 383);
-            Wall(bedroom, 925, 236, 1035, 337);
-            Wall(bedroom, 113, 215, 207, 338);
+            RoomLayout59.Solid(bed, new Rect(227,330,146,150),Pixels,Height);
             var doorAtlas = Resources.Load<Texture2D>("KitchenChapter/Art/LightWellDoorway");
             float atlasScale = doorAtlas.width / 1774f;
             var doorFrame = new Rect(157 * atlasScale, doorAtlas.height - (12 + 862) * atlasScale,
@@ -175,22 +172,6 @@ namespace RememberMe
             Paint(rooms[(int)PrologueRoom.Hall].transform, "Courtyard door", glazedDoor, 956, 209, 122, 246, -19)
                 .color = new Color(.72f, .77f, .87f);
             var parlor = rooms[(int)PrologueRoom.Parlor].transform;
-            Wall(parlor, 196, 265, 328, 373);
-            Wall(parlor, 650, 276, 821, 367);
-            Wall(parlor, 882, 276, 996, 370);
-            Wall(parlor, 183, 443, 369, 584);
-            Wall(parlor, 831, 465, 984, 590);
-            var diningRoom = rooms[(int)PrologueRoom.Dining].transform;
-            Wall(diningRoom, 178, 243, 329, 313);
-            Wall(diningRoom, 441, 251, 751, 447);
-            Wall(diningRoom, 477, 445, 524, 525);
-            Wall(diningRoom, 635, 445, 685, 529);
-            Wall(diningRoom, 877, 241, 922, 289);
-            Wall(diningRoom, 949, 247, 994, 297);
-            var foyer = rooms[(int)PrologueRoom.Foyer].transform;
-            Wall(foyer, 45, 323, 283, 358);
-            Wall(foyer, 668, 323, 841, 356);
-            Wall(foyer, 932, 321, 1064, 353);
             var inner = rooms[(int)PrologueRoom.InnerRoom].transform;
             var hallTexture = Resources.Load<Sprite>("Story/Night/Hall").texture;
             var casing = ArtCrop(hallTexture, new Rect(762, 101, 151, 230));
@@ -204,16 +185,11 @@ namespace RememberMe
             doorSliver = Paint(inner, "A glimpse of Grandma’s bed", bedroomSliver, 882, 250, 121, 241, -17);
             doorSliver.color = new Color(.72f, .76f, .86f);
             doorSliver.enabled = false;
-            Furniture(bedroom, new Rect(727, 187, 179, 205), 392);
-            Furniture(bedroom, new Rect(922, 123, 120, 235), 358);
-            Furniture(bedroom, new Rect(110, 150, 100, 195), 345);
-            Wall(grandRoom, 220, 283, 407, 486);
-            Wall(grandRoom, 820, 268, 994, 357);
             mom = PlaceParent(grandRoom, mother, At(474, 470));
             dad = PlaceParent(grandRoom, father, At(625, 442));
             foyerBackground = rooms[(int)PrologueRoom.Foyer].GetComponentInChildren<SpriteRenderer>(true);
             nightFoyer = foyerBackground.sprite;
-            morningFoyer = Resources.Load<Sprite>("KitchenChapter/Art/VestibuleDay");
+            morningFoyer = nightFoyer;
         }
 
         static Sprite ArtCrop(Texture2D texture, Rect pixels) => Sprite.Create(texture,
@@ -247,8 +223,11 @@ namespace RememberMe
             root.transform.SetParent(world, false);
             rooms[(int)id] = root;
             var art = Resources.Load<Sprite>(id == PrologueRoom.GrandmaBedroom ? "KitchenChapter/Art/GrandmaBedroom" : "Story/Night/" + id);
+            var clean = RoomLayout59.Ground(id.ToString());
+            if(clean) art=Sprite.Create(clean,new Rect(0,0,clean.width,clean.height),Vector2.one/2,Pixels);
             var background = Paint(root.transform, id.ToString(), art, Width / 2, Height / 2, Width, Height, -20);
             if (id == PrologueRoom.GrandmaBedroom) background.color = new Color(.62f, .68f, .81f);
+            if(clean)background.color=MoonlitBed;
             // Every connected room belongs to the same storm, including Grandma's reused daytime art.
             {
                 var painting = new Material(Resources.Load<Shader>("KitchenChapter/Art/MemoryWash"));
@@ -258,6 +237,7 @@ namespace RememberMe
                     PrologueRoom.Dining => 9, PrologueRoom.Kitchen => 0, PrologueRoom.Foyer => 8,
                     PrologueRoom.InnerRoom => 7, PrologueRoom.GrandmaBedroom => 12, _ => -1 };
                 painting.SetFloat("_WindowLayout", layout);
+                painting.SetFloat("_IndependentRoom", clean ? 1 : 0);
                 painting.SetTexture("_WeatherView", Resources.Load<Sprite>("KitchenChapter/Art/Bedroom").texture);
                 painting.SetTexture("_InnerWallDay", Resources.Load<Texture2D>("KitchenChapter/Art/InnerWallNight58"));
                 painting.SetTexture("_InnerWallNight", Resources.Load<Texture2D>("KitchenChapter/Art/InnerWallNight58"));
@@ -268,20 +248,11 @@ namespace RememberMe
                 else if (id == PrologueRoom.Hall) nightHall = painting;
                 else nightKitchen = painting;
             }
-            Wall(root.transform, 0, 0, Width, FloorTop[(int)id]);
-            if (id == PrologueRoom.Dining)
-            {
-                Wall(root.transform, 0, 0, 128, 275);
-                Wall(root.transform, 0, 275, 91, 405);
-                Wall(root.transform, 0, 405, 128, Height + 32);
-            }
-            bool wide = id == PrologueRoom.Hall || id == PrologueRoom.Foyer || id == PrologueRoom.InnerRoom;
-            if (id != PrologueRoom.Dining) Wall(root.transform, 0, 0, wide ? 45 : 106, Height + 32);
-            Wall(root.transform, wide ? 1107 : 1043, 0, Width, Height + 32);
-            if (id == PrologueRoom.Hall) Wall(root.transform, 0, 817, Width, Height + 32);
-            else if (id == PrologueRoom.Foyer) NearWall(root.transform, 800, 438, 715, 857);
-            else if (id == PrologueRoom.InnerRoom) NearWall(root.transform, 761, 506, 644, 828);
-            else NearWall(root.transform, 675, 516, 635, 798);
+            RoomLayout59.Walls(root.transform,id.ToString(),Pixels,Height);
+            var propPaint = new Material(Resources.Load<Shader>("KitchenChapter/Art/HouseProp"));
+            propPaint.SetVector("_HouseCoordinates",new Vector4(Pixels/Width,Pixels/Height,0,0));
+            propPaint.SetVector("_HouseWeather",new Vector4(1,1,0,0));
+            RoomLayout59.Furnish(root.transform,id.ToString(),Pixels,Height,propPaint,MoonlitBed);
             root.SetActive(false);
         }
 
@@ -433,20 +404,9 @@ namespace RememberMe
             foreach (var renderer in rooms[(int)chamber].GetComponentsInChildren<SpriteRenderer>())
                 if (renderer.name == "Furniture foreground" && renderer.sortingOrder <= ActorView.Depth(At(0, 240).y))
                     throw new System.InvalidOperationException("Bedroom furniture no longer occludes Grace behind its floor line.");
-            foreach (var point in new[]{At(810, 330), At(972, 285)})
+            foreach (var point in new[]{At(810, 365), At(972, 338)})
                 if (!Physics2D.OverlapPoint(point, 1 << 8))
                     throw new System.InvalidOperationException("The bedroom desk or wardrobe lost its footprint.");
-        }
-
-        void Furniture(Transform parent, Rect bounds, float floor)
-        {
-            var texture = Resources.Load<Sprite>("Story/Night/Bedroom").texture;
-            var crop = new Rect(bounds.x / Width * texture.width, (1 - bounds.yMax / Height) * texture.height,
-                bounds.width / Width * texture.width, bounds.height / Height * texture.height);
-            var sprite = Sprite.Create(texture, crop, Vector2.one / 2, Pixels);
-            furnitureCrops.Add(sprite);
-            Paint(parent, "Furniture foreground", sprite, bounds.center.x, bounds.center.y, bounds.width, bounds.height,
-                ActorView.Depth(At(0, floor).y));
         }
 
         internal void EnterGrandmaRoom(Act1Story story)
@@ -504,6 +464,13 @@ namespace RememberMe
             morning = daylight;
             if (!morningFoyer) return;
             foyerBackground.sprite = morning ? morningFoyer : nightFoyer;
+            foyerBackground.color=morning?Color.white:MoonlitBed;
+            foreach(var prop in rooms[(int)PrologueRoom.Foyer].GetComponentsInChildren<SpriteRenderer>(true))
+                if(prop != foyerBackground && prop.sharedMaterial.HasProperty("_HouseWeather"))
+                {
+                    prop.color=morning?Color.white:MoonlitBed;
+                    prop.sharedMaterial.SetVector("_HouseWeather",new Vector4(1,morning ? 0 : 1,0,0));
+                }
             foyerBackground.sharedMaterial.SetVector("_HouseWeather", new Vector4(1,morning ? 0 : 1,0,0));
             var size = foyerBackground.sprite.bounds.size;
             foyerBackground.transform.localScale = new Vector3(Width / Pixels / size.x, Height / Pixels / size.y, 1);
@@ -546,6 +513,7 @@ namespace RememberMe
             visible = true;
             rooms[(int)chamber].SetActive(true);
             grace.gameObject.SetActive(true);
+            grace.Feet.radius=RoomLayout59.FootRadius/Pixels/grace.transform.localScale.x;
             grace.Place(entry);
             if (savedFeet.HasValue && ValidFeet(savedFeet.Value))
                 grace.Place(savedFeet.Value);
@@ -818,8 +786,12 @@ namespace RememberMe
                     bolt.endColor = new Color(.66f, .83f, 1, opacity * .87f);
                 }
             }
-            camera.orthographicSize = Mathf.Max(Height / Pixels / 2, Width / Pixels / 2 / camera.aspect);
-            camera.transform.position = new Vector3(Width / Pixels / 2, Height / Pixels / 2, -10);
+            camera.orthographicSize = RoomLayout59.ViewHalfHeight / Pixels;
+            var feet = grace.transform.position;
+            var center = RoomLayout59.CameraCenter(new Vector2(feet.x*Pixels,Height-feet.y*Pixels),
+                RoomLayout59.ViewHalfHeight*camera.aspect);
+            var point = At(center.x,center.y);
+            camera.transform.position = new Vector3(point.x,point.y,-10);
         }
 
         void PaintGrace(float flash)
