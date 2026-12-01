@@ -42,6 +42,13 @@ namespace RememberMe
             foreach(var name in new[]{"leaves","wooden"})
                 if(Resources.LoadAll<AudioClip>("Soundtrack/Foley/"+name).Length<3)throw new InvalidOperationException("Missing steps "+name);
             Debug.Log("SUPPLIED_AUDIO_20_FILES_PASS");
+            Debug.Log("AUDIO_CUE_MAP_PASS: night="+AudioTiming57.NightScore+
+                " rain="+AudioTiming57.NightStorm+" teacherLoop="+AudioTiming57.TeacherLoopFade.ToString("F2")+
+                " cemeteryLoop="+AudioTiming57.CemeteryLoopFade.ToString("F2")+
+                " baking="+AudioTiming57.BakingHandoff.ToString("F4")+
+                " maze="+AudioTiming57.MazeHandoff.ToString("F3")+
+                " chase="+AudioTiming57.ChaseHandoff.ToString("F4")+
+                " relax="+AudioTiming57.RelaxHandoff.ToString("F5"));
         }
 
         IEnumerator VerifyOutputMix57(string cue)

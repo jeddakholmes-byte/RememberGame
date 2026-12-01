@@ -111,7 +111,7 @@ namespace RememberMe
             painting.material=material;
             insert.alpha=0;
             bool stamped=false, ovenStarted=false;
-            PauseBeat(8.4f,()=>{
+            PauseBeat(AudioTiming57.BakeInsertSeconds,()=>{
                 EndInsert();
                 Destroy(material);
                 Say("Grandma", Expression.Warm, new[]{"Oops, my thumb slipped! Perfect—when your dad was four, he swore the crooked ones tasted better."}, finished);
@@ -119,8 +119,9 @@ namespace RememberMe
                 material.SetFloat("_Progress",t);
                 insert.alpha=Ease(0,.045f,t)*(1-Ease(.945f,1,t));
                 if(!stamped && t>=.14f){stamped=true;Play("RM_StoryTap",.19f);}
-                // The bell is 3.4 seconds into the clip. It lands just as the rack starts sliding out.
-                if(!ovenStarted && t>=.26f){
+                // The bell is 3.4 seconds into the clip. It lands just as the rack starts sliding out:
+                // .26 * 8.4 + 3.4 = 5.58 seconds, matching the tray at .664 * 8.4.
+                if(!ovenStarted && t>=AudioTiming57.OvenCueAt){
                     ovenStarted=true;
                     var oven=Act1Game.LoadSoundtrack("oven");
                     if(oven) sound.PlayOneShot(oven,.42f);

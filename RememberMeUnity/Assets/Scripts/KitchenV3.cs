@@ -32,8 +32,8 @@ namespace RememberMe
         Sprite endPlate;
         SpriteRenderer[] draftScraps;
         AudioClip firstPhrase, fullPhrase;
-        AudioSource musicBoxVoice;
-        float musicBoxTime;
+        AudioSource musicBoxVoice, musicBoxTail;
+        float musicBoxTime, musicBoxStart;
         const string PantryStation = "Grandma's covered tins";
         string BakingStation => baking == 0 ? "Stir at the mixing bowl" :
             baking == 1 ? "Shape biscuits on the blue tray" : "Stamp and bake by the oven";
@@ -447,19 +447,43 @@ namespace RememberMe
                 musicBoxVoice = gameObject.AddComponent<AudioSource>();
                 musicBoxVoice.playOnAwake = false;
             }
+            if (!musicBoxTail)
+            {
+                musicBoxTail = gameObject.AddComponent<AudioSource>();
+                musicBoxTail.playOnAwake = false;
+                musicBoxTail.loop = false;
+            }
+            // Replacing a phrase must not cut the previous notes at full level.
+            if (musicBoxVoice.isPlaying)
+            {
+                musicBoxTail.Stop();
+                musicBoxTail.clip = musicBoxVoice.clip;
+                musicBoxTail.time = musicBoxVoice.time;
+                musicBoxTail.volume = musicBoxVoice.volume;
+                musicBoxTail.Play();
+            }
             musicBoxVoice.Stop();
             musicBoxVoice.clip = fullPhrase;
             musicBoxVoice.loop = false;
             musicBoxVoice.volume = 0;
-            musicBoxTime = whole ? fullPhrase.length : 6.5f;
+            musicBoxStart = whole ? fullPhrase.length : AudioTiming57.MusicBoxShortLength;
+            musicBoxTime = musicBoxStart;
             musicBoxVoice.Play();
         }
         void TickMusicBox(float dt)
         {
+            if (musicBoxTail && musicBoxTail.isPlaying)
+            {
+                musicBoxTail.volume = Mathf.MoveTowards(musicBoxTail.volume, 0f, dt * .35f);
+                if (musicBoxTail.volume <= .001f) musicBoxTail.Stop();
+            }
             if (!musicBoxVoice || !musicBoxVoice.isPlaying) return;
-            musicBoxTime -= dt;
-            float envelope = Mathf.Min(Mathf.Clamp01(musicBoxVoice.time / .55f), Mathf.Clamp01(musicBoxTime / 1.2f));
-            musicBoxVoice.volume = .48f * envelope;
+            musicBoxTime = Mathf.Max(0f, musicBoxTime - dt);
+            float elapsed = Mathf.Max(0f, musicBoxStart - musicBoxTime);
+            float attack = Mathf.Clamp01(elapsed / AudioTiming57.MusicBoxFadeIn);
+            float release = Mathf.Clamp01(musicBoxTime / AudioTiming57.MusicBoxFadeOut);
+            musicBoxVoice.volume = AudioTiming57.MusicBoxVolume *
+                Mathf.SmoothStep(0, 1, attack) * Mathf.SmoothStep(0, 1, release);
             if (musicBoxTime <= 0) musicBoxVoice.Stop();
         }
     }

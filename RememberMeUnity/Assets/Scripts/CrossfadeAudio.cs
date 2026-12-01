@@ -17,8 +17,15 @@ namespace RememberMe
         float startPosition;
 
         internal float Volume { get; set; }
-        internal AudioClip Current => voices[active].clip;
-        internal float PositionSeconds => Current ? Position(voices[active]) : 0;
+        internal AudioClip Current
+        {
+            get { return voices[active].clip; }
+        }
+
+        internal float PositionSeconds
+        {
+            get { return Current ? Position(voices[active]) : 0; }
+        }
 
         internal CrossfadeAudio(GameObject owner, float volume)
         {
@@ -186,6 +193,11 @@ namespace RememberMe
             return envelope;
         }
 
-        static float Position(AudioSource source) => source.clip.frequency>0?(float)source.timeSamples/source.clip.frequency:0;
+        static float Position(AudioSource source)
+        {
+            return source.clip.frequency > 0
+                ? (float)source.timeSamples / source.clip.frequency
+                : 0;
+        }
     }
 }

@@ -307,7 +307,8 @@ namespace RememberMe
                 throw new InvalidOperationException("Calling Dad did not lead back to Grandma in the garden.");
             if (!music.Current || !music.Current.name.StartsWith("relax-part", StringComparison.Ordinal))
                 throw new InvalidOperationException("The pursuit resolution must lead into the supplied relax score.");
-            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2", RelaxHandoff, RelaxRepeatFrom);
+            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2",
+                AudioTiming57.RelaxHandoff, AudioTiming57.RelaxRepeatFrom);
             Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
             yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
@@ -561,7 +562,7 @@ namespace RememberMe
 
         IEnumerator VerifyBakingSoundtrack()
         {
-            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", BakingHandoff);
+            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", AudioTiming57.BakingHandoff);
             Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
         }
 

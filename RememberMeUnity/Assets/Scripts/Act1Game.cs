@@ -107,8 +107,8 @@ namespace RememberMe
             ambience = AmbientBridge57.Player;
             prologueRain = AmbientBridge57.RainForRoom(LoadSoundtrack("thunder&rain"),1400);
             cemeteryRain = LoadSoundtrack("rainfall");
-            funeralMusic = LoadSoundtrack("FunnelPart1");
-            argumentMusic = LoadSoundtrack("FunnelPart2");
+            funeralMusic = LoadSoundtrack(AudioTiming57.CemeteryScore);
+            argumentMusic = LoadSoundtrack(AudioTiming57.FlashbackScore);
             effects = Audio(false, .42f);
             footsteps = Audio(false, .55f);
             Grace.Footfall += PlayFootfall;
@@ -408,10 +408,11 @@ namespace RememberMe
             HUD.ShowButterfly(WorldCamera, null);
             EnsurePrologue();
             prologue.Enter(story, savedFeet);
-            music.Volume = .36f;
-            music.Play(LoadSoundtrack("The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec]"),
-                fade:2.2f,repeatFade:2.2f,breathingGap:5.5f);
-            AmbientBridge57.Set(prologueRain,.11f,1400,.12f);
+            music.Volume = AudioTiming57.NightScoreVolume;
+            music.Play(LoadSoundtrack(AudioTiming57.NightScore),
+                fade:2.2f, repeatFade:AudioTiming57.TeacherLoopFade);
+            AmbientBridge57.Set(prologueRain, AudioTiming57.NightRainVolume, 1400, .12f,
+                loopFade:AudioTiming57.NightStormLoopFade);
         }
 
         void EnsurePrologue()
@@ -648,10 +649,12 @@ namespace RememberMe
             bool cemetery = id == RoomId.Cemetery;
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
+            // The cemetery bed is continuous. It never takes a silent breathing rest.
             music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0, breathingGap: cemetery ? 5.5f : 0);
+                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0);
             AmbientBridge57.Set(cemetery?cemeteryRain:LoadSoundtrack("HouseRain"),
-                cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f);
+                cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f,
+                loopFade:AudioTiming57.CemeteryLoopFade);
             Physics2D.SyncTransforms();
         }
 
@@ -1410,7 +1413,7 @@ namespace RememberMe
             yield return WalkActor(room.Grandma, grandmaMark);
             room.Grandma.Renderer.sprite = doorActions[0, 0];
             music.Volume = .22f;
-            music.Play(argumentMusic, fade: 1.65f, repeatFade: 2f);
+            music.Play(argumentMusic, fade: 1.65f, repeatFade: AudioTiming57.CemeteryLoopFade);
             if (qa)
             {
                 if (music.Current != argumentMusic || !argumentMusic)

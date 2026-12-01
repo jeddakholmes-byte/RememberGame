@@ -24,14 +24,16 @@ namespace RememberMe
                 return instance.player;
             }
         }
-        internal static void Set(AudioClip rain, float rainLevel, float cutoff, float roomLevel)
+        internal static void Set(AudioClip rain, float rainLevel, float cutoff, float roomLevel,
+            float loopFade = 3f)
         {
             var bed=Player;
             rain=RainForRoom(rain,cutoff);
             RainLevel=rainLevel; RainCutoff=cutoff;
             bed.Volume=rainLevel;
             bed.SetFilter(cutoff);
-            bed.Play(rain,fade:3f,repeatFade:3f);
+            // A longer tail overlap hides the edit inside the supplied rain recording.
+            bed.Play(rain,fade:Mathf.Max(3f,loopFade),repeatFade:loopFade);
             if(!roomClip)roomClip=Act1Game.LoadSoundtrack("RoomTone");
             instance.room.Volume=roomLevel;
             instance.room.Play(roomClip,fade:2.5f,repeatFade:2.5f);
@@ -69,9 +71,10 @@ namespace RememberMe
             AmbientBridge57.Set(storm>.001f?Act1Game.LoadSoundtrack("HouseRain"):null,
                 storm*(outside?.22f:ending?.055f:.10f),outside?22000:ending?1600:1400,
                 garden?.035f:outside?.025f:.12f);
-            bool closeup=insert || hud.HasIllustration || musicBoxVoice && musicBoxVoice.isPlaying;
-            bool boxPlaying=musicBoxVoice && musicBoxVoice.isPlaying || directional && directional.isPlaying &&
-                directional.clip && directional.clip.name=="musicbox";
+            bool closeup=insert || hud.HasIllustration || musicBoxVoice && musicBoxVoice.isPlaying ||
+                musicBoxTail && musicBoxTail.isPlaying;
+            bool boxPlaying=musicBoxVoice && musicBoxVoice.isPlaying || musicBoxTail && musicBoxTail.isPlaying ||
+                directional && directional.isPlaying && directional.clip && directional.clip.name=="musicbox";
             music.SetFocus(closeup || boxPlaying,boxPlaying?.18f:.63f);
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;

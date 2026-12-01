@@ -1,4 +1,4 @@
-# Run with pwsh (PowerShell 7+) for the project's C# language version.
+# Runs with Windows PowerShell 5.1 and PowerShell 7+.
 $ErrorActionPreference = 'Stop'
 # Compile the actual controller against a deterministic audio clock, without opening Unity.
 $source = Get-Content -Raw (Join-Path $PSScriptRoot '../Assets/Scripts/CrossfadeAudio.cs')
