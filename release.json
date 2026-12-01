@@ -1,14 +1,14 @@
 {
-  "version": "v57.1",
+  "version": "v58",
   "webRoot": "house-review/game",
-  "webEntry": "v57.1.html",
-  "sourceCommit": "293afd8f7105c4f0a11aaf38f080173b67851127",
-  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.1.html",
-  "verification": "docs/handoff/v57.1-browser-verification.log",
-  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v57.1",
+  "webEntry": "v58.html",
+  "sourceCommit": "b1a89ddcd9975cefc4ba0cf596122dcf44b8988e",
+  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html",
+  "verification": "docs/handoff/v58-browser-verification.log",
+  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v58",
   "windows": {
     "architecture": "x64",
-    "downloadUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-hearth-v57.1/RememberMe-Hearth-v57.1-Windows.zip",
-    "sha256": "449bd9d47356ff35bd0ca8bea5293a0e2c5afcdc794e882bd9e1d6c6b03bac10"
+    "downloadUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-hearth-v58/RememberMe-Hearth-v58-Windows.zip",
+    "sha256": "2cdfdd46c770c6405ed78ec8c279ba8c29e29c90bf5f33c95f09391eebb41884"
   }
 }

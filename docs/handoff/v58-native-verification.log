@@ -1,0 +1,59 @@
+windows-final-play.log
+REMEMBER_TITLE_AUDIO_PASS
+REMEMBER_PROLOGUE_AUDIO_PASS
+REMEMBER_PROLOGUE_EXPLORATION_PASS
+V58_NIGHT_MUSICBOX_BGM_PASS
+V58_BED_RETURN_PASS: climb, sit and settle on the same bed marks.
+REMEMBER_PROLOGUE_PASS
+REMEMBER_MOTION_PASS: separate walk, sprint, and crouch poses; sprint exits crouch.
+REMEMBER_FLASHBACK_HEARTH_PASS: first flashback front and side collision verified.
+REMEMBER_ARGUMENT_AUDIO_PASS
+FAMILY_ESCORT_HANDHOLD_PASS: original offer, reach, clasp and four registered walk poses.
+REMEMBER_CEMETERY_AUDIO_PASS
+REMEMBER_SMOKE_PASS: photos fall, Mom escorts Grace, Dad gives her the box directly.
+REMEMBER_ACT_II_BRIDGE_PASS: leave the empty memory and open Act II at home.
+AUDIO_CUE_MAP_PASS: night=The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec] rain=thunder&rain teacherLoop=4.00 cemeteryLoop=3.50 pairedScores=complete-Part1-then-loop-Part2 bakingRepeat=5.55238
+KITCHEN_MIX_SHAPE_STAMP_PASS
+KITCHEN_SAVE_SLOT_PASS
+KITCHEN_AUTOSAVE_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+V58_GARDEN_CONTINUATION_AND_BGM_PASS
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.
+
+soundtrack-final.log
+AUDIO_CUE_MAP_PASS: night=The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec] rain=thunder&rain teacherLoop=4.00 cemeteryLoop=3.50 pairedScores=complete-Part1-then-loop-Part2 bakingRepeat=5.55238
+V58_COMPLETE_INTRO_PASS: BakingPart1 length=63.360s remaining=60.181s played=60.183s
+AUDIO_OUTPUT_PASS: BakingPart2 rms=0.01130 peak=0.03282
+MUSIC_LOOP_PASS: BakingPart1 → BakingPart2
+KITCHEN_BAKING_AUDIO_PASS
+KITCHEN_MIX_SHAPE_STAMP_PASS
+KITCHEN_SAVE_SLOT_PASS
+V58_COMPLETE_INTRO_PASS: Maze-Part1 length=75.677s remaining=71.133s played=71.117s
+AUDIO_OUTPUT_PASS: Maze-Part2 rms=0.02325 peak=0.06472
+MUSIC_LOOP_PASS: Maze-Part1 → Maze-Part2
+KITCHEN_AUTOSAVE_PASS
+V58_COMPLETE_INTRO_PASS: chase-part1 length=62.903s remaining=62.903s played=62.913s
+AUDIO_OUTPUT_PASS: chase-part2 rms=0.03148 peak=0.10462
+MUSIC_LOOP_PASS: chase-part1 → chase-part2
+V58_COMPLETE_INTRO_PASS: relax-part1 length=166.896s remaining=160.304s played=160.309s
+AUDIO_OUTPUT_PASS: relax-part2 rms=0.00727 peak=0.02443
+MUSIC_LOOP_PASS: relax-part1 → relax-part2
+GARDEN_SLOW_FRAME_APPROACH_PASS
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+V58_GARDEN_CONTINUATION_AND_BGM_PASS
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.

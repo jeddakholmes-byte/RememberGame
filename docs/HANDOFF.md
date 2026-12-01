@@ -86,3 +86,11 @@ Windows and Chrome verification covers both routes, both final choices, saved en
 [Play v57.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.1.html). The complete Windows and Chrome routes passed. The supplied soundtrack now follows one documented map: the cemetery loops without a gap; The Teacher, thunder and rain, baking, maze, chase, relax and the music box use measured handoffs and long overlaps. The Act II title card and pantry completion are silent. The oven bell lands on the tray reveal.
 
 `RememberMeUnity/Docs/AudioScenes.md` is the source of truth for every cue, loop point, fade and gain. Do not retune a join by ear: compare the shared samples, update the constants and the doc together, then run the full Windows and WebGL route.
+
+## v58 · Scene, music and garden continuity
+
+[Play v58](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html). All paired scores finish Part 1 before looping Part 2. Music-box voices preserve the advancing score. Grace climbs onto the bed and settles into sleep; Mom uses the original walking and paired escort art. Grandma keeps her hands at rest. The bedroom doorway has a fixed frame and a gradual hinged opening. Connected daylight and storm views cover the hall glass door and all three study-window faces. The garden continues through photographs, writing GRACE, comforting Grandma, the full song, farewell and both sofa endings; intermediate saves resume beside the bench.
+
+Windows and Chrome full routes, native soundtrack timing, score-controller regression checks, and release preflight are recorded under .diag/hearth-v58 and in the published verification log. AudioScenes.md describes the current complete-intro policy.
+
+[Nine-point verification](../RememberMeUnity/Docs/Release58.md) · [Native audio and story checks](handoff/v58-native-verification.log)

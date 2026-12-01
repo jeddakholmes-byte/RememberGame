@@ -86,3 +86,11 @@ Windows 与 Chrome 验收覆盖双路线、双收尾、结尾存档恢复与低�
 [在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.1.html)。Windows 与 Chrome 主线均已通过。所有配乐按同一份记录运行：墓地无停顿循环；The Teacher、雷雨、烘焙、迷宫、追逐、relax 与八音盒都使用实测接点和长交叠。第二幕开场字卡与食材配对完成时保持安静，烤箱铃声落在烤盘揭晓。
 
 `RememberMeUnity/Docs/AudioScenes.md` 是每个场景、接点、淡入淡出与音量的唯一依据。不要凭听感改接点：先核对共享采样，再同时更新常量和文档，最后跑完整的 Windows 与 WebGL 主线。
+
+## v58 场景、音乐与花房剧情连续性
+
+[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html)。所有两段配乐完整播完 Part 1 后循环 Part 2；八音盒独立播放，BGM 持续推进。Grace 连续登床、坐下并躺好，妈妈使用原有步行与牵手素材，奶奶告别时保持自然姿态。奶奶房门使用固定门框与渐进开门。内厅玻璃门和书房三面窗户共享晴雨状态。花房从放回照片、写 GRACE、安慰奶奶、完整乐曲、告别一直续接到两个沙发结局，中途存档回到长椅旁继续。
+
+Windows 和 Chrome 完整路线、原生音轨时序、音频控制器回归与发布预检保存在 .diag/hearth-v58 和已发布验证日志中。AudioScenes.md 记录当前完整播放 Part 1 的规则。
+
+[九项验收记录](../RememberMeUnity/Docs/Release58.zh-CN.md) · [原生音轨和剧情检查](handoff/v58-native-verification.log)
