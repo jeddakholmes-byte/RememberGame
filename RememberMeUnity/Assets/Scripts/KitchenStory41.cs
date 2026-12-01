@@ -49,11 +49,11 @@ namespace RememberMe
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
                 Story41Log.Data.key_behaviors.kitchen_coop_first_choice=storyDemo.firstChoice;
                 if(i==0) Say("Grace",Expression.Warm,new[]{"Look, Grandma—the wooden spoon card! Can you hold the bowl steady for me? I always spill when I stir alone."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Oh, of course! Without me holding this bowl, you’d have flour on the ceiling!"},BakeTogether));
+                    Say("Grandma",Expression.Warm,new[]{"Give it here. Last time I let go, your dad was picking flour out of his eyebrows till tea."},BakeTogether));
                 else Say("Grace",Expression.Concern,new[]{"You can sit down and rest, Grandma. I’ll do the rest myself."},()=>
-                    Say("Grandma",Expression.Quiet,new[]{"...Oh. Alright, dear. I suppose my hands are only in the way now."},()=>
-                    Say("Grace",Expression.Concern,new[]{"Wait—no! The bowl spins when I stir by myself. I really need you to hold it steady, Grandma!"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Alright then—come on, I’ve got it nice and steady."},BakeTogether))));
+                    Say("Grandma",Expression.Quiet,new[]{"Sit down? With that bowl halfway to the edge? Look at it, Gracie. It’s making a run for it."},()=>
+                    Say("Grace",Expression.Concern,new[]{"Oh! I’ve got the spoon. Catch the bowl?"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Caught it. Carry on, chef."},BakeTogether))));
             }));
         }
         void BakeTogether()
