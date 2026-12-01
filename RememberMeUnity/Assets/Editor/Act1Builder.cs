@@ -78,7 +78,7 @@ namespace RememberMe.Editor
             game.GrandpaPortrait = Image("Portraits/Grandpa");
             game.UnclePortrait = Image("Portraits/Uncle");
             game.AuntPortrait = Image("Portraits/Aunt");
-            game.TitleMusic = Resources.Load<AudioClip>("Soundtrack/Title"); game.BoxMusic = Audio("RM_StoryKeepsake");
+            game.TitleMusic = Resources.Load<AudioClip>("Soundtrack/Title"); game.BoxMusic = Resources.Load<AudioClip>("Soundtrack/musicbox");
             game.Hinge = Audio("RM_DoorCreak"); game.Latch = Audio("RM_DoorPalm");
             game.Gravel = Audio("RM_StoryStone"); game.Board = Audio("RM_StoryWood"); game.Cloth = Audio("RM_Cloth");
             foreach (var room in game.Rooms) room.gameObject.SetActive(room.Id == RoomId.Hall);

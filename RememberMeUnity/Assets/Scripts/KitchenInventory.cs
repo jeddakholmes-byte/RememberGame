@@ -182,8 +182,9 @@ namespace RememberMe
             hud.Picture(null);
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
                 PlayMusic("Farewell41");
-            else if(storyDemo.step==Beat.Chase) PlayChaseMusic();
-            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp) PlayMazeMusic(resumed: true);
+            else if(storyDemo.step==Beat.Chase) { if(storyDemo.dadCalmed) PlayRelaxMusic(); else PlayChaseMusic(); }
+            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
+            else if(storyDemo.step==Beat.Exit || storyDemo.step==Beat.Garden || storyDemo.step==Beat.Name || storyDemo.step==Beat.LastSong || storyDemo.step==Beat.Goodbye) PlayRelaxMusic(resumed: true);
             else if (chapter == Chapter.Baking || storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate ||
                 CarryingCake || (save.room == Room.Kitchen && chapter == Chapter.MeetGrandma) || storyDemo.step == Beat.Search)
                 PlayBakingMusic();
@@ -209,6 +210,11 @@ namespace RememberMe
                 Physics2D.OverlapCircle(World(grace.Feet),motor.Feet.bounds.extents.x,1<<8)){
                 grace.Feet=save.room==Room.Dining?new Vector2(575,574):new Vector2(575,535);
                 motor.Place(World(grace.Feet));
+            }
+            if(storyDemo.step==Beat.End)
+            {
+                if(string.IsNullOrEmpty(storyDemo.endingChoice)) { storyDemo.step=Beat.Sit; FinalChoice57(); }
+                else ShowEnding();
             }
         }
     }

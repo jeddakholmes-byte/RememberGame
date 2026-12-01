@@ -12,7 +12,8 @@ namespace RememberMe
         float benchFraming;
         GardenRoomArt gardenArt;
         GameObject gardenProps;
-        SpriteRenderer gardenBox, graceAtBench;
+        SpriteRenderer gardenBox, graceAtBench, seatedGrandma57;
+        Sprite[] seatedWave57;
 
         Texture2D GardenGround()
         {
@@ -38,8 +39,8 @@ namespace RememberMe
                 var bench = GardenProp("Garden bench", gardenArt.Bench, 597, 458, 108);
                 var contact = GardenProp("Bench contact shadow", shadow, 597, 460, 22);
                 contact.sortingOrder = bench.sortingOrder - 1;
-                GardenProp("Grandma seated", gardenArt.GrandmaSeated, GrandmaSeat.x, GrandmaSeat.y, 102)
-                    .sortingOrder = bench.sortingOrder + 1;
+                seatedGrandma57 = GardenProp("Grandma seated", gardenArt.GrandmaSeated, GrandmaSeat.x, GrandmaSeat.y, 102);
+                seatedGrandma57.sortingOrder = bench.sortingOrder + 1;
                 graceAtBench = GardenProp("Grace seated", gardenArt.GraceSeated, 616, 450, 84);
                 graceAtBench.sortingOrder = bench.sortingOrder + 1;
                 gardenBox = GardenProp("Keepsake box on the bench", gardenArt.Box, 654, 426, 28);
@@ -56,7 +57,7 @@ namespace RememberMe
                 grace.Feet = storyDemo.step == Beat.Goodbye ? GardenBenchSpot : GardenEntry;
                 motor.Place(World(grace.Feet));
             }
-            PlayMusic("RM_StoryKeepsake");
+            PlayRelaxMusic();
         }
 
         SpriteRenderer GardenProp(string name, Sprite sprite, int x, int y, float height)
@@ -115,7 +116,24 @@ namespace RememberMe
         {
             storyDemo.lookedBack = true;
             motor.LookAt(World(GrandmaSeat));
-            Say("Grace", Expression.Reflective, new[] {"She lifts two fingers from the bench. The same little wave she used to give me through the glass."});
+            if(seatedWave57==null)
+            {
+                var sheet=LoadTexture("GrandmaWave57");
+                var original=seatedGrandma57.sprite;
+                int w=sheet.width/4,h=sheet.height;
+                float ppu=h/original.bounds.size.y;
+                seatedWave57=new Sprite[4];
+                for(int i=0;i<4;i++)
+                {
+                    seatedWave57[i]=Sprite.Create(sheet,new Rect(i*w,0,w,h),original.pivot/original.rect.size,ppu,0,SpriteMeshType.FullRect);
+                    roomPropSprites.Add(seatedWave57[i]);
+                }
+            }
+            var rest=seatedGrandma57.sprite;
+            PauseBeat(1.8f,()=>{
+                seatedGrandma57.sprite=rest;
+                Say("Grace", Expression.Reflective, new[] {"The same little wave she gave me at the kitchen door. I lift two fingers back."});
+            },t=>seatedGrandma57.sprite=seatedWave57[t<.2f?0:t<.4f?1:t<.65f?2:t<.82f?1:3]);
         }
     }
 }

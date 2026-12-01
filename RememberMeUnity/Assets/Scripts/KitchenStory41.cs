@@ -15,9 +15,9 @@ namespace RememberMe
         const float PorchAisle = 397;
         const float DadHeight = 136;
         static string[] PhotoArt => MemoryPhotos.Names;
-        static readonly string[] PhotoTitles={"Dad as a little boy","Grandma on the bench","Photo of Grandma’s star stamp"};
-        static readonly string[] photoLines={"Dad was little enough to fit on her knee. She had this one at the door.",
-            "Her music box is open on her lap. That’s the bench under the pear tree.",
+        static readonly string[] PhotoTitles={"Childhood Photo","Pear-Tree Bench Photo","Baking Photo"};
+        static readonly string[] photoLines={"Dad was so tiny here, small enough to sit on Grandma’s lap... she never really wanted him to grow up.",
+            "Grandma’s favorite bench under the pear tree, with the music box on her lap... just one more!",
             "Flour on both our sleeves! That’s the one we saved for Dad."};
         readonly Dictionary<string,Sprite> plates=new Dictionary<string,Sprite>();
         SpriteRenderer shadowDad, loosePrint, trailLight;
@@ -44,15 +44,16 @@ namespace RememberMe
         void KitchenChoice()
         {
             if(!string.IsNullOrEmpty(storyDemo.firstChoice)){BakeTogether();return;}
-            Say("Grandma",Expression.Concern,new[]{"I was going to help with the dough. Which step are we on, love?"},()=>
+            Say("Grandma",Expression.Concern,new[]{"Now wait... the flour and butter are in, so do I stir it with the spoon next, or shape the dough?"},()=>
             Required("Grandma looks from the bowl to the recipe cards.",new[]{"Point to the stirring card","Offer to do it yourself"},i=>{
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
-                if(i==0) Say("Grace",Expression.Warm,new[]{"Here’s the picture of the spoon. Can you hold the bowl while I stir?"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Of course. I’ll hold it steady for you."},BakeTogether));
-                else Say("Grace",Expression.Concern,new[]{"I can make them. You can sit down."},()=>
-                    Say("Grandma",Expression.Quiet,new[]{"Oh. I wanted to bake with you."},()=>
-                    Say("Grace",Expression.Concern,new[]{"Could you hold the bowl? It keeps sliding when I stir."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Scoot it over here, love."},BakeTogether))));
+                Story41Log.Data.key_behaviors.kitchen_coop_first_choice=storyDemo.firstChoice;
+                if(i==0) Say("Grace",Expression.Warm,new[]{"Look, Grandma—the wooden spoon card! Can you hold the bowl steady for me? I always spill when I stir alone."},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Oh, of course! Without me holding this bowl, you’d have flour on the ceiling!"},BakeTogether));
+                else Say("Grace",Expression.Concern,new[]{"You can sit down and rest, Grandma. I’ll do the rest myself."},()=>
+                    Say("Grandma",Expression.Quiet,new[]{"...Oh. Alright, dear. I suppose my hands are only in the way now."},()=>
+                    Say("Grace",Expression.Concern,new[]{"Wait—no! The bowl spins when I stir by myself. I really need you to hold it steady, Grandma!"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Alright then—come on, I’ve got it nice and steady."},BakeTogether))));
             }));
         }
         void BakeTogether()
@@ -63,9 +64,9 @@ namespace RememberMe
             if(baking==1){shaping=true;return;}
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
                 BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
-                Required("A little biscuit is cooling beside Dad’s slice.",new[]{"Take a bite"},n=>{
-                    Say("Grace",Expression.Warm,new[]{"It’s still warm in the middle."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Take that crooked star to Dad, would you? He’s at the desk in your parents’ room, by the clock.",
+                Required("The smallest star biscuit is cooling beside the biggest one for Dad.",new[]{"Take a bite"},n=>{
+                    Say("Grace",Expression.Warm,new[]{"Mmm! Warm and buttery!"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Your dad’s been shut up in his room all afternoon with his shoulders tight as knots. Take him this big one while it’s warm, alright? He’s at the desk by the clock.",
                         "When the ground dries, let’s sit under the pear tree again. I’ve put the picture of our bench in an envelope. Ask Dad if he’s seen it, would you?"},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
@@ -116,9 +117,9 @@ namespace RememberMe
                 var dadStride=dadInRoom.GetComponent<FatherGait>();
                 dadStride.enabled=false;dadInRoom.flipX=false;dadInRoom.sprite=alarmPoses[0];
                 PlayLatch(DoorPoint(Room.Dining, Room.Parlor));
-                Say("Grandma",Expression.Concern,new[]{"Is someone there? The latch won’t lift."},()=>{
+                Say("Grandma",Expression.Concern,new[]{"Grace? Where are you... the latch won’t lift! Where did the kitchen go?!"},()=>{
                     PlayDadStep(true);
-                    Say("Dad",Expression.Concern,new[]{"Mum, wait! Gracie—"},()=>{
+                    Say("Dad",Expression.Concern,new[]{"Mom! It’s pouring outside, don’t open that door—the steps are wet!"},()=>{
                     shadowDad.enabled=true;
                     Vector3 dadScale=dadInRoom.transform.localScale;
                     Vector2 advance=Vector2.ClampMagnitude(grace.Feet-origin,30);
@@ -131,8 +132,8 @@ namespace RememberMe
                         storyDemo.step=Beat.Chase;storyDemo.chaseForkSeen=true;
                         Cross(Room.Parlor);
                         pursuitLead = 2.6f;
-                        Say("Grace",Expression.Concern,new[]{"That’s how he sounded when the pictures fell. There’s one under the sofa already.",
-                            "I can crouch and get it, or go out to the porch and call Dad from there."},PlayChaseMusic);
+                        Say("Grace",Expression.Concern,new[]{"The rooms are all mixed up... Grandma must be so scared. There’s a photo sticking out under the sofa.",
+                            "I can gather the photos and reach Grandma myself—or go out to the porch and get Dad to stop and help."},PlayChaseMusic);
                     },t=>{
                         float recoil=Mathf.Sin(Mathf.PI*Ease(0,.36f,t));
                         float brace=Ease(.22f,.59f,t)*(1-Ease(.64f,.96f,t));
@@ -209,7 +210,11 @@ namespace RememberMe
         {
             storyDemo.leftThroughPorch=true;
             BeginPursuitResolution();
-            PlayMusic("Rain");
+            Say("Grace",Expression.Concern,new[]{"Dad, please stop shouting! You scared me too... Grandma isn’t trying to run away—the latch won’t open, she’s scared, and she needs you!"},DadOnPorch57);
+        }
+
+        void DadOnPorch57()
+        {
             Vector2 sill=DoorPoint(Room.Porch,Room.Foyer);
             var from=BringDadIntoView(Room.Foyer,sill+new Vector2(0,-15));
             Vector2 landing=new Vector2(from.x,PorchAisle);
@@ -220,8 +225,8 @@ namespace RememberMe
             PauseBeat(duration,()=>{
                 shadowDad.enabled=false;
                 if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes onto the porch");
-                Say("Dad",Expression.Quiet,new[]{"I heard you. I was afraid she’d go down the wet steps. I think I scared you when I shouted.",
-                    "Stay under the roof a minute. I’ll go find her."},ReturnFromPorch);
+                Say("Dad",Expression.Quiet,new[]{"I’m sorry, Gracie... I never should’ve scared you, or raised my voice like that. I was just so terrified she’d slip on the wet steps—I panicked and forgot how to slow down.",
+                    "Wait right here under the eaves for one minute, okay? This time, I’ll knock softly and listen to her."},ReturnFromPorch);
             },t=>{
                 var feet=t<.16f?Vector2.Lerp(from,landing,Ease(.02f,.16f,t)):
                     Vector2.Lerp(landing,PorchDadStop,Ease(.16f,.86f,t));
@@ -241,13 +246,15 @@ namespace RememberMe
                 dadInRoom.transform.position = World(landing);
                 dadInRoom.sortingOrder = ActorView.Depth(dadInRoom.transform.position.y);
                 hud.Fade(0);
+                StoryPainting57("PorchReunion57",3.5f,()=>{
                 var photo = storyDemo.photos < 2
-                    ? "I found the picture of her bench by the hall door. Will you bring it to her?"
-                    : "You’ve still got her bench picture. Will you bring it to her?";
+                    ? "I found the pear-tree bench photo by the hallway door—will you bring it to her? And thank you for stopping me, Gracie."
+                    : "Take the photos you found out to her. And thank you for stopping me, Gracie.";
                 if (storyDemo.photos < 2) hud.Picture(Plate41(PhotoArt[1]));
-                Say("Dad",Expression.Quiet,new[]{"She’s all right. She wanted to sit by the pear tree.", photo},()=>{
+                Say("Dad",Expression.Quiet,new[]{"Grandma’s okay now. She says the rain cleared up, and she wants to sit under the pear tree with you.", photo},()=>{
                     hud.Picture(null);
                     PauseBeat(.7f,()=>{ hud.Fade(0); EnterGarden(); },hud.Fade);
+                });
                 });
             },t=>{
                 var feet=t<.87f?Vector2.Lerp(PorchDadStop,landing,Ease(0,.87f,t)):
@@ -269,7 +276,7 @@ namespace RememberMe
         }
         Material dadHallLight;
         static readonly int Tension = Shader.PropertyToID("_Tension");
-        float PhotoTension => Mathf.Max(.08f,1f - storyDemo.photos * .29f);
+        float PhotoTension => storyDemo.dadCalmed ? .08f : Mathf.Max(.08f,1f - storyDemo.photos * .29f);
         SpriteRenderer eastDoor;
         void ConfigureChaseProps()
         {
@@ -343,6 +350,12 @@ namespace RememberMe
                 dadInRoom.transform.position=World(DadRestingPlace);
                 dadInRoom.sortingOrder=ActorView.Depth(dadInRoom.transform.position.y);
             }
+            if(chasing && storyDemo.dadCalmed && currentRoom==Room.DeepRoom && storyDemo.photos==2)
+            {
+                handAction=shadowDad.enabled?HandAction.Offered:HandAction.WaitForDad;
+                loosePrint.enabled=shadowDad.enabled;
+                RefreshPursuitTargets();
+            }
         }
         Sprite GlowSprite()
         {
@@ -402,10 +415,12 @@ namespace RememberMe
                 pursuitLead = Mathf.Max(0, pursuitLead - dt);
                 return false;
             }
-            if(!shadowDad.enabled && storyDemo.photos<prints.Length)FollowBetweenRooms(dt);
+            if(!shadowDad.enabled && storyDemo.photos<prints.Length &&
+                (!storyDemo.dadCalmed || handAction==HandAction.WaitForDad))FollowBetweenRooms(dt);
             dadHallLight.SetFloat(Tension, Mathf.MoveTowards(dadHallLight.GetFloat(Tension),PhotoTension,dt*.42f));
             if(storyDemo.photos==prints.Length)return false;
             if(TickEncounter(dt))return lines!=null;
+            if(storyDemo.dadCalmed)return false;
             if(!shadowDad.enabled)return false;
             if(recoilLeft>0){
                 var retreat=Vector2.MoveTowards(shadowFeet,recoilGoal,dt*135);
@@ -436,9 +451,8 @@ namespace RememberMe
                     motor.Place(World(start));grace.Feet=start;gracePeriod=2.8f;stun=.9f;handAction=HandAction.None;
                     memoryFade=0;
                     if (firstCatch)
-                        Say("Grace", Expression.Concern, new[]{
-                            "He caught up. I’m back by the entrance, and I still have my pictures.",
-                            "I can crouch to quiet my steps, or call for help from the porch."});
+                        Say("Dad",Expression.Concern,new[]{"Wait—don’t run!"},()=>
+                        Say("Grace", Expression.Concern, new[]{"His voice is too loud right now... I need to stay quiet and find the photo first. I still have my pictures."}));
                     else Notice(null,storyDemo.photos==0?"Grandma’s voice is still ahead.":"I still have Grandma’s photographs.",2.4f);
                 },t=>memoryFade=.42f*Mathf.Sin(t*Mathf.PI));
                 return true;
@@ -516,7 +530,7 @@ namespace RememberMe
             if(!searching && last<3.35f && surgeClock>=3.35f)Play("RM_StoryTap",.32f);
             float rush=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.65f,4.15f,surgeClock))*
                        (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.85f,5.55f,surgeClock)));
-            float speed=searching?92:motor.RunSpeed*Ppu*(storyDemo.touches>=2?.43f+.17f*rush:.49f+.26f*rush);
+            float speed=searching?92:motor.RunSpeed*Ppu*((.49f+.26f*rush)*(storyDemo.touches>=2?.8f:1f));
             MoveDadToward(goal,speed,dt);
         }
 
@@ -547,7 +561,11 @@ namespace RememberMe
         void PickPhoto(int n)
         {
             if(storyDemo.photos!=n)return;
-            storyDemo.photos++;Play("RM_Chime",.32f);loosePrint.enabled=false;
+            storyDemo.photos++;
+            if(n==0)Story41Log.Data.photo_1_collected=true;
+            if(n==1)Story41Log.Data.photo_2_collected=true;
+            if(n==2)Story41Log.Data.photo_3_collected=true;
+            Play("RM_Chime",.32f);loosePrint.enabled=false;
             Notice(PhotoArt[n],photoLines[n] + (n == 0 ? " I’ll take it through the oak door." :
                 n == 1 ? " Grandma is just through this door." : ""),3.5f);
             stun=storyDemo.touches>=2?4.2f:1.85f;
@@ -581,7 +599,7 @@ namespace RememberMe
                 if(verifyingRoute) Debug.Log("STORY_INSERT_BEGIN: Dad comes to a stop");
                 grandma.View.Look(World(DadRestingPlace-grandma.Feet));
                 grace.View.Look(World(DadRestingPlace-grace.Feet));
-                PlayMusic("RM_Remember");
+                PlayRelaxMusic();
                 PauseBeat(3.65f,()=>{
                     shadowDad.enabled=false;
                     if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes to a stop");
@@ -598,6 +616,7 @@ namespace RememberMe
         void BeginPursuitResolution()
         {
             revealingDad=true;
+            PlayRelaxMusic();
             trailLight.enabled=false;
             if(toast) toast.gameObject.SetActive(false);
             toastLeft=0;
@@ -632,13 +651,13 @@ namespace RememberMe
         {
             hud.Picture(Plate41("DadDoor41"));
             Say("Dad",Expression.Quiet,new[]{
-                    "I saw how wet the steps were. I was afraid Mum would fall. I raised my voice, and I frightened both of you.",
-                "After your mum took you out, I was still down there picking up the pictures. I could hear her asking to go home."
+                    "Mom, I’m so sorry... It was pouring that night, and I was terrified you’d slip on the wet steps.",
+                "After Grace left with Mom, I just sat on the floor picking up every single photo, and my hands wouldn’t stop shaking."
             },()=>{
                 hud.Picture(null);
                 Say("Grandma",Expression.Concern,new[]{"When you shouted, I was frightened. For a minute I didn’t know these walls."},()=>
-                Say("Dad",Expression.Grief,new[]{"I’m sorry, Mum. I kept telling you where you were. I never asked why you wanted to go.","Would it be all right if I sat here a little?"},()=>
-                Say("Grandma",Expression.Warm,new[]{"Yes. Here, beside me. Give me a moment."},OpenGardenLatch)));
+                Say("Dad",Expression.Grief,new[]{"That was my fault. I won’t yell anymore.","Could I... sit beside you for a little while?"},()=>
+                Say("Grandma",Expression.Warm,new[]{"Sit right here, silly boy."},OpenGardenLatch)));
             });
         }
 
@@ -654,7 +673,7 @@ namespace RememberMe
                     storyDemo.step=Beat.Exit;
                     ConfigureStoryRoom();
                     grandma.View.Look(World(grace.Feet-grandma.Feet));
-                    Say("Grace",Expression.Reflective,new[]{"One little click. Grandma holds the door while I go through."});
+                    Say("Grandma",Expression.Warm,new[]{"There we go. Grace, the ground’s dry—let’s go sit under the pear tree."});
                 },t=>{
                     if(!released && t>=.45f){
                         released=true;
@@ -667,7 +686,9 @@ namespace RememberMe
         }
         void ShowEnding()
         {
+            RecordEnding57();
             Story41Log.Finish(storyDemo.firstChoice,storyDemo.ribbon,storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
+            StoreChapterSlot(GameSaveSlots.Auto);
             Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title"},choice=>{
                 if(choice==0) EndCard();
                 else UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
@@ -677,8 +698,8 @@ namespace RememberMe
         void EndCard()
         {
             hud.Picture(null);
-            Say("Remember Me",new[]{"This was Eleanor’s family. Another person may want different help, even on a different day.",
-                "Ask what feels helpful. Offer one step and leave time to answer. People who give care need someone to listen, too."},()=>EndButtons());
+            Say("Remember Me",new[]{"Take time to listen. Offer one clear step, and leave time for an answer.",
+                "Caregivers need support too. The communication guide below offers practical help and links to caregiver support."},()=>EndButtons());
         }
         [SerializeField] string posttestUrl;
         void EndButtons()

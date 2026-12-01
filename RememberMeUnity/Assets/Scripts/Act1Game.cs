@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -24,7 +25,7 @@ namespace RememberMe
         public AudioClip TitleMusic, BoxMusic, Hinge, Latch, Gravel, Board, Cloth;
         CrossfadeAudio music, ambience;
         AudioSource effects, footsteps;
-        AudioClip prologueRain, teacher, cemeteryRain, funeralMusic, argumentMusic;
+        AudioClip prologueRain, cemeteryRain, funeralMusic, argumentMusic;
         // Onsets of thunder rolls measured in 50 ms RMS windows of thunder&rain.wav.
         static readonly float[] ThunderOnsets = { 1.90f, 3.90f, 6.80f, 10.90f, 15.70f, 24.50f, 27.85f,
             68.85f, 93.80f, 95.75f, 115.15f, 117.55f, 123.05f };
@@ -100,9 +101,8 @@ namespace RememberMe
             momExpressions = LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
             dadExpressions = LoadDadExpressions();
             music = new CrossfadeAudio(gameObject, .42f);
-            ambience = new CrossfadeAudio(gameObject, .25f);
+            ambience = AmbientBridge57.Player;
             prologueRain = LoadSoundtrack("thunder&rain");
-            teacher = LoadSoundtrack("The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec]");
             cemeteryRain = LoadSoundtrack("rainfall");
             funeralMusic = LoadSoundtrack("FunnelPart1");
             argumentMusic = LoadSoundtrack("FunnelPart2");
@@ -164,7 +164,9 @@ namespace RememberMe
         void Update()
         {
             music.Tick(Time.unscaledDeltaTime);
-            ambience.Tick(Time.unscaledDeltaTime);
+            music.SetFocus(HUD.HasIllustration);
+            music.SetFilter(HUD.HasIllustration ? 3800 : 22000);
+            ambience.SetFilter(InPrologue ? 1800 : 22000);
             if (HUD.IsModal)
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
@@ -225,7 +227,7 @@ namespace RememberMe
             if (!atTitle && InPrologue)
             {
                 prologue.Draw(PrologueFlash);
-                HUD.Locate(WorldCamera, !busy && !HUD.IsModal ? prologue.ObjectiveFeet(story) : (Vector2?)null, null);
+                HUD.Locate(WorldCamera, !busy && !HUD.IsModal ? prologue.ObjectiveFeet(story) : (Vector2?)null, prologue.ObjectiveArt(story));
                 return;
             }
             if (atTitle || room == null || room.Id == RoomId.Flashback || qaWideView || cemeteryPan) return;
@@ -370,13 +372,15 @@ namespace RememberMe
             while (PrologueFlash < .25f && Time.realtimeSinceStartup < wakeDeadline) yield return null;
             if (qa)
             {
-                if (PrologueFlash < .25f || music.Current != teacher)
+                if (PrologueFlash < .25f || music.Current != null)
                     throw new InvalidOperationException("The first thunder onset did not illuminate the prologue.");
                 yield return Capture("00a-prologue-lightning");
                 Debug.Log("REMEMBER_PROLOGUE_AUDIO_PASS");
             }
             yield return prologue.GetOutOfBed(footsteps, qa ? () => Capture("00a-prologue-getting-up") : null);
-            yield return Say("Grace", "Grandma?", expression: Expression.Surprise);
+            yield return Say("Grace", "...Grandma?", expression: Expression.Surprise);
+            yield return Delay(1.2f);
+            yield return Say("Grace", "It’s thundering. Why is the whole house so quiet...", expression: Expression.Concern);
             Enable();
         }
 
@@ -389,7 +393,7 @@ namespace RememberMe
             EnsurePrologue();
             prologue.Enter(story, savedFeet);
             music.Volume = .43f;
-            music.Play(teacher, fade: 1.6f, repeatFade: 2.8f, repeatFrom: 32.96f, repeatAt: 111.52f);
+            music.Play(null, fade: 1.6f);
             ambience.Volume = .16f;
             ambience.Play(prologueRain, fade: 1.2f, repeatFade: 3f);
         }
@@ -428,10 +432,10 @@ namespace RememberMe
                     break;
                 case Act1Prologue.Interaction.Peek:
                     SceneSounds.Door(effects, true, .26f);
-                    prologue.CrackDoor();
+                    yield return prologue.CrackDoor();
                     yield return Delay(.55f);
-                    yield return Say("Dad", "Should we take this tomorrow?", expression: Expression.Quiet);
-                    yield return Say("Mom", "Leave it here. She put it by her pillow every night.", expression: Expression.Quiet);
+                    yield return Say("Dad", "Tomorrow... should we bring this along?", expression: Expression.Quiet);
+                    yield return Say("Mom", "She kept it right by her pillow every night. Bring it. Give it to Grace yourself tomorrow.", expression: Expression.Quiet);
                     story.NightHeardParents = true;
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:
@@ -439,9 +443,9 @@ namespace RememberMe
                     yield return Fade(0, 1);
                     prologue.EnterGrandmaRoom(story);
                     yield return Fade(1, 0);
-                    yield return Say("Mom", "Gracie?", expression: Expression.Concern);
-                    yield return Say("Grace", "I counted to two. I forgot for a minute.", expression: Expression.Quiet);
-                    yield return Say("Dad", "Come on, love. We’ll walk back with you.", expression: Expression.Warm);
+                    yield return Say("Dad", "Gracie? Did the thunder wake you up?", expression: Expression.Warm);
+                    yield return Say("Grace", "I counted to two outside the door... and for one second, I forgot she wasn’t in there.", expression: Expression.Quiet);
+                    yield return Say("Dad", "Come on. Let’s get you back to bed. I’ll sit right there until you fall asleep.", expression: Expression.Warm);
                     yield return Delay(.6f);
                     yield return Fade(0, 1);
                     yield return BedsideToMorning();
@@ -479,7 +483,8 @@ namespace RememberMe
 
         IEnumerator CountAtGrandmasDoor()
         {
-            music.Volume = .09f;
+            music.Volume = .18f;
+            music.Play(LoadSoundtrack("musicbox"),fade:1.5f);
             ambience.Volume = .08f;
             prologue.FlashAtDoor();
             yield return Delay(.20f);
@@ -491,8 +496,9 @@ namespace RememberMe
             yield return Say("Grace", "One.", expression: Expression.Quiet);
             yield return Say("Grandma", "Two.", expression: Expression.Warm);
             HUD.Picture(null);
+            music.Play(null,fade:2);
             yield return Say("Grace", "One…", expression: Expression.Quiet);
-            yield return Delay(1.05f);
+            yield return Delay(2.6f);
             yield return Say("Grace", "Two.", expression: Expression.Quiet);
             story.Prologue = PrologueStep.OpenGrandma;
             story.NightHeardParents = false;
@@ -509,18 +515,23 @@ namespace RememberMe
             yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
             yield return Delay(.75f);
             prologue.ShowSleeping();
-            yield return Delay(.42f);
+            yield return Say("Grace", "...One.", expression: Expression.Quiet);
+            yield return Delay(1.1f);
+            yield return Say("Dad", "...Two.", expression: Expression.Warm);
+            Story41Log.Data.prologue_count_two_dad_done=true;
+            yield return Delay(.9f);
             yield return Fade(0, 1);
             prologue.FinishSleeping();
             prologue.MoveToMorning(story);
             yield return Delay(.55f);
             yield return Fade(1, 0);
-            yield return Say("Mom", "Hold still, love. One more button.", expression: Expression.Quiet);
+            yield return Say("Mom", "All buttoned up, sweetheart. Can you open the front door for Dad?", expression: Expression.Quiet);
             yield return Say("Dad", "Gracie, can you open the front door? I’ve got the umbrella.", expression: Expression.Quiet);
         }
 
         IEnumerator BeginFuneral()
         {
+            Story41Log.Phase("cemetery");
             Enter(RoomId.Cemetery);
             float explorationSize = WorldCamera.orthographicSize;
             cemeteryPan = true;
@@ -551,7 +562,8 @@ namespace RememberMe
             HUD.Picture(null);
             HUD.PresentationOpacity = 1;
             yield return Say("Grace", "The rain kept tapping on the umbrella. I heard someone say, ‘Thank you for coming.’", expression: Expression.Quiet);
-            yield return Say("Mom", "You can go up to the white flowers now, love.", expression: Expression.Warm);
+            yield return Say("Mom", "Why don’t you stand by the white flowers on the right for a moment? I’ll be right over after I speak with everyone.", expression: Expression.Warm);
+            yield return Say("Grace", "Okay.");
             for (float t = 0; t < .42f; t += Time.deltaTime)
             {
                 WorldCamera.orthographicSize = Mathf.SmoothStep(1.85f, explorationSize, t / .42f);
@@ -620,7 +632,7 @@ namespace RememberMe
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
             music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0);
+                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0, breathingGap: cemetery ? 5.5f : 0);
             ambience.Volume = cemetery ? .17f : inMemory ? .11f : .25f;
             ambience.Play(cemetery ? cemeteryRain : room.Ambience, fade: 1.3f, repeatFade: cemetery ? 3f : 0);
             Physics2D.SyncTransforms();
@@ -700,6 +712,13 @@ namespace RememberMe
 
         IEnumerator Interact(TargetId target)
         {
+            string visited = target switch {TargetId.Mom=>"Mom",TargetId.Uncle=>"Uncle",TargetId.Aunt=>"Aunt",TargetId.Grandfather=>"Grandpa",_=>null};
+            if(visited!=null && room && room.Id==RoomId.Cemetery)
+            {
+                var names=new List<string>(Story41Log.Data.key_behaviors.act1_optional_npcs_talked ?? Array.Empty<string>());
+                if(!names.Contains(visited))names.Add(visited);
+                Story41Log.Data.key_behaviors.act1_optional_npcs_talked=names.ToArray();
+            }
             if (target >= TargetId.WiltedGrave && target <= TargetId.PebbleGrave)
             {
                 string[] descriptions = {"The petals are all curled up. Someone tied the stems together.", "I can only read half the name. The rest is under the moss.",
@@ -716,10 +735,10 @@ namespace RememberMe
                     HUD.Picture(Gravestone);
                     if (story.Stage == StoryStage.Farewell)
                     {
-                        yield return Say("Grace", "Eleanor Vance. I can read it without Mom.");
-                        yield return Say("Grace", "I went to knock on your door again last night.", expression: Expression.Quiet);
+                        yield return Say("Grace", "Eleanor Vance. I know how to read it—Mom taught me.");
+                        yield return Say("Grace", "Grandma, it thundered last night, and I went to your door and counted to two again.", expression: Expression.Quiet);
                         yield return Delay(.85f);
-                        yield return Say("Grace", "I counted to two.", expression: Expression.Quiet);
+                        yield return Say("Grace", "Nobody answered this time.", expression: Expression.Quiet);
                         yield return Delay(.85f);
                         HUD.Picture(null);
                         Story41Log.Data.act1_inspected_grave=true;
@@ -731,7 +750,7 @@ namespace RememberMe
                     break;
                 case TargetId.WhiteFlowers:
                     Story41Log.Data.act1_inspected_flowers=true;
-                    yield return Say("Grace", "Those grew by Grandma’s door. The ones with the little yellow middles.", "01d-flowers-dialogue");
+                    yield return Say("Grace", "So many white lilies. Grandma hated strong flowers—they always made her sneeze.", "01d-flowers-dialogue");
                     yield return Say("Grace", "She said they made her sneeze. I can’t remember when she stopped saying that.", expression: Expression.Concern);
                     break;
                 case TargetId.Gate:
@@ -767,9 +786,8 @@ namespace RememberMe
                 case TargetId.Mom:
                     if (story.Stage == StoryStage.Farewell)
                     {
-                        yield return Say("Grace", "Mom? Where’s Grandma now? I mean… where did she go?", expression: Expression.Tense);
-                        yield return Say("Mom", "I don’t know, sweetheart.", expression: Expression.Grief);
-                        yield return Say("Mom", "Come find me if you want to talk, all right? I’ll be here.", "01e-facing");
+                        yield return Say("Grace", "Mom, Dad looks even more tired than last night.", expression: Expression.Concern);
+                        yield return Say("Mom", "He’s carrying a lot of things he didn’t get to say. Go stand beside him for a bit, okay?", "01e-facing", Expression.Quiet);
                     }
                     else if (story.Stage != StoryStage.FindMom)
                         yield return Say("Mom", "Want me to come with you? It’s okay if you need another minute.");
@@ -794,8 +812,9 @@ namespace RememberMe
                     yield break;
                 case TargetId.Ribbon:
                     story.Ribbon = true;
+                    Story41Log.Data.act1_saw_mud_ribbon=true;
                     if (nearby && nearby.Id == target && nearby.ConditionalArt) nearby.ConditionalArt.enabled = false;
-                    yield return Say("Grace", "A blue ribbon. Grandma could tie a bow with one hand while she held my hair with the other.");
+                    yield return Say("Grace", "A scrap of blue ribbon in the mud... the exact same blue as Grandma’s sugar jar.");
                     break;
                 case TargetId.Puddle:
                     HUD.Picture(PuddleReflection);
@@ -806,13 +825,13 @@ namespace RememberMe
                     yield return Say("Grace", "That’s the picture from the box. My knees were all muddy that day.");
                     break;
                 case TargetId.Uncle:
-                    yield return Say("Uncle James", "She kept an extra tie in the hall for me. I never remembered to bring one.");
+                    yield return Say("Uncle James", "Your dad hasn’t slept through a single night in months... at least now he can rest—oh, I didn’t mean it like that, kiddo.");
                     break;
                 case TargetId.Aunt:
-                    yield return Say("Aunt", "I got those flowers from her garden. Remember how she let you pick them in the rain?");
+                    yield return Say("Aunt", "Eleanor was always so particular—and look at all these heavy lilies they picked. Though she’d still smile and say, “Don’t be rude, they meant well.”");
                     break;
                 case TargetId.Grandfather:
-                    yield return Say("Grandpa", "I put the kettle on this morning and waited for her to start humming. Funny what you still expect to hear.");
+                    yield return Say("Grandpa", "Little helper, someone’s going to have to take over those star biscuits now.");
                     break;
                 case TargetId.Book:
                     story.Book = true;
@@ -833,9 +852,9 @@ namespace RememberMe
                 default:
                     yield return Say("Grace", target switch
                     {
-                        TargetId.Birdbath => "There used to be sparrows here. Grandma and I tried to count them, but they wouldn’t sit still.",
+                        TargetId.Birdbath => "The stone birdbath is full to the brim. No birds today.",
                         TargetId.Plaque => "My sleeve’s wet where I touched the gate. Grandma brought me through here in the spring.",
-                        TargetId.Register => "Grandma signed this page, too. Look, there’s her name again on the next one.",
+                        TargetId.Register => "Pages full of grown-up names. A raindrop smudged the corner of one.",
                         TargetId.Note => "The rain took most of the words. I can still read ‘Still here.’",
                         TargetId.OldCross => "The stone looks very old, but those flowers are fresh.",
                         TargetId.Memorial => "I can’t make out the name. Someone still comes to leave flowers.",
@@ -1018,7 +1037,7 @@ namespace RememberMe
 
         ActorView flashMom;
         FlashbackEscort flashEscort;
-        readonly Sprite[] momSteps=new Sprite[4];
+        readonly Sprite[] momSteps=new Sprite[8];
         readonly Sprite[] reactionFaces=new Sprite[2], reactionBodies=new Sprite[2];
         readonly Sprite[,] doorActions = new Sprite[2, 4];
         float momDistance;
@@ -1086,7 +1105,7 @@ namespace RememberMe
             flashMom.transform.position=next;
             // Each drawing covers a quarter stride. Keep the sole planted as speed changes.
             float stride = momDistance / .99f;
-            int frame = Mathf.FloorToInt(stride * 4) % 4;
+            int frame = Mathf.FloorToInt(stride * 8) % 8;
             if(Mathf.Abs(delta.x)>.001f) flashMom.Renderer.flipX=delta.x>0;
             flashMom.Renderer.sprite=momSteps[frame];
             flashMom.Renderer.sortingOrder=ActorView.Depth(next.y);
@@ -1129,11 +1148,11 @@ namespace RememberMe
                 flashMom=new GameObject("Mom at the entrance").AddComponent<ActorView>();
                 flashMom.transform.SetParent(room.transform);
                 flashMom.Idle=source.Idle;
-                var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/MomStride");
-                int w=sheet.width/4, h=sheet.height/2;
-                float ppu=h*source.Idle[0].pixelsPerUnit/source.Idle[0].rect.height;
-                for(int f=0;f<4;f++)
-                    momSteps[f]=Sprite.Create(sheet,new Rect(f*w,h,w,h),new Vector2(.5f,0),ppu,0,SpriteMeshType.FullRect);
+                var sheet=Resources.Load<Texture2D>("KitchenChapter/Art/FamilyMotion57");
+                int w=sheet.width/4, h=sheet.height/3;
+                float ppu=h*.88f/source.Idle[0].bounds.size.y;
+                for(int f=0;f<8;f++)
+                    momSteps[f]=Sprite.Create(sheet,new Rect((f%4+.49f)*w,(2-f/4)*h,w*.46f,h),new Vector2(.5f,.09f),ppu,0,SpriteMeshType.FullRect);
                 flashMom.Renderer=flashMom.gameObject.AddComponent<SpriteRenderer>();
                 flashMom.transform.localScale=source.transform.lossyScale;
                 momScale = flashMom.transform.localScale;
@@ -1225,7 +1244,7 @@ namespace RememberMe
                     SceneSounds.Step(footsteps, false, ref lastWoodStep, .34f);
                 if (Mathf.FloorToInt((distance + .13f) / .365f) != momPlant)
                     SceneSounds.Step(footsteps, false, ref lastMomStep, .42f);
-                int frame = Mathf.FloorToInt(distance * (4 / .73f)) % 4;
+                int frame = Mathf.FloorToInt(distance * (8 / .98f)) % 8;
                 int pose = distance < .15f ? FlashbackEscort.FirstStep : FlashbackEscort.Walk + frame;
                 if (pose >= FlashbackEscort.Walk) frames |= 1 << frame;
                 ShowEscort(pose);
@@ -1240,12 +1259,12 @@ namespace RememberMe
             ShowEscort(FlashbackEscort.Clasp);
             if (qa)
             {
-                if (!capturedWalk || frames != 15 || Vector2.Distance(Grace.Body.position, end) > .06f)
+                if (!capturedWalk || frames != 255 || Vector2.Distance(Grace.Body.position, end) > .06f)
                     throw new InvalidOperationException("The hand-held escort did not finish all its walking poses at the entrance.");
                 if (Grace.View.Renderer.enabled || flashMom.Renderer.enabled || !flashEscort.IsShowing ||
                     Vector2.Distance(flashEscort.transform.position, Grace.Body.position) > .001f)
                     throw new InvalidOperationException("The paired escort separated from Grace's feet.");
-                Debug.Log("FAMILY_ESCORT_HANDHOLD_PASS: offer, reach, clasp and four distance-driven walk poses.");
+                Debug.Log("FAMILY_ESCORT_HANDHOLD_PASS: offer, reach, clasp and eight distance-driven walk poses.");
             }
         }
 
@@ -1261,10 +1280,13 @@ namespace RememberMe
         IEnumerator ReceiveGrandmasBox()
         {
             FaceSpeaker(TargetInRoom(TargetId.Dad));
-            yield return Say("Dad","She told me, ‘When Gracie wants to hear the song, let her wind it herself.’ Here. Both hands, love.",expression:Expression.Quiet);
-            yield return PhotoCloseup("HandoffV1","Grace","It’s heavier than it looks. That’s my name on the front.");
+            yield return Say("Dad", "Grace? Hey—what’s on your mind?", expression:Expression.Warm);
+            yield return Say("Grace", "...Nothing.", expression:Expression.Quiet);
+            yield return Say("Grace", "He yelled so loud at Grandma that night... and now he’s crying. I still don’t understand.", expression:Expression.Concern);
+            yield return Say("Dad","Grandma left this for you. She said whenever you want to hear the song, you can wind the music box yourself.",expression:Expression.Quiet);
+            yield return PhotoCloseup("HandoffV1","Grace","It has my name on it... the G leans sideways.");
             story.ParcelOpened=true;Story41Log.Data.act1_received_box=true;
-            yield return Say("Dad","See the G on the lid? She told me this one was yours. Tuck it under your coat so it stays dry.",expression:Expression.Quiet);
+            yield return Say("Dad","She wrote every letter herself. Tuck it under your coat so the rain doesn’t get it.",expression:Expression.Warm);
             yield return IntoBedroom();
         }
 
@@ -1285,7 +1307,7 @@ namespace RememberMe
             EnsurePrologue();
             prologue.ShowDayFoyer();
             yield return Fade(1, 0);
-            yield return Say("Mom", "I’ve got it, love. Take the box up to your room. I’ll hang your coat here.", expression: Expression.Warm);
+            yield return Say("Mom", "Take the box upstairs, sweetheart. Dad’s making some warm tea—we’re right downstairs.", expression: Expression.Warm);
             yield return Fade(0, 1);
             prologue.Hide();
             HUD.Picture(null);
@@ -1293,7 +1315,7 @@ namespace RememberMe
             yield return Fade(1, 0);
             if (qa) yield return Capture("05b-act-two-bridge", 200);
             music.Play(null, fade: 1.6f);
-            ambience.Play(null, fade: 1.6f);
+            // The shared rain bed continues into the next chapter.
             yield return Delay(1.8f);
             yield return Fade(0, 1);
             if (qa)
@@ -1320,10 +1342,17 @@ namespace RememberMe
             {
                 yield return Say("Grace", "Dad?", "02a-grace-talk", Expression.Concern);
                 yield return Delay(.8f);
-                yield return Say("Dad", "Hey, Gracie. Come a little closer. The rain’s getting on this one.", "02a-dad-portrait");
-                HUD.Picture(first);
-                yield return Say("Dad", "She kept it all those years. I miss her, Gracie.", expression: Expression.Grief);
-                yield return Say("Grace", "She showed me that one. Your boots were all muddy.", expression: Expression.Quiet);
+                yield return Say("Dad", "Yeah, Gracie? Are you cold?", "02a-dad-portrait");
+                yield return Say("Grace", "Are you crying?", expression:Expression.Concern);
+                var bent = MemoryPrint("PhotoCornerBent57");
+                HUD.Picture(bent);
+                yield return Say("Dad", "A little... I just miss Grandma so much.", expression: Expression.Grief);
+                yield return Say("Grace", "That’s you in your mud boots... why is the corner bent?", expression: Expression.Quiet);
+                yield return Say("Dad", "She forgot so many things near the end, yet she kept these photos close... even that night, she wouldn’t let go of them.", expression: Expression.Grief);
+                HUD.Picture(null);
+                Destroy(bent);
+                ambience.Volume = .32f;
+                SceneSounds.Door(effects, true, .22f);
                 yield return Delay(.7f);
             }
             yield return ChangeRoom(RoomId.Flashback,firstPicture:first);
@@ -1342,7 +1371,7 @@ namespace RememberMe
             yield return Say("Grandma","Sit at the end by the step. You can pick a pear without even getting up.",expression:Expression.Warm);
             room.Grandma.Look(Vector2.up);
             yield return Delay(.85f);
-            yield return Say("Grandma","I’d better get back. Mum will be waiting for supper.",expression:Expression.Concern);
+            yield return Say("Grandma","Let me out! My mother is waiting for me for supper—she’ll worry if I’m late!",expression:Expression.Concern);
             yield return Say("Grace","Then I’ll come with you. I can carry the pictures.",expression:Expression.Concern);
             yield return Say("Grandma","I have to take these. Mum hasn’t seen them yet.",expression:Expression.Quiet);
             yield return PhotoCloseup("Fist41","Grace","She takes all three pictures with her. The corner of the bench one sticks out between her fingers.");
@@ -1364,7 +1393,7 @@ namespace RememberMe
                     throw new InvalidOperationException("The argument soundtrack did not start.");
                 Debug.Log("REMEMBER_ARGUMENT_AUDIO_PASS");
             }
-            yield return Say("Dad", "Mum, wait!", expression: Expression.Concern);
+            yield return Say("Dad", "Mom, it’s pouring, the steps are slick! You’re already home—this is your house!", expression: Expression.Concern);
             Grace.LookAt(dadMark);
             yield return WalkActor(room.Dad, dadMark);
             yield return WalkActor(room.Dad, dadAisle);
@@ -1385,17 +1414,17 @@ namespace RememberMe
             yield return falling;
             room.Grandma.Renderer.sprite=reactionBodies[1];
             yield return Delay(.78f);
-            yield return Say("Grandma","I want to go home.","02f-looking-for-home",portraitOverride:reactionFaces[1]);
+            yield return Say("Grandma","No it isn’t! I don’t know these walls—I want to go home!","02f-looking-for-home",portraitOverride:reactionFaces[1]);
             yield return Delay(.6f);
             yield return Say("Grandma","I want to go home. I want to go home.",portraitOverride:reactionFaces[1]);
             room.Dad.Look(room.Grandma.transform.position-room.Dad.transform.position);
-            yield return Say("Dad","Mum, you ARE home! What else am I supposed to say?",expression:Expression.Tense);
+            yield return Say("Dad","You ARE home!! How many times do we have to do this—!",expression:Expression.Tense);
             if(qa)Debug.Log("FAMILY_ESCORT_APPROACH");
             yield return ApproachGrace();
             ShowEscort(FlashbackEscort.Offer);
             yield return Say("Mom","Gracie. Here’s my hand. Come with me, sweetheart.", "02g-mom-offers-hand", Expression.Warm);
             yield return Say("Grace", "What about Grandma?", expression: Expression.Concern);
-            yield return Say("Mom", "I’ll take you next door first. Then I’ll come back and sit with her.", expression: Expression.Quiet);
+            yield return Say("Mom", "It’s okay, Grace. Let’s go next door for a minute—then I’ll come right back and sit with Grandma, I promise.", expression: Expression.Quiet);
             ShowEscort(FlashbackEscort.Reach);
             if (qa) yield return Capture("02h-grace-reaches");
             yield return Delay(.24f);
@@ -1628,6 +1657,8 @@ namespace RememberMe
 
         IEnumerator SmokePrologue()
         {
+            prologue.VerifyBedroomDepth();
+            yield return Capture("00a-v57-standing");
             Vector2 At(float x, float y) => Act1Prologue.At(x, y);
 
             yield return Capture("00a-prologue-bedroom");
@@ -1635,6 +1666,7 @@ namespace RememberMe
             yield return UseNightSpot("Go into your bedroom", PrologueRoom.Bedroom, At(576, 359));
             yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 751));
             yield return UseNightSpot("Check your parents’ door", PrologueRoom.Hall, At(318, 380));
+            yield return Capture("00a-v57-parents-door-closed");
             yield return UseNightSpot("Go into the inner room", PrologueRoom.InnerRoom, At(835, 369));
             yield return UseNightSpot("Check the glasshouse door", PrologueRoom.InnerRoom, At(576, 420));
             yield return UseNightSpot("Back to the clock hall", PrologueRoom.Hall, At(576, 794));
@@ -1676,6 +1708,7 @@ namespace RememberMe
             yield return WalkPrologueTo(At(882, 409));
             yield return new WaitUntil(() => !busy && story.Prologue == PrologueStep.OpenGrandma);
             yield return UseNightSpot("Push the door open a crack", PrologueRoom.InnerRoom, At(882, 409));
+            yield return Capture("00a-v57-grandma-door-ajar");
             yield return Capture("00a-grandmas-door");
             yield return UseNightSpot("Open the door", PrologueRoom.Foyer, At(882, 409));
             yield return Capture("00a-funeral-departure");

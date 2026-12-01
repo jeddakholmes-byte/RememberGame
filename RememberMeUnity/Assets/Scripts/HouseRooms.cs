@@ -166,7 +166,8 @@ namespace RememberMe
             bool throughParlorDoor = currentRoom == Room.Hall && storyDemo.step == Beat.Window;
             storyDemo.houseMaze=true;storyDemo.shortHouse=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
             storyDemo.houseMazePhase = 0;
-            PlayMazeMusic();
+            // Delivery already starts this cue. Crossing rooms must preserve its musical position.
+            if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal)) PlayMazeMusic();
             Vector2 next = DoorPoint(Room.Hall, Room.Parlor);
             if (throughParlorDoor) Cross(Room.Parlor);
             else Enter(Room.Hall, new Vector2(317,389));
@@ -247,9 +248,10 @@ namespace RememberMe
                     list.Add(HouseDoor(Room.Kitchen, "Open the kitchen door", () =>
                         PauseBeat(.37f, () => {
                             storyDemo.houseMazePhase = 1;
+                            Story41Log.Data.act2_wrong_door_seen=true;
                             Cross(Room.Study);
                             hud.Fade(0);
-                            Say("Grace",Expression.Concern,new[]{"Dad’s desk? This door should go to the kitchen. I can still go back the way I came."});
+                            Say("Grace",Expression.Concern,new[]{"Wait... this was the kitchen a minute ago... why is my biscuit still right here? I can step back out into the dining room."});
                         }, hud.Fade)));
                     break;
                 case Room.Study:
@@ -258,7 +260,7 @@ namespace RememberMe
                         storyDemo.step = Beat.Lamp;
                         ConfigureStoryRoom();
                         PlayLatch(DoorPoint(Room.Dining, Room.Parlor));
-                        Say("Grandma",Expression.Concern,new[]{"Gracie? I can’t get the latch to lift."});
+                        Say("Grandma",Expression.Concern,new[]{"Grace? Where are you... the latch won’t lift! Where did the kitchen go?!"});
                     }));
                     break;
             }

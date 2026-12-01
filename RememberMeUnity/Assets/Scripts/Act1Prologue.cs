@@ -91,21 +91,21 @@ namespace RememberMe
         {
             null,
             new[] { BedroomExit, Bed, new Spot(809, 416, new Rect(727, 187, 179, 205),
-                "Look at your homework", Interaction.Inspect, "I can finish it in the morning. Mom said I could leave it here tonight.") },
+                "Look at your homework", Interaction.Inspect, "I didn’t finish my spelling sheet. Grandma said she’d check it with me today.") },
             new[] { HallBedroom, ClosedParentsDoor, HallParlor, HallInner, new Spot(432, 370, new Rect(398, 71, 85, 132),
-                "Look at the clock", Interaction.Inspect, "The clock sounds so loud when everyone’s asleep."),
+                "Look at the clock", Interaction.Inspect, "I never hear the wall clock when Grandma’s talking. Tonight every tick sounds like knocking."),
                 new Spot(956, 374, new Rect(894, 86, 125, 248), "Look through the courtyard door",
                     Interaction.Inspect, "Even the stone path is shining in the rain.") },
-            new[] { ParlorHall, ParlorDining, ParlorFoyer, new Spot(258, 401, new Rect(188, 263, 142, 106),
+            new[] { ParlorHall, ParlorDining, ParlorFoyer, new Spot(302, 606, new Rect(183, 443, 186, 141), "Look at Grandma’s shawl", Interaction.Inspect, "Grandma’s shawl is folded into a neat square. She never folds it like that—she just drapes it over the arm."), new Spot(258, 401, new Rect(188, 263, 142, 106),
                 "Look at the family photograph", Interaction.Inspect, "Grandma kept this picture here so she could see it from her chair.") },
             new[] { DiningParlor, DiningKitchen, new Spot(579, 492, new Rect(427, 287, 331, 163),
-                "Look at the place settings", Interaction.Inspect, "The blue plates only come out when we’re all home.") },
+                "Look at the place settings", Interaction.Inspect, "We only take out the blue plates when everyone is here. Tonight there are only three spots set.") },
             new[] { KitchenDining, Sink },
             null, // Reserved for the parents’ room in older night saves.
             new[] { FoyerParlor, FrontDoor, new Spot(443, 382, new Rect(333, 18, 207, 304),
                 "Look through the front door", Interaction.Inspect, "I can see the rain running down the glass.") },
             new[] { InnerHall, Count, Peek, OpenGrandma, new Spot(576, 420, new Rect(462, 48, 230, 329),
-                "Check the glasshouse door", Interaction.Inspect, "The glasshouse door is latched for the storm.") },
+                "Check the glasshouse door", Interaction.Inspect, "Nothing but rain outside the glass. The latch is bolted tight until it clears up.") },
             new[] { ReturnFromGrandma }
         };
         static readonly float[] FloorTop = { 0, 206, 329, 225, 246, 338, 332, 358, 383, 263 };
@@ -118,9 +118,12 @@ namespace RememberMe
         readonly GameObject[] rooms = new GameObject[FloorTop.Length];
         readonly SpriteRenderer bed;
         readonly Sprite glazedDoor;
-        Material bedroomWall, nightKitchen;
+        Material bedroomWall, nightKitchen, nightHall;
         readonly LineRenderer[] lightning;
         readonly Sprite grandDoor, bedroomSliver;
+        SpriteRenderer grandmaDoorPanel;
+        float doorOpening;
+        readonly System.Collections.Generic.List<Sprite> furnitureCrops = new();
         readonly SpriteRenderer doorSliver, foyerBackground;
         readonly ActorView mom, dad;
         readonly Sprite nightFoyer, morningFoyer;
@@ -128,6 +131,7 @@ namespace RememberMe
         bool morning;
         readonly SpriteRenderer actionArt, actionBlend;
         Sprite[] wakePoses, drinkPoses;
+        Sprite standingPose;
         float actionMix;
         int landingStep = -1;
         PrologueRoom chamber;
@@ -189,13 +193,16 @@ namespace RememberMe
             var inner = rooms[(int)PrologueRoom.InnerRoom].transform;
             var hallTexture = Resources.Load<Sprite>("Story/Night/Hall").texture;
             grandDoor = ArtCrop(hallTexture, new Rect(779, 111, 122, 221));
-            Paint(inner, "Grandma’s bedroom door", grandDoor, 882, 237, 120, 255, -18);
+            grandmaDoorPanel = Paint(inner, "Grandma’s bedroom door", grandDoor, 882, 237, 120, 255, -16);
             var grandRoom = rooms[(int)PrologueRoom.GrandmaBedroom].transform;
             var grandArt = Resources.Load<Sprite>("KitchenChapter/Art/GrandmaBedroom");
-            bedroomSliver = ArtCrop(grandArt.texture, new Rect(261, 148, 78, 454));
-            doorSliver = Paint(inner, "A glimpse of Grandma’s bed", bedroomSliver, 908, 235, 32, 231, -17);
+            bedroomSliver = ArtCrop(grandArt.texture, new Rect(130, 120, 270, 480));
+            doorSliver = Paint(inner, "A glimpse of Grandma’s bed", bedroomSliver, 882, 237, 116, 249, -17);
             doorSliver.color = new Color(.72f, .76f, .86f);
             doorSliver.enabled = false;
+            Furniture(bedroom, new Rect(727, 187, 179, 205), 392);
+            Furniture(bedroom, new Rect(922, 123, 120, 235), 358);
+            Furniture(bedroom, new Rect(110, 150, 100, 195), 345);
             Wall(grandRoom, 220, 283, 407, 486);
             Wall(grandRoom, 820, 268, 994, 357);
             mom = PlaceParent(grandRoom, mother, At(474, 470));
@@ -214,7 +221,7 @@ namespace RememberMe
             var view = Object.Instantiate(template, room);
             foreach (var collider in view.GetComponentsInChildren<Collider2D>(true)) collider.enabled = false;
             view.transform.localPosition = feet;
-            view.Renderer.color = new Color(.82f, .79f, .81f);
+            view.Renderer.color = MoonlitActor;
             view.Look(Vector2.down);
             return view;
         }
@@ -238,12 +245,13 @@ namespace RememberMe
             var art = Resources.Load<Sprite>(id == PrologueRoom.GrandmaBedroom ? "KitchenChapter/Art/GrandmaBedroom" : "Story/Night/" + id);
             var background = Paint(root.transform, id.ToString(), art, Width / 2, Height / 2, Width, Height, -20);
             if (id == PrologueRoom.GrandmaBedroom) background.color = new Color(.62f, .68f, .81f);
-            if (id == PrologueRoom.Bedroom || id == PrologueRoom.Kitchen)
+            if (id == PrologueRoom.Bedroom || id == PrologueRoom.Kitchen || id == PrologueRoom.Hall)
             {
                 var painting = new Material(Resources.Load<Shader>("KitchenChapter/Art/MemoryWash"));
-                painting.SetVector("_HouseMood", new Vector4(id == PrologueRoom.Bedroom ? 3 : -1, 0, 0, 0));
+                painting.SetVector("_HouseMood", new Vector4(id == PrologueRoom.Bedroom ? 3 : id == PrologueRoom.Hall ? -2 : -1, 0, 0, 0));
                 background.sharedMaterial = painting;
                 if (id == PrologueRoom.Bedroom) bedroomWall = painting;
+                else if (id == PrologueRoom.Hall) nightHall = painting;
                 else nightKitchen = painting;
             }
             Wall(root.transform, 0, 0, Width, FloorTop[(int)id]);
@@ -314,6 +322,7 @@ namespace RememberMe
         {
             SetMorning(story.Prologue == PrologueStep.LeaveForFuneral);
             doorSliver.enabled = story.Prologue == PrologueStep.OpenGrandma && story.NightHeardParents;
+            SetDoorOpening(doorSliver.enabled ? 1 : 0);
             if (story.NightRoom != PrologueRoom.None && story.Prologue != PrologueStep.None && story.Prologue != PrologueStep.LeaveBedroom &&
                 story.Prologue != PrologueStep.Rest && (int)story.Prologue < (int)PrologueStep.FindGrandma)
                 story.Prologue = PrologueStep.FindGrandma;
@@ -370,7 +379,56 @@ namespace RememberMe
             Show(door.Destination, door.Arrival, door.Facing);
         }
 
-        internal void CrackDoor() => doorSliver.enabled = true;
+        internal IEnumerator CrackDoor()
+        {
+            doorSliver.enabled = true;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / .85f)
+            {
+                SetDoorOpening(Mathf.SmoothStep(0, 1, t));
+                yield return null;
+            }
+            SetDoorOpening(1);
+        }
+
+        void SetDoorOpening(float amount)
+        {
+            doorOpening = amount;
+            float width = Mathf.Lerp(120, 92, amount);
+            grandmaDoorPanel.transform.localScale = new Vector3(width / Pixels / grandDoor.bounds.size.x, 255 / Pixels / grandDoor.bounds.size.y, 1);
+            grandmaDoorPanel.transform.localPosition = At(822 + width / 2, 237);
+            doorSliver.color = new Color(.32f, .38f, .49f, amount);
+        }
+
+        internal Bounds ObjectiveArt(Act1Story story)
+        {
+            Vector2 feet = ObjectiveFeet(story);
+            foreach (var spot in Spots[(int)chamber])
+                if (spot.Feet == feet)
+                    return new Bounds(At(spot.Art.center.x, spot.Art.center.y), Vector3.zero);
+            return new Bounds(feet, Vector3.zero);
+        }
+
+        internal void VerifyBedroomDepth()
+        {
+            if (chamber != PrologueRoom.Bedroom) throw new System.InvalidOperationException("Bedroom depth check ran in the wrong room.");
+            foreach (var renderer in rooms[(int)chamber].GetComponentsInChildren<SpriteRenderer>())
+                if (renderer.name == "Furniture foreground" && renderer.sortingOrder <= ActorView.Depth(At(0, 240).y))
+                    throw new System.InvalidOperationException("Bedroom furniture no longer occludes Grace behind its floor line.");
+            foreach (var point in new[]{At(810, 330), At(972, 285)})
+                if (!Physics2D.OverlapPoint(point, 1 << 8))
+                    throw new System.InvalidOperationException("The bedroom desk or wardrobe lost its footprint.");
+        }
+
+        void Furniture(Transform parent, Rect bounds, float floor)
+        {
+            var texture = Resources.Load<Sprite>("Story/Night/Bedroom").texture;
+            var crop = new Rect(bounds.x / Width * texture.width, (1 - bounds.yMax / Height) * texture.height,
+                bounds.width / Width * texture.width, bounds.height / Height * texture.height);
+            var sprite = Sprite.Create(texture, crop, Vector2.one / 2, Pixels);
+            furnitureCrops.Add(sprite);
+            Paint(parent, "Furniture foreground", sprite, bounds.center.x, bounds.center.y, bounds.width, bounds.height,
+                ActorView.Depth(At(0, floor).y));
+        }
 
         internal void EnterGrandmaRoom(Act1Story story)
         {
@@ -418,7 +476,7 @@ namespace RememberMe
             {
                 view.transform.SetParent(parent, false);
                 view.transform.localPosition = feet;
-                view.Renderer.color = morning ? Color.white : new Color(.82f, .79f, .81f);
+                view.Renderer.color = morning ? Color.white : MoonlitActor;
                 view.Look(grace.Body.position - feet);
             }
             Place(mom, motherFeet);
@@ -475,6 +533,9 @@ namespace RememberMe
             Object.Destroy(bedroomSliver);
             Object.Destroy(bedroomWall);
             Object.Destroy(nightKitchen);
+            Object.Destroy(nightHall);
+            Object.Destroy(standingPose);
+            foreach (var sprite in furnitureCrops) Object.Destroy(sprite);
             if (wakePoses != null) foreach (var pose in wakePoses) Object.Destroy(pose);
             if (drinkPoses != null) foreach (var pose in drinkPoses) Object.Destroy(pose);
         }
@@ -560,7 +621,7 @@ namespace RememberMe
             At(281, 322), At(285, 317), At(313, 365), At(336, 373),
             At(353, 387), At(382, 439), At(394, 461), BedroomStart
         };
-        static readonly float[] WakeCadence = { .10f, .17f, .26f, .18f, .22f, .18f, .17f, .19f };
+        static readonly float[] WakeCadence = { .28f, .36f, .40f, .32f, .48f, .34f, .30f, .32f };
 
         Sprite[] ReadAction(string name, int rows, Vector2[] pivots, float paintedHeight)
         {
@@ -601,13 +662,13 @@ namespace RememberMe
 
         internal void ShowSleeping()
         {
-            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 389);
+            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
             DrawAction(wakePoses[0], wakePoses[0], BedMarks[0], BedMarks[0], bed.sortingOrder + 1, 0);
         }
 
         internal void ShowBedside()
         {
-            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 389);
+            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
             DrawAction(wakePoses[4], wakePoses[4], BedMarks[4], BedMarks[4], bed.sortingOrder + 1, 0);
         }
 
@@ -627,10 +688,20 @@ namespace RememberMe
                 float duration = WakeCadence[i];
                 for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
                 {
-                    float blend = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(duration - .065f, duration, elapsed));
-                    DrawAction(wakePoses[i], wakePoses[next], BedMarks[i], BedMarks[next], bed.sortingOrder + 1, blend);
+                    float travel = Mathf.SmoothStep(0, 1, elapsed / duration);
+                    float blend = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(duration - .045f, duration, elapsed));
+                    Vector2 mark = Vector2.Lerp(BedMarks[i], BedMarks[next], travel);
+                    DrawAction(wakePoses[i], wakePoses[next], mark, mark, bed.sortingOrder + 1, blend);
                     yield return null;
                 }
+            }
+            var standing = grace.View.Idle[2];
+            if (!standingPose) standingPose = Sprite.Create(standing.texture, standing.rect,
+                standing.pivot / standing.rect.size, standing.pixelsPerUnit / grace.View.transform.lossyScale.y, 0, SpriteMeshType.FullRect);
+            for (float t = 0; t < .22f; t += Time.unscaledDeltaTime)
+            {
+                DrawAction(wakePoses[^1], standingPose, BedroomStart, BedroomStart, bed.sortingOrder + 1, t / .22f);
+                yield return null;
             }
             grace.Place(BedroomStart);
             grace.LookAt(BedroomStart + Vector2.right);
@@ -708,15 +779,20 @@ namespace RememberMe
             {
                 PrologueRoom.Foyer => Color.Lerp(new Color(.79f, .76f, .72f), new Color(1, .87f, .69f), Falloff(735, 385, 485)),
                 PrologueRoom.Dining => Color.Lerp(MoonlitActor, new Color(.93f, .79f, .63f), Falloff(956, 354, 365)),
-                PrologueRoom.Hall => Color.Lerp(MoonlitActor, new Color(.84f, .72f, .64f), Falloff(318, 367, 170)),
+                PrologueRoom.Hall => MoonlitActor,
                 PrologueRoom.InnerRoom => Color.Lerp(MoonlitActor, new Color(.89f, .75f, .59f), Falloff(576, 442, 300)),
                 _ => MoonlitActor
             };
             var color = morning ? Color.white : Color.Lerp(light, new Color(.87f, .93f, 1), flash);
             grace.View.Renderer.color = color;
             if (!actionArt.enabled) return;
+            // The action atlas is painted warmer and brighter than Grace's gameplay sprites.
+            Color standingColor = color;
+            color *= new Color(.82f, .85f, .88f, 1);
+            color.a = 1 - actionMix;
             actionArt.color = color;
             color.a = actionMix;
+            if (actionBlend.sprite == standingPose) { standingColor.a = actionMix; color = standingColor; }
             actionBlend.color = color;
         }
     }

@@ -412,6 +412,7 @@ namespace RememberMe
             paragraph.rectTransform.offsetMin = new(textInset, 46);
         }
         public void HideDialogue() => dialogue.gameObject.SetActive(false);
+        internal bool HasIllustration => illustration && illustration.enabled;
         public void Picture(Sprite image)
         {
             illustration.material = null;

@@ -194,3 +194,5 @@ Use one file per scene and assign an editor for shared work. Once the draft is f
 - the historical Act I reading copy: [`ACT1_SCRIPT.md`](ACT1_SCRIPT.md)
 - which line is in which event and how the switches run: [`../docs/GAME_REFERENCE.md`](../docs/GAME_REFERENCE.md)
 - what the face sets look like: [`../art/`](../art/)
+
+[Current v57 production script](v57/Production.md) · [Story outline](v57/Outline.md).

@@ -90,6 +90,23 @@ namespace RememberMe
                 if (hud.BagIsOpen || choices != null || lines != null)
                     throw new InvalidOperationException("Closing the bag did not resume exploration.");
             }
+            IEnumerator ChooseEnding(int index, string expected)
+            {
+                if (choices == null || choices.Length != 2 || choices[0] != "Whisper \"One...\"" ||
+                    choices[1] != "Just sit quietly with Dad" || storyDemo.step == Beat.End)
+                    throw new InvalidOperationException("Dad's final choice did not wait for Grace's response.");
+                yield return Select(index);
+                if (storyDemo.step != Beat.End || storyDemo.endingChoice != expected)
+                    throw new InvalidOperationException("The selected ending did not complete: " + expected);
+                SaveChapter();
+                storyDemo.endingChoice = "";
+                LoadChapter();
+                yield return Read();
+                if (storyDemo.step != Beat.End || storyDemo.endingChoice != expected ||
+                    choices == null || choices[0] != "Care and resources")
+                    throw new InvalidOperationException("The ending choice did not survive loading: " + expected);
+                Debug.Log("V57_ENDING_SAVE_PASS: " + expected);
+            }
             bool fromParlor=nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(),"-chase-check")>=0;
             bool verifySoundtrack = (nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(), "-verify-soundtrack") >= 0) ||
                 Application.absoluteURL.EndsWith("#soundtrack", StringComparison.Ordinal);
@@ -152,7 +169,7 @@ namespace RememberMe
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
                     throw new InvalidOperationException("Baking music stopped while Grace was still in the kitchen.");
                 if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
-                yield return CheckBag("Dad’s star cake");
+                yield return CheckBag("Crooked-Star Biscuit for Dad");
                 var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
                 foreach(var outside in new[]{new Vector2(576,758),new Vector2(543,787)})
                 {
@@ -204,8 +221,11 @@ namespace RememberMe
                 yield return Capture("parents-bedroom-day");
                 yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
-                    throw new InvalidOperationException("Baking music stopped before Grace gave Dad the cake.");
-                yield return Visit("Give Dad the cake",581,453);
+                    throw new InvalidOperationException("Baking music stopped before Grace gave Dad the star biscuit.");
+                yield return Visit("Give Dad the star biscuit",581,453);
+                if (!music.Current || music.Current.name != "Maze-Part1")
+                    throw new InvalidOperationException("Maze Part 1 must begin as soon as Dad receives the biscuit.");
+                Debug.Log("DELIVERY_MAZE_AUDIO_PASS");
                 SaveChapter();LoadChapter();yield return null;
                 if(CarryingCake || !storyDemo.cakeDelivered || !dadInRoom.enabled || !platedCookie.enabled)
                     throw new InvalidOperationException("The handoff did not survive reloading.");
@@ -216,13 +236,13 @@ namespace RememberMe
                     throw new InvalidOperationException("The shared Act II slot did not restore the study handoff.");
                 Debug.Log("KITCHEN_SAVE_SLOT_PASS");
                 ShowInventory(false);
-                if(hud.BagContains("Dad’s star cake"))throw new InvalidOperationException("Delivered cake still in inventory.");
+                if(hud.BagContains("Crooked-Star Biscuit for Dad"))throw new InvalidOperationException("Delivered star biscuit still in inventory.");
                 routeCancel=true;yield return null;yield return null;
                 yield return Visit("Return to the kitchen",576,787);
                 if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
                 yield return Visit("Retrace the route past the sitting room",575,798);
-                if (!music.Current || music.Current.name != "Maze-Part1")
-                    throw new InvalidOperationException("The maze did not start with Part 1.");
+                if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal))
+                    throw new InvalidOperationException("The maze must retain the delivery score through the room transitions.");
                 if (verifySoundtrack)
                     yield return VerifyScoreLoop("Maze-Part1", "Maze-Part2", 27.433f);
                 yield return VerifyMazeAutosave(0);
@@ -272,14 +292,20 @@ namespace RememberMe
             yield return Visit("Through to the front porch",430,346);yield return Visit("Call Dad from the porch",111,404);yield return Select(0);
             if(!storyDemo.leftThroughPorch || storyDemo.step!=Beat.Garden || currentRoom!=Room.Garden)
                 throw new InvalidOperationException("Calling Dad did not lead back to Grandma in the garden.");
+            if (!music.Current || !music.Current.name.StartsWith("relax-part", StringComparison.Ordinal))
+                throw new InvalidOperationException("The pursuit resolution must lead into the supplied relax score.");
+            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2", RelaxHandoff, RelaxRepeatFrom);
+            Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
+            yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
             yield return Select(0);
             if (!storyDemo.packed || storyDemo.photos == prints.Length)
                 throw new InvalidOperationException("The porch route must return the bench photo without crediting all three discoveries.");
-            yield return Select(0);yield return Select(1);yield return Select(0);
+            yield return Select(0);yield return Select(0);yield return Select(0);
             yield return Visit("Garden gate", GardenGateSpot.x, GardenGateSpot.y);yield return Select(2);
             yield return Visit("Take the kitchen photograph",450,497);
             yield return Visit("Sit beside Dad",349,609);yield return Select(0);
+            yield return ChooseEnding(1, "quiet_sit");
             if(storyDemo.step!=Beat.End || choices==null || choices[0]!="Care and resources")
                 throw new InvalidOperationException("Porch ending skipped Grace’s photograph or the end screen.");
             yield return Select(0);
@@ -394,6 +420,7 @@ namespace RememberMe
             LoadChapter();
             if (Vector2.Distance(grace.Feet, GardenEntry) > .1f)
                 throw new InvalidOperationException("An older garden save was not moved clear of the new boundary.");
+            yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
             if (grace.Renderer.enabled || !graceAtBench.enabled)
                 throw new InvalidOperationException("Grace did not take her place beside Grandma.");
@@ -413,6 +440,8 @@ namespace RememberMe
                 throw new InvalidOperationException("The garden props or fade did not release the bedroom.");
             yield return Visit("Take the kitchen photograph",450,497);
             yield return Visit("Sit beside Dad",349,609);yield return Select(0);
+            yield return ChooseEnding(0, "count_to_two");
+            Debug.Log("V57_ENDINGS_PASS");
             if(storyDemo.step!=Beat.End || !storyDemo.lookedBack || !storyDemo.foundPhoto || Story41Log.Data.key_behaviors.chase_caught_count<2)
                 throw new InvalidOperationException("Goodbye or telemetry failed.");
             if(choices==null || choices[0]!="Care and resources")
@@ -422,7 +451,7 @@ namespace RememberMe
                 throw new InvalidOperationException("The resources did not open on request.");
             yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
-            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, cake received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
+            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
             if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 
@@ -563,28 +592,59 @@ namespace RememberMe
         {
             const float limit = 12f;
             float deadline = Time.realtimeSinceStartup+limit;
-            while (Vector2.Distance(grace.Feet,goal)>5f)
+            var fixedStep = new WaitForFixedUpdate();
+            Vector2 CurrentFeet() => new Vector2(motor.Body.position.x, -motor.Body.position.y) * Ppu;
+            while (Vector2.Distance(CurrentFeet(),goal)>5f)
             {
-                if (Time.realtimeSinceStartup>deadline)throw new InvalidOperationException("Route blocked in "+chapter+" at "+grace.Feet+" going to "+goal);
+                if (Time.realtimeSinceStartup>deadline)throw new InvalidOperationException("Route blocked in "+chapter+" / "+currentRoom+" at "+CurrentFeet()+" going to "+goal);
                 if (lines != null || WaitingForBeat)
                 {
                     routeInput = Vector2.zero;
+                    motor.SetInput(Vector2.zero, false, false);
                     routeConfirm = lines != null;
                     yield return null;
                     continue;
                 }
                 Vector2 waypoint = goal;
-                if (!ClearSegment(grace.Feet,goal)) waypoint=FirstWaypoint(grace.Feet,goal);
+                if (!ClearSegment(CurrentFeet(),goal)) waypoint=FirstWaypoint(CurrentFeet(),goal);
                 float end=Time.time+.12f;
                 do {
-                    var delta=waypoint-grace.Feet;
+                    // Physics can catch up through many ticks during one slow browser frame.
+                    // Steer from the actual body each tick, rather than its render-frame cache.
+                    var delta=waypoint-CurrentFeet();
                     routeInput=new Vector2(delta.x,-delta.y).normalized*Mathf.Clamp01(delta.magnitude/16f);
-                    yield return null;
-                } while (Time.time<end && Vector2.Distance(grace.Feet,waypoint)>5f);
+                    motor.SetInput(routeInput, false, false);
+                    yield return fixedStep;
+                } while (Time.time<end && Vector2.Distance(CurrentFeet(),waypoint)>5f);
             }
             routeInput=Vector2.zero;
             motor.SetInput(Vector2.zero, false, false);
             yield return new WaitForFixedUpdate();yield return null;
+        }
+
+        IEnumerator VerifyGardenApproach()
+        {
+            int previousRate = Application.targetFrameRate;
+            int previousSync = QualitySettings.vSyncCount;
+            try
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = 8;
+                // Revisit the exact formerly stalled approach with multiple physics ticks per frame.
+                var approach = new Vector2(1044.58f, 627.2f);
+                if (!ClearSegment(approach, GardenGateSpot))
+                    throw new InvalidOperationException("The garden gate approach is blocked by a collider.");
+                yield return WalkTo(approach);
+                yield return WalkTo(GardenGateSpot);
+                if (Physics2D.OverlapCircle(motor.Body.position, motor.Feet.bounds.extents.x, 1 << 8))
+                    throw new InvalidOperationException("The slow-frame garden approach crossed its boundary.");
+            }
+            finally
+            {
+                Application.targetFrameRate = previousRate;
+                QualitySettings.vSyncCount = previousSync;
+            }
+            Debug.Log("GARDEN_SLOW_FRAME_APPROACH_PASS");
         }
 
         bool ClearSegment(Vector2 from,Vector2 to) => motor.CanSweep(World(from), World(to));

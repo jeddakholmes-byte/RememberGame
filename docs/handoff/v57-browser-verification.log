@@ -1,0 +1,75 @@
+REMEMBER_PROLOGUE_PASS
+REMEMBER_SMOKE_PASS
+HOUSE_PLAN_PASS
+SHIFTING_HOUSE_ROUTE_PASS
+CHASE_TWO_PATHS_PASS
+KITCHEN_ROUTE_PASS
+REMEMBER_WEB_VERIFIED
+
+windows-final-play.log
+REMEMBER_TITLE_AUDIO_PASS
+REMEMBER_PROLOGUE_AUDIO_PASS
+REMEMBER_PROLOGUE_EXPLORATION_PASS
+REMEMBER_PROLOGUE_PASS
+EMPTY_START_INVENTORY_PASS
+REMEMBER_MOTION_PASS: separate walk, sprint, and crouch poses; sprint exits crouch.
+ACT1_SAVE_SLOTS_PASS
+REMEMBER_FLASHBACK_HEARTH_PASS: first flashback front and side collision verified.
+REMEMBER_ARGUMENT_AUDIO_PASS
+MEMORY_THREE_PRINTS_PASS
+FAMILY_ESCORT_HANDHOLD_PASS: offer, reach, clasp and eight distance-driven walk poses.
+REMEMBER_CEMETERY_AUDIO_PASS
+REMEMBER_SMOKE_PASS: photos fall, Mom escorts Grace, Dad gives her the box directly.
+REMEMBER_ACT_II_BRIDGE_PASS: leave the empty memory and open Act II at home.
+PANTRY_TWO_APPROACHES_PASS
+KITCHEN_MIX_SHAPE_STAMP_PASS
+HOUSE_PLAN_PASS
+DELIVERY_MAZE_AUDIO_PASS
+KITCHEN_SAVE_SLOT_PASS
+KITCHEN_AUTOSAVE_PASS
+SHIFTING_HOUSE_ROUTE_PASS
+RELAX_RESOLUTION_AUDIO_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+SHADE_FURNITURE_PASS
+SOFA_COVER_PASS
+FATHER_PURSUIT_GAIT_PASS
+MUSIC_BOX_DIVERSION_PASS
+DAD_OFFERS_PHOTO_PASS
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.
+
+windows-publish-player.log
+RELAX_RESOLUTION_AUDIO_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+SHADE_FURNITURE_PASS
+SOFA_COVER_PASS
+FATHER_PURSUIT_GAIT_PASS
+MUSIC_BOX_DIVERSION_PASS
+DAD_OFFERS_PHOTO_PASS
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.
+
+soundtrack-final.log
+MUSIC_LOOP_PASS: chase-part1 → chase-part2
+MUSIC_LOOP_PASS: relax-part1 → relax-part2
+RELAX_RESOLUTION_AUDIO_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+SHADE_FURNITURE_PASS
+SOFA_COVER_PASS
+FATHER_PURSUIT_GAIT_PASS
+MUSIC_BOX_DIVERSION_PASS
+DAD_OFFERS_PHOTO_PASS
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.

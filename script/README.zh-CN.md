@@ -194,3 +194,5 @@ ACT2_<场景名>_script.md        例：ACT2_Attic_script.md
 - 历史第一幕完整文本：[`ACT1_SCRIPT.zh-CN.md`](ACT1_SCRIPT.zh-CN.md)
 - 哪句话在哪个事件里、开关怎么走：[`../docs/GAME_REFERENCE.md`](../docs/GAME_REFERENCE.zh-CN.md)
 - 脸图长什么样：[`../art/`](../art/)
+
+[当前 v57 完整制作剧本](v57/Production.zh-CN.md) · [精修大纲](v57/Outline.zh-CN.md)。

@@ -61,17 +61,21 @@ namespace RememberMe
     {
         [Serializable] internal class Behaviors
         {
-            public string kitchen_coop_first_choice;
+            public string kitchen_coop_first_choice, act3_comfort_choice, epilogue_ending_choice;
+            public string[] act1_optional_npcs_talked;
+            public int storm_bump_count, photos_collected_count;
+            public bool storm_adaptivity_triggered, act3_looked_back, act3_stayed_a_little;
             public string[] kitchen_care_clues_inspected;
             public int maze_total_wrong_doors,chase_caught_count;
             public bool maze_adaptivity_triggered,dad_notes_inspected,chase_adaptivity_triggered,garden_looked_back;
         }
         [Serializable] internal class Durations
         {
-            public float cemetery,bedroom,kitchen,maze,dad_interlude,chase,garden,epilogue;
+            public float prologue,cemetery,bedroom,kitchen,maze,dad_interlude,chase,garden,epilogue;
             public void Add(string stage,float seconds)
             {
                 switch(stage){
+                    case "prologue":prologue+=seconds;break;
                     case "cemetery":cemetery+=seconds;break;
                     case "01c_Bedroom":bedroom+=seconds;break;
                     case "kitchen":kitchen+=seconds;break;
@@ -85,10 +89,12 @@ namespace RememberMe
         }
         [Serializable] internal class Session
         {
-            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v4.1";
+            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v57",script_version="v57.0",act2_route="";
             public float total_duration_sec;
             public Durations scene_durations_sec=new Durations();
             public Behaviors key_behaviors=new Behaviors();
+            public bool prologue_count_two_dad_done,act1_saw_mud_ribbon,kitchen_ingredients_done,act2_biscuit_delivered,act2_wrong_door_seen;
+            public bool photo_1_collected,photo_2_collected,photo_3_collected;
             public bool act1_inspected_flowers,act1_inspected_grave,act1_flashback_done,act1_received_box;
         }
         static Session data;
@@ -96,7 +102,7 @@ namespace RememberMe
         static string active;
         static float entered;
         static bool finished;
-        internal static void Begin(){data=new Session();active=null;finished=false;Phase("cemetery");}
+        internal static void Begin(){data=new Session();active=null;finished=false;Phase("prologue");}
         static void Accumulate()
         {
             float now=Time.realtimeSinceStartup;
