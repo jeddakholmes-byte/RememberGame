@@ -143,6 +143,7 @@ namespace RememberMe
                     yield return Read();
                     if (n == 0) yield return Capture("shaping-first-piece");
                 }
+                yield return WalkTo(new Vector2(508, 443));
                 yield return Visit(BakingStation, 508, 374);
                 if (Array.Exists(targets, target => target.Label == "Family photograph") || !Act1Game.LoadSoundtrack("oven"))
                     throw new InvalidOperationException("The oven is missing its separate interaction or sound.");
@@ -586,13 +587,9 @@ namespace RememberMe
             yield return new WaitForFixedUpdate();yield return null;
         }
 
-        static bool ClearSegment(Vector2 from,Vector2 to)
-        {
-            var delta=World(to-from);
-            return !Physics2D.CircleCast(World(from),.118f,delta.normalized,delta.magnitude,(1<<8)|(1<<9));
-        }
+        bool ClearSegment(Vector2 from,Vector2 to) => motor.CanSweep(World(from), World(to));
 
-        static Vector2 FirstWaypoint(Vector2 start,Vector2 goal)
+        Vector2 FirstWaypoint(Vector2 start,Vector2 goal)
         {
             const int step=20;
             var queue=new Queue<Vector2Int>(); var visited=new HashSet<Vector2Int>();

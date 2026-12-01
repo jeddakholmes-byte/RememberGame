@@ -150,13 +150,34 @@ namespace RememberMe
             float distance = length;
             for (int index = 0; index < count; index++)
             {
-                if (Vector2.Dot(hits[index].normal, direction) >= -0.01f) continue;
+                if (!BlocksSweep(hits[index], origin, direction)) continue;
                 float candidate = Mathf.Max(0, hits[index].distance - skin);
                 if (candidate >= distance) continue;
                 distance = candidate;
                 normal = hits[index].normal;
             }
             return distance;
+        }
+
+        internal bool CanSweep(Vector2 origin, Vector2 destination)
+        {
+            Vector2 delta = destination - origin;
+            float length = delta.magnitude;
+            if (length < .00001f) return true;
+            Vector2 normal = Vector2.zero;
+            return Distance(origin, delta / length, length, ref normal) >= length;
+        }
+
+        static bool BlocksSweep(RaycastHit2D hit, Vector2 origin, Vector2 direction)
+        {
+            if (hit.distance == 0)
+            {
+                // Initial contacts report the reverse ray as their normal.
+                Vector2 outward = origin - hit.collider.ClosestPoint(origin);
+                if (outward.sqrMagnitude > .0000001f)
+                    return Vector2.Dot(outward, direction) < -.00001f;
+            }
+            return Vector2.Dot(hit.normal, direction) < -.01f;
         }
 
         void LateUpdate()
