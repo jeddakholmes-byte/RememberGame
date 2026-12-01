@@ -224,10 +224,7 @@ namespace RememberMe
                     throw new InvalidOperationException("The maze did not start with Part 1.");
                 if (verifySoundtrack)
                     yield return VerifyScoreLoop("Maze-Part1", "Maze-Part2", 27.433f);
-                yield return new WaitForSeconds(.55f);
-                var mazeAutosave = GameSaveSlots.Read(GameSaveSlots.Auto);
-                if (mazeAutosave?.kitchen != true || JsonUtility.FromJson<ChapterSave>(mazeAutosave.data).story.step != Beat.Maze)
-                    throw new InvalidOperationException("The new route was not automatically stored in slot 1.");
+                yield return VerifyMazeAutosave(0);
                 Debug.Log("KITCHEN_AUTOSAVE_PASS");
                 ShowInventory(false);
                 if(!hud.BagContains("Folded recipe card"))throw new InvalidOperationException("Missing route card.");
@@ -241,10 +238,8 @@ namespace RememberMe
                 if (currentRoom != Room.Study || storyDemo.houseMazePhase != 1 ||
                     DoorPoint(Room.Study, Room.Dining) != new Vector2(576, 788))
                     throw new InvalidOperationException("The changed door lost its study destination or reverse threshold.");
-                yield return new WaitForSeconds(.55f);
+                yield return VerifyMazeAutosave(1);
                 var shiftedSave = GameSaveSlots.Read(GameSaveSlots.Auto);
-                if (shiftedSave?.kitchen != true || JsonUtility.FromJson<ChapterSave>(shiftedSave.data).story.houseMazePhase != 1)
-                    throw new InvalidOperationException("The shifted passage layout was not autosaved.");
                 LoadChapter(shiftedSave.data);
                 yield return null;
                 if (storyDemo.houseMazePhase != 1 || currentRoom != Room.Study)
@@ -523,6 +518,24 @@ namespace RememberMe
             Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
         }
 
+        IEnumerator VerifyMazeAutosave(int phase)
+        {
+            float deadline = Time.realtimeSinceStartup + 12;
+            do
+            {
+                // Room transitions advance on a capped tick, even when browser frames are slow.
+                if (transition <= 0 && CanExplore)
+                {
+                    var entry = GameSaveSlots.Read(GameSaveSlots.Auto);
+                    var save = entry?.kitchen == true ? JsonUtility.FromJson<ChapterSave>(entry.data) : null;
+                    if (save != null && save.story.step == Beat.Maze && save.story.houseMazePhase == phase)
+                        yield break;
+                }
+                yield return null;
+            } while (Time.realtimeSinceStartup < deadline);
+            throw new InvalidOperationException($"The changed route was not autosaved in phase {phase}.");
+        }
+
         IEnumerator VerifyScoreLoop(string introName, string loopName, float handoff, float restart = 0)
         {
             AudioClip intro = Act1Game.LoadSoundtrack(introName);
@@ -534,9 +547,10 @@ namespace RememberMe
             while (music.Current == intro && Time.realtimeSinceStartup < deadline) yield return null;
             if (music.Current != loop || (startedInIntro && music.PositionSeconds > .4f))
                 throw new InvalidOperationException($"{loopName} did not start at its opening ({music.Current?.name}, {music.PositionSeconds:F2}s).");
-            deadline = Time.realtimeSinceStartup + 4;
-            while (music.PositionSeconds < restart + 2 && Time.realtimeSinceStartup < deadline) yield return null;
-            if (music.PositionSeconds < restart + 2) throw new InvalidOperationException($"{loopName} did not advance.");
+            float expectedPosition = restart + 2;
+            deadline = Time.realtimeSinceStartup + Mathf.Max(0, expectedPosition - music.PositionSeconds) + 3;
+            while (music.PositionSeconds < expectedPosition && Time.realtimeSinceStartup < deadline) yield return null;
+            if (music.PositionSeconds < expectedPosition) throw new InvalidOperationException($"{loopName} did not advance.");
             deadline = Time.realtimeSinceStartup + loop.length + 4;
             while (music.PositionSeconds >= restart + .65f && Time.realtimeSinceStartup < deadline) yield return null;
             if (music.Current != loop || music.PositionSeconds > restart + .65f)
