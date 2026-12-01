@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -24,7 +25,7 @@ namespace RememberMe
         public AudioClip TitleMusic, BoxMusic, Hinge, Latch, Gravel, Board, Cloth;
         CrossfadeAudio music, ambience;
         AudioSource effects, footsteps;
-        AudioClip prologueRain, teacher, cemeteryRain, funeralMusic, argumentMusic;
+        AudioClip prologueRain, cemeteryRain, funeralMusic, argumentMusic;
         // Onsets of thunder rolls measured in 50 ms RMS windows of thunder&rain.wav.
         static readonly float[] ThunderOnsets = { 1.90f, 3.90f, 6.80f, 10.90f, 15.70f, 24.50f, 27.85f,
             68.85f, 93.80f, 95.75f, 115.15f, 117.55f, 123.05f };
@@ -100,9 +101,8 @@ namespace RememberMe
             momExpressions = LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
             dadExpressions = LoadDadExpressions();
             music = new CrossfadeAudio(gameObject, .42f);
-            ambience = new CrossfadeAudio(gameObject, .25f);
+            ambience = AmbientBridge57.Player;
             prologueRain = LoadSoundtrack("thunder&rain");
-            teacher = LoadSoundtrack("The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec]");
             cemeteryRain = LoadSoundtrack("rainfall");
             funeralMusic = LoadSoundtrack("FunnelPart1");
             argumentMusic = LoadSoundtrack("FunnelPart2");
@@ -164,7 +164,9 @@ namespace RememberMe
         void Update()
         {
             music.Tick(Time.unscaledDeltaTime);
-            ambience.Tick(Time.unscaledDeltaTime);
+            music.SetFocus(HUD.HasIllustration);
+            music.SetFilter(HUD.HasIllustration ? 3800 : 22000);
+            ambience.SetFilter(InPrologue ? 1800 : 22000);
             if (HUD.IsModal)
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
@@ -370,7 +372,7 @@ namespace RememberMe
             while (PrologueFlash < .25f && Time.realtimeSinceStartup < wakeDeadline) yield return null;
             if (qa)
             {
-                if (PrologueFlash < .25f || music.Current != teacher)
+                if (PrologueFlash < .25f || music.Current != null)
                     throw new InvalidOperationException("The first thunder onset did not illuminate the prologue.");
                 yield return Capture("00a-prologue-lightning");
                 Debug.Log("REMEMBER_PROLOGUE_AUDIO_PASS");
@@ -391,7 +393,7 @@ namespace RememberMe
             EnsurePrologue();
             prologue.Enter(story, savedFeet);
             music.Volume = .43f;
-            music.Play(teacher, fade: 1.6f, repeatFade: 2.8f, repeatFrom: 32.96f, repeatAt: 111.52f);
+            music.Play(null, fade: 1.6f);
             ambience.Volume = .16f;
             ambience.Play(prologueRain, fade: 1.2f, repeatFade: 3f);
         }
@@ -481,7 +483,8 @@ namespace RememberMe
 
         IEnumerator CountAtGrandmasDoor()
         {
-            music.Volume = .09f;
+            music.Volume = .18f;
+            music.Play(LoadSoundtrack("musicbox"),fade:1.5f);
             ambience.Volume = .08f;
             prologue.FlashAtDoor();
             yield return Delay(.20f);
@@ -493,6 +496,7 @@ namespace RememberMe
             yield return Say("Grace", "One.", expression: Expression.Quiet);
             yield return Say("Grandma", "Two.", expression: Expression.Warm);
             HUD.Picture(null);
+            music.Play(null,fade:2);
             yield return Say("Grace", "One…", expression: Expression.Quiet);
             yield return Delay(2.6f);
             yield return Say("Grace", "Two.", expression: Expression.Quiet);
@@ -514,6 +518,7 @@ namespace RememberMe
             yield return Say("Grace", "...One.", expression: Expression.Quiet);
             yield return Delay(1.1f);
             yield return Say("Dad", "...Two.", expression: Expression.Warm);
+            Story41Log.Data.prologue_count_two_dad_done=true;
             yield return Delay(.9f);
             yield return Fade(0, 1);
             prologue.FinishSleeping();
@@ -526,6 +531,7 @@ namespace RememberMe
 
         IEnumerator BeginFuneral()
         {
+            Story41Log.Phase("cemetery");
             Enter(RoomId.Cemetery);
             float explorationSize = WorldCamera.orthographicSize;
             cemeteryPan = true;
@@ -626,7 +632,7 @@ namespace RememberMe
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
             music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0);
+                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0, breathingGap: cemetery ? 5.5f : 0);
             ambience.Volume = cemetery ? .17f : inMemory ? .11f : .25f;
             ambience.Play(cemetery ? cemeteryRain : room.Ambience, fade: 1.3f, repeatFade: cemetery ? 3f : 0);
             Physics2D.SyncTransforms();
@@ -706,6 +712,13 @@ namespace RememberMe
 
         IEnumerator Interact(TargetId target)
         {
+            string visited = target switch {TargetId.Mom=>"Mom",TargetId.Uncle=>"Uncle",TargetId.Aunt=>"Aunt",TargetId.Grandfather=>"Grandpa",_=>null};
+            if(visited!=null && room && room.Id==RoomId.Cemetery)
+            {
+                var names=new List<string>(Story41Log.Data.key_behaviors.act1_optional_npcs_talked ?? Array.Empty<string>());
+                if(!names.Contains(visited))names.Add(visited);
+                Story41Log.Data.key_behaviors.act1_optional_npcs_talked=names.ToArray();
+            }
             if (target >= TargetId.WiltedGrave && target <= TargetId.PebbleGrave)
             {
                 string[] descriptions = {"The petals are all curled up. Someone tied the stems together.", "I can only read half the name. The rest is under the moss.",
@@ -799,8 +812,9 @@ namespace RememberMe
                     yield break;
                 case TargetId.Ribbon:
                     story.Ribbon = true;
+                    Story41Log.Data.act1_saw_mud_ribbon=true;
                     if (nearby && nearby.Id == target && nearby.ConditionalArt) nearby.ConditionalArt.enabled = false;
-                    yield return Say("Grace", "A blue ribbon. Grandma could tie a bow with one hand while she held my hair with the other.");
+                    yield return Say("Grace", "A scrap of blue ribbon in the mud... the exact same blue as Grandma’s sugar jar.");
                     break;
                 case TargetId.Puddle:
                     HUD.Picture(PuddleReflection);
@@ -1301,7 +1315,7 @@ namespace RememberMe
             yield return Fade(1, 0);
             if (qa) yield return Capture("05b-act-two-bridge", 200);
             music.Play(null, fade: 1.6f);
-            ambience.Play(null, fade: 1.6f);
+            // The shared rain bed continues into the next chapter.
             yield return Delay(1.8f);
             yield return Fade(0, 1);
             if (qa)

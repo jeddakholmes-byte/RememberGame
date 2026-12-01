@@ -24,7 +24,7 @@ Shader "RememberMe/Coat Smoke"
  float plume=abs(abs(q.x-.5-turn)-(.11+.18*y));
  float a=(1-smoothstep(.02,.16,plume))*smoothstep(.03,.29,y)*(1-smoothstep(.60,1,y));
  a*=smoothstep(.21,.68,n)*_Strength;
- return fixed4(lerp(float3(.035,.027,.044),float3(.13,.12,.15),n),a*.86);
+ return fixed4(lerp(float3(.19,.25,.33),float3(.33,.41,.49),n),a*.28);
  }
  ENDCG
  }

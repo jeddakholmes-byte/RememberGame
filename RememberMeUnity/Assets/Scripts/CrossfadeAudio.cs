@@ -5,10 +5,13 @@ namespace RememberMe
     sealed class CrossfadeAudio
     {
         readonly AudioSource[] voices;
+        readonly AudioLowPassFilter[] filters;
         int active;
-        AudioClip requested, following;
+        AudioClip requested, following, pendingRepeat;
         float loopFade, elapsed, duration, outgoing, gain, handoffAt;
         float repeatFrom, repeatAt, introFade;
+        float breathingGap, gapRemaining, gapFade, focusVolume = 1;
+        float filterCutoff = 22000, targetCutoff = 22000;
         bool aligned;
 
         internal float Volume { get; set; }
@@ -19,39 +22,59 @@ namespace RememberMe
         {
             Volume = gain = volume;
             voices = new AudioSource[2];
+            filters = new AudioLowPassFilter[2];
             for (int i = 0; i < voices.Length; i++)
             {
-                voices[i] = owner.AddComponent<AudioSource>();
+                // Filters belong to these voices, not other audio on the owner.
+                var voice = new GameObject("Crossfade voice " + i);
+                voice.transform.SetParent(owner.transform, false);
+                voices[i] = voice.AddComponent<AudioSource>();
                 voices[i].playOnAwake = false;
                 voices[i].volume = 0;
+                filters[i] = voice.AddComponent<AudioLowPassFilter>();
+                filters[i].cutoffFrequency = filterCutoff;
+                filters[i].enabled = false;
             }
         }
 
         internal void Play(AudioClip clip, float fade = 1, float repeatFade = 0, AudioClip next = null,
-            float handoffAt = 0, float repeatFrom = 0, float repeatAt = 0, float introFade = 0)
+            float handoffAt = 0, float repeatFrom = 0, float repeatAt = 0, float introFade = 0,
+            float breathingGap = 0)
         {
-            if (requested == clip && (clip == null || voices[active].isPlaying)) return;
+            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat)) return;
             requested = clip;
             following = next;
-            loopFade = repeatFade;
+            pendingRepeat = null;
+            loopFade = repeatFade > 0 ? repeatFade : 2;
             this.handoffAt = handoffAt;
             this.repeatFrom = repeatFrom;
             this.repeatAt = repeatAt;
             this.introFade = introFade;
+            this.breathingGap = breathingGap > 0 ? Mathf.Clamp(breathingGap, 4, 7.5f) : 0;
             Switch(clip, fade);
+        }
+
+        internal void SetFocus(bool focused, float duckVolume = .58f)
+        {
+            focusVolume = focused ? Mathf.Clamp01(duckVolume) : 1;
+        }
+
+        internal void SetFilter(float cutoffHz)
+        {
+            targetCutoff = Mathf.Clamp(cutoffHz, 10, 22000);
         }
 
         void Switch(AudioClip clip, float fade, bool matchingPassage = false, float position = 0)
         {
             // If another cue interrupts a fade, leave the louder source to finish fading out.
             if (voices[1 - active].volume > voices[active].volume) active = 1 - active;
-            outgoing = voices[active].volume;
+            outgoing = gain > 0 ? voices[active].volume / gain : 0;
             active = 1 - active;
             AudioSource incoming = voices[active];
             incoming.Stop();
             incoming.clip = clip;
             incoming.volume = 0;
-            incoming.loop = following == null && loopFade <= 0;
+            incoming.loop = false;
             if (clip)
             {
                 incoming.timeSamples = Mathf.Clamp(Mathf.RoundToInt(position * clip.frequency), 0, clip.samples - 1);
@@ -64,12 +87,22 @@ namespace RememberMe
 
         internal void Tick(float dt)
         {
-            gain = Mathf.MoveTowards(gain, Volume, dt * .55f);
+            dt = Mathf.Max(0, dt);
+            filterCutoff = Mathf.Lerp(filterCutoff, targetCutoff, 1 - Mathf.Exp(-dt * 4));
+            foreach (AudioLowPassFilter filter in filters)
+            {
+                filter.cutoffFrequency = filterCutoff;
+                filter.enabled = filterCutoff < 21990;
+            }
             AudioSource source = voices[active];
             if (source.clip && loopFade > 0)
             {
                 float position = Position(source);
-                float naturalEnd = source.clip.length - loopFade;
+                // Short clips and short repeat passages must have time to finish each fade.
+                float passage = following ? source.clip.length :
+                    (repeatAt > repeatFrom ? Mathf.Min(repeatAt, source.clip.length) : source.clip.length) - repeatFrom;
+                float repeatFade = Mathf.Min(loopFade, Mathf.Max(.01f, passage * .25f));
+                float naturalEnd = source.clip.length - repeatFade;
                 float transitionAt = following ? (handoffAt > 0 ? handoffAt : naturalEnd) :
                     (repeatAt > 0 ? Mathf.Min(repeatAt, naturalEnd) : naturalEnd);
                 if (!source.isPlaying || position >= transitionAt)
@@ -77,25 +110,45 @@ namespace RememberMe
                     bool handoff = following != null;
                     AudioClip next = handoff ? following : source.clip;
                     bool matchingPassage = handoff && handoffAt > 0 && source.isPlaying;
-                    float fade = handoff && introFade > 0 ? introFade : loopFade;
+                    float fade = handoff && introFade > 0 ? introFade : repeatFade;
                     float start = handoff ? 0 : repeatFrom;
                     if (source.isPlaying) start += Mathf.Max(0, position - transitionAt);
                     following = null;
-                    Switch(next, fade, matchingPassage, start);
+                    if (!handoff && breathingGap > 0)
+                    {
+                        Switch(null, fade);
+                        pendingRepeat = next;
+                        gapRemaining = breathingGap;
+                        gapFade = fade;
+                    }
+                    else Switch(next, fade, matchingPassage, start);
                     source = voices[active];
                 }
             }
 
+            gain = Mathf.MoveTowards(gain, Volume * focusVolume, dt * .55f);
+            float previousElapsed = elapsed;
             elapsed = Mathf.Min(duration, elapsed + dt);
             float blend = duration > 0 ? elapsed / duration : 1;
             AudioSource previous = voices[1 - active];
             source.volume = source.clip ? gain * (aligned ? blend : Mathf.Sin(blend * Mathf.PI / 2)) : 0;
-            previous.volume = outgoing * (aligned ? 1 - blend : Mathf.Cos(blend * Mathf.PI / 2));
+            previous.volume = gain * outgoing * (aligned ? 1 - blend : Mathf.Cos(blend * Mathf.PI / 2));
             if (blend >= 1 && previous.clip)
             {
                 previous.Stop();
                 previous.clip = null;
                 previous.volume = 0;
+            }
+            if (pendingRepeat && blend >= 1)
+            {
+                // Count only silence after the outgoing fade, including frame overrun.
+                gapRemaining -= Mathf.Max(0, dt - Mathf.Max(0, duration - previousElapsed));
+                if (gapRemaining <= 0)
+                {
+                    AudioClip repeat = pendingRepeat;
+                    pendingRepeat = null;
+                    Switch(repeat, gapFade, position: repeatFrom);
+                }
             }
         }
 

@@ -163,6 +163,7 @@ namespace RememberMe
             firstLid=secondLid=-1;RefreshLids();
             if(storyDemo.matched!=11)return;
             HideLids();
+            Story41Log.Data.kitchen_ingredients_done=true;
             storyDemo.step=Beat.Cooperate;
             ConfigureStoryRoom();
             Say("Grace", Expression.Quiet, new[]{"I found all three pairs. The bowl is on the back counter, beside the open recipe book. I’ll stir the dough there."});

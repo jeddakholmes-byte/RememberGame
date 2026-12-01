@@ -143,10 +143,12 @@ namespace RememberMe
             if(!Within(KeyReach,63)){Notice(null,"The key is on the little hall table.",2);return;}
             hallKeyTurned=true; melodyTime=12; shadowRoute.Clear(); nextPath=0;
             directional.Stop(); directional.panStereo=-.55f; directional.volume=.43f;
-            directional.clip=Resources.Load<AudioClip>("KitchenChapter/Audio/PhraseV3");
+            directional.clip=Act1Game.LoadSoundtrack("musicbox");
+            var winding=Resources.Load<AudioClip>("MusicBox/Winding");
+            if(winding)sound.PlayOneShot(winding,.18f);
             directional.Play();
             Notice(null,shadowDad.enabled
-                ? "The notes catch his ear. Wait for his shoes to move away from the paper."
+                ? "...Is that Mom’s music box? Wait for Dad to turn toward the little table."
                 : "The melody carries into the next room. The paper is loose for now.",2.8f);
         }
 
@@ -163,18 +165,21 @@ namespace RememberMe
         {
             if(handAction!=HandAction.None)return;
             handAction=HandAction.WaitForDad;handTime=0;shadowRoute.Clear();shadowDrift=Vector2.zero;
-            Say("Grace",Expression.Concern,new[]{"Dad. It’s me. Look at what you’re holding."},()=>
-                Notice(null,"He slows at the sound of her voice. Give him a moment.",2.8f));
+            Say("Grace",Expression.Concern,new[]{"One..."},()=>
+                PauseBeat(.7f,()=>Say("Grace",Expression.Warm,new[]{"...Two. Dad, please stop. Grandma is right here."},()=>
+                    CalmDadAtCount57())));
         }
 
         bool TickEncounter(float dt)
         {
             if(melodyTime>0){
                 melodyTime=Mathf.Max(0,melodyTime-dt);
+                directional.volume=.43f*Mathf.Clamp01(melodyTime/1.2f);
+                if(melodyTime==0)directional.Stop();
                 windingBox.transform.position=boxRest+Vector3.up*(.012f*Mathf.Abs(Mathf.Sin(melodyTime*6)));
             }
             if(shadowDad.enabled && (handAction==HandAction.WaitForDad || handAction==HandAction.Offered)){
-                if(!Within(CallSpot,112)){
+                if(!storyDemo.dadCalmed && !Within(CallSpot,112)){
                     handAction=HandAction.None; handTime=0;gracePeriod=1.2f;RefreshPursuitTargets();
                     Notice(null,"He stops reaching. You can call him again from beside Grandma.",2.5f);return false;
                 }
@@ -182,7 +187,7 @@ namespace RememberMe
                 if(Vector2.Distance(shadowFeet,beside)>7){MoveDadToward(beside,109,dt);}
                 else if(handAction==HandAction.WaitForDad && (handTime+=dt)>.85f){
                     handAction=HandAction.Offered; RefreshPursuitTargets();
-                    Say("Dad",Expression.Quiet,new[]{"The corner’s bent. I was holding it too tight."});
+                    Say("Dad",Expression.Quiet,new[]{"...I held it too tight. I bent the corner."});
                 }
                 loosePrint.transform.position=shadowDad.transform.position+new Vector3(.13f,.37f,0);
                 loosePrint.sortingOrder=shadowDad.sortingOrder+1;

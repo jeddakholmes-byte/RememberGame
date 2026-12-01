@@ -245,7 +245,8 @@ namespace RememberMe
 
         static Texture2D LoadTexture(string name)
         {
-            var texture = name.EndsWith("41", StringComparison.Ordinal) ? Story41Art.Load(name) : Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
+            var texture = Resources.Load<Texture2D>("KitchenChapter/Art/" + name);
+            if(!texture)texture=Story41Art.Load(name);
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             return texture;
@@ -267,7 +268,7 @@ namespace RememberMe
 
         void PlayWoodStep()
         {
-            float level = motor.Crouched ? .19f : motor.Running ? .56f : .44f;
+            float level = motor.Crouched ? .154f : motor.Running ? .56f : .44f;
             SceneSounds.Step(footsteps, Outdoors, ref lastStep, ListenForStep() * level);
         }
 
@@ -435,6 +436,7 @@ namespace RememberMe
         void Update()
         {
             TickMusicBox(Time.unscaledDeltaTime);
+            TickStoryAudio57();
             float dt = Mathf.Min(Time.deltaTime, .05f);
             FitView();
             music.Tick(Time.unscaledDeltaTime);
@@ -961,10 +963,11 @@ namespace RememberMe
         void OpenBox()
         {
             hud.Picture(Plate41("Stamp41"));
-            Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>{
-                PlayPhrase(false);
-                Say("Grace",Expression.Reflective,new[]{"Grandma’s star biscuit stamp... there’s still dried flour in the grooves. It almost smells like butter."},StampTransition);
-            });
+            Say("Grace",Expression.Reflective,new[]{"Grandma’s star biscuit stamp... there’s still dried flour in the grooves. It almost smells like butter."},()=>
+                Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>{
+                    PlayPhrase(false);
+                    StoryPainting57("GraceDream57",2.8f,StampTransition);
+                }));
         }
 
         void EnterKitchenMemory()

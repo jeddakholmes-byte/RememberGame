@@ -1,0 +1,177 @@
+# Run with pwsh (PowerShell 7+) for the project's C# language version.
+$ErrorActionPreference = 'Stop'
+# Compile the actual controller against a deterministic audio clock, without opening Unity.
+$source = Get-Content -Raw (Join-Path $PSScriptRoot '../Assets/Scripts/CrossfadeAudio.cs')
+$harness = @'
+namespace UnityEngine
+{
+    public class Object { public static implicit operator bool(Object value) { return value != null; } }
+    public class Transform { public void SetParent(Transform parent, bool worldPositionStays) {} }
+    public class GameObject : Object
+    {
+        public Transform transform = new Transform();
+        public string name;
+        public GameObject(string name = "test") { this.name = name; }
+        public T AddComponent<T>() where T : new() { return new T(); }
+    }
+    public class AudioClip : Object
+    {
+        public int frequency = 1000, samples;
+        public float length { get { return (float)samples / frequency; } }
+        public AudioClip(float seconds, int sampleRate = 1000) { frequency = sampleRate; samples = (int)(seconds * frequency); }
+    }
+    public class AudioSource : Object
+    {
+        public static System.Collections.Generic.List<AudioSource> All = new System.Collections.Generic.List<AudioSource>();
+        public bool playOnAwake, loop, isPlaying;
+        public float volume;
+        public int timeSamples;
+        public AudioClip clip;
+        public AudioSource() { All.Add(this); }
+        public void Play() { isPlaying = true; }
+        public void Stop() { isPlaying = false; timeSamples = 0; }
+        public static void Advance(float seconds)
+        {
+            foreach (var voice in All)
+            {
+                if (!voice.isPlaying || !voice.clip) continue;
+                voice.timeSamples += (int)(seconds * voice.clip.frequency);
+                if (voice.timeSamples < voice.clip.samples) continue;
+                if (voice.loop) voice.timeSamples %= voice.clip.samples;
+                else { voice.timeSamples = 0; voice.isPlaying = false; }
+            }
+        }
+    }
+    public class AudioLowPassFilter
+    {
+        public static System.Collections.Generic.List<AudioLowPassFilter> All = new System.Collections.Generic.List<AudioLowPassFilter>();
+        public float cutoffFrequency = 22000;
+        public bool enabled = true;
+        public AudioLowPassFilter() { All.Add(this); }
+    }
+    public static class Mathf
+    {
+        public const float PI = (float)System.Math.PI;
+        public static float Max(float a, float b) { return System.Math.Max(a, b); }
+        public static float Min(float a, float b) { return System.Math.Min(a, b); }
+        public static float Abs(float a) { return System.Math.Abs(a); }
+        public static float Clamp(float a, float low, float high) { return Max(low, Min(high, a)); }
+        public static int Clamp(int a, int low, int high) { return System.Math.Max(low, System.Math.Min(high, a)); }
+        public static float Clamp01(float a) { return Clamp(a, 0, 1); }
+        public static int RoundToInt(float a) { return (int)System.Math.Round(a); }
+        public static float Sin(float a) { return (float)System.Math.Sin(a); }
+        public static float Cos(float a) { return (float)System.Math.Cos(a); }
+        public static float Exp(float a) { return (float)System.Math.Exp(a); }
+        public static float Lerp(float a, float b, float t) { return a + (b - a) * Clamp01(t); }
+        public static float SmoothStep(float a, float b, float t) { t = Clamp01(t); return Lerp(a,b,t*t*(3-2*t)); }
+        public static float MoveTowards(float a, float b, float step) { return Abs(b-a) <= step ? b : a + System.Math.Sign(b-a)*step; }
+    }
+}
+namespace RememberMe
+{
+    public static class CrossfadeAudioTests
+    {
+        static void Check(bool ok, string message) { if (!ok) throw new System.Exception(message); }
+        static void Near(float actual, float expected, string message) { Check(System.Math.Abs(actual-expected) < .011f, message + ": " + actual); }
+        static CrossfadeAudio Create()
+        {
+            UnityEngine.AudioSource.All.Clear();
+            UnityEngine.AudioLowPassFilter.All.Clear();
+            return new CrossfadeAudio(new UnityEngine.GameObject(), 1);
+        }
+        static void Step(CrossfadeAudio audio, float dt) { UnityEngine.AudioSource.Advance(dt); audio.Tick(dt); }
+        static void Call(CrossfadeAudio audio, string method, params object[] args)
+        {
+            var info = typeof(CrossfadeAudio).GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Check(info != null, method + " API missing");
+            var values = new object[info.GetParameters().Length];
+            for (int i=0; i<values.Length; i++) values[i] = i < args.Length ? args[i] : info.GetParameters()[i].DefaultValue;
+            info.Invoke(audio, values);
+        }
+        public static void Run()
+        {
+            int failures = 0;
+            Test("default repeats crossfade rather than hard loop", delegate {
+                var audio = Create(); var clip = new UnityEngine.AudioClip(20);
+                audio.Play(clip, fade: .1f); Step(audio, .1f);
+                Check(!UnityEngine.AudioSource.All[1].loop, "default enabled hard loop");
+                UnityEngine.AudioSource.Advance(18); audio.Tick(.1f);
+                Check(UnityEngine.AudioSource.All[0].isPlaying && UnityEngine.AudioSource.All[1].isPlaying, "repeat must overlap both voices");
+            }, ref failures);
+            Test("aligned passage remains linear with sample overrun", delegate {
+                var audio = Create(); var first = new UnityEngine.AudioClip(100); var next = new UnityEngine.AudioClip(100);
+                audio.Play(first, .1f, 2, next, 30); Step(audio, .1f);
+                UnityEngine.AudioSource.Advance(30.15f); audio.Tick(.5f);
+                Check(audio.Current == next, "handoff clip"); Near(audio.PositionSeconds, .25f, "handoff sample overrun");
+                Near(UnityEngine.AudioSource.All[0].volume, .25f, "aligned incoming gain");
+                Near(UnityEngine.AudioSource.All[1].volume, .75f, "aligned outgoing gain");
+            }, ref failures);
+            Test("repeat retains configured passage and offset", delegate {
+                var audio = Create(); var clip = new UnityEngine.AudioClip(100);
+                audio.Play(clip, .1f, 2, repeatFrom:12, repeatAt:40); Step(audio,.1f); Step(audio,40.15f);
+                Near(audio.PositionSeconds,12.25f,"repeat offset");
+            }, ref failures);
+            Test("relax cue keeps its measured handoff and repeat passage", delegate {
+                var audio = Create(); var intro = new UnityEngine.AudioClip(60,48000); var loop = new UnityEngine.AudioClip(120,48000);
+                audio.Play(intro,2.2f,2,loop,57.03683f,13.050f,107.606f);
+                Step(audio,2.2f); UnityEngine.AudioSource.Advance(57.03683f-2.2f+.023f); audio.Tick(.5f);
+                Check(audio.Current == loop,"relax loop handoff"); Near(audio.PositionSeconds,.023f,"relax handoff offset");
+                Near(UnityEngine.AudioSource.All[0].volume,.25f,"relax linear fade");
+                audio.Tick(1.5f);
+                UnityEngine.AudioSource.Advance(107.606f-audio.PositionSeconds+.031f); audio.Tick(.1f);
+                Near(audio.PositionSeconds,13.081f,"relax repeating passage");
+            }, ref failures);
+            Test("intro fade override preserves linear handoff and normal repeat fade", delegate {
+                var audio = Create(); var intro = new UnityEngine.AudioClip(60,48000); var loop = new UnityEngine.AudioClip(40,48000);
+                audio.Play(intro,.1f,1.15f,loop,36.7558f,2.76f,24.32f,.8f);
+                Step(audio,.1f); UnityEngine.AudioSource.Advance(36.7558f-.1f+.02f); audio.Tick(.2f);
+                Near(UnityEngine.AudioSource.All[0].volume,.25f,"intro fade override");
+                audio.Tick(.6f);
+                UnityEngine.AudioSource.Advance(24.32f-audio.PositionSeconds+.03f); audio.Tick(.1f);
+                Near(audio.PositionSeconds,2.79f,"post-intro repeat position");
+                Near(UnityEngine.AudioSource.All[1].volume,UnityEngine.Mathf.Sin(.1f/1.15f*UnityEngine.Mathf.PI/2),"normal repeat fade");
+            }, ref failures);
+            Test("breathing gap follows fade and cancels on a new cue", delegate {
+                var audio = Create(); var clip = new UnityEngine.AudioClip(20);
+                var play = typeof(CrossfadeAudio).GetMethod("Play", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var parameters = play.GetParameters(); var args = new object[parameters.Length]; bool gap = false;
+                for (int i=0; i<args.Length; i++) { args[i] = parameters[i].DefaultValue; if (parameters[i].Name == "breathingGap") { args[i] = .01f; gap = true; } }
+                Check(gap,"breathingGap parameter missing"); args[0] = clip; args[1] = .1f; play.Invoke(audio,args);
+                Step(audio,.1f); UnityEngine.AudioSource.Advance(17.9f); audio.Tick(0);
+                Step(audio,2); Check(audio.Current == null,"gap must fade to silence");
+                audio.Play(clip); // Repeated requests must not reset the breathing gap.
+                Step(audio,3.99f); Check(audio.Current == null,"gap shorter than four seconds");
+                Step(audio,.02f); Check(audio.Current == clip,"gap did not resume");
+                UnityEngine.AudioSource.Advance(18); audio.Tick(0); Step(audio,2);
+                var replacement = new UnityEngine.AudioClip(40); audio.Play(replacement); Step(audio,8);
+                Check(audio.Current == replacement,"stale repeat interrupted a new cue");
+            }, ref failures);
+            Test("focus smoothly ducks both voices and restores user gain", delegate {
+                var audio = Create(); audio.Play(new UnityEngine.AudioClip(100), .1f); Step(audio,.1f);
+                Call(audio,"SetFocus",true); audio.Tick(.1f);
+                Check(UnityEngine.AudioSource.All[1].volume < 1 && UnityEngine.AudioSource.All[1].volume > .58f,"duck must interpolate");
+                audio.Tick(1); Near(UnityEngine.AudioSource.All[1].volume,.58f,"focused gain"); Near(audio.Volume,1,"user gain changed");
+                Call(audio,"SetFocus",false); audio.Tick(1); Near(UnityEngine.AudioSource.All[1].volume,1,"restored gain");
+                audio.Play(new UnityEngine.AudioClip(100),2); Call(audio,"SetFocus",true); audio.Tick(.1f);
+                Near(UnityEngine.AudioSource.All[1].volume, .945f * UnityEngine.Mathf.Cos(.05f * UnityEngine.Mathf.PI / 2), "outgoing voice duck");
+            }, ref failures);
+            Test("filter cutoff interpolates across both voices", delegate {
+                var audio = Create(); Check(UnityEngine.AudioLowPassFilter.All.Count == 2,"per-voice filters missing");
+                Call(audio,"SetFilter",800f); audio.Tick(.1f);
+                float cutoff = UnityEngine.AudioLowPassFilter.All[0].cutoffFrequency;
+                Check(cutoff > 800 && cutoff < 22000,"filter jumped or did not move");
+                Near(UnityEngine.AudioLowPassFilter.All[1].cutoffFrequency,cutoff,"voice filter mismatch");
+                audio.Tick(10); Near(UnityEngine.AudioLowPassFilter.All[0].cutoffFrequency,800,"filter target");
+            }, ref failures);
+            if (failures > 0) throw new System.Exception(failures + " audio regression checks failed");
+        }
+        static void Test(string name, System.Action body, ref int failures)
+        {
+            try { body(); System.Console.WriteLine("PASS " + name); }
+            catch (System.Exception error) { failures++; System.Console.WriteLine("FAIL " + name + ": " + error.Message); }
+        }
+    }
+}
+'@
+Add-Type -TypeDefinition ($source + "`n" + $harness)
+[RememberMe.CrossfadeAudioTests]::Run()

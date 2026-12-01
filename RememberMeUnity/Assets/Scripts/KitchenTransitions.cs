@@ -130,13 +130,11 @@ namespace RememberMe
 
         void TraceName(System.Action finished)
         {
-            var start=gardenBox.transform.localPosition;
-            PauseBeat(2.8f,()=>{
-                gardenBox.transform.localPosition=start;
-                finished();
-            },t=>{
-                // Grandma draws the box between them, then pushes it into Grace’s lap.
-                gardenBox.transform.localPosition=start+new Vector3(-.21f*Mathf.SmoothStep(0,1,t),.028f*Mathf.Sin(Mathf.PI*t),0);
+            Play("RM_StoryTap",.16f);
+            StoryPainting57("WriteGrace57",3f,()=>{
+                // Match the G directly against the same box painting used in Act I.
+                hud.Picture(Plate41("HandoffV1"));
+                PauseBeat(1f,()=>{hud.Picture(null);finished();});
             });
         }
 
