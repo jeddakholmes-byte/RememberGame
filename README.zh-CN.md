@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**家庭场景试玩 v60** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html) · [v60 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [v54 发行版](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
+**家庭场景试玩 v60** · [网页试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html) · [v60 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [Windows 版与可编辑 Unity 工程](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v60) · [v54 发行版](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 围绕 Grace、奶奶和家庭记忆展开的叙事游戏，香港中文大学（深圳）CSS5190 Game Your Psychology 课程项目。
 
@@ -54,7 +54,7 @@ RememberGame/
 
 ## 游玩和编辑
 
-使用电脑浏览器打开[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v58.html)。WASD／方向键移动，Shift 跑步，C 蹲下，E／Enter／空格确认，I 打开物品栏，Esc 打开菜单。横向菜单使用 A/D，纵向菜单使用 W/S。配方卡可用 Backspace 或点击已放卡片撤回。
+使用电脑浏览器打开[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html)。WASD／方向键移动，Shift 跑步，C 蹲下，E／Enter／空格确认，I 打开物品栏，Esc 打开菜单。横向菜单使用 A/D，纵向菜单使用 W/S。配方卡可用 Backspace 或点击已放卡片撤回。
 
 安装 Unity **6000.6.1f1**，通过 Unity Hub 添加 RememberMeUnity，打开 Assets/Scenes/RememberMeAct1.unity。标题菜单的 Kitchen 可以直接进入第二幕。构建网页需要 Web Build Support，构建 Windows 需要 Windows Build Support。
 
