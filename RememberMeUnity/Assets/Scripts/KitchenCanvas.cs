@@ -114,7 +114,7 @@ namespace RememberMe
             mixingBoard.gameObject.SetActive(mixing);
             shapingBoard.gameObject.SetActive(shaping);
             craftTitle.text = mixing ? "Mix the dough" : "Fill the blue tray";
-            craftHint.text = mixing ? (Time.time < mixMiss ? "Wait for the marker to reach the brass inlay." :
+            craftHint.text = mixing ? (Time.time < mixMiss ? "Grandma: Wait for the brass mark, love. Then stir." :
                 Time.time < lastFold + .42f ? "Good fold. Watch for the next inlay." : "Press E or click as the marker crosses the brass inlay.") :
                 "Drag dough to a slot, click a slot, or press E.";
             if (mixing)

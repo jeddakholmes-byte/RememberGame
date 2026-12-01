@@ -61,6 +61,7 @@ namespace RememberMe
     {
         float worryClock57;
         float clockTick57;
+        bool clockEchoPending;
         void TickStoryAudio57()
         {
             float storm=StoryStorm57;
@@ -77,23 +78,49 @@ namespace RememberMe
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;
             music.SetFilter(cutoff);
-            clockTick57-=Time.deltaTime;
-            if(clockTick57<=0 && currentRoom==Room.Hall && !hud.IsModal)
-            {
-                clockTick57=1;
-                float distance=Vector2.Distance(grace.Feet,new Vector2(575,320));
-                Play("RM_StoryTap",Mathf.Lerp(.065f,.018f,Mathf.Clamp01(distance/650)));
-            }
+            TickHallClock();
             if(storyDemo.step==Beat.Chase && !storyDemo.dadCalmed && CanExplore && shadowDad.enabled)
             {
                 worryClock57+=Time.deltaTime;
                 if(worryClock57>9 && toastLeft<=0)
                 {
                     worryClock57=0;
-                    Notice(null,storyDemo.photos==0?"Dad: Where did she go? The steps are too wet...":"Dad: Mom, please just stay inside...",2.8f);
+                    Notice(null,storyDemo.photos==0?"Dad: Mom? Take my hand. It’s slippery out there.":"Dad: Mom, please just stay inside...",2.8f);
                 }
             }
         }
+        void SoundRememberedClock()
+        {
+            Play("RM_StoryTap", .25f);
+            clockEchoPending = true;
+            clockTick57 = .95f;
+        }
+
+        void TickHallClock()
+        {
+            bool chase = storyDemo.step == Beat.Chase;
+            bool byRecoveredPrint = chase && storyDemo.photos > 0 && (currentRoom == Room.Parlor || currentRoom == Room.Hall);
+            bool atPorchReunion = currentRoom == Room.Porch && storyDemo.step == Beat.Exit && storyDemo.leftThroughPorch;
+            if (!byRecoveredPrint && !atPorchReunion)
+                clockEchoPending = false;
+            if (hud.IsModal || Time.deltaTime <= 0) return;
+            clockTick57 = Mathf.Max(0, clockTick57 - Time.deltaTime);
+            if (clockTick57 > 0) return;
+            if (clockEchoPending)
+            {
+                Play("RM_StoryTap", .19f);
+                clockEchoPending = false;
+                clockTick57 = 1f;
+            }
+            else if (currentRoom == Room.Hall && (!chase || storyDemo.photos > 0))
+            {
+                float distance = Vector2.Distance(grace.Feet, new Vector2(575,320));
+                float volume = Mathf.Lerp(.065f, .018f, Mathf.Clamp01(distance / 650));
+                Play("RM_StoryTap", chase ? volume * 2 : volume);
+                clockTick57 = 1f;
+            }
+        }
+
         void CalmDadAtCount57()
         {
             storyDemo.dadCalmed=true;

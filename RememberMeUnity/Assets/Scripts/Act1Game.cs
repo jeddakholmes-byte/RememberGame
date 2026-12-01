@@ -395,7 +395,7 @@ namespace RememberMe
             yield return prologue.GetOutOfBed(footsteps, qa ? () => Capture("00a-prologue-getting-up") : null);
             yield return Say("Grace", "...Grandma?", expression: Expression.Surprise);
             yield return Delay(1.2f);
-            yield return Say("Grace", "It’s thundering. Why is the whole house so quiet...", expression: Expression.Concern);
+            yield return Say("Grace", "I usually hear Grandma from the hall when it thunders. Maybe she’s still awake.", expression: Expression.Concern);
             Enable();
         }
 
@@ -487,9 +487,12 @@ namespace RememberMe
                 case Act1Prologue.Interaction.Door:
                     SceneSounds.Door(effects, true, .54f);
                     yield return Fade(0, 1);
+                    bool firstNightDoor = story.Prologue == PrologueStep.LeaveBedroom;
                     prologue.Travel(story, spot);
                     yield return Fade(1, 0);
                     SceneSounds.Door(effects, false, .35f);
+                    if (firstNightDoor)
+                        yield return Say("Grace", "There’s the clock. Grandma’s room is through the door on the right.", expression: Expression.Quiet);
                     break;
                 case Act1Prologue.Interaction.Inspect:
                     yield return Say("Grace", spot.Line, expression: Expression.Reflective);
@@ -581,7 +584,7 @@ namespace RememberMe
             HUD.Picture(null);
             HUD.PresentationOpacity = 1;
             yield return Say("Grace", "The rain kept tapping on the umbrella. I heard someone say, ‘Thank you for coming.’", expression: Expression.Quiet);
-            yield return Say("Mom", "Why don’t you stand by the white flowers on the right for a moment? I’ll be right over after I speak with everyone.", expression: Expression.Warm);
+            yield return Say("Mom", "See the white flowers on the right? That’s her stone. I’ll be here if you want company.", expression: Expression.Warm);
             yield return Say("Grace", "Okay.");
             for (float t = 0; t < .42f; t += Time.deltaTime)
             {
@@ -766,6 +769,7 @@ namespace RememberMe
                         Story41Log.Data.act1_inspected_grave=true;
                         story.Stage = StoryStage.FindDad;
                         room.Dad.SetCrying(true);
+                        yield return Say("Grace", "Dad’s still standing here. His sleeve is wet where he wiped his face. I’ll stand with him.", expression: Expression.Quiet);
                         if (qa) yield return Capture("01f-dad-after-headstone");
                     }
                     else yield return Say("Grace", "She is home now.");
@@ -779,6 +783,8 @@ namespace RememberMe
                     gateCalls++;
                     if (story.Stage == StoryStage.Farewell)
                         yield return Say("Mom  ·  By the path", "Gracie, go see Grandma’s headstone. Look for the white flowers on the right.");
+                    else if (story.Stage == StoryStage.FindDad || story.Stage == StoryStage.OpenParcel)
+                        yield return Say("Mom  ·  By the path", "Dad’s still beside her stone, love. I’ll wait for you here.");
                     else
                         yield return Say("Mom  ·  By the path", "Gracie! Back this way, love. I’m by the path.");
                     break;
@@ -809,7 +815,7 @@ namespace RememberMe
                     if (story.Stage == StoryStage.Farewell)
                     {
                         yield return Say("Grace", "Mom, Dad looks even more tired than last night.", expression: Expression.Concern);
-                        yield return Say("Mom", "He’s carrying a lot of things he didn’t get to say. Go stand beside him for a bit, okay?", "01e-facing", Expression.Quiet);
+                        yield return Say("Mom", "I think he’d like some company. Go say hello to Grandma at her stone first, love.", "01e-facing", Expression.Quiet);
                     }
                     else if (story.Stage != StoryStage.FindMom)
                         yield return Say("Mom", "Want me to come with you? It’s okay if you need another minute.");
@@ -1478,10 +1484,38 @@ namespace RememberMe
             yield return ReceiveGrandmasBox();
         }
 
+        string GracesThought()
+        {
+            if (InPrologue)
+            {
+                if (story.Prologue == PrologueStep.Rest) return "I want to go back to my bed.";
+                if (story.Prologue == PrologueStep.LeaveForFuneral) return "Dad’s hands are full. I’ll get the front door.";
+                return story.NightRoom switch
+                {
+                    PrologueRoom.Bedroom => "The door to the hall is just past my rug.",
+                    PrologueRoom.Hall => "Her room is through the right-hand door, past the clock.",
+                    PrologueRoom.InnerRoom when story.NightHeardParents && story.Prologue == PrologueStep.OpenGrandma => "That’s Dad’s voice. I can push her door open now.",
+                    PrologueRoom.InnerRoom => "I’ll stand close to Grandma’s door on the right and listen.",
+                    PrologueRoom.Kitchen => "I came through the dining room. I can get back to the hall that way.",
+                    PrologueRoom.Dining => "Through the sitting room, then back to the clock.",
+                    PrologueRoom.Foyer => "I’ll go back through the sitting room. I need the hall with the clock.",
+                    _ => "I need the clock hall. I can find her door from there."
+                };
+            }
+            return story.Stage switch
+            {
+                StoryStage.Farewell => "Mom pointed out the white flowers on the right. I want to read Grandma’s name.",
+                StoryStage.FindDad => "Dad’s beside her stone. I could just stand next to him.",
+                StoryStage.OpenParcel => "Dad’s keeping something dry under his coat. I’ll go to him.",
+                StoryStage.ExploreMemory when room.Id == RoomId.Study => "I remember the view from that window.",
+                _ => Objective()
+            };
+        }
+
         void Pause()
         {
             Grace.CanMove = false; menuSave = false;
-            HUD.Menu("Paused", Objective(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Return to Title"},
+            HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Return to Title"},
                 choice =>
                 {
                     if (choice == 0) CloseMenu();

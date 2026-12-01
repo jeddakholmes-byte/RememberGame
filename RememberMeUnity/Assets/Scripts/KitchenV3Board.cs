@@ -79,6 +79,13 @@ namespace RememberMe
                     closedPots[i]=PantryImage(area,"Closed crock",rect,crocks);
                     closedPots[i].uvRect=CrockCell(0);
                     lids[i]=PantryImage(area,"Porcelain lid",rect,crocks);lids[i].uvRect=CrockCell(4);
+                    if ((1 << Pantry[i]) == SugarBit && cemeteryRibbon)
+                    {
+                        var ribbon = KitchenRect(area, "Blue ribbon", new Rect(97, 75, 42, 33)).gameObject.AddComponent<Image>();
+                        ribbon.sprite = cemeteryRibbon;
+                        ribbon.preserveAspect = true;
+                        ribbon.raycastTarget = false;
+                    }
                     lidLabels[i]=KitchenText(area,"Pantry label",new Rect(0,129,196,26),"",21,FolioInk,TextAnchor.MiddleCenter,true);
                     focusLines[i]=KitchenFill(area,"Selection underline",new Rect(61,155,74,3),FolioEdge);
                 }
@@ -151,21 +158,24 @@ namespace RememberMe
                 bool visible=matched||i==firstLid||i==secondLid;
                 focusLines[i].enabled=i==cursor;
                 lidLabels[i].color=matched?new Color(.15f,.27f,.18f):FolioInk;
-                lidLabels[i].text=visible?PantryNames[Pantry[i]]:(i==cursor?"Lift lid":"");
+                string closedLabel = (1 << Pantry[i]) == SugarBit ? "Blue ribbon" : i == cursor ? "Lift lid" : "";
+                lidLabels[i].text = visible ? PantryNames[Pantry[i]] : closedLabel;
             }
-            lidHint.text=secondLid>=0?(Pantry[firstLid]==Pantry[secondLid]?"A pair. Set these out together.":"Different tins. The lids will close again."):
+            lidHint.text=secondLid>=0?(Pantry[firstLid]==Pantry[secondLid]?"A pair. Set these out together.":((storyDemo.matched & SugarBit) == 0 ? "Grandma: Try the two with blue ribbons, love." : "Grace: I’ll remember this one and try another lid.")):
                 count/2+" of 3 pairs   ·   "+(firstLid<0?"Lift two lids.":"Find its partner.");
         }
         void ResolveLids()
         {
-            if(Pantry[firstLid]==Pantry[secondLid])
+            bool paired = Pantry[firstLid] == Pantry[secondLid];
+            string reminder = lidHint.text;
+            if (paired)
             {
                 storyDemo.matched|=1<<Pantry[firstLid];
                 // Keep the two pair confirmations, but the completed set resolves quietly.
                 if(storyDemo.matched!=11)Play("RM_Chime",.20f);
             }
-            else Notice(null,"No rush, dear—I forget which lid is which half the time myself.",3.4f);
             firstLid=secondLid=-1;RefreshLids();
+            if (!paired) lidHint.text = reminder;
             if(storyDemo.matched!=11)return;
             HideLids();
             Story41Log.Data.kitchen_ingredients_done=true;

@@ -230,6 +230,8 @@ namespace RememberMe
             }
         }
 
+        float studyHintWait;
+
         void ShortHouseDoors(List<Target> list)
         {
             void Way(Room to, string label) => list.Add(HouseDoor(to,label,()=>Cross(to)));
@@ -251,10 +253,11 @@ namespace RememberMe
                             Story41Log.Data.act2_wrong_door_seen=true;
                             Cross(Room.Study);
                             hud.Fade(0);
-                            Say("Grace",Expression.Concern,new[]{"Wait... this was the kitchen a minute ago... why is my biscuit still right here? I can step back out into the dining room."});
                         }, hud.Fade)));
                     break;
                 case Room.Study:
+                    list.Add(Spot(529, 423, "Look at the biscuit", () => Say("Grace", Expression.Concern,
+                        new[] { "That bent point on the star… Dad hasn’t even taken a bite." })));
                     list.Add(HouseDoor(Room.Dining, "Turn back through the same door", () => {
                         Cross(Room.Dining);
                         storyDemo.step = Beat.Lamp;

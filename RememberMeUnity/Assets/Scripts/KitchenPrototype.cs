@@ -332,6 +332,8 @@ namespace RememberMe
 
         void Restart()
         {
+            clockEchoPending = false;
+            clockTick57 = 0;
             lastAutoBeat = null;
             storyDemo = new StoryProgress();
             pursuitLead = 0;
@@ -366,6 +368,7 @@ namespace RememberMe
         void Enter(Room room, Vector2? entry = null)
         {
             currentRoom = room;
+            studyHintWait = room == Room.Study && storyDemo.shortHouse && storyDemo.step == Beat.Maze ? 12f : 0;
             Story41Link.HideReviewMap(storyDemo.step==Beat.Window || storyDemo.step==Beat.Maze || room==Room.Compass || (room==Room.DeepRoom && storyDemo.step==Beat.Lamp));
             view.backgroundColor=InPassages?new Color(.019f,.026f,.034f):new Color(.041f,.045f,.058f);
             backdrop.sharedMaterial=roomMaterial;
@@ -1553,6 +1556,11 @@ namespace RememberMe
         {
             PositionTray();
             bool exploring = CanExplore;
+            if (studyHintWait > 0 && exploring && !mapExpanded && transition <= 0)
+            {
+                studyHintWait -= Time.deltaTime;
+                if (studyHintWait <= 0) Notice(null, "Grace: If this is Dad’s room… where does the door behind me go?", 5f);
+            }
             hud.ShowHUD(exploring);
             if (exploring)
                 hud.Guide(Objective(),"E",nearby == null ? "" :

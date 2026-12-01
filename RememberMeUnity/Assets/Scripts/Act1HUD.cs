@@ -189,7 +189,7 @@ namespace RememberMe
             HintControl(controls, "C", "Crouch", 24);
             HintControl(controls, "E", "Interact", 24);
             HintControl(controls, "I", "Items", 24);
-            HintControl(controls, "Esc", "Menu", 32);
+            HintControl(controls, "Esc", "Menu / hint", 32);
             var bagAnchor = new Vector2(1f, .5f);
             var bag = Surface(hud, "Open inventory", Color.white, bagAnchor, bagAnchor, new(-98,-38), new(-22,38));
             bag.sprite = Resources.Load<Sprite>("Story/InventoryGrid");

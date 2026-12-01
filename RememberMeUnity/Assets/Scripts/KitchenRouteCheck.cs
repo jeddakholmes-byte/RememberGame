@@ -136,6 +136,13 @@ namespace RememberMe
                 yield return Visit("Blue ribbon on the sugar",585,373);
                 yield return Visit("One-step picture cards",761,373);
                 yield return Visit(PantryStation,351,487);
+                for (int i = 0; i < Pantry.Length; i++)
+                {
+                    bool sugar = (1 << Pantry[i]) == SugarBit;
+                    bool hasRibbon = lidRims[i].transform.Find("Blue ribbon") != null;
+                    if (hasRibbon != sugar || (lidLabels[i].text == "Blue ribbon") != sugar)
+                        throw new InvalidOperationException("A closed tin gave the wrong ribbon clue.");
+                }
                 yield return Flip(0);yield return Flip(1);
                 if(storyDemo.matched!=0)throw new InvalidOperationException("Mismatch counted.");
                 yield return Flip(0);yield return Flip(4);
@@ -278,6 +285,7 @@ namespace RememberMe
                 yield return null;
                 if (storyDemo.houseMazePhase != 1 || currentRoom != Room.Study)
                     throw new InvalidOperationException("The shifted passage layout did not survive load.");
+                yield return Visit("Look at the biscuit",529,423);
                 yield return Visit("Turn back through the same door",576,788);
                 if (currentRoom != Room.Dining || storyDemo.step != Beat.Lamp)
                     throw new InvalidOperationException("The return from the changed door did not lead to Grandma’s call.");
@@ -398,6 +406,11 @@ namespace RememberMe
                 if(PrintClearOfDad && handAction==HandAction.None)yield return Press();
                 yield return null;
             }
+            yield return null;
+            var savedPrints = GameSaveSlots.Read(GameSaveSlots.Auto);
+            var checkpoint = savedPrints?.kitchen == true ? JsonUtility.FromJson<ChapterSave>(savedPrints.data) : null;
+            if (checkpoint?.story?.photos != 2 || checkpoint.room != Room.Hall)
+                throw new InvalidOperationException("Collecting the hall print did not update the autosave.");
             Debug.Log("MUSIC_BOX_DIVERSION_PASS");
             yield return Visit("Duck into Grace’s bedroom",576,347);
             yield return VisitDoor(Room.Hall,"Back to the clock hall");
