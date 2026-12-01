@@ -58,6 +58,12 @@ float3 HouseDrawWorld(float3 world)
 
 float3 HouseGrade(float3 color, float2 roomUV)
 {
+    if (_HouseMood.w > .5)
+    {
+        float lamp = smoothstep(.46, .92, roomUV.x) * lerp(.67, 1, roomUV.y);
+        float guide = _HouseDark.w * (1 - smoothstep(.08, .26, length(roomUV - _HouseDark.xy)));
+        return color * lerp(float3(.64, .73, .88), float3(.95, .86, .75), max(lamp, guide));
+    }
     if (_HouseDark.z < .5) return color;
 
     float d = length((roomUV - _HouseDark.xy) * float2(1.33, 1));

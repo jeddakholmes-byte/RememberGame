@@ -122,7 +122,7 @@ namespace RememberMe
                         PlayPhrase(false);
                         storyDemo.step = Beat.Lamp;
                         ConfigureStoryRoom();
-                        Say("Grace", Expression.Concern, new[] { "The table is still again. This time the answer came from the parlor." });
+                        Say("Grace", Expression.Concern, new[] { "The house has stopped shaking. I heard Grandma call for help from the sitting room. I’ll go through that door and look for her." });
                     }));
                     Way(Room.Parlor, "Back to the parlor");
                     break;

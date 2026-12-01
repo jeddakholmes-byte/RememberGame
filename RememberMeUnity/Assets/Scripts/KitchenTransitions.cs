@@ -61,12 +61,14 @@ namespace RememberMe
 
         void StampTransition()
         {
+            PlayBakingMusic();
+            if (verifyingRoute && (!music.Current || music.Current.name != "BakingPart1"))
+                throw new System.InvalidOperationException("The stamp lift did not begin Baking Part 1.");
             BeginInsert("Star stamp");
             var stamp=PlacePainting("Stamp41");
             var press=PlacePainting("Press41");
             press.color=Color.clear;
             hud.Picture(null);
-            PlayPhrase(false);
             var anchor=new Vector2(.62f,.41f);
             var stampFace=new Vector2(.655f,.423f);
             var pressFace=new Vector2(.584f,.379f);
@@ -108,7 +110,7 @@ namespace RememberMe
             material.SetTexture("_PressTex",LoadTexture("Press41"));
             painting.material=material;
             insert.alpha=0;
-            bool stamped=false, rackMoved=false;
+            bool stamped=false, ovenStarted=false;
             PauseBeat(8.4f,()=>{
                 EndInsert();
                 Destroy(material);
@@ -117,7 +119,12 @@ namespace RememberMe
                 material.SetFloat("_Progress",t);
                 insert.alpha=Ease(0,.045f,t)*(1-Ease(.945f,1,t));
                 if(!stamped && t>=.14f){stamped=true;Play("RM_StoryTap",.19f);}
-                if(!rackMoved && t>=.68f){rackMoved=true;Play("RM_StoryTap",.10f);}
+                // The bell is 3.4 seconds into the clip. It lands just as the rack starts sliding out.
+                if(!ovenStarted && t>=.26f){
+                    ovenStarted=true;
+                    var oven=Act1Game.LoadSoundtrack("oven");
+                    if(oven) sound.PlayOneShot(oven,.42f);
+                }
             });
         }
 
@@ -143,7 +150,7 @@ namespace RememberMe
                 PlayMusic("Farewell41");
                 PauseBeat(.9f,()=>{
                     hud.Fade(0);
-                    Say("Grace",Expression.Quiet,new[]{"I'm home. The little latch is cold."});
+                    Say("Grace",Expression.Quiet,new[]{"The song’s stopped. I can hear the rain at my window again."});
                 },t=>hud.Fade(1-t));
             },hud.Fade);
         }

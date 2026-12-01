@@ -96,6 +96,9 @@ namespace RememberMe
                 motor.View.Look(Vector2.up + Vector2.left);
             }
             else Travel(Room.Garden, GardenEntry.x, GardenEntry.y);
+            Say("Grace", Expression.Quiet, new[] { storyDemo.leftThroughPorch && storyDemo.photos < 2
+                ? "There she is by the pear tree. I’ll take her the picture Dad found."
+                : "There she is by the pear tree. I’ll take the photos to her at the bench." });
         }
 
         void StartGardenPreview()

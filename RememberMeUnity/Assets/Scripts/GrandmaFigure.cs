@@ -102,6 +102,7 @@ namespace RememberMe
                 transform.localPosition = new Vector3(0, offset.y, 0);
             }
             surface.sortingOrder=source.sortingOrder;
+            paint.color = source.color;
         }
 
         void OnDestroy()

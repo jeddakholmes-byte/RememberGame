@@ -26,12 +26,19 @@ namespace RememberMe
             new Passage(Room.Parlor,576,788, Room.Foyer,576,792),
             new Passage(Room.Foyer,430,346, Room.Porch,936,334),
             new Passage(Room.Porch,111,404, Room.Garden,1038,650),
-            new Passage(Room.DeepRoom,576,434, Room.Garden,1038,650)
+            new Passage(Room.DeepRoom,576,434, Room.Garden,1038,650),
+            new Passage(Room.DeepRoom,882,409, Room.GrandmaBedroom,576,788)
         };
+        static readonly Passage[] shortRoute = Array.FindAll(floorplan, edge =>
+            (edge.a == Room.Kitchen && edge.b == Room.Dining) ||
+            (edge.a == Room.Dining && edge.b == Room.Parlor) ||
+            (edge.a == Room.Parlor && edge.b == Room.Hall));
+        Passage[] ActiveHousePassages => !IsHouseMaze ? floorplan :
+            ShiftedPassages ?? (storyDemo.shortHouse ? shortRoute : floorplan);
+
         Vector2 DoorPoint(Room from,Room to)
         {
-            var passages = IsHouseMaze ? ShiftedPassages ?? floorplan : floorplan;
-            foreach(var edge in passages){
+            foreach(var edge in ActiveHousePassages){
                 if(edge.a==from && edge.b==to)return edge.atA;
                 if(edge.b==from && edge.a==to)return edge.atB;
             }
@@ -42,7 +49,7 @@ namespace RememberMe
             var threshold=DoorPoint(to,from);
             if(to==Room.Parlor){
                 if(threshold.x > 750)return new Vector2(852,298);
-                if(threshold.x < 270)return new Vector2(168,249);
+                if(threshold.x < 270)return new Vector2(214,247);
                 return new Vector2(576,740);
             }
             if(to==Room.Dining && threshold.y > 720)return new Vector2(575,739);
@@ -65,16 +72,19 @@ namespace RememberMe
                 toastLeft = 0;
                 if (toast) toast.gameObject.SetActive(false);
             }
-            Play("RM_DoorCreak",.17f);Enter(to,feet);
+            PlayDoor(true, .44f);
+            Enter(to, feet);
+            closeDoorAt = Time.unscaledTime + .48f;
             Vector2 threshold = DoorPoint(to, from);
             var heading = World(feet) - World(threshold);
             motor.View.Look(heading.sqrMagnitude > .001f ? heading : Vector2.up);
         }
         const string DinnerDoor="Through the dining room to the parlor";
         const string ClockHallDoor="Through the oak door to the clock hall";
-        const string StudyDoor="Dad’s study by the clock";
+        const string StudyDoor="Dad’s desk in the front bedroom";
         string DeliveryHint() => currentRoom==Room.Dining?DinnerDoor:currentRoom==Room.Parlor?ClockHallDoor:
-            currentRoom==Room.Court?"Back to the inner hall":StudyDoor;
+            currentRoom==Room.Court || currentRoom==Room.DeepRoom?"Back to the inner hall":
+            currentRoom==Room.GrandmaBedroom?"Back to the inner room":StudyDoor;
         void DeliveryDoors(List<Target> list)
         {
             void Way(Room to,string label)=>list.Add(HouseDoor(to,label,()=>Cross(to)));
@@ -87,7 +97,15 @@ namespace RememberMe
                 case Room.Parlor: Way(Room.Hall,ClockHallDoor);Way(Room.Dining,"Back to the dining table");break;
                 case Room.Hall:
                     list.Add(HouseDoor(Room.Study,StudyDoor,()=>{storyDemo.step=Beat.GiveCake;Cross(Room.Study);}));
-                    Way(Room.Parlor,"Back to the sitting room");Way(Room.Court,LightWellDoor);break;
+                    Way(Room.Parlor,"Back to the sitting room");Way(Room.Court,LightWellDoor);
+                    Way(Room.DeepRoom,"Go into the inner room");break;
+                case Room.DeepRoom:
+                    Way(Room.Hall,"Back to the inner hall");
+                    Way(Room.GrandmaBedroom,"Open Grandma’s bedroom door");break;
+                case Room.GrandmaBedroom:
+                    Way(Room.DeepRoom,"Back to the inner room");
+                    list.Add(Spot(443,472,"Look at Grandma’s shawl",()=>Say("Grace",Expression.Warm,
+                        new[]{"She keeps it right by her pillow. It’s always warm when she puts it around us."})));break;
                 case Room.Court:
                     Way(Room.Hall,"Back to the inner hall");
                     list.Add(Spot(964,455,"Listen to the rain barrel",()=>Say("Grace",Expression.Quiet,new[]{"Two drops on the lid, then one inside. I can hear it from Dad’s desk when his window is open."})));break;
@@ -114,7 +132,7 @@ namespace RememberMe
             if(currentRoom==Room.DeepRoom && storyDemo.photos==2){loosePrint.sprite=Plate41(PhotoArt[2]);loosePrint.enabled=true;}
             shadowDad.GetComponent<FatherGait>().ResetPosition();shadowRoute.Clear();nextPath=0;
             lastSeenFeet=grace.Feet;lostSightTime=0;gracePeriod=.78f;
-            Play("RM_DoorCreak",.34f);
+            PlayDoor(true, .32f);
         }
 
         void LivedInRoom(List<Target> list)
@@ -145,14 +163,25 @@ namespace RememberMe
         const string FalseLightWellDoor = "Try the glazed door";
         void BeginHouseMaze()
         {
-            var entry = currentRoom == Room.Hall && storyDemo.step == Beat.Window ? grace.Feet : new Vector2(317,389);
-            storyDemo.houseMaze=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
+            bool throughParlorDoor = currentRoom == Room.Hall && storyDemo.step == Beat.Window;
+            storyDemo.houseMaze=true;storyDemo.shortHouse=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
             storyDemo.houseMazePhase = 0;
-            Enter(Room.Hall,entry);
-            Say("Grace",Expression.Concern,new[]{"The hall looks wrong—the rooms are not where they should be. I have to get back to Grandma in the kitchen.","The worn runner still leads to the parlor. I’ll follow the warm light under its door.","If a room starts to fold, I can go back through the same doorway. But once I leave a wrong room, its door is gone for good."});
+            PlayMazeMusic();
+            Vector2 next = DoorPoint(Room.Hall, Room.Parlor);
+            if (throughParlorDoor) Cross(Room.Parlor);
+            else Enter(Room.Hall, new Vector2(317,389));
+            PlayLatch(throughParlorDoor ? DoorPoint(Room.Parlor, Room.Dining) : next);
+            houseShock = .24f;
+            Say("Grace",Expression.Concern,new[]{"It was light when I brought Dad his biscuit. I’ll follow the blue ribbon back to the kitchen."});
         }
 
-        string HouseMazeObjective() => storyDemo.tintRoom != 0 ? "Turn back through the entrance." :
+        string HouseMazeObjective() => storyDemo.shortHouse ? currentRoom switch
+        {
+            Room.Hall => "Follow the runner to the sitting room.",
+            Room.Parlor => "Go through the door with the blue ribbon.",
+            Room.Study => "Go back through the door you just opened.",
+            _ => "Open the kitchen door to find Grandma."
+        } : storyDemo.tintRoom != 0 ? "Turn back through the entrance." :
             storyDemo.houseMazePhase > 0 ? ShiftedMazeObjective() : currentRoom switch
             {
                 Room.Hall => "Follow the light by the runner.",
@@ -162,14 +191,15 @@ namespace RememberMe
             };
         void MazeDoors(List<Target> list)
         {
+            if (storyDemo.shortHouse) { ShortHouseDoors(list); return; }
             if (ShiftedPassages != null) { ShiftedMazeTargets(list); return; }
             void Wrong(Room to,string label){
                 if((storyDemo.lostDoors & (1<<(int)to))!=0)return;
                 list.Add(HouseDoor(to,label,()=>{
                     storyDemo.tintRoom=(int)to+1;storyDemo.wrongTotal++;storyDemo.assistedMaze|=storyDemo.wrongTotal>=2;
-                    Cross(to);houseShock=1;Play("RM_DoorCreak",.46f);
+                    Cross(to);houseShock=1;
                     if(storyDemo.wrongTotal==1){
-                        Say("Grace",Expression.Surprise,new[]{"Wrong room! The floor moved under my feet—this place is folding up.","I have to get back out the way I came, before it shuts. Once I leave, this door will be gone."});
+                        Say("Grace",Expression.Surprise,new[]{"This is the wrong room. The floor is starting to shake. I’ll turn around and use the same door to get out, then try a different one."});
                     } else Notice(null,WrongRoomCue(to),2.9f);
                 }));
             }
@@ -198,6 +228,41 @@ namespace RememberMe
                 default: Return(Room.Hall);break;
             }
         }
+
+        void ShortHouseDoors(List<Target> list)
+        {
+            void Way(Room to, string label) => list.Add(HouseDoor(to,label,()=>Cross(to)));
+            switch (currentRoom)
+            {
+                case Room.Hall:
+                    Way(Room.Parlor, RunnerDoor);
+                    break;
+                case Room.Parlor:
+                    Way(Room.Hall, ClockHallDoor);
+                    Way(Room.Dining, RibbonDoor);
+                    break;
+                case Room.Dining:
+                    Way(Room.Parlor, "Back to the sitting room");
+                    if (storyDemo.houseMazePhase != 0) break;
+                    list.Add(HouseDoor(Room.Kitchen, "Open the kitchen door", () =>
+                        PauseBeat(.37f, () => {
+                            storyDemo.houseMazePhase = 1;
+                            Cross(Room.Study);
+                            hud.Fade(0);
+                            Say("Grace",Expression.Concern,new[]{"Dad’s desk? This door should go to the kitchen. I can still go back the way I came."});
+                        }, hud.Fade)));
+                    break;
+                case Room.Study:
+                    list.Add(HouseDoor(Room.Dining, "Turn back through the same door", () => {
+                        Cross(Room.Dining);
+                        storyDemo.step = Beat.Lamp;
+                        ConfigureStoryRoom();
+                        PlayLatch(DoorPoint(Room.Dining, Room.Parlor));
+                        Say("Grandma",Expression.Concern,new[]{"Gracie? I can’t get the latch to lift."});
+                    }));
+                    break;
+            }
+        }
         static string WrongRoomCue(Room room) => room switch {
             Room.Court => "The light well is folding inward. The way back is still open.",
             Room.Bedroom => "The quilt ripples. The wall behind it bends with the cloth.",
@@ -207,11 +272,20 @@ namespace RememberMe
         };
         readonly List<SpriteRenderer> thresholdLights=new List<SpriteRenderer>();
         readonly List<Target> thresholdTargets = new List<Target>();
-        SpriteRenderer parlorRibbon;
+        SpriteRenderer parlorRibbon, grandmaBedroomDoor;
         SpriteRenderer lightWellDoor, lightWellSill;
         void RefreshThresholdLights()
         {
             SetLightWellDoorArt();
+            if (!grandmaBedroomDoor && currentRoom == Room.DeepRoom)
+            {
+                var hall = LoadTexture("HallDay");
+                var frame = new Rect(779 * hall.width / Width, (Height - 332) * hall.height / Height,
+                    122 * hall.width / Width, 221 * hall.height / Height);
+                grandmaBedroomDoor = Prop("Grandma’s bedroom door", InventorySprite(hall, frame), new Vector2(882, 237), 120, 255);
+                grandmaBedroomDoor.sortingOrder = 2;
+            }
+            if (grandmaBedroomDoor) grandmaBedroomDoor.enabled = currentRoom == Room.DeepRoom;
             thresholdTargets.Clear();
             foreach(var item in targets){
                 if(item.Kind!=Reach.DoorEnd && item.Kind!=Reach.Threshold)continue;
@@ -240,7 +314,8 @@ namespace RememberMe
 
         static bool IsMazeGuide(Target target) => target.Label == RunnerDoor || target.Label == RibbonDoor ||
             target.Label == StudyFoldDoor || target.Label == ClockFoldDoor || target.Label == LightWellFoldDoor ||
-            target.Label == ParlorFoldDoor || target.Label.StartsWith("Retreat", StringComparison.Ordinal);
+            target.Label == ParlorFoldDoor || target.Label == "Open the kitchen door" ||
+            target.Label == "Turn back through the same door" || target.Label.StartsWith("Retreat", StringComparison.Ordinal);
 
         void SetLightWellDoorArt()
         {

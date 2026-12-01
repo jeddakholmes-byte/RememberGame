@@ -35,11 +35,11 @@ namespace RememberMe
 
         string PursuitObjective()
         {
-            if(currentRoom==Room.Foyer) return "Head to the porch, or return for Grandma.";
-            if(currentRoom==Room.Porch) return "Call Dad from the rain or go back inside.";
-            if(currentRoom==Room.Bedroom) return "The rug muffles your steps. Grandma is beyond the bed.";
+            if(currentRoom==Room.Foyer) return "Open the front door to call Dad, or go back for Grandma.";
+            if(currentRoom==Room.Porch) return "Call Dad from the porch rail.";
+            if(currentRoom==Room.Bedroom) return "Hide on the rug, then return to the clock hall.";
             if(currentRoom==Room.Parlor && storyDemo.photos==0)
-                return "Front door, or search behind the sofa.";
+                return "Crouch beside the sofa (C), or head to the front porch.";
             if(currentRoom==Room.Hall){
                 if(storyDemo.photos>1) return "Go through the far door to Grandma.";
                 if(PrintClearOfDad) return "Free the photograph at the far door.";
@@ -48,7 +48,7 @@ namespace RememberMe
             if(currentRoom==Room.DeepRoom && storyDemo.photos==2)
                 return handAction==HandAction.Offered ? "Take the photograph from Dad." :
                        handAction==HandAction.WaitForDad ? "Stay where Dad can see you." : "Grandma is here. Call Dad over.";
-            return currentRoom==Room.DeepRoom ? "Give Grandma her three photographs." : "Follow Grandma’s voice.";
+            return currentRoom==Room.DeepRoom ? "Give Grandma her three photographs." : "Take the oak door toward Grandma, or the front door toward Dad.";
         }
 
         void ResetEncounter()
