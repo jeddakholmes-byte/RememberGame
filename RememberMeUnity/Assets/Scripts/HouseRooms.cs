@@ -343,10 +343,21 @@ namespace RememberMe
             if(name=="Folded recipe card" && (IsHouseMaze || CarryingCake))return "Trace the route";
             if((name=="Grandma’s star stamp" || name=="Blue ribbon") && IsHouseMaze)return "Feel the edge";
             if(storyDemo.step==Beat.Chase && (name=="Music box & key" || name==PhotoTitles[0]))return name==PhotoTitles[0]?"Show Dad":"Play a phrase";
+            if (name == "Grandma’s star stamp" && AtBakingTable)
+                return storyDemo.flourTicket ? "Check your palm" : "Stamp your palm";
+            if (name == "Dad’s notes" && storyDemo.noteRead && !IsHouseMaze && storyDemo.step != Beat.Chase) {
+                if (!string.IsNullOrEmpty(storyDemo.spoonCaption)) return "Read your caption";
+                if (AtDadsDesk) return "Caption the sketch";
+            }
+            if (name == PhotoTitles[1] && CanFrameBench)
+                return Within(BirdbathSpot, 86) ? "Line up the photo" : "Study the frame";
             return null;
         }
         void UseHouseTool(string name)
         {
+            if (name == "Grandma’s star stamp" && AtBakingTable) { StampFlourTicket(); return; }
+            if (name == "Dad’s notes" && ToolLabel(name) != null) { CaptionSpoon(); return; }
+            if (name == PhotoTitles[1] && CanFrameBench) { FrameBenchPhoto(); return; }
             if(toolCooldown>0){Notice(null,"Give it a moment.",1.4f);return;}
             if(IsHouseMaze){
                 lanternTime=7;toolCooldown=9;

@@ -10,6 +10,10 @@ Before the next upload, run node tools/check-repo.cjs and follow the [upload wor
 
 Project documentation now provides 27 English/Chinese pairs, including the complete historical Act I reading copy and kitchen working draft. English files are the default entry. The upload preflight checks pairing and language links through tools/check-languages.cjs.
 
+## Local v58 keepsake playtest
+
+In Act II, try the star stamp in the kitchen, open Dad’s first spoon sketch again at his desk, and line up the bench photo beside the garden birdbath. Each discovery is optional and saves independently. The porch route also supplies the bench photo. The original main route and ending choices are available when all three are skipped.
+
 ## Uploaded work
 
 | Material | Location or commit | Status |

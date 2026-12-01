@@ -90,6 +90,18 @@ namespace RememberMe
                 if (hud.BagIsOpen || choices != null || lines != null)
                     throw new InvalidOperationException("Closing the bag did not resume exploration.");
             }
+            IEnumerator UseBagKeepsake(string item)
+            {
+                yield return null;
+                ShowInventory(false);
+                if (!hud.BagContains(item) || ToolLabel(item) == null)
+                    throw new InvalidOperationException("Expected an action for " + item);
+                while (!hud.SelectedItemIs(item)) hud.NextItemForRoute();
+                yield return null;
+                yield return Press();
+                if (hud.BagIsOpen) throw new InvalidOperationException("Could not use " + item);
+                yield return Read();
+            }
             IEnumerator ChooseEnding(int index, string expected)
             {
                 if (choices == null || choices.Length != 2 || choices[0] != "Whisper \"One...\"" ||
@@ -148,7 +160,9 @@ namespace RememberMe
                 yield return Flip(0);yield return Flip(4);
                 HideLids();SaveChapter();storyDemo.matched=0;LoadChapter();
                 yield return CheckBag("Flour");
-                yield return CheckBag("Grandma’s star stamp");
+                yield return UseBagKeepsake("Grandma’s star stamp");
+                if (!storyDemo.flourTicket || storyDemo.step != Beat.Lids)
+                    throw new InvalidOperationException("The flour ticket changed the pantry task or failed to register.");
                 if(storyDemo.matched!=1)throw new InvalidOperationException("Partial pantry lost.");
                 yield return Visit(PantryStation,351,559);
                 Debug.Log("PANTRY_TWO_APPROACHES_PASS");
@@ -235,7 +249,12 @@ namespace RememberMe
                 if (!parentsBed.enabled || !Physics2D.OverlapPoint(World(new Vector2(274, 459)), 1 << 8))
                     throw new InvalidOperationException("The parents’ bed is missing its painted sprite or footprint.");
                 yield return Capture("parents-bedroom-day");
-                yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
+                yield return Visit("Unfold Dad's notes",490,433);yield return UseBagKeepsake("Dad’s notes");
+                yield return Select(2);
+                if (!string.IsNullOrEmpty(storyDemo.spoonCaption)) throw new InvalidOperationException("Leaving the sketch wrote a caption.");
+                yield return Visit("Unfold Dad's notes",490,433);
+                yield return Select(1);
+                if (storyDemo.spoonCaption != "Very small shovel") throw new InvalidOperationException("Dad’s sketch lost its caption.");
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
                     throw new InvalidOperationException("Baking music stopped before Grace gave Dad the star biscuit.");
                 yield return Visit("Give Dad the star biscuit",581,453);
@@ -318,6 +337,16 @@ namespace RememberMe
             if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2",
                 AudioTiming57.RelaxRepeatFrom);
             Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
+            yield return UseBagKeepsake(PhotoTitles[1]);
+            if (storyDemo.framedBench) throw new InvalidOperationException("The bench photo aligned from the gate.");
+            yield return Visit("Line up the bench photo", BirdbathSpot.x, BirdbathSpot.y);
+            yield return UseBagKeepsake(PhotoTitles[1]);
+            var framedSave = GameSaveSlots.Read(GameSaveSlots.Auto);
+            if (framedSave == null) throw new InvalidOperationException("Missing garden autosave.");
+            LoadChapter(framedSave.data);
+            yield return null;
+            if (!storyDemo.framedBench || storyDemo.step != Beat.Garden || storyDemo.packed)
+                throw new InvalidOperationException("Framing the photo failed to persist independently of packing.");
             yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
             yield return Select(0);
