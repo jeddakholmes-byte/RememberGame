@@ -63,15 +63,23 @@ namespace RememberMe
             if(baking==0){StartMixing();return;}
             if(baking==1){shaping=true;return;}
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
-                BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
-                Required("The smallest star biscuit is cooling beside the biggest one for Dad.",new[]{"Take a bite"},n=>{
+                BakeBiscuitInsert(() => {
+                    baking = 3;
+                    ConfigureStoryRoom();
+                    Say("Grandma", Expression.Warm, new[]{"Let them cool on the little table. The small one at the edge is yours."}, SaveKeepsake);
+                });
+            });
+        }
+
+        void TasteCooledBiscuit()
+        {
+            Required("The smallest star biscuit is cooling beside the biggest one for Dad.",new[]{"Take a bite"},n=>{
                     Say("Grace",Expression.Warm,new[]{"Mmm! Warm and buttery!"},()=>
                     Say("Grandma",Expression.Warm,new[]{"Your dad’s been shut up in his room all afternoon with his shoulders tight as knots. Take him this big one while it’s warm, alright? He’s at the desk by the clock.",
                         "When the ground dries, let’s sit under the pear tree again. I’ve put the picture of our bench in an envelope. Ask Dad if he’s seen it, would you?"},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
-                })));
-            });
+                });
         }
         void PlayLatch(Vector2 threshold)
         {

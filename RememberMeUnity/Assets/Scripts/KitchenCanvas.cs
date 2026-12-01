@@ -41,9 +41,9 @@ namespace RememberMe
         float mixStarted, mixMiss, lastFold, spoonTravel, spoonUpdated;
         const float TrackLeft = 102, TrackWidth = 380, TrackTop = 223;
         static readonly float[] FoldCenters = { .30f, .72f, .44f, .79f };
-        float FoldWidth => Mathf.Max(.23f, .32f - .025f * mixCount);
+        float FoldWidth => Mathf.Max(.23f, .39f - .015f * mixCount);
         float FoldCenter => FoldCenters[mixCount % FoldCenters.Length];
-        static readonly float[] FoldSpeeds = { .72f, 1.02f, .85f, 1.24f };
+        static readonly float[] FoldSpeeds = { .42f, .48f, .44f, .50f };
         float SpoonPosition => Mathf.PingPong(spoonTravel +
             (Time.time - spoonUpdated) * FoldSpeeds[Mathf.Min(mixCount, MixSteps - 1)], 1);
         bool SpoonInTime => Mathf.Abs(SpoonPosition - FoldCenter) <= FoldWidth * .5f;
@@ -125,7 +125,7 @@ namespace RememberMe
                 foldWindow.anchoredPosition = new Vector2(TrackLeft + (FoldCenter - FoldWidth * .5f) * TrackWidth, -TrackTop);
                 foldWindow.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FoldWidth * TrackWidth);
                 foldWindowColor.color = SpoonInTime ? DoughLight : Brass;
-                float turn = (Time.time - mixStarted) * 3.8f;
+                float turn = (Time.time - mixStarted) * 2.2f;
                 float stroke = 1 - Mathf.Clamp01((Time.time - lastFold) / .42f);
                 spoon.anchoredPosition = new Vector2(292 + 40 * Mathf.Sin(turn), -115 + 7 * Mathf.Cos(turn) - 6 * stroke);
                 spoon.localRotation = Quaternion.Euler(0, 0, 18 - 43 * position + stroke * 16);

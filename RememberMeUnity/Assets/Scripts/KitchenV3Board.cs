@@ -18,6 +18,7 @@ namespace RememberMe
         float revealTime;
         RectTransform lidBoard;
         Text lidHint;
+        Button compareLids;
         readonly RawImage[] pantryPictures=new RawImage[6];
         static readonly Rect[] PantryCrops={new Rect(0,0,.31f,1),new Rect(.48f,0,.17f,1),new Rect(.32f,0,.17f,1),new Rect(.67f,0,.33f,1)};
         readonly Text[] lidLabels = new Text[6];
@@ -46,6 +47,28 @@ namespace RememberMe
             }
             foreach (var crock in tableCrocks)
                 if (crock) crock.enabled = visible;
+        }
+
+        SpriteRenderer mixingBowl, woodenSpoon, ovenStamp, coolingTray;
+        void ShowBakingProps(bool visible)
+        {
+            if (visible && !mixingBowl)
+            {
+                var atlas = LoadTexture("StirringAtlas");
+                Sprite Crop(float x, float y, float w, float h) => InventorySprite(atlas,
+                    new Rect(atlas.width*x/1536f, atlas.height*y/1024f, atlas.width*w/1536f, atlas.height*h/1024f));
+                mixingBowl = Prop("Grandma’s filled mixing bowl", Crop(34,209,738,570), new Vector2(682,216), 62,41);
+                woodenSpoon = Prop("Wooden mixing spoon", Crop(1078,92,221,862), new Vector2(700,193), 11,44);
+                woodenSpoon.transform.rotation = Quaternion.Euler(0,0,-28);
+                ovenStamp = Prop("Star stamp beside oven", Plate41("StarSeal41"), new Vector2(543,219), 34,35);
+                coolingTray = Prop("Biscuits cooling on the little table", trayQuad, new Vector2(354,450), 112,53);
+                coolingTray.sharedMaterial = enamel;
+                coolingTray.sortingOrder = table.sortingOrder + 2;
+            }
+            if (!mixingBowl) return;
+            mixingBowl.enabled = woodenSpoon.enabled = visible && baking == 0;
+            ovenStamp.enabled = visible && baking <= 2;
+            coolingTray.enabled = visible && baking == 3;
         }
 
         static RawImage PantryImage(RectTransform parent,string name,Rect bounds,Texture2D texture)
@@ -90,7 +113,9 @@ namespace RememberMe
                     focusLines[i]=KitchenFill(area,"Selection underline",new Rect(61,155,74,3),FolioEdge);
                 }
                 KitchenText(lidBoard,"Keys",new Rect(65,459,710,34),"Click a jar, or use the arrow keys and E.",19,FolioInk);
-                var close=KitchenButton(lidBoard,"Step away",new Rect(341,504,158,35),HideLids);
+                compareLids=KitchenButton(lidBoard,"Compare the pair",new Rect(204,504,236,38),ResolveLids);
+                KitchenText((RectTransform)compareLids.transform,"Caption",new Rect(0,0,236,38),"Finish comparing  ·  E",17,Parchment);
+                var close=KitchenButton(lidBoard,"Step away",new Rect(470,504,158,35),HideLids);
                 KitchenText((RectTransform)close.transform,"Caption",new Rect(0,0,158,35),"Step away",17,Parchment);
             }
             firstLid=secondLid=-1;revealTime=0;
@@ -130,7 +155,8 @@ namespace RememberMe
             if(secondLid>=0)
             {
                 revealTime-=Time.deltaTime;
-                if(revealTime<=0) ResolveLids();
+                compareLids.interactable = revealTime <= 0;
+                if (StoryInput.Consume(confirm)) ResolveLids();
                 return;
             }
             int next=cursor;
@@ -145,11 +171,13 @@ namespace RememberMe
             if(!lidBoardOpen || secondLid>=0 || n==firstLid || (storyDemo.matched&(1<<Pantry[n]))!=0)return;
             cursor=n;Play("RM_StoryTap",.18f);
             if(firstLid<0)firstLid=n;
-            else {secondLid=n;revealTime=.92f;}
+            else {secondLid=n;revealTime=.42f;}
             RefreshLids();
         }
         void RefreshLids()
         {
+            compareLids.gameObject.SetActive(secondLid >= 0);
+            compareLids.interactable = secondLid >= 0 && revealTime <= 0;
             int count=0;
             for(int i=0;i<Pantry.Length;i++)
             {
@@ -166,6 +194,7 @@ namespace RememberMe
         }
         void ResolveLids()
         {
+            if (!lidBoardOpen || secondLid < 0 || revealTime > 0) return;
             bool paired = Pantry[firstLid] == Pantry[secondLid];
             string reminder = lidHint.text;
             if (paired)

@@ -76,7 +76,11 @@ namespace RememberMe
                 if(!lidBoardOpen)throw new InvalidOperationException("Lids board closed unexpectedly.");
                 var lid=lidRims[n].GetComponent<UnityEngine.UI.Button>();lid.onClick.Invoke();
                 yield return null;
-                while(secondLid>=0)yield return null;
+                if (secondLid >= 0) {
+                    while (revealTime > 0) yield return null;
+                    if (!compareLids.interactable || !lidBoardOpen) throw new InvalidOperationException("The pantry closed before comparison.");
+                    yield return Press();
+                }
                 yield return Read();
             }
             IEnumerator CheckBag(string item)
@@ -194,7 +198,11 @@ namespace RememberMe
                 yield return Visit(BakingStation, 508, 374);
                 if (Array.Exists(targets, target => target.Label == "Family photograph") || !Act1Game.LoadSoundtrack("oven"))
                     throw new InvalidOperationException("The oven is missing its separate interaction or sound.");
-                yield return Select(0);yield return Select(0);
+                yield return Select(0);
+                if (baking != 3 || !coolingTray.enabled || choices != null || CarryingCake)
+                    throw new InvalidOperationException("The oven skipped the cooling table.");
+                yield return Visit(BakingStation,351,555);
+                yield return Select(0);
                 Debug.Log("KITCHEN_MIX_SHAPE_STAMP_PASS");
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
                     throw new InvalidOperationException("Baking music stopped while Grace was still in the kitchen.");

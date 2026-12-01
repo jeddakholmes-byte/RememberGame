@@ -38,7 +38,7 @@ namespace RememberMe
         float musicBoxTime, musicBoxStart;
         const string PantryStation = "Grandma's covered tins";
         string BakingStation => baking == 0 ? "Stir at the mixing bowl" :
-            baking == 1 ? "Shape biscuits on the blue tray" : "Stamp and bake by the oven";
+            baking == 1 ? "Shape biscuits on the blue tray" : baking == 2 ? "Stamp and bake by the oven" : "Taste a biscuit at the table";
         string StoryObjective()
         {
             switch (storyDemo.step)
@@ -76,6 +76,7 @@ namespace RememberMe
                 {
                     0 => "The wooden spoon on Dad’s card looks just like the one by the mixing bowl.",
                     1 => "Grandma’s blue tray is by the fridge. I can put the dough there.",
+                    3 => "The biscuits are cooling on the little table. Grandma always tries the smallest first.",
                     _ => "The dough needs its stars. We always press them beside the oven."
                 };
                 case Beat.ToStudy when currentRoom == Room.Parlor: return "Through the oak door to the clock hall. Dad’s desk is off that hall.";
@@ -121,6 +122,7 @@ namespace RememberMe
 
         void ConfigureStoryRoom()
         {
+            ShowBakingProps(currentRoom == Room.Kitchen && storyDemo.step == Beat.Cooperate);
             if (!InNewStory) return;
             if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
             if (!dadInRoom)
@@ -161,8 +163,16 @@ namespace RememberMe
                 }
                 if (step == Beat.Cooperate)
                 {
-                    int x = baking == 0 ? 677 : baking == 1 ? 895 : 508;
-                    list.Add(Spot(x, 374, BakingStation, KitchenChoice));
+                    if (baking == 3)
+                    {
+                        foreach (var point in PantryApproaches)
+                            list.Add(Spot(point.x, point.y, BakingStation, TasteCooledBiscuit));
+                    }
+                    else
+                    {
+                        int x = baking == 0 ? 677 : baking == 1 ? 895 : 508;
+                        list.Add(Spot(x, 374, BakingStation, KitchenChoice));
+                    }
                 }
                 list.Add(new Target(975,339,"Old baking tray",InspectOldTray));
                 list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
