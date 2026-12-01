@@ -19,7 +19,13 @@ namespace RememberMe
             if(textures.TryGetValue(name,out var tex) && tex)return tex;
             var encoded=Resources.Load<TextAsset>("KitchenChapter/Art/"+name);
             tex=new Texture2D(2,2,TextureFormat.RGB24,false);
-            if(!tex.LoadImage(encoded.bytes,true))throw new IOException("Could not open "+name);
+            bool map = name == "HousePlan41";
+            if(!tex.LoadImage(encoded.bytes,map))throw new IOException("Could not open "+name);
+            if (!map)
+            {
+                bool photo = Array.IndexOf(MemoryPhotos.Names,name) >= 0;
+                PaintedArtwork.Restore(tex, photo ? PaintedArtwork.Surface.Photograph : PaintedArtwork.Surface.Figure, true);
+            }
             tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Bilinear;
             textures[name]=tex;
             return tex;
