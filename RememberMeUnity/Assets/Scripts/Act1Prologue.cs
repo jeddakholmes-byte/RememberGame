@@ -119,6 +119,7 @@ namespace RememberMe
         readonly SpriteRenderer bed;
         readonly Sprite glazedDoor;
         Material bedroomWall, nightKitchen, nightHall;
+        readonly System.Collections.Generic.List<Material> weatherPaintings = new();
         readonly LineRenderer[] lightning;
         readonly Sprite grandDoor, bedroomSliver;
         SpriteRenderer grandmaDoorPanel;
@@ -245,10 +246,18 @@ namespace RememberMe
             var art = Resources.Load<Sprite>(id == PrologueRoom.GrandmaBedroom ? "KitchenChapter/Art/GrandmaBedroom" : "Story/Night/" + id);
             var background = Paint(root.transform, id.ToString(), art, Width / 2, Height / 2, Width, Height, -20);
             if (id == PrologueRoom.GrandmaBedroom) background.color = new Color(.62f, .68f, .81f);
-            if (id == PrologueRoom.Bedroom || id == PrologueRoom.Kitchen || id == PrologueRoom.Hall)
+            // Every connected room belongs to the same storm, including Grandma's reused daytime art.
             {
                 var painting = new Material(Resources.Load<Shader>("KitchenChapter/Art/MemoryWash"));
                 painting.SetVector("_HouseMood", new Vector4(id == PrologueRoom.Bedroom ? 3 : id == PrologueRoom.Hall ? -2 : -1, 0, 0, 0));
+                int layout = id switch {
+                    PrologueRoom.Bedroom => 3, PrologueRoom.Hall => 1, PrologueRoom.Parlor => 2,
+                    PrologueRoom.Dining => 9, PrologueRoom.Kitchen => 0, PrologueRoom.Foyer => 8,
+                    PrologueRoom.InnerRoom => 7, PrologueRoom.GrandmaBedroom => 12, _ => -1 };
+                painting.SetFloat("_WindowLayout", layout);
+                painting.SetTexture("_WeatherView", Resources.Load<Sprite>("KitchenChapter/Art/Bedroom").texture);
+                painting.SetVector("_HouseWeather", new Vector4(1,1,0,0));
+                weatherPaintings.Add(painting);
                 background.sharedMaterial = painting;
                 if (id == PrologueRoom.Bedroom) bedroomWall = painting;
                 else if (id == PrologueRoom.Hall) nightHall = painting;
@@ -410,6 +419,9 @@ namespace RememberMe
 
         internal void VerifyBedroomDepth()
         {
+            foreach (var painting in weatherPaintings)
+                if (painting.GetVector("_HouseWeather").x < .9f || !painting.GetTexture("_WeatherView"))
+                    throw new System.InvalidOperationException("A connected prologue room lost its painted storm window.");
             if (chamber != PrologueRoom.Bedroom) throw new System.InvalidOperationException("Bedroom depth check ran in the wrong room.");
             foreach (var renderer in rooms[(int)chamber].GetComponentsInChildren<SpriteRenderer>())
                 if (renderer.name == "Furniture foreground" && renderer.sortingOrder <= ActorView.Depth(At(0, 240).y))
@@ -451,6 +463,7 @@ namespace RememberMe
             morning = daylight;
             if (!morningFoyer) return;
             foyerBackground.sprite = morning ? morningFoyer : nightFoyer;
+            foyerBackground.sharedMaterial.SetVector("_HouseWeather", new Vector4(1,morning ? 0 : 1,0,0));
             var size = foyerBackground.sprite.bounds.size;
             foyerBackground.transform.localScale = new Vector3(Width / Pixels / size.x, Height / Pixels / size.y, 1);
         }
@@ -531,9 +544,7 @@ namespace RememberMe
             Object.Destroy(glazedDoor);
             Object.Destroy(grandDoor);
             Object.Destroy(bedroomSliver);
-            Object.Destroy(bedroomWall);
-            Object.Destroy(nightKitchen);
-            Object.Destroy(nightHall);
+            foreach (var painting in weatherPaintings) Object.Destroy(painting);
             Object.Destroy(standingPose);
             foreach (var sprite in furnitureCrops) Object.Destroy(sprite);
             if (wakePoses != null) foreach (var pose in wakePoses) Object.Destroy(pose);

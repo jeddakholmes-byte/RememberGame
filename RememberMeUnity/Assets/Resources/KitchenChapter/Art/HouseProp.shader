@@ -10,6 +10,7 @@ Shader "RememberMe/House Prop"
         [PerRendererData] _EnableExternalAlpha ("Enable External Alpha", Float) = 0
         [HideInInspector] _HouseDark ("Maze light", Vector) = (0,0,0,0)
         [HideInInspector] _HouseMood ("Room state", Vector) = (0,0,0,0)
+        [HideInInspector] _HouseWeather ("Story weather", Vector) = (0,0,0,0)
         [HideInInspector] _HouseCoordinates ("Room coordinates", Vector) = (1,1,0,0)
     }
     SubShader

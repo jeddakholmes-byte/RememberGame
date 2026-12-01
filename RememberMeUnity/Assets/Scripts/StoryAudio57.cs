@@ -2,11 +2,14 @@ using UnityEngine;
 
 namespace RememberMe
 {
-    // One rain/room bed survives chapter loads and continues through painted transitions.
+    // Indoor air and rain are independent beds: changing rooms never restarts the weather.
     internal sealed class AmbientBridge57 : MonoBehaviour
     {
         static AmbientBridge57 instance;
-        CrossfadeAudio player;
+        CrossfadeAudio player, room;
+        static AudioClip roomClip;
+        internal static float RainCutoff { get; private set; }
+        internal static float RainLevel { get; private set; }
         internal static CrossfadeAudio Player
         {
             get
@@ -16,42 +19,70 @@ namespace RememberMe
                     instance=new GameObject("Remember Me · continuous ambience").AddComponent<AmbientBridge57>();
                     DontDestroyOnLoad(instance.gameObject);
                     instance.player=new CrossfadeAudio(instance.gameObject,.18f);
+                    instance.room=new CrossfadeAudio(instance.gameObject,0);
                 }
                 return instance.player;
             }
         }
-        void Update()=>player?.Tick(Time.unscaledDeltaTime);
+        internal static void Set(AudioClip rain, float rainLevel, float cutoff, float roomLevel)
+        {
+            var bed=Player;
+            rain=RainForRoom(rain,cutoff);
+            RainLevel=rainLevel; RainCutoff=cutoff;
+            bed.Volume=rainLevel;
+            bed.SetFilter(cutoff);
+            bed.Play(rain,fade:3f,repeatFade:3f);
+            if(!roomClip)roomClip=Act1Game.LoadSoundtrack("RoomTone");
+            instance.room.Volume=roomLevel;
+            instance.room.Play(roomClip,fade:2.5f,repeatFade:2.5f);
+        }
+        internal static AudioClip RainForRoom(AudioClip rain, float cutoff)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Web audio does not implement native DSP filters. These copies carry the same indoor EQ.
+            if(rain && cutoff<2000)
+            {
+                if(rain.name=="HouseRain") return Act1Game.LoadSoundtrack("HouseRainIndoor");
+                if(rain.name=="thunder&rain") return Act1Game.LoadSoundtrack("NightRainIndoor");
+            }
+#endif
+            return rain;
+        }
+        void Update()
+        {
+            player?.Tick(Time.unscaledDeltaTime);
+            room?.Tick(Time.unscaledDeltaTime);
+        }
     }
 
     public sealed partial class KitchenPrototype
     {
-        Room? lastAudioRoom57;
-        bool? wasKitchen57;
-        CrossfadeAudio warmth57;
         float worryClock57;
+        float clockTick57;
         void TickStoryAudio57()
         {
-            bool kitchen=currentRoom==Room.Kitchen && !IsHouseMaze && storyDemo.step!=Beat.Chase;
-            bool warm=kitchen || currentRoom==Room.Garden;
-            if(lastAudioRoom57!=currentRoom || wasKitchen57!=warm)
-            {
-                lastAudioRoom57=currentRoom;wasKitchen57=warm;
-                var ambient=AmbientBridge57.Player;
-                ambient.Volume=warm?.07f:.18f;
-                var roomTone=Resources.Load<AudioClip>("Soundtrack/RoomTone");
-                ambient.Play(warm?roomTone:Act1Game.LoadSoundtrack("rainfall"),fade:2.2f,repeatFade:2.5f);
-                ambient.SetFilter(warm || currentRoom==Room.Porch?22000:1800);
-            }
+            float storm=StoryStorm57;
+            bool outside=currentRoom==Room.Porch || currentRoom==Room.Court;
+            bool garden=currentRoom==Room.Garden;
+            bool ending=storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End;
+            // rainfall.ogg includes the cemetery's open-air soundscape. Never bring it into the house.
+            AmbientBridge57.Set(storm>.001f?Act1Game.LoadSoundtrack("HouseRain"):null,
+                storm*(outside?.22f:ending?.055f:.10f),outside?22000:ending?1600:1400,
+                garden?.035f:outside?.025f:.12f);
             bool closeup=insert || hud.HasIllustration || musicBoxVoice && musicBoxVoice.isPlaying;
-            music.SetFocus(closeup);
+            bool boxPlaying=musicBoxVoice && musicBoxVoice.isPlaying || directional && directional.isPlaying &&
+                directional.clip && directional.clip.name=="musicbox";
+            music.SetFocus(closeup || boxPlaying,boxPlaying?.18f:.63f);
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;
             music.SetFilter(closeup?Mathf.Min(cutoff,3800):cutoff);
-            if(warmth57==null)warmth57=new CrossfadeAudio(gameObject,0);
-            bool remembering=storyDemo.step==Beat.Chase && storyDemo.photos>0 && !storyDemo.dadCalmed;
-            warmth57.Volume=remembering?.035f*storyDemo.photos:0;
-            warmth57.Play(remembering?Resources.Load<AudioClip>("KitchenChapter/Audio/RM_StoryKeepsake"):null,fade:2);
-            warmth57.Tick(Time.unscaledDeltaTime);
+            clockTick57-=Time.deltaTime;
+            if(clockTick57<=0 && currentRoom==Room.Hall && !hud.IsModal)
+            {
+                clockTick57=1;
+                float distance=Vector2.Distance(grace.Feet,new Vector2(575,320));
+                Play("RM_StoryTap",Mathf.Lerp(.065f,.018f,Mathf.Clamp01(distance/650)));
+            }
             if(storyDemo.step==Beat.Chase && !storyDemo.dadCalmed && CanExplore && shadowDad.enabled)
             {
                 worryClock57+=Time.deltaTime;

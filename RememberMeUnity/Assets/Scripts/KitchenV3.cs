@@ -352,15 +352,28 @@ namespace RememberMe
         void OfferLastSong()
         {
             Required("The brass key rests against your thumb.",new[]{"Open the music box"},_ => {
+                music.Play(null,fade:2.5f);
                 PlayPhrase(true);
                 Play("Key",.16f);
+                float began=Time.realtimeSinceStartup;
+                int previousRate=Application.targetFrameRate;
+                if(verifyingRoute && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-slow-song-check")>=0)
+                    Application.targetFrameRate=8;
                 PauseBeat(fullPhrase.length+.2f,() => {
+                    if(verifyingRoute)
+                    {
+                        Application.targetFrameRate=previousRate;
+                        if(Time.realtimeSinceStartup-began>fullPhrase.length+3)
+                            throw new System.InvalidOperationException("The music box left a silent low-frame-rate wait.");
+                        Debug.Log("MUSICBOX_REALTIME_PASS: "+(Time.realtimeSinceStartup-began).ToString("F2")+" seconds");
+                    }
+                    PlayMusic("Farewell41");
                     storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
                      hud.Picture(null);
                      Travel(Room.Garden, GardenBenchSpot.x, GardenBenchSpot.y);
                     Say("Grandma",Expression.Quiet,new[]{"Go on home, sweetheart. Just leave the door cracked open a little—so I can still hear you and Dad talking inside, and the wall clock ticking."},()=>
                         Say("Grace",Expression.Warm,new[]{"Okay. I won’t forget you, Grandma."}));
-                },hud.EveningLight);
+                },hud.EveningLight,realTime:true);
             });
         }
         void GardenGate()

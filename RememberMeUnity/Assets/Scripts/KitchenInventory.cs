@@ -180,7 +180,8 @@ namespace RememberMe
             waterSpace = mixing = shaping = showingFreshCookies = false;
             CloseChoices();
             hud.Picture(null);
-            if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
+            if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End ||
+                storyDemo.step==Beat.Goodbye || storyDemo.songPlayed)
                 PlayMusic("Farewell41");
             else if(storyDemo.step==Beat.Chase) { if(storyDemo.dadCalmed) PlayRelaxMusic(); else PlayChaseMusic(); }
             else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
@@ -189,7 +190,7 @@ namespace RememberMe
                 CarryingCake || (save.room == Room.Kitchen && chapter == Chapter.MeetGrandma) || storyDemo.step == Beat.Search)
                 PlayBakingMusic();
             else if(storyDemo.step!=Beat.Opening || chapter!=Chapter.Bedroom) PlayMusic("RM_StoryKeepsake");
-            else PlayMusic("Rain");
+            else music.Play(null,fade:2.5f);
             // Earlier playtests reached Dad's study after the maze. Keep their discoveries and
             // place a study save at the handoff so the return still has a starting point.
             if(storyDemo.step==Beat.Search){

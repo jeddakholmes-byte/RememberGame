@@ -5,6 +5,7 @@ $source = Get-Content -Raw (Join-Path $PSScriptRoot '../Assets/Scripts/Crossfade
 $harness = @'
 namespace UnityEngine
 {
+    public enum AudioDataLoadState { Unloaded, Loading, Loaded, Failed }
     public class Object { public static implicit operator bool(Object value) { return value != null; } }
     public class Transform { public void SetParent(Transform parent, bool worldPositionStays) {} }
     public class GameObject : Object
@@ -16,6 +17,8 @@ namespace UnityEngine
     }
     public class AudioClip : Object
     {
+        public AudioDataLoadState loadState=AudioDataLoadState.Loaded;
+        public bool LoadAudioData() { loadState=AudioDataLoadState.Loading; return true; }
         public int frequency = 1000, samples;
         public float length { get { return (float)samples / frequency; } }
         public AudioClip(float seconds, int sampleRate = 1000) { frequency = sampleRate; samples = (int)(seconds * frequency); }
@@ -91,6 +94,19 @@ namespace RememberMe
         public static void Run()
         {
             int failures = 0;
+            Test("browser decoding never seeks to a negative or end sample", delegate {
+                var audio=Create();
+                var loading=new UnityEngine.AudioClip(0) { loadState=UnityEngine.AudioDataLoadState.Unloaded };
+                audio.Play(loading);
+                Check(loading.loadState==UnityEngine.AudioDataLoadState.Loading,"on-demand clip was never requested");
+                Check(UnityEngine.AudioSource.All[1].timeSamples>=0,"unloaded sample count produced negative seek");
+                Check(!UnityEngine.AudioSource.All[1].isPlaying,"playback started before browser decoding completed");
+                audio.Tick(.5f);
+                loading.samples=20000;loading.loadState=UnityEngine.AudioDataLoadState.Loaded;
+                audio.Tick(.1f);
+                Check(UnityEngine.AudioSource.All[1].isPlaying,"decoded clip did not start");
+                Near(audio.PositionSeconds,0,"decoded clip did not start at opening");
+            }, ref failures);
             Test("default repeats crossfade rather than hard loop", delegate {
                 var audio = Create(); var clip = new UnityEngine.AudioClip(20);
                 audio.Play(clip, fade: .1f); Step(audio, .1f);

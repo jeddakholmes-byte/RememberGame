@@ -101,6 +101,7 @@ namespace RememberMe
         Action afterBeat;
         Action<float> duringBeat;
         float beatDuration;
+        bool realTimeBeat;
         bool flourSetOut;
         float memoryFade;
         bool WaitingForBeat => afterBeat != null;
@@ -355,7 +356,7 @@ namespace RememberMe
             recipeOrder.Clear();
             choices = null;
             Story41Log.Phase("01c_Bedroom");
-            PlayMusic("Rain");
+            music.Play(null,fade:2.5f);
             Enter(Room.Bedroom);
             bedroomArrival = .6f;
             bedroomChime = 0;
@@ -477,7 +478,7 @@ namespace RememberMe
                 motor.SetInput(Vector2.zero, false, false);
                 // Discard clicks made during silence instead of carrying them into the next line.
                 hud.TakeContinue();
-                beatTime = Mathf.Max(0, beatTime - dt);
+                beatTime = Mathf.Max(0, beatTime - (realTimeBeat ? Time.unscaledDeltaTime : dt));
                 duringBeat?.Invoke(1f - beatTime / beatDuration);
                 if (beatTime == 0)
                 {
@@ -1580,7 +1581,7 @@ namespace RememberMe
             callback?.Invoke();
         }
 
-        void PauseBeat(float seconds, Action next, Action<float> during = null)
+        void PauseBeat(float seconds, Action next, Action<float> during = null, bool realTime = false)
         {
             hud.HideDialogue();
             hud.ShowHUD(false);
@@ -1588,6 +1589,7 @@ namespace RememberMe
             motor.SetInput(Vector2.zero, false, false);
             beatTime = seconds;
             beatDuration = seconds;
+            realTimeBeat = realTime;
             duringBeat = during;
             afterBeat = next;
         }
@@ -1597,8 +1599,15 @@ namespace RememberMe
 
         void PlayMusic(string name)
         {
+            if(name=="RM_StoryKeepsake") { PlayBakingMusic(); return; }
+            if(name=="RM_Remember")
+            {
+                music.Volume=.27f;
+                music.Play(Act1Game.LoadSoundtrack("musicbox"),fade:2.5f,repeatFade:2.5f);
+                return;
+            }
             music.Volume = .32f;
-            music.Play(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name));
+            music.Play(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name),fade:2.5f,repeatFade:2.5f);
         }
 
         void PlayRelaxMusic(bool resumed = false)
@@ -1606,7 +1615,7 @@ namespace RememberMe
             if (music.Current && music.Current.name.StartsWith("relax-part", StringComparison.Ordinal)) return;
             var intro = Act1Game.LoadSoundtrack("relax-part1");
             var loop = Act1Game.LoadSoundtrack("relax-part2");
-            music.Volume = .36f;
+            music.Volume = .40f;
             music.Play(resumed ? loop : intro, fade: 2.2f, repeatFade: 2f,
                 next: resumed ? null : loop, handoffAt: resumed ? 0 : RelaxHandoff,
                 repeatFrom: RelaxRepeatFrom, repeatAt: RelaxRepeatAt);
@@ -1637,7 +1646,8 @@ namespace RememberMe
         {
             var intro = Act1Game.LoadSoundtrack("chase-part1");
             var loop = Act1Game.LoadSoundtrack("chase-part2");
-            music.Volume = .36f;
+            // The chase master is about 10 dB louder than the baking/maze recordings.
+            music.Volume = .20f;
             // The two supplied files contain the same recording from this sample onward.
             music.Play(intro, fade: 1.15f, repeatFade: 1.15f, next: loop, handoffAt: 36.7558f,
                 repeatFrom: 2.76f, repeatAt: 24.32f, introFade: .8f);
