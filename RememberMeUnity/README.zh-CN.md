@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-[仓库首页](../README.zh-CN.md) · [在线试玩 v55.2](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html) · [协作流程](../CONTRIBUTING.zh-CN.md)
+[仓库首页](../README.zh-CN.md) · [在线试玩 v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html) · [协作流程](../CONTRIBUTING.zh-CN.md)
 
 ## 打开与试玩
 

@@ -2,7 +2,7 @@
 
 # 协作者接力说明
 
-[在线试玩 v55.2](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html)。网页成品按版本放在 `house-review/game/Build/`。按[发布说明](DEPLOY.zh-CN.md)分包，发布前测试分片中断续传和正式在线链接。清理 `publish/*` 分支前确认已合并且没有开放的 PR。发布清单记录在线入口和已验证的 Windows 包。
+[在线试玩 v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。网页成品按版本放在 `house-review/game/Build/`。按[发布说明](DEPLOY.zh-CN.md)分包，发布前测试分片中断续传和正式在线链接。清理 `publish/*` 分支前确认已合并且没有开放的 PR。发布清单记录在线入口和已验证的 Windows 包。
 
 更新于 2026-11-25。首次接力先读本页，再读[工程入口](../RememberMeUnity/README.zh-CN.md)和[交互约定](../RememberMeUnity/Docs/Interaction.zh-CN.md)。
 
@@ -66,3 +66,9 @@
 - 剧情行走使用 GraceMotor.MoveScripted，Place 用于换场景和恢复位置。
 - 第一幕与第二幕分别使用 96 PPU 和 134 PPU，坐标原点也不同，按交互约定转换。
 - 新资源与 .meta 一起提交。历史网页位于 archive/web/，旧版入口兼容逻辑位于根目录 404.html。
+
+## v56.1 奶奶的房间
+
+[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。更新了夜间、葬礼、烘焙衔接、门路错位和两条追逐分支。Windows 和 Chrome 均已跑完主线。
+
+后续场景更新应保持角色基础配色、道具比例和画风一致，依据室内外光线调整明暗。门路、家具碰撞和地图一起核对，检查双向通行与小地图图层。用 oven.mp3 的响铃对齐烤盘揭晓，追逐由 chase-part1 进入并循环 chase-part2。检查转场和循环的听感，脚步与动作同步。

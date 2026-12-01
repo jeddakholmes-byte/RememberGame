@@ -2,7 +2,7 @@
 
 # Contributor handoff
 
-[Play v55.2](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html). WebGL release data lives under a versioned `house-review/game/Build/` directory. Run the [packaging and deployment steps](DEPLOY.md), test an interrupted part and test the public link before publishing. Remove merged `publish/*` branches after checking for open pull requests. The release record links the playable page and verified Windows package.
+[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html). WebGL release data lives under a versioned `house-review/game/Build/` directory. Run the [packaging and deployment steps](DEPLOY.md), test an interrupted part and test the public link before publishing. Remove merged `publish/*` branches after checking for open pull requests. The release record links the playable page and verified Windows package.
 
 Updated November 25, 2026. Start here, then read the [Unity project guide](../RememberMeUnity/README.md) and [interaction rules](../RememberMeUnity/Docs/Interaction.md).
 
@@ -66,3 +66,9 @@ The desktop package uses v10 gameplay revision 98c6c90, the Unity 2022.3.20f1c1 
 - GraceMotor.MoveScripted preserves scripted walking. Place handles room entry and position recovery.
 - Act I uses 96 PPU and Act II uses 134 PPU, with different coordinate origins. Apply the conversions in the interaction guide.
 - Commit new assets with their .meta files. Historical web builds are in archive/web/, and root 404.html maintains earlier shared entry URLs.
+
+## v56.1 · Grandma’s Room
+
+[Play v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html). Grandma’s bedroom, the funeral and both pursuit routes now share the revised story. Windows and Chrome completed the full route.
+
+Future scene edits should match existing character palettes, local lighting, prop scale and floor clearance. Test connected doors in both directions against the map. Sync oven.mp3 with the tray reveal, lead pursuit with chase-part1 and loop chase-part2. Check score joins against the action and keep footsteps tied to the gait.

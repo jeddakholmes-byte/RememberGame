@@ -1,13 +1,13 @@
 {
-  "version": "v55.2",
-  "sourceCommit": "5ce8707b9c29f2abb7c388e3ac3871738ccbc4a3",
-  "sourceBranch": "release/playtest-hearth-v55.1",
-  "releaseTag": "playtest-hearth-v55.2",
-  "entry": "v55.2.html",
+  "version": "v56.1",
+  "sourceCommit": "88e60fc90d6609b87c970cc674d882c95e4dcd6b",
+  "sourceBranch": "release/playtest-hearth-v56.1",
+  "releaseTag": "playtest-hearth-v56.1",
+  "entry": "v56.1.html",
   "editorVersion": "6000.6.1f1",
   "verified": [
-    "Chrome: visible progress before a part completes",
-    "Chrome: retry HTTP 503 and resume a disconnected part using HTTP Range",
-    "Chrome: enter New Game after loading the Brotli package"
+    "Windows complete story route",
+    "Chrome WebGL complete story route",
+    "Windows pursuit music handoff and second track repeat"
   ]
 }

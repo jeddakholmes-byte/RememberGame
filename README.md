@@ -2,7 +2,7 @@
 
 # Remember Me
 
-**House playtest v55.2** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html) · [v55.2 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55.2) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v55.1) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
+**House playtest v56.1** · [Play in browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html) · [v56.1 Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v56.1) · [Windows and editable Unity project](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v56.1) · [v54 release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v54)
 
 A narrative game about Grace, her grandmother and family memories, made for CSS5190 Game Your Psychology at The Chinese University of Hong Kong, Shenzhen.
 
@@ -43,7 +43,7 @@ v55.1 loops Title.mp3 on the title screen and starts the baking score while Gran
 
 ## Play and edit
 
-Use a desktop browser for the [online game](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v55.2.html). WASD or arrows move Grace. Shift runs, C crouches, E / Enter / Space confirms, I opens inventory and Esc opens the menu. In menus, A/D selects horizontally and W/S vertically. Backspace undoes a recipe card. Placed cards also accept mouse clicks to undo placement.
+Use a desktop browser for the [online game](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html). WASD or arrows move Grace. Shift runs, C crouches, E / Enter / Space confirms, I opens inventory and Esc opens the menu. In menus, A/D selects horizontally and W/S vertically. Backspace undoes a recipe card. Placed cards also accept mouse clicks to undo placement.
 
 Install Unity **6000.6.1f1**, add RememberMeUnity through Unity Hub, and open Assets/Scenes/RememberMeAct1.unity. The title's Kitchen entry opens Act II directly. Install Web Build Support for WebGL builds and Windows Build Support for Windows builds.
 
