@@ -1,0 +1,63 @@
+{
+  "derivedAsset": "RememberMeUnity/Assets/Resources/Soundtrack/HouseRain.wav",
+  "source": "BGM&SoundEffect/thunder&rain.wav",
+  "startSeconds": 33.5,
+  "endSeconds": 63.5,
+  "processing": "Rain-only passage, resampled to 22050 Hz stereo PCM; indoor LPF applied at runtime, three-second overlap loop.",
+  "sourceHashes": {
+    "BakingPart1.mp3": "35eaffb7130cd2fb09d89f339bd21b466a247d9e0b4c2579fed0d5aa0c16097d",
+    "BakingPart2.mp3": "4df7846a812117236c34f4847ff5571a633677cdad535a19097b45b2a1818cce",
+    "chase-part1.mp3": "3b49c98001f0c37553e78b9ff5675512a622a66168a5b661ff51e02823e34e47",
+    "chase-part2.mp3": "829beb26523948cfc3e395dcc734d2f8867951aebea4574fb57a9c658e37be84",
+    "doors.mp3": "d86f1f1298f2fa52c63d47557b3ffc258ac09c82d1331dead133369d87c15b1a",
+    "drink-water.mp3": "63391cdf2fe47355afd1b9a88f5d0fadbdc4eedb8af164b109773c41431e43ca",
+    "FunnelPart1.mp3": "57f71c91cc4323b89e3818c1eae976f809e5889c7568d50d408633d32de58146",
+    "FunnelPart2.mp3": "9cad330d297900fb6b5a63c4a400ce2d9eafaf7056c4065597c2d9f4b5f05c82",
+    "Maze-Part1.mp3": "b1842261c0b88e1606ded5c8e9bf11d6603ef75a690e63276fbb74cbb615bcb1",
+    "Maze-Part2.mp3": "42e27d90ed4e606ca6132cf9237d591344da2d4946f69eeae8399ccdabf0e58d",
+    "musicbox.mp3": "a312f710842e4a38274d4a0cd3194dae0aaa8963c323ee2641a3f582181b87f2",
+    "oven.mp3": "82d2011f01ef334c10fa93e4b7a7d05f5c3b54954b1523ff4301aba5fa959dab",
+    "rainfall.ogg": "26a0a8769b61215da154ec3bbd41b5f884ef7b977904e22703c105b140968fa6",
+    "relax-part1.mp3": "dbd65af18ad256b2ec41b7b25b208585e149930ea2bd2e4adc849181230fe67a",
+    "relax-part2.mp3": "46b961bb5f5e6d6efae5963feb3cf79278edce70a5fe4caf6f37604faca50548",
+    "steps-leaves.mp3": "7ae47a22c3c0bf8ec64a2a9449d06b03607f7d03a55bfb9d7145b20ecd5e5b9b",
+    "steps-wooden.mp3": "6f6337a65d69f355338cb9687dc14a12576a21a2645a4f5d457c149941028c86",
+    "The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec].mp3": "586746199b065e8ec4959ada8ae308c99548a9669761225fe29ccee30bdd8329",
+    "thunder&rain.wav": "3480539065bb6fe075803382641545d9ae137a11dd77314d89ed1f699d6dfeab",
+    "Title.mp3": "235fcd7493e94614c3f100c446cf9cda0b0cac81321e384a56c76b5072e4301b"
+  },
+  "webIndoorCopies": {
+    "assets": [
+      "HouseRainIndoor.wav",
+      "NightRainIndoor.wav"
+    ],
+    "cutoffHz": 1400,
+    "method": "Smooth fourth-order spectral low-pass; no normalization; stereo 22050Hz. Browser variant avoids unsupported native DSP filters."
+  },
+  "alignmentCheck": {
+    "BakingPart1": {
+      "handoffSeconds": 11.5165,
+      "decodedAlignmentCorrelation": 0.9629,
+      "encoderOffsetSeconds": -0.00025,
+      "overlapSeconds": 1.5
+    },
+    "Maze-Part1": {
+      "handoffSeconds": 27.433,
+      "decodedAlignmentCorrelation": 0.91,
+      "encoderOffsetSeconds": 0.0,
+      "overlapSeconds": 0.85
+    },
+    "chase-part1": {
+      "handoffSeconds": 36.7558,
+      "decodedAlignmentCorrelation": 0.9999,
+      "encoderOffsetSeconds": 0.0,
+      "overlapSeconds": 1.15
+    },
+    "relax-part1": {
+      "handoffSeconds": 57.03683,
+      "decodedAlignmentCorrelation": 0.9609,
+      "encoderOffsetSeconds": 0.0,
+      "overlapSeconds": 2
+    }
+  }
+}

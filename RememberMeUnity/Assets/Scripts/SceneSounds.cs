@@ -22,6 +22,7 @@ namespace RememberMe
             if (opening && !open) open = Resources.Load<AudioClip>(Foley + "DoorOpen");
             if (!opening && !close) close = Resources.Load<AudioClip>(Foley + "DoorClose");
             var clip = opening ? open : close;
+            source.pitch=Random.Range(.98f,1.02f);
             if (clip) source.PlayOneShot(clip, volume);
         }
 
@@ -34,6 +35,7 @@ namespace RememberMe
             int index = Random.Range(0, skipLast ? clips.Length - 1 : clips.Length);
             if (skipLast && index >= last) index++;
             last = index;
+            source.pitch=Random.Range(.97f,1.03f);
             source.PlayOneShot(clips[index], volume);
         }
     }

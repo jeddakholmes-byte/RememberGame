@@ -110,8 +110,9 @@ namespace RememberMe
             bool fromParlor=nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(),"-chase-check")>=0;
             bool verifySoundtrack = (nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(), "-verify-soundtrack") >= 0) ||
                 Application.absoluteURL.EndsWith("#soundtrack", StringComparison.Ordinal);
+            VerifySuppliedAudio57();
             if(fromParlor){
-                bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
+                bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;storyDemo.shortHouse=true;
                 StartChase(Room.Parlor);yield return Read();
             }else{
                 yield return Read();
@@ -121,8 +122,16 @@ namespace RememberMe
                 if(cemeteryItems == null) hud.VerifyInventory(0);
                 routeCancel=true; yield return null; yield return null;
                 if (cemeteryItems != null && cemeteryItems.Ribbon) yield return CheckBag("Blue ribbon");
+                TickStoryAudio57();
+                VerifyStoryWeather57("real bedroom",.74f,.76f,false);
+                yield return Capture("real-bedroom-rain");
+                string openingSave=CaptureChapter();
+                LoadChapter(openingSave);yield return null;
+                if(music.Current)throw new InvalidOperationException("Bedroom reload resumed an outdoor rain BGM.");
+                VerifySceneAudio57("bedroom autosave reload");
                 yield return Visit("Open the keepsake box",450,497);yield return Select(0);
                 if(storyDemo.step!=Beat.Lids)throw new InvalidOperationException("Kitchen reunion failed.");
+                yield return Capture("sunny-kitchen");
                 if (verifySoundtrack) yield return VerifyBakingSoundtrack();
                 yield return Visit("Blue ribbon on the sugar",585,373);
                 yield return Visit("One-step picture cards",761,373);
@@ -241,6 +250,9 @@ namespace RememberMe
                 yield return Visit("Return to the kitchen",576,787);
                 if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
                 yield return Visit("Retrace the route past the sitting room",575,798);
+                yield return new WaitForSecondsRealtime(3.2f);
+                VerifyStoryWeather57("return parlor",.99f,1.01f,true);
+                yield return Capture("return-parlor-storm");
                 if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal))
                     throw new InvalidOperationException("The maze must retain the delivery score through the room transitions.");
                 if (verifySoundtrack)
@@ -259,6 +271,7 @@ namespace RememberMe
                 if (currentRoom != Room.Study || storyDemo.houseMazePhase != 1 ||
                     DoorPoint(Room.Study, Room.Dining) != new Vector2(576, 788))
                     throw new InvalidOperationException("The changed door lost its study destination or reverse threshold.");
+                yield return Capture("wrong-door-study-distortion");
                 yield return VerifyMazeAutosave(1);
                 var shiftedSave = GameSaveSlots.Read(GameSaveSlots.Auto);
                 LoadChapter(shiftedSave.data);
@@ -294,7 +307,8 @@ namespace RememberMe
                 throw new InvalidOperationException("Calling Dad did not lead back to Grandma in the garden.");
             if (!music.Current || !music.Current.name.StartsWith("relax-part", StringComparison.Ordinal))
                 throw new InvalidOperationException("The pursuit resolution must lead into the supplied relax score.");
-            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2", RelaxHandoff, RelaxRepeatFrom);
+            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2",
+                AudioTiming57.RelaxHandoff, AudioTiming57.RelaxRepeatFrom);
             Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
             yield return VerifyGardenApproach();
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
@@ -457,6 +471,10 @@ namespace RememberMe
 
         IEnumerator Capture(string name)
         {
+            TickStoryAudio57();
+            VerifySceneAudio57(name);
+            if(storyDemo.songPlayed && storyDemo.step==Beat.Goodbye && music.Current?.name!="Farewell41")
+                throw new InvalidOperationException("The garden farewell cue was replaced after the last song.");
             if (string.IsNullOrEmpty(captureDirectory)) yield break;
             yield return new WaitForSeconds(.5f);
             var target = RenderTexture.GetTemporary(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32);
@@ -544,7 +562,7 @@ namespace RememberMe
 
         IEnumerator VerifyBakingSoundtrack()
         {
-            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", BakingHandoff);
+            yield return VerifyScoreLoop("BakingPart1", "BakingPart2", AudioTiming57.BakingHandoff);
             Debug.Log("KITCHEN_BAKING_AUDIO_PASS");
         }
 
@@ -585,6 +603,7 @@ namespace RememberMe
             while (music.PositionSeconds >= restart + .65f && Time.realtimeSinceStartup < deadline) yield return null;
             if (music.Current != loop || music.PositionSeconds > restart + .65f)
                 throw new InvalidOperationException($"{loopName} did not repeat.");
+            yield return VerifyOutputMix57(loopName);
             Debug.Log($"MUSIC_LOOP_PASS: {introName} → {loopName}");
         }
 

@@ -158,7 +158,12 @@ namespace RememberMe
         }
         void ResolveLids()
         {
-            if(Pantry[firstLid]==Pantry[secondLid]){storyDemo.matched|=1<<Pantry[firstLid];Play("RM_Chime",.20f);}
+            if(Pantry[firstLid]==Pantry[secondLid])
+            {
+                storyDemo.matched|=1<<Pantry[firstLid];
+                // Keep the two pair confirmations, but the completed set resolves quietly.
+                if(storyDemo.matched!=11)Play("RM_Chime",.20f);
+            }
             else Notice(null,"No rush, dear—I forget which lid is which half the time myself.",3.4f);
             firstLid=secondLid=-1;RefreshLids();
             if(storyDemo.matched!=11)return;

@@ -1,13 +1,14 @@
 {
-  "version": "v57",
-  "sourceCommit": "8b810668dd9cbc64175d0c6fc6d1284523748fba",
-  "sourceBranch": "release/playtest-hearth-v57",
-  "releaseTag": "playtest-hearth-v57",
-  "entry": "v57.html",
+  "version": "v57.1",
+  "sourceCommit": "293afd8f7105c4f0a11aaf38f080173b67851127",
+  "sourceBranch": "release/playtest-hearth-v57.1",
+  "releaseTag": "playtest-hearth-v57.1",
+  "entry": "v57.1.html",
   "editorVersion": "6000.6.1f1",
   "verified": [
     "Windows complete story route",
     "Chrome WebGL complete story route",
-    "Windows pursuit music handoff and second track repeat"
+    "Four sample-aligned score joins and gapless loop repeats",
+    "Audio cue map, cemetery continuity and scene weather checks"
   ]
 }

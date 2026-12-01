@@ -13,10 +13,19 @@ namespace RememberMe
         float breathingGap, gapRemaining, gapFade, focusVolume = 1;
         float filterCutoff = 22000, targetCutoff = 22000;
         bool aligned;
+        bool waitingForData;
+        float startPosition;
 
         internal float Volume { get; set; }
-        internal AudioClip Current => voices[active].clip;
-        internal float PositionSeconds => Current ? Position(voices[active]) : 0;
+        internal AudioClip Current
+        {
+            get { return voices[active].clip; }
+        }
+
+        internal float PositionSeconds
+        {
+            get { return Current ? Position(voices[active]) : 0; }
+        }
 
         internal CrossfadeAudio(GameObject owner, float volume)
         {
@@ -41,7 +50,7 @@ namespace RememberMe
             float handoffAt = 0, float repeatFrom = 0, float repeatAt = 0, float introFade = 0,
             float breathingGap = 0)
         {
-            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat)) return;
+            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat || waitingForData)) return;
             requested = clip;
             following = next;
             pendingRepeat = null;
@@ -75,14 +84,22 @@ namespace RememberMe
             incoming.clip = clip;
             incoming.volume = 0;
             incoming.loop = false;
-            if (clip)
-            {
-                incoming.timeSamples = Mathf.Clamp(Mathf.RoundToInt(position * clip.frequency), 0, clip.samples - 1);
-                incoming.Play();
-            }
+            startPosition=position;
+            if(clip && clip.loadState==AudioDataLoadState.Unloaded)clip.LoadAudioData();
+            waitingForData=clip && clip.loadState!=AudioDataLoadState.Loaded;
+            if(clip && !waitingForData) StartVoice(incoming);
             aligned = matchingPassage;
             elapsed = 0;
             duration = Mathf.Max(.01f, fade);
+        }
+
+        void StartVoice(AudioSource source)
+        {
+            // Web audio decodes asynchronously: samples can be zero until loadState is Loaded.
+            // Seeking to samples-1 at that point starts at the end of the browser's buffer.
+            if(startPosition>0 && source.clip.samples>0)
+                source.timeSamples=Mathf.Clamp(Mathf.RoundToInt(startPosition*source.clip.frequency),0,source.clip.samples-1);
+            source.Play();
         }
 
         internal void Tick(float dt)
@@ -95,6 +112,12 @@ namespace RememberMe
                 filter.enabled = filterCutoff < 21990;
             }
             AudioSource source = voices[active];
+            if(waitingForData)
+            {
+                if(source.clip.loadState!=AudioDataLoadState.Loaded) return;
+                StartVoice(source);
+                waitingForData=false;
+            }
             if (source.clip && loopFade > 0)
             {
                 float position = Position(source);
@@ -170,6 +193,11 @@ namespace RememberMe
             return envelope;
         }
 
-        static float Position(AudioSource source) => (float)source.timeSamples / source.clip.frequency;
+        static float Position(AudioSource source)
+        {
+            return source.clip.frequency > 0
+                ? (float)source.timeSamples / source.clip.frequency
+                : 0;
+        }
     }
 }

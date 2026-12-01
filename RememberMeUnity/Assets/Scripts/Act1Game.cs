@@ -23,7 +23,9 @@ namespace RememberMe
         public Sprite PuddleReflection;
         public Sprite GracePortrait, MomPortrait, DadPortrait, DadSadPortrait, GrandmaPortrait, GrandpaPortrait, UnclePortrait, AuntPortrait;
         public AudioClip TitleMusic, BoxMusic, Hinge, Latch, Gravel, Board, Cloth;
-        CrossfadeAudio music, ambience;
+        CrossfadeAudio music, ambience, rememberedSong;
+        float nightClock;
+        bool countingAlone;
         AudioSource effects, footsteps;
         AudioClip prologueRain, cemeteryRain, funeralMusic, argumentMusic;
         // Onsets of thunder rolls measured in 50 ms RMS windows of thunder&rain.wav.
@@ -101,11 +103,12 @@ namespace RememberMe
             momExpressions = LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
             dadExpressions = LoadDadExpressions();
             music = new CrossfadeAudio(gameObject, .42f);
+            rememberedSong = new CrossfadeAudio(gameObject, .18f);
             ambience = AmbientBridge57.Player;
-            prologueRain = LoadSoundtrack("thunder&rain");
+            prologueRain = AmbientBridge57.RainForRoom(LoadSoundtrack("thunder&rain"),1400);
             cemeteryRain = LoadSoundtrack("rainfall");
-            funeralMusic = LoadSoundtrack("FunnelPart1");
-            argumentMusic = LoadSoundtrack("FunnelPart2");
+            funeralMusic = LoadSoundtrack(AudioTiming57.CemeteryScore);
+            argumentMusic = LoadSoundtrack(AudioTiming57.FlashbackScore);
             effects = Audio(false, .42f);
             footsteps = Audio(false, .55f);
             Grace.Footfall += PlayFootfall;
@@ -164,9 +167,19 @@ namespace RememberMe
         void Update()
         {
             music.Tick(Time.unscaledDeltaTime);
-            music.SetFocus(HUD.HasIllustration);
+            rememberedSong.Tick(Time.unscaledDeltaTime);
+            music.SetFocus(HUD.HasIllustration || countingAlone,countingAlone?0:.63f);
             music.SetFilter(HUD.HasIllustration ? 3800 : 22000);
-            ambience.SetFilter(InPrologue ? 1800 : 22000);
+            if(InPrologue && !atTitle && Time.deltaTime>0)
+            {
+                nightClock-=Time.deltaTime;
+                if(nightClock<=0)
+                {
+                    nightClock=1;
+                    effects.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/RM_StoryTap"),
+                        story.NightRoom==PrologueRoom.Hall?.085f:.025f);
+                }
+            }
             if (HUD.IsModal)
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
@@ -340,9 +353,10 @@ namespace RememberMe
             foreach (var entry in Rooms) entry.gameObject.SetActive(false);
             Grace.gameObject.SetActive(false);
             HUD.HideDialogue(); HUD.ShowHUD(false); HUD.Picture(Cover);
-            music.Volume = .42f;
+            music.Volume = .32f;
             music.Play(TitleMusic, fade: 1.2f, repeatFade: 2f);
-            ambience.Play(null);
+            rememberedSong.Play(null,fade:1.5f);
+            AmbientBridge57.Set(null,0,22000,.08f);
             HUD.Menu("Remember Me", "A story about love, memory and goodbye.",
 #if UNITY_WEBGL && !UNITY_EDITOR
                 new[] {"New Game", "Load Game"}, choice =>
@@ -372,8 +386,10 @@ namespace RememberMe
             while (PrologueFlash < .25f && Time.realtimeSinceStartup < wakeDeadline) yield return null;
             if (qa)
             {
-                if (PrologueFlash < .25f || music.Current != null)
-                    throw new InvalidOperationException("The first thunder onset did not illuminate the prologue.");
+                if (PrologueFlash < .25f || music.Current != LoadSoundtrack("The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec]") ||
+                    AmbientBridge57.RainCutoff>1800)
+                    throw new InvalidOperationException("The first thunder onset did not illuminate the prologue: flash="+
+                        PrologueFlash+", music="+music.Current?.name+", rain="+ambience.Current?.name+", cutoff="+AmbientBridge57.RainCutoff);
                 yield return Capture("00a-prologue-lightning");
                 Debug.Log("REMEMBER_PROLOGUE_AUDIO_PASS");
             }
@@ -392,10 +408,11 @@ namespace RememberMe
             HUD.ShowButterfly(WorldCamera, null);
             EnsurePrologue();
             prologue.Enter(story, savedFeet);
-            music.Volume = .43f;
-            music.Play(null, fade: 1.6f);
-            ambience.Volume = .16f;
-            ambience.Play(prologueRain, fade: 1.2f, repeatFade: 3f);
+            music.Volume = AudioTiming57.NightScoreVolume;
+            music.Play(LoadSoundtrack(AudioTiming57.NightScore),
+                fade:2.2f, repeatFade:AudioTiming57.TeacherLoopFade);
+            AmbientBridge57.Set(prologueRain, AudioTiming57.NightRainVolume, 1400, .12f,
+                loopFade:AudioTiming57.NightStormLoopFade);
         }
 
         void EnsurePrologue()
@@ -483,8 +500,7 @@ namespace RememberMe
 
         IEnumerator CountAtGrandmasDoor()
         {
-            music.Volume = .18f;
-            music.Play(LoadSoundtrack("musicbox"),fade:1.5f);
+            rememberedSong.Play(LoadSoundtrack("musicbox"),fade:1.5f);
             ambience.Volume = .08f;
             prologue.FlashAtDoor();
             yield return Delay(.20f);
@@ -496,14 +512,16 @@ namespace RememberMe
             yield return Say("Grace", "One.", expression: Expression.Quiet);
             yield return Say("Grandma", "Two.", expression: Expression.Warm);
             HUD.Picture(null);
-            music.Play(null,fade:2);
+            rememberedSong.Play(null,fade:2);
+            countingAlone=true;
             yield return Say("Grace", "One…", expression: Expression.Quiet);
             yield return Delay(2.6f);
             yield return Say("Grace", "Two.", expression: Expression.Quiet);
+            countingAlone=false;
             story.Prologue = PrologueStep.OpenGrandma;
             story.NightHeardParents = false;
             music.Volume = .35f;
-            ambience.Volume = .16f;
+            ambience.Volume = .11f;
         }
 
         IEnumerator BedsideToMorning()
@@ -631,10 +649,12 @@ namespace RememberMe
             bool cemetery = id == RoomId.Cemetery;
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
+            // The cemetery bed is continuous. It never takes a silent breathing rest.
             music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? 2f : 0, breathingGap: cemetery ? 5.5f : 0);
-            ambience.Volume = cemetery ? .17f : inMemory ? .11f : .25f;
-            ambience.Play(cemetery ? cemeteryRain : room.Ambience, fade: 1.3f, repeatFade: cemetery ? 3f : 0);
+                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0);
+            AmbientBridge57.Set(cemetery?cemeteryRain:LoadSoundtrack("HouseRain"),
+                cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f,
+                loopFade:AudioTiming57.CemeteryLoopFade);
             Physics2D.SyncTransforms();
         }
 
@@ -1306,6 +1326,13 @@ namespace RememberMe
             cemeteryPan = true;
             EnsurePrologue();
             prologue.ShowDayFoyer();
+            AmbientBridge57.Set(LoadSoundtrack("HouseRain"),.075f,1400,.12f);
+            if(qa)
+            {
+                if(ambience.Current!=AmbientBridge57.RainForRoom(LoadSoundtrack("HouseRain"),1400) || AmbientBridge57.RainCutoff>1800)
+                    throw new InvalidOperationException("The homecoming foyer retained outdoor cemetery audio.");
+                Debug.Log("ACT1_INDOOR_AUDIO_PASS");
+            }
             yield return Fade(1, 0);
             yield return Say("Mom", "Take the box upstairs, sweetheart. Dad’s making some warm tea—we’re right downstairs.", expression: Expression.Warm);
             yield return Fade(0, 1);
@@ -1386,7 +1413,7 @@ namespace RememberMe
             yield return WalkActor(room.Grandma, grandmaMark);
             room.Grandma.Renderer.sprite = doorActions[0, 0];
             music.Volume = .22f;
-            music.Play(argumentMusic, fade: 1.65f, repeatFade: 2f);
+            music.Play(argumentMusic, fade: 1.65f, repeatFade: AudioTiming57.CemeteryLoopFade);
             if (qa)
             {
                 if (music.Current != argumentMusic || !argumentMusic)

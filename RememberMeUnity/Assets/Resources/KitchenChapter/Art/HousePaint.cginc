@@ -4,6 +4,7 @@
 float4 _HouseDark; // Grace's painting coordinates, maze active, lantern active
 float4 _HouseMood; // Room index, failure active, alarm
 float4 _HouseCoordinates; // Scale and offset from world XY to room UV
+float4 _HouseWeather; // Rain, night, room dimming, easing epilogue
 
 float2 HouseRoomUV(float2 world)
 {
@@ -13,7 +14,8 @@ float2 HouseRoomUV(float2 world)
 float2 HouseSourceUV(float2 uv, out float split)
 {
     split = 0;
-    if (_HouseMood.y < .5) return uv;
+    if (_HouseMood.y < .001) return uv;
+    float2 original = uv;
 
     // The distortion falls away at Grace's feet and the doorway.
     float wall = smoothstep(.08, .55, uv.y);
@@ -39,12 +41,13 @@ float2 HouseSourceUV(float2 uv, out float split)
         uv.x += wall * .016 * sin(uv.y * 26 + t * 2.6);
         uv.y += wall * .010 * sin(uv.x * 19 - t * 1.5);
     }
-    return uv;
+    split *= _HouseMood.y;
+    return lerp(original, uv, _HouseMood.y);
 }
 
 float3 HouseDrawWorld(float3 world)
 {
-    if (_HouseMood.y < .5) return world;
+    if (_HouseMood.y < .001) return world;
 
     // The backdrop pulls from the source painting; sprites move to where it reads those pixels.
     float2 source = HouseRoomUV(world.xy);
@@ -58,6 +61,11 @@ float3 HouseDrawWorld(float3 world)
 
 float3 HouseGrade(float3 color, float2 roomUV)
 {
+    float daylight = 1 - _HouseWeather.y;
+    float lumaWeather = dot(color, float3(.26, .56, .18));
+    // Remove baked golden sunbeams along with the sky. Keep the watercolor's value and grain.
+    float3 cloudy = lerp(color, lumaWeather * float3(.80, .91, 1.06), .57 * daylight);
+    color = lerp(color, cloudy * .77, _HouseWeather.z);
     if (_HouseMood.w > .5)
     {
         float lamp = smoothstep(.46, .92, roomUV.x) * lerp(.67, 1, roomUV.y);

@@ -2,7 +2,7 @@
 
 # 协作者接力说明
 
-[在线试玩 v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html)。网页成品按版本放在 `house-review/game/Build/`。按[发布说明](DEPLOY.zh-CN.md)分包，发布前测试分片中断续传和正式在线链接。清理 `publish/*` 分支前确认已合并且没有开放的 PR。发布清单记录在线入口和已验证的 Windows 包。
+[在线试玩 v56.1](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。网页成品按版本放在 `house-review/game/Build/`。按[发布说明](DEPLOY.zh-CN.md)分包，发布前测试分片中断续传和正式在线链接。清理 `publish/*` 分支前确认已合并且没有开放的 PR。发布清单记录在线入口和已验证的 Windows 包。
 
 更新于 2026-11-25。首次接力先读本页，再读[工程入口](../RememberMeUnity/README.zh-CN.md)和[交互约定](../RememberMeUnity/Docs/Interaction.zh-CN.md)。
 
@@ -69,7 +69,7 @@
 
 ## v56.1 奶奶的房间
 
-[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.html)。更新了夜间、葬礼、烘焙衔接、门路错位和两条追逐分支。Windows 和 Chrome 均已跑完主线。
+[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v56.1.html)。更新了夜间、葬礼、烘焙衔接、门路错位和两条追逐分支。Windows 和 Chrome 均已跑完主线。
 
 后续场景更新应保持角色基础配色、道具比例和画风一致，依据室内外光线调整明暗。门路、家具碰撞和地图一起核对，检查双向通行与小地图图层。用 oven.mp3 的响铃对齐烤盘揭晓，追逐由 chase-part1 进入并循环 chase-part2。检查转场和循环的听感，脚步与动作同步。
 
@@ -80,3 +80,9 @@
 夜间家具同时使用前景遮挡与实体脚印；起床动作与自由行走统一落点、比例和光色；妈妈及牵手离场使用八帧步行动画。门口指引对准画面门面。八音盒使用 `musicbox.mp3`，送完饼干立即播放 `Maze-Part1`；追逐结束后使用 `relax-part1`，在实测的 57.03683 秒处衔接 `relax-part2`，尾段以两秒交叠循环（13.050–107.606 秒）。
 
 Windows 与 Chrome 验收覆盖双路线、双收尾、结尾存档恢复与低帧率花园移动；原生音频验证检查追逐和 relax 两组配乐的衔接及重复播放，音频控制器测试覆盖柔和循环、呼吸留白、音量闪避与滤波。雨声跨幕衔接。新增伏案入梦、雨窗和解、抄写 GRACE、面粉鼻尖照片和暖灯沙发插画；厨房和花园均播放实际两指挥手。本地截图和日志保存在 `.diag/hearth-v57/`，发布验收日志记录通过标记。试玩导出记录 `script_version: v57.0`、路线、安慰与收尾选择、照片数量、亲友互动，以及追逐自适应次数。
+
+## v57.1 音频连续性
+
+[在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v57.1.html)。Windows 与 Chrome 主线均已通过。所有配乐按同一份记录运行：墓地无停顿循环；The Teacher、雷雨、烘焙、迷宫、追逐、relax 与八音盒都使用实测接点和长交叠。第二幕开场字卡与食材配对完成时保持安静，烤箱铃声落在烤盘揭晓。
+
+`RememberMeUnity/Docs/AudioScenes.md` 是每个场景、接点、淡入淡出与音量的唯一依据。不要凭听感改接点：先核对共享采样，再同时更新常量和文档，最后跑完整的 Windows 与 WebGL 主线。

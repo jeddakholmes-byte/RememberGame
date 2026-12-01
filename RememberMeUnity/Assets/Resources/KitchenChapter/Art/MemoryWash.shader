@@ -11,6 +11,13 @@ Shader "RememberMe/Memory Wash"
         [HideInInspector] _LiftedGlass ("Glass in Grace’s hands", Float) = 0
         [HideInInspector] _HouseDark ("Maze light", Vector) = (0,0,0,0)
         [HideInInspector] _HouseMood ("Room state", Vector) = (0,0,0,0)
+        [HideInInspector] _HouseWeather ("Story weather", Vector) = (0,0,0,0)
+        [HideInInspector] _WindowLayout ("Window painting layout", Float) = -1
+        [HideInInspector] _WeatherView ("Painted rainy view", 2D) = "gray" {}
+        [HideInInspector] _SunnyView ("Painted dream daylight", 2D) = "gray" {}
+        [HideInInspector] _DreamDay ("Dream daylight active", Float) = 0
+        [HideInInspector] _StormRoom ("Same room in storm light", 2D) = "black" {}
+        [HideInInspector] _StormBlend ("Storm painting crossfade", Float) = 0
     }
     SubShader
     {
@@ -27,6 +34,12 @@ Shader "RememberMe/Memory Wash"
             #include "UnityCG.cginc"
             #include "HousePaint.cginc"
             sampler2D _MainTex;
+            sampler2D _WeatherView;
+            sampler2D _SunnyView;
+            float _DreamDay;
+            sampler2D _StormRoom;
+            float _StormBlend;
+            float _WindowLayout;
             float4 _Sealed;
             float _Decay;
             float _Path;
@@ -34,13 +47,14 @@ Shader "RememberMe/Memory Wash"
             float _ClockMissing;
             float _DoorFlicker;
             float _LiftedGlass;
-            struct Vertex { float4 pos:POSITION; float2 uv:TEXCOORD0; };
-            struct Pixel { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+            struct Vertex { float4 pos:POSITION; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
+            struct Pixel { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
             Pixel vert(Vertex input)
             {
                 Pixel output;
                 output.pos = UnityObjectToClipPos(input.pos);
                 output.uv = input.uv;
+                output.color = input.color;
                 return output;
             }
             float wash(float2 uv)
@@ -108,6 +122,87 @@ Shader "RememberMe/Memory Wash"
                 float newPair = 1 - smoothstep(.71, .95, length(smallPair / float2(43, 34)));
                 return lerp(color, artColor(float2(531, 720) + smallPair), newPair);
             }
+            float glassRect(float2 p, float4 bounds)
+            {
+                float2 nearEdge = smoothstep(bounds.xy, bounds.xy + 1.4, p);
+                float2 farEdge = 1 - smoothstep(bounds.zw - 1.4, bounds.zw, p);
+                return nearEdge.x * nearEdge.y * farEdge.x * farEdge.y;
+            }
+            float glassGrid(float2 p, float4 bounds, float2 panes)
+            {
+                float2 cell = frac((p - bounds.xy) / (bounds.zw - bounds.xy) * panes);
+                float2 edge = smoothstep(.045, .09, min(cell, 1 - cell));
+                return glassRect(p, bounds) * edge.x * edge.y;
+            }
+            float roomGlass(float2 p)
+            {
+                if (_WindowLayout == 0)
+                    return max(glassGrid(p,float4(260,130,375,211),float2(2,2)),
+                        glassGrid(p,float4(1105,130,1212,211),float2(2,2)));
+                if (_WindowLayout == 1)
+                    return glassGrid(float2(p.x,p.y-(p.x-28)*.24),float4(28,62,158,139),float2(4,1));
+                if (_WindowLayout == 2)
+                {
+                    float open = saturate((p.y - 130) / 120);
+                    float curtain = smoothstep(lerp(815,774,open),lerp(818,777,open),p.x) *
+                        (1-smoothstep(lerp(939,977,open),lerp(942,980,open),p.x));
+                    return glassGrid(p,float4(748,130,1010,250),float2(4,3)) * curtain;
+                }
+                if (_WindowLayout == 3)
+                    return max(glassGrid(p,float4(263,120,354,195),float2(2,2)),
+                        glassGrid(p,float4(1052,120,1145,195),float2(2,2)));
+                if (_WindowLayout == 5)
+                    return glassGrid(p,float4(276,143,440,298),float2(4,3));
+                if (_WindowLayout == 7)
+                {
+                    float open = saturate((p.y-107)/212);
+                    float curtain = smoothstep(lerp(256,215,open),lerp(259,218,open),p.x) *
+                        (1-smoothstep(lerp(335,374,open),lerp(338,377,open),p.x));
+                    return glassGrid(p,float4(214,107,382,319),float2(4,4)) * curtain;
+                }
+                if (_WindowLayout == 8)
+                    return max(max(glassRect(p,float4(357,45,391,241)),glassRect(p,float4(710,45,745,241))),
+                        max(glassRect(p,float4(456,45,540,191)),glassRect(p,float4(560,45,644,191))));
+                if (_WindowLayout == 9)
+                {
+                    float open = saturate((p.y-129)/126);
+                    float curtain = smoothstep(lerp(811,774,open),lerp(814,777,open),p.x) *
+                        (1-smoothstep(lerp(939,975,open),lerp(942,978,open),p.x));
+                    return glassGrid(p,float4(748,129,1010,255),float2(4,3)) * curtain;
+                }
+                if (_WindowLayout == 10)
+                    return glassRect(p,float4(48,110,1400,1050));
+                if (_WindowLayout == 11)
+                    return max(1-smoothstep(116,180,p.x),1-smoothstep(95,125,p.y));
+                if (_WindowLayout == 12)
+                    return glassGrid(p,float4(315,122,462,229),float2(2,2));
+                return 0;
+            }
+            float3 storyWeather(float3 color, float2 p)
+            {
+                bool rainyPainting = _WindowLayout == 1 || _WindowLayout == 3 || _WindowLayout == 5 ||
+                    _WindowLayout == 7 || _WindowLayout == 8 || _WindowLayout == 12;
+                float clear = rainyPainting ? _DreamDay * (1 - _HouseWeather.x) : 0;
+                float glass = roomGlass(p) * saturate(_HouseWeather.x + clear);
+                if (glass <= .001) return color;
+                // Reuse a pane of the existing rainy bedroom painting, preserving its watercolor grain.
+                float2 view = float2(264,122) + (.5+.5*sin(p/float2(109,143))) * float2(36,29);
+                float3 outside = tex2D(_WeatherView,float2(view.x/1448,1-view.y/1086)).rgb;
+                outside *= lerp(float3(.80,.91,1.03),float3(.24,.36,.56),_HouseWeather.y);
+                if (clear > 0)
+                {
+                    float2 sunnyView = float2(265,134) + (.5+.5*sin(p/float2(127,163))) * float2(37,26);
+                    float3 sunny = tex2D(_SunnyView,float2(sunnyView.x/1448,1-sunnyView.y/1086)).rgb;
+                    outside = lerp(sunny,outside,_HouseWeather.x);
+                }
+                if (_WindowLayout == 10 || _WindowLayout == 11) outside = color * float3(.76,.86,.97);
+                float column = floor(p.x / 13);
+                float slide = p.y + _Time.y * (82 + 23 * frac(sin(column*7.1)*413.7));
+                float streak = (1-smoothstep(.45,1.25,abs(frac((p.x+p.y*.13)/13)*13-6.5))) *
+                    (1-smoothstep(4,21,abs(frac(slide/81)*81-40)));
+                outside += streak * lerp(.14,.065,_HouseWeather.y) * _HouseWeather.x;
+                return lerp(color,outside,glass * .94);
+            }
             fixed4 frag(Pixel input):SV_Target
             {
                 float2 uv=input.uv;
@@ -127,6 +222,17 @@ Shader "RememberMe/Memory Wash"
                 uv = HouseSourceUV(uv, split);
                 fixed4 color = tex2D(_MainTex,saturate(uv));
                 float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
+                float3 storm = tex2D(_StormRoom,saturate(uv)).rgb;
+                if (room == 5)
+                {
+                    // The night source includes an office desk; this room already has the actual
+                    // biscuit desk as a separate prop. Extend neighboring unoccupied wall and boards.
+                    float oldDesk = smoothstep(820,837,artPixel.x) * (1-smoothstep(1194,1210,artPixel.x));
+                    oldDesk *= smoothstep(274,294,artPixel.y) * (1-smoothstep(658,678,artPixel.y));
+                    float2 bareBoards = float2((540+(artPixel.x-820)*.64)/1448,uv.y);
+                    storm = lerp(storm,tex2D(_StormRoom,bareBoards).rgb,oldDesk);
+                }
+                color.rgb = lerp(color.rgb,storm,_StormBlend);
                 if (room == -2)
                 {
                     // The night hallway painting contains a baked amber leak at a closed door.
@@ -138,6 +244,22 @@ Shader "RememberMe/Memory Wash"
                 else if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
                 else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
                 else if (room == 3) color.rgb = bedroomChanges(color.rgb, artPixel);
+                if (_WindowLayout == 10 && _DreamDay > .5 && _HouseWeather.x < 1)
+                {
+                    // The courtyard source has thin bright falling drops painted over wet stones.
+                    // Only isolated bright vertical strokes are repaired; the surrounding watercolor
+                    // is left untouched, including puddles from the earlier shower.
+                    float3 left = tex2D(_MainTex,uv-float2(2.5/1448,0)).rgb;
+                    float3 right = tex2D(_MainTex,uv+float2(2.5/1448,0)).rgb;
+                    float3 above = tex2D(_MainTex,uv+float2(0,3.0/1086)).rgb;
+                    float3 below = tex2D(_MainTex,uv-float2(0,3.0/1086)).rgb;
+                    float3 lumaWeights = float3(.26,.56,.18);
+                    float vertical = min(dot(color.rgb,lumaWeights),min(dot(above,lumaWeights),dot(below,lumaWeights)));
+                    float neighbors = max(dot(left,lumaWeights),dot(right,lumaWeights));
+                    float fallingDrop = smoothstep(.018,.045,vertical-neighbors);
+                    color.rgb = lerp(color.rgb,(left+right)*.5,fallingDrop*(1-_HouseWeather.x));
+                }
+                color.rgb = storyWeather(color.rgb, artPixel);
                 if (_LiftedGlass > 0)
                 {
                     float2 p = artPixel;
@@ -168,7 +290,7 @@ Shader "RememberMe/Memory Wash"
                 float3 cold = lerp(float3(.046,.055,.075),gray * float3(.54,.64,.77),.72);
                 color.rgb = lerp(color.rgb,cold,loss);
                 color.rgb = HouseGrade(color.rgb, input.uv);
-                return color;
+                return color * input.color;
             }
             ENDCG
         }
