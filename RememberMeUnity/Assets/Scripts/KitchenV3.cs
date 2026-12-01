@@ -31,6 +31,8 @@ namespace RememberMe
         Sprite endPlate;
         SpriteRenderer[] draftScraps;
         AudioClip firstPhrase, fullPhrase;
+        AudioSource musicBoxVoice;
+        float musicBoxTime;
         const string PantryStation = "Grandma's covered tins";
         string BakingStation => baking == 0 ? "Stir at the mixing bowl" :
             baking == 1 ? "Shape biscuits on the blue tray" : "Stamp and bake by the oven";
@@ -40,9 +42,9 @@ namespace RememberMe
             {
                 case Beat.Lids: return "Find three pantry pairs.";
                 case Beat.Cooperate: return BakingStation + ".";
-                case Beat.Cookies: return "Take the cake to Dad.";
+                case Beat.Cookies: return "Take the star biscuit to Dad.";
                 case Beat.ToStudy: return DeliveryHint();
-                case Beat.GiveCake: return "Give Dad the cake.";
+                case Beat.GiveCake: return "Give Dad the star biscuit.";
                 case Beat.ReturnFromDad: return "Take Dad’s clue back to Grandma.";
                 case Beat.Window: return "Take the same way back to the kitchen.";
                 case Beat.Maze: return IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
@@ -67,8 +69,8 @@ namespace RememberMe
             storyDemo.step = Beat.Lids;
             ConfigureStoryRoom();
             PlayBakingMusic();
-            Say("Grandma", Expression.Warm, new[] {"Your dad tied that ribbon around the sugar tin this morning. I can spot it from the other side of the kitchen now.",
-                "Let’s leave him a big one. Can you find the flour, butter and sugar while I get the spoon?"});
+            Say("Grandma", Expression.Warm, new[] {"Your dad tied that ribbon for me. I picked the blue myself. Now blue means sweet, so I never mix up sugar and salt.",
+                "Of course we can, sweetheart. I’ll grab the wooden spoon—can you find the flour, butter, and sugar for me?"});
         }
 
         Target Spot(int x, int y, string label, Action use) => new Target(x,y,label,use,Reach.Spot);
@@ -129,14 +131,13 @@ namespace RememberMe
                     int x = baking == 0 ? 677 : baking == 1 ? 895 : 508;
                     list.Add(Spot(x, 374, BakingStation, KitchenChoice));
                 }
-                list.Add(new Target(975,339,"Old baking tray",()=>Say("Grandma",Expression.Warm,new[]{"Feel that dent? Your dad dropped it on his fourth birthday. We still got twelve biscuits out of it."})));
+                list.Add(new Target(975,339,"Old baking tray",()=>Say("Grandma",Expression.Warm,new[]{"See that dent on the rim? Your dad dropped it when he was four. Years later I burnt a whole tray for the bake sale. He still ate every crunchy last one."})));
                 list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
-                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"One step on each card. First stir the dough, then shape the biscuits, then bake them."});}));
+                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"Each card only has one step drawn on it: stir, shape and stamp, bake. One step per card keeps Grandma’s head nice and clear."});}));
                 list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) Say("Grace",Expression.Quiet,new[]{BakingStation + ". Grandma can help me there."}); else Say("Grandma",Expression.Warm,new[]{"We burned the first tray at the school fair. Your dad ate one anyway."});},Reach.Character));
                 list.Add(LowerDoor("Kitchen doorway",()=>{
-                    if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the cake."});return;}
-                    storyDemo.step=Beat.ToStudy;Cross(Room.Dining);
-                    Say("Grace",Expression.Quiet,new[]{"Both hands. Don’t let the star slide off."});
+                    if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the star biscuits."});return;}
+                    WaveGoodbyeFromKitchen();
                 }));
             }
             else if(step==Beat.ToStudy)
@@ -145,7 +146,7 @@ namespace RememberMe
             }
             else if(step==Beat.GiveCake || step==Beat.ReturnFromDad)
             {
-                if(step==Beat.GiveCake) list.Add(Spot(581,453,"Give Dad the cake",HandDadTheCake));
+                if(step==Beat.GiveCake) list.Add(Spot(581,453,"Give Dad the star biscuit",HandDadTheCake));
                 else list.Add(LowerDoor("Return to the kitchen",LeaveDadAtHisDesk));
                 list.Add(Spot(490,433,"Unfold Dad's notes",()=>{
                     storyDemo.noteRead=true;
@@ -229,7 +230,7 @@ namespace RememberMe
             if (storyDemo.step==Beat.Lids) return t.Label==PantryStation;
             if (storyDemo.step==Beat.Cookies) return t.Kind==Reach.Threshold;
             if (storyDemo.step==Beat.ToStudy) return t.Label==DeliveryHint();
-            if (storyDemo.step==Beat.GiveCake) return t.Label=="Give Dad the cake";
+            if (storyDemo.step==Beat.GiveCake) return t.Label=="Give Dad the star biscuit";
             if (storyDemo.step==Beat.ReturnFromDad) return t.Label=="Return to the kitchen";
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
             if (currentRoom==Room.Garden) return t.Label=="Sit on the bench";
@@ -278,8 +279,8 @@ namespace RememberMe
                 PauseBeat(1.25f,()=>{
                     storyDemo.cakeDelivered=true; cakePass=0;
                     storyDemo.step=Beat.ReturnFromDad;ConfigureStoryRoom();
-                    PlayMusic("RM_StoryKeepsake");
-                    Say("Dad",Expression.Reflective,new[]{"She used to make me count the sugar stars on my birthday cake. She always snuck on an extra one.",
+                    PlayMazeMusic();
+                    Say("Dad",Expression.Reflective,new[]{"She used to make me count the sugar stars on my birthday star biscuit. She always snuck on an extra one.",
                         "The picture of us by the pear tree? She carried it into the parlor. I saw her tuck the envelope beside the sofa."},()=>
                     Say("Grace",Expression.Warm,new[]{"I’ll tell her where it is. She wanted to put the pictures back in her music box."}));
                 },t=>cakePass=Mathf.SmoothStep(0,1,t)));
@@ -427,7 +428,7 @@ namespace RememberMe
                 }
             }
             if(storyDemo.cakeDelivered || CarryingCake)items.Add(("Folded recipe card",Plate41("RecipeFold41")));
-            if (CarryingCake) items.Add(("Dad’s star cake", CakeIcon()));
+            if (CarryingCake) items.Add(("Crooked-Star Biscuit for Dad", CakeIcon()));
             if (storyDemo.noteRead) items.Add(("Dad’s notes", Plate41("NotesV3")));
             for(int i=0;i<storyDemo.photos;i++) items.Add((PhotoTitles[i],Plate41(PhotoArt[i])));
             if(storyDemo.leftThroughPorch && storyDemo.photos<2 && currentRoom==Room.Garden)
@@ -436,9 +437,27 @@ namespace RememberMe
         }
         void PlayPhrase(bool whole)
         {
-            if (!firstPhrase) firstPhrase=Resources.Load<AudioClip>("KitchenChapter/Audio/PhraseV3");
-            if (!fullPhrase) fullPhrase=Resources.Load<AudioClip>("KitchenChapter/Audio/LullabyV3");
-            sound.PlayOneShot(whole?fullPhrase:firstPhrase,.64f);
+            if (!firstPhrase) firstPhrase=Act1Game.LoadSoundtrack("musicbox");
+            if (!fullPhrase) fullPhrase=Act1Game.LoadSoundtrack("musicbox");
+            if (!musicBoxVoice)
+            {
+                musicBoxVoice = gameObject.AddComponent<AudioSource>();
+                musicBoxVoice.playOnAwake = false;
+            }
+            musicBoxVoice.Stop();
+            musicBoxVoice.clip = fullPhrase;
+            musicBoxVoice.loop = false;
+            musicBoxVoice.volume = 0;
+            musicBoxTime = whole ? fullPhrase.length : 6.5f;
+            musicBoxVoice.Play();
+        }
+        void TickMusicBox(float dt)
+        {
+            if (!musicBoxVoice || !musicBoxVoice.isPlaying) return;
+            musicBoxTime -= dt;
+            float envelope = Mathf.Min(Mathf.Clamp01(musicBoxVoice.time / .55f), Mathf.Clamp01(musicBoxTime / 1.2f));
+            musicBoxVoice.volume = .48f * envelope;
+            if (musicBoxTime <= 0) musicBoxVoice.Stop();
         }
     }
 }

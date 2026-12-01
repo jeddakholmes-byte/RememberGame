@@ -437,7 +437,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 33
   Label: Read the old headstone
@@ -567,7 +567,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 20
   Label: Look at the teacup
@@ -1251,7 +1251,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 4
   Label: Look at the three pebbles
@@ -1800,7 +1800,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 27
   Label: Look into the puddle
@@ -2114,7 +2114,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 144933938}
   Idle:
@@ -2599,7 +2599,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 14
   Label: Look out the window
@@ -2822,7 +2822,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 10
   Label: Talk to Grandpa
@@ -3137,7 +3137,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 9
   Label: Watch rain in the birdbath
@@ -3271,7 +3271,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 39a2db946b0865e498b785cc14ba133a, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.GraceMotor
   View: {fileID: 230987855}
   Body: {fileID: 230987854}
@@ -3352,7 +3352,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 230987856}
   Idle:
@@ -5816,7 +5816,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 720905171542f3745acdc3e47f80fc7f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1HUD
   BrowserTypeface: {fileID: 12800000, guid: b257cb54646522f449069788ee8d1c6d, type: 3}
 --- !u!114 &412920150
@@ -5829,7 +5829,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a725f07b6e84b13499224c298c9c1801, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Game
   Grace: {fileID: 230987852}
   WorldCamera: {fileID: 667065329}
@@ -5856,7 +5856,7 @@ MonoBehaviour:
   UnclePortrait: {fileID: 21300000, guid: 9bef0c5b00956774da42f7f0c3204f30, type: 3}
   AuntPortrait: {fileID: 21300000, guid: 7e63e8dc058eae442b20e0ede8af1308, type: 3}
   TitleMusic: {fileID: 8300000, guid: 4876f4dab2a64e0c8022216dcfc0c295, type: 3}
-  BoxMusic: {fileID: 8300000, guid: ae07fe2a461fdb641b02594b9c47fb69, type: 3}
+  BoxMusic: {fileID: 8300000, guid: 1abe7b824b144470b00e30e147dbc90b, type: 3}
   Hinge: {fileID: 8300000, guid: 92b12a825c5e4a84cbcd736463d8893d, type: 3}
   Latch: {fileID: 8300000, guid: eafe9a9d7b9582e4d8277b51e5fe678c, type: 3}
   Gravel: {fileID: 8300000, guid: 3e0f8e7d602b15846b742715b82414c2, type: 3}
@@ -6158,7 +6158,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 23
   Label: Leave the memory
@@ -6876,7 +6876,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 11
   Label: Listen at the gate
@@ -7361,7 +7361,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fdd22db3fb30ec742a8b3d1f21f2b005, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Room
   Id: 0
   Entry: {x: 12.375, y: 1.875}
@@ -8435,7 +8435,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 536074868}
   Idle:
@@ -8492,7 +8492,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 18
   Label: Inspect the cabinet
@@ -8544,7 +8544,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 2
   Label: Read the moss-covered stone
@@ -10051,7 +10051,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 5
   Label: Talk to Dad
@@ -10352,7 +10352,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fdd22db3fb30ec742a8b3d1f21f2b005, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Room
   Id: 1
   Entry: {x: 6, y: 2.53125}
@@ -10970,7 +10970,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 32
   Label: Read the weathered inscription
@@ -11456,7 +11456,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 29
   Label: Read the visitor register
@@ -12202,7 +12202,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 748898390}
   Idle:
@@ -14389,7 +14389,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 17
   Label: Take the blue storybook
@@ -14612,7 +14612,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 20
   Label: Look at the two cups
@@ -15775,7 +15775,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 981862834}
   Idle:
@@ -17909,7 +17909,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 1
   Label: Examine the withered bouquet
@@ -18857,7 +18857,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 16
   Label: Check the sewing basket
@@ -19666,7 +19666,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 1229954902}
   Idle:
@@ -20679,7 +20679,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 19
   Label: Read the letters
@@ -20979,7 +20979,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 24
   Label: "Look at Grandma\u2019s white flowers"
@@ -21739,7 +21739,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fdd22db3fb30ec742a8b3d1f21f2b005, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Room
   Id: 3
   Entry: {x: 6, y: 0.90625}
@@ -22035,7 +22035,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 30
   Label: Read the note tied with twine
@@ -22704,7 +22704,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 13
   Label: Touch the patchwork blanket
@@ -23672,7 +23672,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fdd22db3fb30ec742a8b3d1f21f2b005, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Room
   Id: 2
   Entry: {x: 6, y: 2.53125}
@@ -25920,7 +25920,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 1518541615}
   Idle:
@@ -26414,7 +26414,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 8
   Label: Pick up the ribbon
@@ -26822,7 +26822,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 28
   Label: Read the gate plaque
@@ -27990,7 +27990,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 0
   Label: "Read Grandma\u2019s headstone"
@@ -29589,7 +29589,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 12
   Label: Look at the photograph
@@ -29734,7 +29734,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 22
   Label: Return to the front room
@@ -30588,7 +30588,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 14
   Label: Look through the bay window
@@ -30640,7 +30640,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 31
   Label: Read two names side by side
@@ -33933,7 +33933,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 3
   Label: Look at the slate and rosemary
@@ -34850,7 +34850,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98e35db5756904ea6e994e7487227d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.ActorView
   Renderer: {fileID: 1952031492}
   Idle:
@@ -36547,7 +36547,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 21
   Label: Follow the music
@@ -38096,7 +38096,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 26
   Label: Talk to Aunt
@@ -38226,7 +38226,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 7
   Label: Inspect the parcel
@@ -38278,7 +38278,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 6
   Label: Talk to Mom
@@ -38330,7 +38330,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8b8cfd6d397ac344bb373a16f7b073d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RememberMe.Act1Target
   Id: 25
   Label: Talk to Uncle James

@@ -192,7 +192,7 @@ namespace RememberMe
             trayQuad = Sprite.Create(white, new Rect(0,0,white.width,white.height),new Vector2(.5f,.5f),white.width,0,SpriteMeshType.FullRect);
             cookieTray.sprite = trayQuad;
             cookieTray.sharedMaterial = enamel;
-            platedCookie = new GameObject("Cake on Dad’s desk").AddComponent<SpriteRenderer>();
+            platedCookie = new GameObject("Star Biscuit on Dad’s desk").AddComponent<SpriteRenderer>();
             platedCookie.sprite = trayQuad;
             plateMaterial = new Material(enamel);
             plateMaterial.SetFloat("_SingleCookie", 1);
@@ -434,6 +434,7 @@ namespace RememberMe
 
         void Update()
         {
+            TickMusicBox(Time.unscaledDeltaTime);
             float dt = Mathf.Min(Time.deltaTime, .05f);
             FitView();
             music.Tick(Time.unscaledDeltaTime);
@@ -962,7 +963,7 @@ namespace RememberMe
             hud.Picture(Plate41("Stamp41"));
             Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>{
                 PlayPhrase(false);
-                Say("Grace",Expression.Reflective,new[]{"There’s still flour in the little points."},StampTransition);
+                Say("Grace",Expression.Reflective,new[]{"Grandma’s star biscuit stamp... there’s still dried flour in the grooves. It almost smells like butter."},StampTransition);
             });
         }
 
@@ -979,13 +980,13 @@ namespace RememberMe
         {
             grace.View.Look(World(grandma.Feet-grace.Feet));
             PauseBeat(.65f,()=>
-                Say("Grace",Expression.Surprise,new[]{"Grandma? I just…"},()=>
-                Say("Grandma",Expression.Quiet,new[]{"What is it, love?"},ContinueReunion)));
+                Say("Grace",Expression.Surprise,new[]{"Grandma... before it starts raining outside, can we bake the star biscuits one more time?"},()=>
+                Say("Grandma",Expression.Quiet,new[]{"Oh, my little helper—just in time! The oven’s nice and warm."},ContinueReunion)));
         }
 
         void ContinueReunion()
         {
-            Say("Grace",Expression.Warm,new[]{"Can I make them with you again?"},()=>
+            Say("Grace",Expression.Warm,new[]{"The butter smells just the same."},()=>
                 Say("Grandma",Expression.Warm,new[]{"Of course. Here, hold your side of the bowl."},ApproachGrandma));
         }
 
@@ -1597,6 +1598,18 @@ namespace RememberMe
             music.Play(Resources.Load<AudioClip>("KitchenChapter/Audio/" + name));
         }
 
+        void PlayRelaxMusic(bool resumed = false)
+        {
+            if (music.Current && music.Current.name.StartsWith("relax-part", StringComparison.Ordinal)) return;
+            var intro = Act1Game.LoadSoundtrack("relax-part1");
+            var loop = Act1Game.LoadSoundtrack("relax-part2");
+            music.Volume = .36f;
+            music.Play(resumed ? loop : intro, fade: 2.2f, repeatFade: 2f,
+                next: resumed ? null : loop, handoffAt: resumed ? 0 : RelaxHandoff,
+                repeatFrom: RelaxRepeatFrom, repeatAt: RelaxRepeatAt);
+        }
+        const float RelaxHandoff = 57.03683f; // Sample-correlated shared passage in the supplied MP3 files.
+        const float RelaxRepeatFrom = 13.050f, RelaxRepeatAt = 107.606f;
         const float BakingHandoff = 11.5165f;
         void PlayBakingMusic()
         {

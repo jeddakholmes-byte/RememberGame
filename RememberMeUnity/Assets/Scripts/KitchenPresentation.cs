@@ -72,9 +72,19 @@ namespace RememberMe
             SpriteRenderer art=null;
             if(best==grandmaTarget)art=grandma.Renderer;
             else if(best.Kind==Reach.Object && currentRoom==Room.Bedroom)art=keepsake;
-            else if(best.Label=="Give Dad the cake")art=dadInRoom;
+            else if(best.Label=="Give Dad the star biscuit")art=dadInRoom;
             else if(best.Label=="Sit beside Dad")art=dadInRoom;
-            hud.Locate(view,World(best.Feet),art ? (Bounds?)art.bounds : null);
+            Vector2 point = best.Feet;
+            if (InNewStory && currentRoom == Room.Kitchen)
+            {
+                if (best.Label == PantryStation) point = new Vector2(332, 428);
+                else if (best.Label == BakingStation) point = new Vector2(baking == 0 ? 677 : baking == 1 ? 895 : 508, baking == 1 ? 307 : 268);
+            }
+            if (!art && currentRoom == Room.Garden && best.Label == "Sit on the bench")
+                point = new Vector2(GrandmaSeat.x, GrandmaSeat.y - 80);
+            if (!art && (best.Kind == Reach.DoorEnd || best.Kind == Reach.Threshold))
+                point += new Vector2(0, best.Feet.y < 500 ? -70 : -12);
+            hud.Locate(view,World(point),art ? (Bounds?)art.bounds : null);
         }
 
         string TargetCue(Target target, out bool required)

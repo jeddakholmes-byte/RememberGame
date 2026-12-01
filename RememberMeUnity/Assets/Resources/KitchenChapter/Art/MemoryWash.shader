@@ -127,7 +127,15 @@ Shader "RememberMe/Memory Wash"
                 uv = HouseSourceUV(uv, split);
                 fixed4 color = tex2D(_MainTex,saturate(uv));
                 float2 artPixel = float2(uv.x, 1 - uv.y) * float2(1448, 1086);
-                if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
+                if (room == -2)
+                {
+                    // The night hallway painting contains a baked amber leak at a closed door.
+                    // Reuse the neighboring unlit boards, preserving the same floor perspective.
+                    float mask = smoothstep(333, 365, artPixel.x) * (1 - smoothstep(457, 488, artPixel.x));
+                    mask *= smoothstep(395, 413, artPixel.y) * (1 - smoothstep(540, 590, artPixel.y));
+                    color.rgb = lerp(color.rgb, artColor(artPixel + float2(185, 0)), mask);
+                }
+                else if (room == 0) color.rgb = kitchenChanges(color.rgb, artPixel);
                 else if (room == 2) color.rgb = parlorChanges(color.rgb, artPixel);
                 else if (room == 3) color.rgb = bedroomChanges(color.rgb, artPixel);
                 if (_LiftedGlass > 0)

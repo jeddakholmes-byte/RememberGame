@@ -56,7 +56,7 @@ namespace RememberMe
                 grace.Feet = storyDemo.step == Beat.Goodbye ? GardenBenchSpot : GardenEntry;
                 motor.Place(World(grace.Feet));
             }
-            PlayMusic("RM_StoryKeepsake");
+            PlayRelaxMusic();
         }
 
         SpriteRenderer GardenProp(string name, Sprite sprite, int x, int y, float height)

@@ -166,7 +166,8 @@ namespace RememberMe
             bool throughParlorDoor = currentRoom == Room.Hall && storyDemo.step == Beat.Window;
             storyDemo.houseMaze=true;storyDemo.shortHouse=true;storyDemo.step=Beat.Maze;storyDemo.cakeDelivered=true;
             storyDemo.houseMazePhase = 0;
-            PlayMazeMusic();
+            // Delivery already starts this cue. Crossing rooms must preserve its musical position.
+            if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal)) PlayMazeMusic();
             Vector2 next = DoorPoint(Room.Hall, Room.Parlor);
             if (throughParlorDoor) Cross(Room.Parlor);
             else Enter(Room.Hall, new Vector2(317,389));

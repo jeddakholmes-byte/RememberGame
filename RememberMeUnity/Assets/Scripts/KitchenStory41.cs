@@ -44,15 +44,15 @@ namespace RememberMe
         void KitchenChoice()
         {
             if(!string.IsNullOrEmpty(storyDemo.firstChoice)){BakeTogether();return;}
-            Say("Grandma",Expression.Concern,new[]{"I was going to help with the dough. Which step are we on, love?"},()=>
+            Say("Grandma",Expression.Concern,new[]{"Now wait... the flour and butter are in, so do I stir it with the spoon next, or shape the dough?"},()=>
             Required("Grandma looks from the bowl to the recipe cards.",new[]{"Point to the stirring card","Offer to do it yourself"},i=>{
                 if(string.IsNullOrEmpty(storyDemo.firstChoice))storyDemo.firstChoice=i==0?"coop":"takeover";
-                if(i==0) Say("Grace",Expression.Warm,new[]{"Here’s the picture of the spoon. Can you hold the bowl while I stir?"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Of course. I’ll hold it steady for you."},BakeTogether));
-                else Say("Grace",Expression.Concern,new[]{"I can make them. You can sit down."},()=>
-                    Say("Grandma",Expression.Quiet,new[]{"Oh. I wanted to bake with you."},()=>
-                    Say("Grace",Expression.Concern,new[]{"Could you hold the bowl? It keeps sliding when I stir."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Scoot it over here, love."},BakeTogether))));
+                if(i==0) Say("Grace",Expression.Warm,new[]{"Look, Grandma—the wooden spoon card! Can you hold the bowl steady for me? I always spill when I stir alone."},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Oh, of course! Without me holding this bowl, you’d have flour on the ceiling!"},BakeTogether));
+                else Say("Grace",Expression.Concern,new[]{"You can sit down and rest, Grandma. I’ll do the rest myself."},()=>
+                    Say("Grandma",Expression.Quiet,new[]{"...Oh. Alright, dear. I suppose my hands are only in the way now."},()=>
+                    Say("Grace",Expression.Concern,new[]{"Wait—no! The bowl spins when I stir by myself. I really need you to hold it steady, Grandma!"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Alright then—come on, I’ve got it nice and steady."},BakeTogether))));
             }));
         }
         void BakeTogether()
@@ -63,9 +63,9 @@ namespace RememberMe
             if(baking==1){shaping=true;return;}
             Required("Her hand steadies yours.",new[]{"Press the star"},_=>{
                 BakeBiscuitInsert(()=>Say("Grandma",Expression.Warm,new[]{"The first taste belongs to the helper."},()=>
-                Required("A little biscuit is cooling beside Dad’s slice.",new[]{"Take a bite"},n=>{
-                    Say("Grace",Expression.Warm,new[]{"It’s still warm in the middle."},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Take that crooked star to Dad, would you? He’s at the desk in your parents’ room, by the clock.",
+                Required("The smallest star biscuit is cooling beside the biggest one for Dad.",new[]{"Take a bite"},n=>{
+                    Say("Grace",Expression.Warm,new[]{"Mmm! Warm and buttery!"},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Your dad’s been shut up in his room all afternoon with his shoulders tight as knots. Take him this big one while it’s warm, alright? He’s at the desk by the clock.",
                         "When the ground dries, let’s sit under the pear tree again. I’ve put the picture of our bench in an envelope. Ask Dad if he’s seen it, would you?"},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
@@ -209,7 +209,6 @@ namespace RememberMe
         {
             storyDemo.leftThroughPorch=true;
             BeginPursuitResolution();
-            PlayMusic("Rain");
             Vector2 sill=DoorPoint(Room.Porch,Room.Foyer);
             var from=BringDadIntoView(Room.Foyer,sill+new Vector2(0,-15));
             Vector2 landing=new Vector2(from.x,PorchAisle);
@@ -581,7 +580,7 @@ namespace RememberMe
                 if(verifyingRoute) Debug.Log("STORY_INSERT_BEGIN: Dad comes to a stop");
                 grandma.View.Look(World(DadRestingPlace-grandma.Feet));
                 grace.View.Look(World(DadRestingPlace-grace.Feet));
-                PlayMusic("RM_Remember");
+                PlayRelaxMusic();
                 PauseBeat(3.65f,()=>{
                     shadowDad.enabled=false;
                     if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes to a stop");
@@ -598,6 +597,7 @@ namespace RememberMe
         void BeginPursuitResolution()
         {
             revealingDad=true;
+            PlayRelaxMusic();
             trailLight.enabled=false;
             if(toast) toast.gameObject.SetActive(false);
             toastLeft=0;

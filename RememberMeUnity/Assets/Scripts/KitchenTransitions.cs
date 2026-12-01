@@ -114,7 +114,7 @@ namespace RememberMe
             PauseBeat(8.4f,()=>{
                 EndInsert();
                 Destroy(material);
-                finished();
+                Say("Grandma", Expression.Warm, new[]{"Oops, my thumb slipped! Perfect—when your dad was four, he swore the crooked ones tasted better."}, finished);
             },t=>{
                 material.SetFloat("_Progress",t);
                 insert.alpha=Ease(0,.045f,t)*(1-Ease(.945f,1,t));

@@ -183,7 +183,8 @@ namespace RememberMe
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End)
                 PlayMusic("Farewell41");
             else if(storyDemo.step==Beat.Chase) PlayChaseMusic();
-            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp) PlayMazeMusic(resumed: true);
+            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
+            else if(storyDemo.step==Beat.Exit || storyDemo.step==Beat.Garden || storyDemo.step==Beat.Name || storyDemo.step==Beat.LastSong || storyDemo.step==Beat.Goodbye) PlayRelaxMusic(resumed: true);
             else if (chapter == Chapter.Baking || storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate ||
                 CarryingCake || (save.room == Room.Kitchen && chapter == Chapter.MeetGrandma) || storyDemo.step == Beat.Search)
                 PlayBakingMusic();

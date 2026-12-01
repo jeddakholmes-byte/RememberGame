@@ -152,7 +152,7 @@ namespace RememberMe
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
                     throw new InvalidOperationException("Baking music stopped while Grace was still in the kitchen.");
                 if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
-                yield return CheckBag("Dad’s star cake");
+                yield return CheckBag("Crooked-Star Biscuit for Dad");
                 var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
                 foreach(var outside in new[]{new Vector2(576,758),new Vector2(543,787)})
                 {
@@ -204,8 +204,11 @@ namespace RememberMe
                 yield return Capture("parents-bedroom-day");
                 yield return Visit("Unfold Dad's notes",490,433);yield return CheckBag("Dad’s notes");
                 if (!music.Current || !music.Current.name.StartsWith("BakingPart", StringComparison.Ordinal))
-                    throw new InvalidOperationException("Baking music stopped before Grace gave Dad the cake.");
-                yield return Visit("Give Dad the cake",581,453);
+                    throw new InvalidOperationException("Baking music stopped before Grace gave Dad the star biscuit.");
+                yield return Visit("Give Dad the star biscuit",581,453);
+                if (!music.Current || music.Current.name != "Maze-Part1")
+                    throw new InvalidOperationException("Maze Part 1 must begin as soon as Dad receives the biscuit.");
+                Debug.Log("DELIVERY_MAZE_AUDIO_PASS");
                 SaveChapter();LoadChapter();yield return null;
                 if(CarryingCake || !storyDemo.cakeDelivered || !dadInRoom.enabled || !platedCookie.enabled)
                     throw new InvalidOperationException("The handoff did not survive reloading.");
@@ -216,13 +219,13 @@ namespace RememberMe
                     throw new InvalidOperationException("The shared Act II slot did not restore the study handoff.");
                 Debug.Log("KITCHEN_SAVE_SLOT_PASS");
                 ShowInventory(false);
-                if(hud.BagContains("Dad’s star cake"))throw new InvalidOperationException("Delivered cake still in inventory.");
+                if(hud.BagContains("Crooked-Star Biscuit for Dad"))throw new InvalidOperationException("Delivered star biscuit still in inventory.");
                 routeCancel=true;yield return null;yield return null;
                 yield return Visit("Return to the kitchen",576,787);
                 if(storyDemo.step!=Beat.Window || currentRoom!=Room.Hall) throw new InvalidOperationException("Missing return to the familiar corridor.");
                 yield return Visit("Retrace the route past the sitting room",575,798);
-                if (!music.Current || music.Current.name != "Maze-Part1")
-                    throw new InvalidOperationException("The maze did not start with Part 1.");
+                if (!music.Current || !music.Current.name.StartsWith("Maze-Part", StringComparison.Ordinal))
+                    throw new InvalidOperationException("The maze must retain the delivery score through the room transitions.");
                 if (verifySoundtrack)
                     yield return VerifyScoreLoop("Maze-Part1", "Maze-Part2", 27.433f);
                 yield return VerifyMazeAutosave(0);
@@ -272,6 +275,10 @@ namespace RememberMe
             yield return Visit("Through to the front porch",430,346);yield return Visit("Call Dad from the porch",111,404);yield return Select(0);
             if(!storyDemo.leftThroughPorch || storyDemo.step!=Beat.Garden || currentRoom!=Room.Garden)
                 throw new InvalidOperationException("Calling Dad did not lead back to Grandma in the garden.");
+            if (!music.Current || !music.Current.name.StartsWith("relax-part", StringComparison.Ordinal))
+                throw new InvalidOperationException("The pursuit resolution must lead into the supplied relax score.");
+            if (verifySoundtrack) yield return VerifyScoreLoop("relax-part1", "relax-part2", RelaxHandoff, RelaxRepeatFrom);
+            Debug.Log("RELAX_RESOLUTION_AUDIO_PASS");
             yield return Visit("Sit on the bench", GardenBenchSpot.x, GardenBenchSpot.y);
             yield return Select(0);
             if (!storyDemo.packed || storyDemo.photos == prints.Length)
@@ -422,7 +429,7 @@ namespace RememberMe
                 throw new InvalidOperationException("The resources did not open on request.");
             yield return Capture("v41-ending");
             PlayerPrefs.DeleteKey(SaveKey); Time.timeScale=previousScale; verifyingRoute=false;
-            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, cake received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
+            Debug.Log("KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.");
             if(nativeRoute && !Application.isEditor)Application.Quit();
         }
 
