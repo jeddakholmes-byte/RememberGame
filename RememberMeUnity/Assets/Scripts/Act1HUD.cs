@@ -458,6 +458,29 @@ namespace RememberMe
             stageCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             stageCanvas.worldCamera = null;
         }
+        Text openingLine;
+        public void OpeningWords(float opacity)
+        {
+            if (!openingLine)
+            {
+                openingLine = Copy(splash.transform, "Remembering is God’s punishment for humanity.",
+                    34, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+                var rect = openingLine.rectTransform;
+                rect.anchorMin = new Vector2(.08f,.25f);
+                rect.anchorMax = new Vector2(.92f,.75f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                openingLine.resizeTextForBestFit = true;
+                openingLine.resizeTextMinSize = 18;
+                openingLine.resizeTextMaxSize = 34;
+            }
+            openingLine.color = new Color(Paper.r, Paper.g, Paper.b, opacity);
+        }
+
+        public void EndOpeningWords()
+        {
+            if (openingLine) Destroy(openingLine.gameObject);
+        }
+
         public void Fade(float amount)
         {
             splash.enabled = amount > 0.001f;

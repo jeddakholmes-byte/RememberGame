@@ -54,7 +54,8 @@ namespace RememberMe
 
         static bool openedChapterLink;
 
-        void Start()
+        static bool openingShown;
+        IEnumerator Start()
         {
             if (Application.isMobilePlatform)
             {
@@ -76,7 +77,7 @@ namespace RememberMe
                 openedChapterLink = true;
                 enabled = false;
                 UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");
-                return;
+                yield break;
             }
             saveFile = qa ? "remember-me-qa" : "remember-me-act-one";
             // Keep Unity's default keyboard capture: this player has no HTML text fields.
@@ -90,7 +91,7 @@ namespace RememberMe
                 openedChapterLink = true;
                 enabled = false;
                 UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");
-                return;
+                yield break;
             }
             qa = Array.IndexOf(args, "-remember-smoke") >= 0;
             saveFile = Path.Combine(Application.persistentDataPath, qa ? "qa-act1.json" : "act1.json");
@@ -114,6 +115,14 @@ namespace RememberMe
             windingClick = Resources.Load<AudioClip>("MusicBox/Winding");
             HUD.Fade(0);
             if (!qa) GameSaveSlots.ImportLegacy(saveFile, KitchenPrototype.ChapterSaveKey);
+            bool albumLink = !openedChapterLink && Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var link) && link.Query == "?scene=album";
+            if (!openingShown && RestoreOnStart == null && !albumLink && !openedChapterLink)
+            {
+                openingShown = true;
+                atTitle = true;
+                Grace.CanMove = false;
+                yield return OpeningWords();
+            }
             Title();
             if (qa)
             {
@@ -126,10 +135,10 @@ namespace RememberMe
                 var saved = RestoreOnStart;
                 RestoreOnStart = null;
                 Restore(saved);
-                return;
+                yield break;
             }
             if (qa) StartCoroutine(Smoke());
-            else if (!openedChapterLink && Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var link) && link.Query=="?scene=album")
+            else if (albumLink)
             {
                 openedChapterLink=true;
                 atTitle=false;busy=true;HUD.HideMenu();
@@ -343,6 +352,25 @@ namespace RememberMe
         }
 
         float PrologueFlash => ambience.PeakEnvelope(prologueRain, ThunderOnsets);
+
+        IEnumerator OpeningWords()
+        {
+            HUD.ShowHUD(false);
+            HUD.Fade(1);
+            float elapsed = 0;
+            while (elapsed < 4.3f)
+            {
+                float opacity = Mathf.SmoothStep(0, 1, elapsed / .8f) *
+                    Mathf.SmoothStep(0, 1, (4.3f - elapsed) / .7f);
+                HUD.OpeningWords(opacity);
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+                if (elapsed > .8f && elapsed < 3.6f &&
+                    (StoryInput.ConfirmPressed || Input.GetMouseButtonDown(0))) elapsed = 3.6f;
+            }
+            HUD.EndOpeningWords();
+            HUD.Fade(0);
+        }
 
         void Title()
         {
