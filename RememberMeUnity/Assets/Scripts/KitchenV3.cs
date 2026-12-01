@@ -64,6 +64,36 @@ namespace RememberMe
             }
         }
 
+        string ChapterThought()
+        {
+            switch (storyDemo.step)
+            {
+                case Beat.Opening when chapter == Chapter.Bedroom: return "I brought Grandma’s box home in my coat. I want to look inside.";
+                case Beat.Lids: return "Two covered tins for each ingredient. Grandma said she chose blue for sugar.";
+                case Beat.Cooperate: return baking switch
+                {
+                    0 => "The wooden spoon on Dad’s card looks just like the one by the mixing bowl.",
+                    1 => "Grandma’s blue tray is by the fridge. I can put the dough there.",
+                    _ => "The dough needs its stars. We always press them beside the oven."
+                };
+                case Beat.ToStudy when currentRoom == Room.Parlor: return "Through the oak door to the clock hall. Dad’s desk is off that hall.";
+                case Beat.Maze when storyDemo.shortHouse && currentRoom == Room.Study:
+                    return "I came in through the dining room. If I turn around, will the door still take me back?";
+                case Beat.Lamp: return "That was Grandma. Her voice came from the sitting room.";
+                case Beat.Chase when currentRoom == Room.Parlor && storyDemo.photos == 0:
+                    return "If I crouch by the sofa (C), I can reach the paper when his shoes pass. Or I can call him from the porch.";
+                case Beat.Chase when currentRoom == Room.Hall && storyDemo.photos == 1:
+                    return PrintClearOfDad ? "The paper’s loose under the far door. I’ll ease it out now." :
+                        melodyTime > 0 ? "I’ll wait for him to turn to the music. Then I can reach the far door." :
+                        "Dad always turns when Grandma’s tune starts. The key is on the little table.";
+                case Beat.Chase when currentRoom == Room.DeepRoom && storyDemo.photos == 2 && handAction == HandAction.None:
+                    return "He’s holding the last photo. If I stand beside Grandma, he’ll see who I’m calling him to.";
+                case Beat.Goodbye: return "Grandma said to leave the gate ajar. I can look back there, if I want to.";
+                case Beat.Photograph: return "She said the floury one was mine. I’ll look under the blue cloth.";
+                default: return Objective();
+            }
+        }
+
         void BeginStoryKitchen()
         {
             chapter = Chapter.Ingredients;
@@ -71,7 +101,7 @@ namespace RememberMe
             ConfigureStoryRoom();
             PlayBakingMusic();
             Say("Grandma", Expression.Warm, new[] {"Your dad tied that ribbon for me. I picked the blue myself. Now blue means sweet, so I never mix up sugar and salt.",
-                "Of course we can, sweetheart. I’ll grab the wooden spoon—can you find the flour, butter, and sugar for me?"});
+                "See the covered tins on the table? Two of each, love. Bring me the flour, butter and sugar while I find our spoon."});
         }
 
         Target Spot(int x, int y, string label, Action use) => new Target(x,y,label,use,Reach.Spot);
@@ -285,8 +315,8 @@ namespace RememberMe
                     PlayMazeMusic();
                     Say("Dad",Expression.Warm,new[]{"She did, huh... When I was your age, she used to sneak an extra sugar star onto my treats. Tell her thank you for me."},()=>
                     Say("Grace",Expression.Warm,new[]{"Grandma asked if you’ve seen the envelope with the pear-tree bench photo. She wants to sit out there when it dries."},()=>
-                    Say("Dad",Expression.Quiet,new[]{"Oh, I remember! She tucked it right by the living room sofa this morning. Go tell her so she doesn’t worry."},()=>
-                    Say("Grace",Expression.Warm,new[]{"I’ll tell her where it is. She wanted to put the pictures back in her music box."}))));
+                    Say("Dad",Expression.Quiet,new[]{"I saw a white corner under the sitting-room sofa this morning. I couldn’t see which picture it was. I’d look there first."},()=>
+                    Say("Grace",Expression.Warm,new[]{"I’ll go back for Grandma. We can look together."}))));
                 },t=>cakePass=Mathf.SmoothStep(0,1,t)));
         }
 
@@ -338,7 +368,10 @@ namespace RememberMe
                 Required("Grandma holds the music box open on her lap.",new[]{"Put the photographs back"},_=>{
                     storyDemo.packed=true;storyDemo.step=Beat.Name;
                     SaveChapter();
-                    Say("Grandma",Expression.Quiet,new[]{"This floury one stays tucked under the blue cloth—just for my little helper. As for the other two... your dad always sneaks them into his coat pocket anyway. Put the star stamp on top. Keep these for me, sweetheart."},WriteName);
+                    string bakingPhoto = allPhotos
+                        ? "This floury one goes under the blue cloth for you. Your dad likes to tuck the other two in his coat."
+                        : "Lift that blue corner. See us with flour on our sleeves? I kept that one in here for you.";
+                    Say("Grandma", Expression.Quiet, new[] { bakingPhoto, "Put the star stamp on top. Keep these for me, sweetheart." }, WriteName);
                 }));
             });
         }

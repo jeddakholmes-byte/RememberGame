@@ -11,6 +11,7 @@ namespace RememberMe
         internal static Act1Story OnArrival;
         Beat? lastAutoBeat;
         int lastAutoMazePhase = -1;
+        int lastAutoPhotoCount;
         bool chapterPreview, saveSlotMenu;
         Act1Story cemeteryItems;
         [SerializeField] Sprite cemeteryRibbon, musicBoxArt, letterArt;
@@ -38,7 +39,7 @@ namespace RememberMe
                 else if (index == 2) ChooseChapterSlot(true);
                 else if (index == 3) ChooseChapterSlot(false);
                 else if (index == 4) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-            }, false);
+            }, false, description: ChapterThought());
         }
 
         void ChooseChapterSlot(bool saving, string message = null)
@@ -69,12 +70,15 @@ namespace RememberMe
         {
             var step = storyDemo.step;
             if (chapterPreview || !CanExplore || transition > 0) return;
-            if (lastAutoBeat == step && (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase)) return;
+            if (lastAutoBeat == step &&
+                (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase) &&
+                (step != Beat.Chase || lastAutoPhotoCount == storyDemo.photos)) return;
             if (step != Beat.Opening && step != Beat.Lids && step != Beat.Cooperate && step != Beat.ToStudy && step != Beat.Maze &&
                 step != Beat.Lamp && step != Beat.Chase && step != Beat.Exit && step != Beat.Garden &&
                 step != Beat.Goodbye && step != Beat.Photograph && step != Beat.Sit) return;
             lastAutoBeat = step;
             lastAutoMazePhase = storyDemo.houseMazePhase;
+            lastAutoPhotoCount = storyDemo.photos;
             hud.AutosaveNotice(StoreChapterSlot(GameSaveSlots.Auto));
         }
 
@@ -155,6 +159,8 @@ namespace RememberMe
                 PauseChapter("This save could not be read. Resume to keep playing.");
                 return;
             }
+            clockEchoPending = false;
+            clockTick57 = 0;
             Story41Log.Restore(save.session);
             cemeteryItems = save.cemeteryItems;
             storyDemo = save.story ?? new StoryProgress();
@@ -165,6 +171,7 @@ namespace RememberMe
             chapterPreview = false;
             lastAutoBeat = storyDemo.step;
             lastAutoMazePhase = storyDemo.houseMazePhase;
+            lastAutoPhotoCount = storyDemo.photos;
             HideLids();
             chapter = save.chapter;
             ingredients = save.ingredients; cards = save.cards; baking = save.baking;

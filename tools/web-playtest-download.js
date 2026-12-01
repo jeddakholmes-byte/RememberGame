@@ -40,21 +40,28 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         while (true) {
           resetTimeout();
           const {done, value} = await reader.read();
-          if (done) break;
+          if (done) {
+            if (received[index] === sizes[index]) return;
+            throw new Error('分片提前结束');
+          }
           const size = received[index] + value.byteLength;
-          if (size > sizes[index]) throw new Error('分片长度超过清单大小');
+          if (size > sizes[index]) {
+            buffers[index] = [];
+            received[index] = 0;
+            throw new Error('分片长度超过清单大小');
+          }
           buffers[index].push(value);
           received[index] = size;
           report();
-          if (size === sizes[index]) {
-            await reader.cancel().catch(() => {});
-            return;
-          }
         }
-        throw new Error('分片提前结束');
       } catch (error) {
         request.abort();
         if (download.signal.aborted) throw download.signal.reason;
+        if (received[index] === sizes[index]) {
+          // No clean EOF. Retry the whole part instead of requesting a range past its end.
+          buffers[index] = [];
+          received[index] = 0;
+        }
         if (attempt + 1 === attempts) throw new Error(`分片 ${index + 1}/${parts.length} 下载失败（${error.message}）`);
         report(true);
       } finally {

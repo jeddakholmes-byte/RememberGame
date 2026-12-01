@@ -56,6 +56,13 @@ loader = re.search(r"loader\.src = ('[^']+');", page)[1]
 page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     const totalBytes = {data.stat().st_size};
     const partBytes = {part_size};
+    // Unity requests its WASM after the data is assembled. Warm that request during the download.
+    const wasmPreload = document.createElement('link');
+    wasmPreload.rel = 'preload';
+    wasmPreload.as = 'fetch';
+    wasmPreload.crossOrigin = 'anonymous';
+    wasmPreload.href = config.codeUrl;
+    document.head.append(wasmPreload);
     const loader = document.createElement('script');
     loader.src = {loader};
 """ + """    function showLoadFailure(error) {
@@ -90,7 +97,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
       }
     };
 """ + page[end:]
-(args.output / "index.html").write_text(page, encoding="utf-8", newline="\n")
+(args.output / "index.html").write_bytes(page.encode("utf-8"))
 for file in destination.iterdir():
     assert file.stat().st_size < 50 * 1024 * 1024, file
 print("UNITY_WEB_DATA_SHA256", digest.hexdigest())

@@ -623,6 +623,7 @@ namespace RememberMe
 
         internal static string Objective(PrologueStep step) => step switch
         {
+            PrologueStep.LeaveBedroom => "Find Grandma · Door past the rug",
             PrologueStep.Rest => "Go back to bed",
             PrologueStep.OpenGrandma => "Go to Grandma’s room",
             PrologueStep.LeaveForFuneral => "Open the front door for Dad",
