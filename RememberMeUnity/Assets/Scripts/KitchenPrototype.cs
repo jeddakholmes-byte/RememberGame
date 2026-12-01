@@ -300,6 +300,7 @@ namespace RememberMe
             if (plateMaterial) Destroy(plateMaterial);
             if (deskPlateMaterial) Destroy(deskPlateMaterial);
             if (housePropMaterial) Destroy(housePropMaterial);
+            if (glazedDoorMaterial) Destroy(glazedDoorMaterial);
             Story41Link.HideReviewMap(false);
             if (passagePaint) Destroy(passagePaint);
             if (passageGrid) Destroy(passageGrid);
@@ -1598,8 +1599,7 @@ namespace RememberMe
             if(name=="RM_StoryKeepsake") { PlayBakingMusic(); return; }
             if(name=="RM_Remember")
             {
-                music.Volume=.27f;
-                music.Play(Act1Game.LoadSoundtrack("musicbox"),fade:2.5f,repeatFade:2.5f);
+                PlayPhrase(false);
                 return;
             }
             music.Volume = .32f;
@@ -1612,8 +1612,8 @@ namespace RememberMe
             var intro = Act1Game.LoadSoundtrack("relax-part1");
             var loop = Act1Game.LoadSoundtrack("relax-part2");
             music.Volume = .40f;
-            music.Play(resumed ? loop : intro, fade: 2.2f, repeatFade: AudioTiming57.RelaxLoopFade,
-                next: resumed ? null : loop, handoffAt: resumed ? 0 : AudioTiming57.RelaxHandoff,
+            music.Play(intro, fade: 2.2f, repeatFade: AudioTiming57.RelaxLoopFade,
+                next: loop, completeIntro: true,
                 repeatFrom: AudioTiming57.RelaxRepeatFrom, repeatAt: AudioTiming57.RelaxRepeatAt);
         }
 
@@ -1621,10 +1621,10 @@ namespace RememberMe
         {
             var intro = Act1Game.LoadSoundtrack("BakingPart1");
             var loop = Act1Game.LoadSoundtrack("BakingPart2");
-            // Part 2 continues the same master from 11.5165 seconds.
+            // Interactive stations share this request; none may skip or restart the intro.
             music.Volume = .46f;
             music.Play(intro, fade: 1.4f, repeatFade: AudioTiming57.BakingLoopFade, next: loop,
-                handoffAt: AudioTiming57.BakingHandoff, introFade: AudioTiming57.BakingHandoffFade);
+                completeIntro: true, repeatFrom: AudioTiming57.BakingRepeatFrom);
         }
 
         void PlayMazeMusic(bool resumed = false)
@@ -1632,9 +1632,8 @@ namespace RememberMe
             var intro = Act1Game.LoadSoundtrack("Maze-Part1");
             var loop = Act1Game.LoadSoundtrack("Maze-Part2");
             music.Volume = .37f;
-            // Maze Part 2 begins at the measured shared passage.
-            music.Play(resumed ? loop : intro, fade: 1.4f, repeatFade: AudioTiming57.MazeLoopFade,
-                next: resumed ? null : loop, handoffAt: resumed ? 0 : AudioTiming57.MazeHandoff);
+            music.Play(intro, fade: 2.2f, repeatFade: AudioTiming57.MazeLoopFade,
+                next: loop, completeIntro: true);
         }
 
         void PlayChaseMusic()
@@ -1643,9 +1642,8 @@ namespace RememberMe
             var loop = Act1Game.LoadSoundtrack("chase-part2");
             // The chase master is about 10 dB louder than the baking/maze recordings.
             music.Volume = .20f;
-            // The two supplied files contain the same recording from this sample onward.
             music.Play(intro, fade: 1.15f, repeatFade: AudioTiming57.ChaseLoopFade, next: loop,
-                handoffAt: AudioTiming57.ChaseHandoff, repeatFrom: AudioTiming57.ChaseRepeatFrom,
+                completeIntro: true, repeatFrom: AudioTiming57.ChaseRepeatFrom,
                 repeatAt: AudioTiming57.ChaseRepeatAt, introFade: .9f);
         }
 

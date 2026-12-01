@@ -179,6 +179,12 @@ namespace RememberMe
             looped = save.looped; largestServed = save.largestServed;
             waterSpace = mixing = shaping = showingFreshCookies = false;
             CloseChoices();
+            lines=null;
+            afterDialogue=null;
+            afterBeat=null;
+            duringBeat=null;
+            if(insert) EndInsert();
+            hud.HideDialogue();
             hud.Picture(null);
             if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End ||
                 storyDemo.step==Beat.Goodbye || storyDemo.songPlayed)

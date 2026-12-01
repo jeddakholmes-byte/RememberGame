@@ -13,7 +13,6 @@ namespace RememberMe
         GardenRoomArt gardenArt;
         GameObject gardenProps;
         SpriteRenderer gardenBox, graceAtBench, seatedGrandma57;
-        Sprite[] seatedWave57;
 
         Texture2D GardenGround()
         {
@@ -50,7 +49,8 @@ namespace RememberMe
             }
             gardenProps.SetActive(true);
             gardenBox.enabled = !storyDemo.copied;
-            SetGardenSeating(storyDemo.step == Beat.Name || storyDemo.step == Beat.LastSong);
+            // Resume beside the bench with a visible character and an explicit continuation target.
+            SetGardenSeating(false);
             // An earlier save can overlap a prop or the boundary of the new layout.
             if (Physics2D.OverlapCircle(motor.Body.position, motor.Feet.bounds.extents.x, 1 << 8))
             {
@@ -117,24 +117,11 @@ namespace RememberMe
         {
             storyDemo.lookedBack = true;
             motor.LookAt(World(GrandmaSeat));
-            if(seatedWave57==null)
-            {
-                var sheet=LoadTexture("GrandmaWave57");
-                var original=seatedGrandma57.sprite;
-                int w=sheet.width/4,h=sheet.height;
-                float ppu=h/original.bounds.size.y;
-                seatedWave57=new Sprite[4];
-                for(int i=0;i<4;i++)
-                {
-                    seatedWave57[i]=Sprite.Create(sheet,new Rect(i*w,0,w,h),original.pivot/original.rect.size,ppu,0,SpriteMeshType.FullRect);
-                    roomPropSprites.Add(seatedWave57[i]);
-                }
-            }
-            var rest=seatedGrandma57.sprite;
+            var rest=seatedGrandma57.transform.position;
             PauseBeat(1.8f,()=>{
-                seatedGrandma57.sprite=rest;
-                Say("Grace", Expression.Reflective, new[] {"The same little wave she gave me at the kitchen door. I lift two fingers back."});
-            },t=>seatedGrandma57.sprite=seatedWave57[t<.2f?0:t<.4f?1:t<.65f?2:t<.82f?1:3]);
+                seatedGrandma57.transform.position=rest;
+                Say("Grace", Expression.Reflective, new[] {"She’s still there, her hands folded in her lap. I pause by the door and smile back."});
+            },t=>seatedGrandma57.transform.position=rest+Vector3.down*(.012f*Mathf.Sin(t*Mathf.PI)));
         }
     }
 }

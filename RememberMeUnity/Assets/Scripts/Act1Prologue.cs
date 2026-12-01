@@ -193,12 +193,15 @@ namespace RememberMe
             Wall(foyer, 932, 321, 1064, 353);
             var inner = rooms[(int)PrologueRoom.InnerRoom].transform;
             var hallTexture = Resources.Load<Sprite>("Story/Night/Hall").texture;
-            grandDoor = ArtCrop(hallTexture, new Rect(779, 111, 122, 221));
-            grandmaDoorPanel = Paint(inner, "Grandma’s bedroom door", grandDoor, 882, 237, 120, 255, -16);
+            var casing = ArtCrop(hallTexture, new Rect(762, 101, 151, 230));
+            furnitureCrops.Add(casing);
+            Paint(inner, "Grandma’s fixed door frame", casing, 882, 238, 158, 276, -18);
+            grandDoor = ArtCrop(hallTexture, new Rect(780, 125, 116, 201));
+            grandmaDoorPanel = Paint(inner, "Grandma’s bedroom door", grandDoor, 882, 250, 122, 242, -16);
             var grandRoom = rooms[(int)PrologueRoom.GrandmaBedroom].transform;
             var grandArt = Resources.Load<Sprite>("KitchenChapter/Art/GrandmaBedroom");
             bedroomSliver = ArtCrop(grandArt.texture, new Rect(130, 120, 270, 480));
-            doorSliver = Paint(inner, "A glimpse of Grandma’s bed", bedroomSliver, 882, 237, 116, 249, -17);
+            doorSliver = Paint(inner, "A glimpse of Grandma’s bed", bedroomSliver, 882, 250, 121, 241, -17);
             doorSliver.color = new Color(.72f, .76f, .86f);
             doorSliver.enabled = false;
             Furniture(bedroom, new Rect(727, 187, 179, 205), 392);
@@ -256,6 +259,8 @@ namespace RememberMe
                     PrologueRoom.InnerRoom => 7, PrologueRoom.GrandmaBedroom => 12, _ => -1 };
                 painting.SetFloat("_WindowLayout", layout);
                 painting.SetTexture("_WeatherView", Resources.Load<Sprite>("KitchenChapter/Art/Bedroom").texture);
+                painting.SetTexture("_InnerWallDay", Resources.Load<Texture2D>("KitchenChapter/Art/InnerWallNight58"));
+                painting.SetTexture("_InnerWallNight", Resources.Load<Texture2D>("KitchenChapter/Art/InnerWallNight58"));
                 painting.SetVector("_HouseWeather", new Vector4(1,1,0,0));
                 weatherPaintings.Add(painting);
                 background.sharedMaterial = painting;
@@ -331,7 +336,7 @@ namespace RememberMe
         {
             SetMorning(story.Prologue == PrologueStep.LeaveForFuneral);
             doorSliver.enabled = story.Prologue == PrologueStep.OpenGrandma && story.NightHeardParents;
-            SetDoorOpening(doorSliver.enabled ? 1 : 0);
+            SetDoorOpening(doorSliver.enabled ? .28f : 0);
             if (story.NightRoom != PrologueRoom.None && story.Prologue != PrologueStep.None && story.Prologue != PrologueStep.LeaveBedroom &&
                 story.Prologue != PrologueStep.Rest && (int)story.Prologue < (int)PrologueStep.FindGrandma)
                 story.Prologue = PrologueStep.FindGrandma;
@@ -388,24 +393,26 @@ namespace RememberMe
             Show(door.Destination, door.Arrival, door.Facing);
         }
 
-        internal IEnumerator CrackDoor()
+        internal IEnumerator CrackDoor(float target = .28f)
         {
             doorSliver.enabled = true;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / .85f)
+            float start = doorOpening;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.25f)
             {
-                SetDoorOpening(Mathf.SmoothStep(0, 1, t));
+                SetDoorOpening(Mathf.Lerp(start,target,Mathf.SmoothStep(0, 1, t)));
                 yield return null;
             }
-            SetDoorOpening(1);
+            SetDoorOpening(target);
         }
 
         void SetDoorOpening(float amount)
         {
             doorOpening = amount;
-            float width = Mathf.Lerp(120, 92, amount);
-            grandmaDoorPanel.transform.localScale = new Vector3(width / Pixels / grandDoor.bounds.size.x, 255 / Pixels / grandDoor.bounds.size.y, 1);
-            grandmaDoorPanel.transform.localPosition = At(822 + width / 2, 237);
-            doorSliver.color = new Color(.32f, .38f, .49f, amount);
+            float width = 122 * Mathf.Cos(amount * 78 * Mathf.Deg2Rad);
+            grandmaDoorPanel.transform.localScale = new Vector3(width / Pixels / grandDoor.bounds.size.x, 242 / Pixels / grandDoor.bounds.size.y, 1);
+            grandmaDoorPanel.transform.localPosition = At(821 + width / 2, 250);
+            grandmaDoorPanel.color = Color.Lerp(Color.white,new Color(.71f,.75f,.82f),amount);
+            doorSliver.color = new Color(.38f, .43f, .53f, 1);
         }
 
         internal Bounds ObjectiveArt(Act1Story story)
@@ -456,6 +463,40 @@ namespace RememberMe
             story.NightRoom = PrologueRoom.Bedroom;
             Show(story.NightRoom, BedroomStart, Vector2.left);
             PlaceFamily(PrologueRoom.Bedroom, At(469, 475), At(394, 514));
+        }
+
+        internal IEnumerator GetIntoBed(AudioSource steps, System.Func<IEnumerator> capture = null)
+        {
+            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
+            // Retrace the authored soles from standing to the mattress, keeping the bed in front.
+            grace.LookAt(BedMarks[4]);
+            for (int i = wakePoses.Length - 1; i > 4; i--)
+            {
+                if (i == 7 || i == 5) SceneSounds.Step(steps, false, ref landingStep, .26f);
+                for (float elapsed = 0; elapsed < .42f; elapsed += Time.unscaledDeltaTime)
+                {
+                    float blend = Mathf.SmoothStep(0, 1, elapsed / .42f);
+                    Vector2 mark = Vector2.Lerp(BedMarks[i], BedMarks[i - 1], blend);
+                    DrawAction(wakePoses[i], wakePoses[i - 1], mark, mark, bed.sortingOrder + 1, blend);
+                    yield return null;
+                }
+            }
+            ShowBedside();
+            if (capture != null) yield return capture();
+        }
+
+        internal IEnumerator SettleToSleep()
+        {
+            for (int i = 4; i > 0; i--)
+                for (float elapsed = 0; elapsed < .42f; elapsed += Time.unscaledDeltaTime)
+                {
+                    float blend = Mathf.SmoothStep(0, 1, elapsed / .42f);
+                    Vector2 mark = Vector2.Lerp(BedMarks[i], BedMarks[i - 1], blend);
+                    DrawAction(wakePoses[i], wakePoses[i - 1], mark, mark, bed.sortingOrder + 1, blend);
+                    yield return null;
+                }
+            ShowSleeping();
+            Debug.Log("V58_BED_RETURN_PASS: climb, sit and settle on the same bed marks.");
         }
 
         void SetMorning(bool daylight)

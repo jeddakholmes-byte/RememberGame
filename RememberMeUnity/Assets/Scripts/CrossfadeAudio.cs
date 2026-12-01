@@ -14,9 +14,11 @@ namespace RememberMe
         float filterCutoff = 22000, targetCutoff = 22000;
         bool aligned;
         bool waitingForData;
+        bool completeIntro;
         float startPosition;
 
         internal float Volume { get; set; }
+        internal float AudibleLevel => voices[0].volume + voices[1].volume;
         internal AudioClip Current
         {
             get { return voices[active].clip; }
@@ -48,13 +50,15 @@ namespace RememberMe
 
         internal void Play(AudioClip clip, float fade = 1, float repeatFade = 0, AudioClip next = null,
             float handoffAt = 0, float repeatFrom = 0, float repeatAt = 0, float introFade = 0,
-            float breathingGap = 0)
+            float breathingGap = 0, bool completeIntro = false, bool oneShot = false)
         {
-            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat || waitingForData)) return;
+            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat || waitingForData || loopFade > 0)) return;
             requested = clip;
             following = next;
+            this.completeIntro = completeIntro;
+            if (next && next.loadState == AudioDataLoadState.Unloaded) next.LoadAudioData();
             pendingRepeat = null;
-            loopFade = repeatFade > 0 ? repeatFade : 2;
+            loopFade = oneShot ? 0 : repeatFade > 0 ? repeatFade : 2;
             this.handoffAt = handoffAt;
             this.repeatFrom = repeatFrom;
             this.repeatAt = repeatAt;
@@ -126,14 +130,14 @@ namespace RememberMe
                     (repeatAt > repeatFrom ? Mathf.Min(repeatAt, source.clip.length) : source.clip.length) - repeatFrom;
                 float repeatFade = Mathf.Min(loopFade, Mathf.Max(.01f, passage * .25f));
                 float naturalEnd = source.clip.length - repeatFade;
-                float transitionAt = following ? (handoffAt > 0 ? handoffAt : naturalEnd) :
+                float transitionAt = following ? (completeIntro ? source.clip.length : handoffAt > 0 ? handoffAt : naturalEnd) :
                     (repeatAt > 0 ? Mathf.Min(repeatAt, naturalEnd) : naturalEnd);
                 if (!source.isPlaying || position >= transitionAt)
                 {
                     bool handoff = following != null;
                     AudioClip next = handoff ? following : source.clip;
-                    bool matchingPassage = handoff && handoffAt > 0 && source.isPlaying;
-                    float fade = handoff && introFade > 0 ? introFade : repeatFade;
+                    bool matchingPassage = handoff && !completeIntro && handoffAt > 0 && source.isPlaying;
+                    float fade = handoff && completeIntro ? .08f : handoff && introFade > 0 ? introFade : repeatFade;
                     float start = handoff ? 0 : repeatFrom;
                     if (source.isPlaying) start += Mathf.Max(0, position - transitionAt);
                     following = null;
