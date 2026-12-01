@@ -92,7 +92,7 @@ namespace RememberMe
                 case Room.Dining:
                     Way(Room.Parlor,DinnerDoor);
                     list.Add(HouseDoor(Room.Kitchen,"Back to the kitchen",()=>{storyDemo.step=Beat.Cookies;Cross(Room.Kitchen);}));
-                    list.Add(Spot(544,495,"The fourth place setting",()=>Say("Grace",Expression.Warm,new[]{"Grandma still sets out the little fork for me. Everyone else gets a big one."})));
+                    list.Add(Spot(544,495,"The fourth place setting",()=>Say("Grace",Expression.Warm,new[]{"There’s my little fork by the blue flowers. The plate still rocks. Grandma used to slip a bit of folded paper under the rim."})));
                     break;
                 case Room.Parlor: Way(Room.Hall,ClockHallDoor);Way(Room.Dining,"Back to the dining table");break;
                 case Room.Hall:
@@ -180,6 +180,7 @@ namespace RememberMe
         {
             Room.Hall => "Follow the runner to the sitting room.",
             Room.Parlor => "Go through the door with the blue ribbon.",
+            Room.Dining when storyDemo.diningMemory == DiningMemory.None => "Listen at the west door or inspect the table settings.",
             Room.Study => "Go back through the door you just opened.",
             _ => "Open the kitchen door to find Grandma."
         } : storyDemo.tintRoom != 0 ? "Turn back through the entrance." :
@@ -230,6 +231,79 @@ namespace RememberMe
             }
         }
 
+        enum DiningMemory { None, AnsweredKnock, SteadiedPlate }
+        SpriteRenderer cardAtPlace;
+        string KnockPrompt => storyDemo.replyKnocks == 0 ? "Listen at the west door" :
+            storyDemo.replyKnocks == 1 ? "Knock on the wood" : "Knock once more";
+
+        void ShowDiningCard()
+        {
+            bool visible = IsHouseMaze && storyDemo.shortHouse && currentRoom == Room.Dining &&
+                storyDemo.diningMemory == DiningMemory.SteadiedPlate;
+            if (visible && !cardAtPlace)
+            {
+                cardAtPlace = Prop("Folded corner at Grace’s plate", Plate41("RecipeFold41"),
+                    new Vector2(570,284),31,17);
+                cardAtPlace.transform.rotation = Quaternion.Euler(0,0,-12);
+                BindRoomLayer(cardAtPlace);
+            }
+            if (cardAtPlace) cardAtPlace.enabled = visible;
+        }
+
+        float lastLatchSound = float.NegativeInfinity;
+        void SoundDiningLatch()
+        {
+            lastLatchSound = Time.time;
+            PlayLatch(DoorPoint(Room.Dining,Room.Kitchen));
+        }
+
+        void ListenOrKnock()
+        {
+            if (storyDemo.replyKnocks == 0)
+            {
+                SoundDiningLatch();
+                PauseBeat(.52f, () => {
+                    SoundDiningLatch();
+                    storyDemo.replyKnocks = 1;
+                    ConfigureStoryRoom();
+                    Say("Grace", Expression.Quiet, new[]{"Two soft taps, down by the latch. Grandma did that when her hands were full. I used to knock twice back."});
+                });
+                return;
+            }
+            lastLatchSound = Time.time;
+            Play("RM_StoryTap", .26f);
+            if (storyDemo.replyKnocks == 1)
+            {
+                storyDemo.replyKnocks = 2;
+                ConfigureStoryRoom();
+                Notice(null, "One knock. The wood trembles under my hand.", 2.4f);
+                return;
+            }
+            RememberDiningRoom(DiningMemory.AnsweredKnock);
+        }
+
+        void ExamineRockingPlate()
+        {
+            Play("RM_StoryTap", .12f);
+            Offer("The flowered plate rocks against the wood.", new[]{"Fold a corner from the recipe card", "Leave it for now"}, i => {
+                if (i == 0) RememberDiningRoom(DiningMemory.SteadiedPlate);
+            });
+        }
+
+        void RememberDiningRoom(DiningMemory memory)
+        {
+            storyDemo.diningMemory = memory;
+            ConfigureStoryRoom();
+            lanternTime = 6;
+            PauseBeat(.48f, () => {
+                SoundDiningLatch();
+                string detail = memory == DiningMemory.SteadiedPlate
+                    ? "I tuck the scrap under the rim. The plate settles. In the quiet I hear the little latch lift across the room."
+                    : "Something lifts on the other side. For a second I expect to see her elbow pushing the door open.";
+                Say("Grace", Expression.Quiet, new[]{detail}, SaveKeepsake);
+            });
+        }
+
         float studyHintWait;
 
         void ShortHouseDoors(List<Target> list)
@@ -247,6 +321,14 @@ namespace RememberMe
                 case Room.Dining:
                     Way(Room.Parlor, "Back to the sitting room");
                     if (storyDemo.houseMazePhase != 0) break;
+                    if (storyDemo.diningMemory == DiningMemory.None)
+                    {
+                        list.Add(HouseDoor(Room.Kitchen, KnockPrompt, ListenOrKnock));
+                        list.Add(Spot(544,495,"Examine the flowered plate", ExamineRockingPlate));
+                        list.Add(Spot(787,495,"Examine the plain plate", () =>
+                            Say("Grace", Expression.Quiet, new[]{"This one sits flat. Dad’s fork is beside it. Mine was the little fork, by the flowers."})));
+                        break;
+                    }
                     list.Add(HouseDoor(Room.Kitchen, "Open the kitchen door", () =>
                         PauseBeat(.37f, () => {
                             storyDemo.houseMazePhase = 1;
@@ -319,7 +401,8 @@ namespace RememberMe
 
         static bool IsMazeGuide(Target target) => target.Label == RunnerDoor || target.Label == RibbonDoor ||
             target.Label == StudyFoldDoor || target.Label == ClockFoldDoor || target.Label == LightWellFoldDoor ||
-            target.Label == ParlorFoldDoor || target.Label == "Open the kitchen door" ||
+            target.Label == ParlorFoldDoor || target.Label == "Listen at the west door" || target.Label == "Knock on the wood" ||
+            target.Label == "Knock once more" || target.Label == "Open the kitchen door" ||
             target.Label == "Turn back through the same door" || target.Label.StartsWith("Retreat", StringComparison.Ordinal);
 
         void SetLightWellDoorArt()
@@ -338,8 +421,12 @@ namespace RememberMe
             if (lightWellDoor) lightWellDoor.enabled = currentRoom == Room.Hall;
             if (lightWellSill) lightWellSill.enabled = currentRoom == Room.Court;
         }
+        bool AtFloweredPlate => IsHouseMaze && storyDemo.shortHouse && currentRoom == Room.Dining &&
+            storyDemo.houseMazePhase == 0 && storyDemo.diningMemory == DiningMemory.None && Within(new Vector2(544,495),80);
+
         string ToolLabel(string name)
         {
+            if (name == "Folded recipe card" && AtFloweredPlate) return "Steady the plate";
             if(name=="Folded recipe card" && (IsHouseMaze || CarryingCake))return "Trace the route";
             if((name=="Grandma’s star stamp" || name=="Blue ribbon") && IsHouseMaze)return "Feel the edge";
             if(storyDemo.step==Beat.Chase && (name=="Music box & key" || name==PhotoTitles[0]))return name==PhotoTitles[0]?"Show Dad":"Play a phrase";
@@ -355,6 +442,7 @@ namespace RememberMe
         }
         void UseHouseTool(string name)
         {
+            if (name == "Folded recipe card" && AtFloweredPlate) { ExamineRockingPlate(); return; }
             if (name == "Grandma’s star stamp" && AtBakingTable) { StampFlourTicket(); return; }
             if (name == "Dad’s notes" && ToolLabel(name) != null) { CaptionSpoon(); return; }
             if (name == PhotoTitles[1] && CanFrameBench) { FrameBenchPhoto(); return; }
@@ -384,7 +472,16 @@ namespace RememberMe
                 {
                     var target = thresholdTargets[i];
                     float range = IsMazeGuide(target) ? 530 : lanternTime > 0 ? 395 : 200;
-                    thresholdLights[i].enabled = Vector2.Distance(feet, target.Feet) < range;
+                    var light = thresholdLights[i];
+                    light.enabled = Vector2.Distance(feet, target.Feet) < range;
+                    if (currentRoom == Room.Dining && storyDemo.shortHouse && storyDemo.houseMazePhase == 0 &&
+                        (target.Label == KnockPrompt || target.Label == "Open the kitchen door"))
+                    {
+                        float pulse = 1 - Mathf.Clamp01((Time.time - lastLatchSound) / .42f);
+                        var resting = storyDemo.diningMemory == DiningMemory.None
+                            ? new Color(.54f,.65f,.72f,.42f) : new Color(.98f,.80f,.49f,.90f);
+                        light.color = Color.Lerp(resting, new Color(1,.89f,.68f,1), pulse);
+                    }
                 }
         }
     }

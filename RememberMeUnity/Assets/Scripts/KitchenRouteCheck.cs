@@ -301,6 +301,23 @@ namespace RememberMe
                 if (currentRoom != Room.Parlor) throw new InvalidOperationException("The oak door did not lead into the same parlor at dusk.");
                 yield return Capture("ribbon-door");
                 yield return VisitDoor(Room.Dining,RibbonDoor);
+                string untouchedDiningRoom = CaptureChapter();
+                yield return Visit("Examine the plain plate",787,495);
+                yield return Visit("Examine the flowered plate",544,495);
+                yield return Select(1);
+                if (storyDemo.diningMemory != DiningMemory.None) throw new InvalidOperationException("Putting the plate down opened the door.");
+                yield return UseBagKeepsake("Folded recipe card");
+                yield return Select(0);
+                if (!cardAtPlace.enabled || storyDemo.diningMemory != DiningMemory.SteadiedPlate)
+                    throw new InvalidOperationException("The paper did not steady the plate.");
+                LoadChapter(untouchedDiningRoom); yield return null;
+                yield return Visit("Listen at the west door",109,342);
+                yield return Visit("Knock on the wood",109,342);
+                string halfReply = CaptureChapter();
+                LoadChapter(halfReply); yield return null;
+                yield return Visit("Knock once more",109,342);
+                if (storyDemo.diningMemory != DiningMemory.AnsweredKnock || cardAtPlace.enabled)
+                    throw new InvalidOperationException("The audible reply did not open the latch independently.");
                 yield return Visit("Open the kitchen door",109,342);
                 if (currentRoom != Room.Study || storyDemo.houseMazePhase != 1 ||
                     DoorPoint(Room.Study, Room.Dining) != new Vector2(576, 788))

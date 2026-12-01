@@ -18,6 +18,8 @@ namespace RememberMe
             public bool houseMaze, shortHouse, alarmRaised, dadTracked;
             public int lostDoors, tintRoom, dadRoom;
             public int houseMazePhase;
+            public DiningMemory diningMemory;
+            public int replyKnocks;
             public Vector2 dadPosition;
             public string firstChoice="", comfortChoice="", endingChoice="";
             public bool stayedLittle, dadCalmed;
@@ -123,6 +125,7 @@ namespace RememberMe
         void ConfigureStoryRoom()
         {
             ShowBakingProps(currentRoom == Room.Kitchen && storyDemo.step == Beat.Cooperate);
+            ShowDiningCard();
             if (!InNewStory) return;
             if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
             if (!dadInRoom)
