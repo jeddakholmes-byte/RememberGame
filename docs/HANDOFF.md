@@ -110,3 +110,7 @@ Windows and Chrome verification covers both routes, both final choices, saved en
 Windows and Chrome full routes, native soundtrack timing, score-controller regression checks, and release preflight are recorded under .diag/hearth-v58 and in the published verification log. AudioScenes.md describes the current complete-intro policy.
 
 [Nine-point verification](../RememberMeUnity/Docs/Release58.md) · [Native audio and story checks](handoff/v58-native-verification.log)
+
+## v60 · Rooms and independent review
+
+[Play v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html) · [Changes and review guide](../RememberMeUnity/Docs/Release60.md). Independent furniture images own their collision, walls follow room edges, and all house cameras use the cemetery character framing. Grandma stays in the kitchen during delivery. Latest upstream story through 9321235 and Eleanor artwork through 9ece49e are retained; approved v58 music assets and timing remain unchanged. Windows and Chrome full routes, twelve-room spatial tests, audio-policy comparisons and repository preflight are recorded with this release.

@@ -110,3 +110,7 @@ Windows 与 Chrome 验收覆盖双路线、双收尾、结尾存档恢复与低�
 Windows 和 Chrome 完整路线、原生音轨时序、音频控制器回归与发布预检保存在 .diag/hearth-v58 和已发布验证日志中。AudioScenes.md 记录当前完整播放 Part 1 的规则。
 
 [九项验收记录](../RememberMeUnity/Docs/Release58.zh-CN.md) · [原生音轨和剧情检查](handoff/v58-native-verification.log)
+
+## v60 房间修复与独立审阅
+
+[在线游玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html) · [修改与审阅说明](../RememberMeUnity/Docs/Release60.zh-CN.md)。家具图片与碰撞归属同一对象，墙体沿房间边缘设置，室内镜头按墓地人物显示大小统一。送饼干时奶奶留在厨房。保留上游 9321235 最新剧情和 9ece49e 人物及剧情插画修复，原有 v58 音轨和时序保持不变。随发行记录 Windows 与 Chrome 完整路线、十二房间空间检查、音乐一致性核对和仓库发布预检。

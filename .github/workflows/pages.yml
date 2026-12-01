@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p _site/house-review/game
           cp -a house-review/game/. _site/house-review/game/
-          find _site/house-review/game/Build -mindepth 1 -maxdepth 1 ! -name 'v58' -exec rm -rf {} +
+          find _site/house-review/game/Build -mindepth 1 -maxdepth 1 ! -name 'v60' ! -name 'v58' -exec rm -rf {} +
           cp .nojekyll _site/.nojekyll
           cat > _site/index.html <<'HTML'
           <!doctype html>

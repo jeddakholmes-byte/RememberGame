@@ -1,0 +1,17 @@
+{
+  "result": "V60_APPROVED_MUSIC_PRESERVED",
+  "reference": "Released v58 and pre-merge v60 baseline",
+  "unchangedMusicFunctionsAndControllers": [
+    "PlayMusic",
+    "PlayBakingMusic",
+    "PlayMazeMusic",
+    "PlayChaseMusic",
+    "PlayRelaxMusic",
+    "PlayPhrase",
+    "TickMusicBox",
+    "CrossfadeAudio.cs",
+    "AudioTiming57.cs"
+  ],
+  "identicalSoundtrackFiles": 75,
+  "policy": "Complete Part 1, loop Part 2; independent music-box voices; original assets, gain, loop points and fades retained."
+}
