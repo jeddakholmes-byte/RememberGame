@@ -209,7 +209,7 @@ namespace RememberMe
             else if (currentRoom == Room.Garden)
             {
                 if (CanFrameBench)
-                    list.Add(Spot(BirdbathSpot.x, BirdbathSpot.y, "Line up the bench photo", FrameBenchPhoto));
+                    list.Add(Spot(BirdbathSpot.x, BirdbathSpot.y, storyDemo.cafe != null ? BirdbathMemory63 : "Line up the bench photo", FrameBenchPhoto));
                 if (step != Beat.Goodbye)
                     list.Add(Spot(GardenBenchSpot.x, GardenBenchSpot.y,
                         step==Beat.Name || step==Beat.LastSong ? "Continue beside Grandma" : "Sit on the bench", GardenBench));
@@ -225,6 +225,7 @@ namespace RememberMe
                 list.Add(Spot(349,609,"Sit beside Dad",SitWithDad));
             else if (step==Beat.End)
                 list.Add(Spot(352,609,"Care and resources",EndCard));
+            if (step==Beat.Sit || step==Beat.End) AddSofaPrint63(list);
             LivedInRoom(list);
             targets=list.ToArray();
             RefreshThresholdLights();
@@ -387,6 +388,21 @@ namespace RememberMe
             if (!Within(BirdbathSpot, 86))
             {
                 Say("Grace", Expression.Reflective, new[]{"From here the bench looks too small. What if I stood by the stone birdbath?"});
+                return;
+            }
+            if (storyDemo.cafe != null)
+            {
+                if (!CanFrameBench) return;
+                if (storyDemo.framedBench)
+                {
+                    Say("Grace",Expression.Reflective,new[]{"There's her branch. From here it still rests just over her shoulder."});
+                    return;
+                }
+                Say("Grace",Expression.Reflective,new[]{"There it is. That fork in the branch, just over her shoulder. It looks the way I remember it from Dad's sofa."}, () =>
+                    Say("Grandma",Expression.Warm,new[]{"Your dad balanced the camera on this birdbath. I patted the seat twice so he'd hurry. Poor love, he got his sleeve wet reaching for the timer."}, () => {
+                        storyDemo.framedBench=true;
+                        SaveKeepsake();
+                    }));
                 return;
             }
             hud.Picture(Plate41(PhotoArt[1]));

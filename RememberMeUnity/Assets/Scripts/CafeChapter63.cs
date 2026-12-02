@@ -16,7 +16,7 @@ namespace RememberMe
     {
         public CafeStage63 stage;
         public int entryFrom = -1;
-        public bool sawBenchPrint, leftDadAtDesk;
+        public bool heardBenchLocation, sawBenchPrint, leftDadAtDesk;
     }
 
     public sealed partial class KitchenPrototype
@@ -105,9 +105,40 @@ namespace RememberMe
             SetSolid(hallBench, currentRoom == Room.Hall, new Rect(640,346,104,26));
             if (CafeOrdersActive63) ConfigureCafeOrders63();
             else ConfigureCafeHouse63();
+            if (currentRoom == Room.Parlor)
+            {
+                var withPrint = new List<Target>(targets);
+                AddSofaPrint63(withPrint);
+                targets = withPrint.ToArray();
+            }
             RefreshThresholdLights();
             Physics2D.SyncTransforms();
             Story41Log.Phase("cafe_" + storyDemo.cafe.stage);
+        }
+
+        const string SofaPrintLabel63 = "Look at Dad's pear-tree photograph";
+        const string BirdbathMemory63 = "Remember the branch by the birdbath";
+        SpriteRenderer sofaPrint63;
+
+        void AddSofaPrint63(List<Target> list)
+        {
+            if (storyDemo.cafe == null || currentRoom != Room.Parlor) return;
+            var print = Plate41(PhotoArt[1]);
+            // The print lies on the right arm. Grace stands on the floor beside it.
+            sofaPrint63 = PaintProp63("Dad's print on the sofa arm", print, new Vector2(352,509), 44,33,83);
+            if (sofaPrint63) sofaPrint63.transform.rotation = Quaternion.Euler(0,0,-8);
+            list.Add(Spot(391,530,SofaPrintLabel63,() => {
+                bool seen = storyDemo.cafe.sawBenchPrint;
+                hud.Picture(print);
+                string words = seen ? "There's the bend just over her shoulder. Dad still keeps it here." :
+                    "There's a fork in the pear branch, just above her shoulder. Dad's pencilled the date along the white edge.";
+                Say("Grace", Expression.Reflective, new[]{words}, () => {
+                    hud.Picture(null);
+                    storyDemo.cafe.sawBenchPrint = true;
+                    SaveKeepsake();
+                    Say("Grace",Expression.Quiet,new[]{"I'll leave it here, where he can see it from his chair."});
+                });
+            }));
         }
 
         void AddCafeDoors63(List<Target> list, Func<Room,bool> include = null)

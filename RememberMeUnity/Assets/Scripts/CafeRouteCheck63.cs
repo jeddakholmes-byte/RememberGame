@@ -44,7 +44,7 @@ namespace RememberMe
         IEnumerator CafeQaSelect(string label) =>
             CafeQaSelect(Array.FindIndex(choices ?? Array.Empty<string>(), s => s == label));
 
-        IEnumerator CafeQaVisit(string label, Vector2? standing = null)
+        IEnumerator CafeQaVisit(string label, Vector2? standing = null, bool readDialogue = true)
         {
             yield return null;
             var item = Array.Find(targets, t => t.Label == label && (t.Available == null || t.Available()));
@@ -63,7 +63,7 @@ namespace RememberMe
                 throw new InvalidOperationException("Lost interaction prompt for " + label + " at " + grace.Feet);
             routeConfirm = true;
             yield return null;
-            yield return CafeQaRead();
+            if (readDialogue) yield return CafeQaRead();
         }
 
         IEnumerator CafeQaGo(Room destination)
@@ -285,6 +285,12 @@ namespace RememberMe
             yield return CafeQaVisit("Spread the garden cloth");
             yield return CafeQaVisit("Take Dad’s blue-rimmed plate");
             foreach(var room in new[]{Room.Parlor,Room.Hall,Room.Study})yield return CafeQaGo(room);
+            if (CafeQaFlag("cafe-bench-photo"))
+            {
+                yield return CafeQaVisit("Ask about the pear-tree print");
+                if (!Order63.heardBenchLocation || Order63.sawBenchPrint)
+                    throw new InvalidOperationException("Dad's directions must not count as seeing his print.");
+            }
             yield return CafeQaVisit("Set Dad’s biscuit on the desk");yield return CafeQaSelect("Invite him to the dining room");
             if(!Order63.biscuitDelivered || Order63.stage!=CafeStage63.FoldReturn || !Order63.chairLocked)
                 throw new InvalidOperationException("The ordinary return journey was not unlocked by handing Dad his plate.");
@@ -338,13 +344,63 @@ namespace RememberMe
             yield return CafeQaSelect(option);
         }
 
+        bool CafeQaCarriesBench63()
+        {
+            var items=new List<(string Name,Sprite Art)>();
+            AddStoryInventory(items);
+            return items.Exists(item=>item.Name==PhotoTitles[1] || item.Art==Plate41(PhotoArt[1]));
+        }
+
+        IEnumerator CafeQaSofaPrint63()
+        {
+            var print=Plate41(PhotoArt[1]);
+            if(!sofaPrint63 || !sofaPrint63.gameObject.activeInHierarchy || CafeQaCarriesBench63())
+                throw new InvalidOperationException("Dad's physical print is missing from the sofa.");
+            var at=sofaPrint63.transform.position;
+            yield return CafeQaVisit(SofaPrintLabel63,readDialogue:false);
+            if(!hud.ShowsPicture(print))
+                throw new InvalidOperationException("Looking at Dad's print did not show it in place.");
+            yield return Capture("v63-sofa-bench-print");
+            yield return CafeQaRead();
+            if(!Order63.sawBenchPrint || CafeQaCarriesBench63() || hud.ShowsPicture(print) ||
+                !sofaPrint63 || !sofaPrint63.gameObject.activeInHierarchy || sofaPrint63.transform.position!=at)
+                throw new InvalidOperationException("Viewing Dad's photograph removed or transferred the original.");
+        }
+
+        IEnumerator CafeQaRecallBench63()
+        {
+            if(!CanFrameBench || CafeQaCarriesBench63() || storyDemo.framedBench)
+                throw new InvalidOperationException("The remembered branch should be available once, without a held print.");
+            yield return CafeQaVisit(BirdbathMemory63,readDialogue:false);
+            if(hud.ShowsPicture(Plate41(PhotoArt[1])) || speaker!="Grace" || lines==null)
+                throw new InvalidOperationException("The garden must show the branch Grace remembers, without a photo overlay.");
+            float until=Time.realtimeSinceStartup+4f;
+            while(speaker=="Grace" && lines!=null && Time.realtimeSinceStartup<until)
+            {
+                routeConfirm=true;
+                yield return null;
+            }
+            if(speaker!="Grandma" || lines==null || !lines[line].Contains("sleeve wet") || hud.ShowsPicture(Plate41(PhotoArt[1])))
+                throw new InvalidOperationException("Grandma's wet-sleeve answer was not heard at the actual birdbath.");
+            yield return Capture("v63-birdbath-memory");
+            yield return CafeQaRead();
+            if(!storyDemo.framedBench || CafeQaCarriesBench63())
+                throw new InvalidOperationException("The wet-sleeve memory was not saved independently of photo ownership.");
+        }
+
         IEnumerator VerifyCafeFamilyRoute63()
         {
             var c=storyDemo.cafe;
-            if(QaGlass63 && QaReport63)yield return CafeQaStable(Room.Dining);
+            bool checkPrint=CafeQaFlag("cafe-bench-photo");
+            if(QaGlass63 && QaReport63)
+            {
+                if(checkPrint) { yield return CafeQaStable(Room.Parlor); yield return CafeQaSofaPrint63(); }
+                yield return CafeQaStable(Room.Dining);
+            }
             else
             {
                 yield return CafeQaGo(Room.Hall);yield return CafeQaGo(Room.Parlor);
+                if(checkPrint)yield return CafeQaSofaPrint63();
                 yield return CafeQaStar("Listen at the seam");
                 yield return CafeQaStar("Open the starred door");
                 yield return CafeQaStar("Step through");
@@ -417,6 +473,7 @@ namespace RememberMe
             yield return CafeQaVisit("Last orders at our café");yield return CafeQaSelect("Turn the café sign to CLOSED");
             yield return CafeQaVisit("Walk with Grandma to the garden gate");
             yield return CafeQaVisit("Follow Grandma to the pear tree");
+            if(checkPrint)yield return CafeQaRecallBench63();
             yield return CafeQaVisit("Sit on the bench");
             yield return CafeQaSelect("Tuck in the blue cloth and star stamp");
             yield return CafeQaSelect("Write Grace on the paper");
@@ -426,6 +483,14 @@ namespace RememberMe
             yield return Capture("v63-09-stay");
             yield return CafeQaVisit("Garden gate");yield return CafeQaSelect("Walk home");
             yield return CafeQaVisit("Take the kitchen photograph",new Vector2(450,497));
+            if(checkPrint)
+            {
+                if(!sofaPrint63 || !sofaPrint63.gameObject.activeInHierarchy ||
+                    !Array.Exists(targets,t=>t.Label==SofaPrintLabel63) || !storyDemo.foundPhoto ||
+                    !storyDemo.framedBench || CafeQaCarriesBench63())
+                    throw new InvalidOperationException("The two photographs did not return to their respective owners.");
+                Debug.Log("V63_BENCH_PRINT_PASS: study directions; physical sofa print; no transfer; birdbath memory; wet sleeve; baking photograph in Grace's bag.");
+            }
             yield return CafeQaVisit("Sit beside Dad");yield return CafeQaSelect(0);
             yield return CafeQaSelect(QaReport63?1:0);
             if(storyDemo.step!=Beat.End || choices==null || choices[0]!="Care and resources" ||

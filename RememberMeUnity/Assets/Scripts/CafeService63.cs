@@ -267,7 +267,7 @@ namespace RememberMe
                     Say("Dad",new[]{i==0?"Thank you. Now nobody can mistake it.":"Very small shovel. I’ll remember that next time I dig the sugar."});
                 }))));
             list.Add(Spot(757,470,"Look at Dad’s muddy boots photo",()=>{c.sawBootPrint=true;SaveKeepsake();Say("Dad",new[]{"See the little coat? That’s me. I left one boot stuck in the mud, so Mum carried me home."});}));
-            list.Add(Spot(355,515,"Ask about the pear-tree print",()=>{c.sawBenchPrint=true;SaveKeepsake();Say("Dad",new[]{"The pear-tree bench? The last time I saw that print it was beside the sitting-room sofa."});}));
+            list.Add(Spot(355,515,"Ask about the pear-tree print",()=>{c.heardBenchLocation=true;SaveKeepsake();Say("Dad",new[]{"The pear-tree bench? On the arm of the sitting-room sofa. Leave it there for me, will you?"});}));
         }
     }
 }
