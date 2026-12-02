@@ -1,0 +1,221 @@
+Process is running in low integrity mode...
+Mono path[0] = 'D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/RememberMe_Data/Managed'
+Mono config path = 'D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.1f1 (7efac9f6c10e)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/RememberMe_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 3050 Ti Laptop GPU (ID=0x25a0)
+    Vendor:   NVIDIA
+    VRAM:     3962 MB
+    Driver:   32.0.16.1692
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.007 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+
+<RI> Input initialized.
+
+UnloadTime: 0.824300 ms
+REMEMBER_SMOKE_STARTED
+REMEMBER_TITLE_AUDIO_PASS
+REMEMBER_PROLOGUE_AUDIO_PASS
+V61_ACT1_SOUND_SETTINGS_PASS
+V62_INTEGRATED_PARLOR_DOOR_PASS
+V61_NIGHT_FLOORS_AND_VISIBLE_DOOR_PASS
+V61_GRANDMA_DOOR_SCALE_PASS
+REMEMBER_PROLOGUE_EXPLORATION_PASS
+V58_NIGHT_MUSICBOX_BGM_PASS
+V58_BED_RETURN_PASS: climb, sit and settle on the same bed marks.
+V61_ORIGINAL_BEDSIDE_ART_PASS: original reaching pose; feet beside the bed; hands meet without a separate illustration.
+REMEMBER_PROLOGUE_PASS
+EMPTY_START_INVENTORY_PASS
+V61_CEMETERY_PART1_LOOP_PASS
+REMEMBER_MOTION_PASS: separate walk, sprint, and crouch poses; sprint exits crouch.
+ACT1_SAVE_SLOTS_PASS
+REMEMBER_FLASHBACK_HEARTH_PASS: first flashback front and side collision verified.
+REMEMBER_ARGUMENT_AUDIO_PASS
+V61_SLAM_PHOTOS_SAME_FRAME: 7556
+MEMORY_THREE_PRINTS_PASS
+FAMILY_ESCORT_APPROACH
+FAMILY_ESCORT_LEAVE
+FAMILY_ESCORT_HANDHOLD_PASS: original offer, reach, clasp and four registered walk poses.
+REMEMBER_CEMETERY_AUDIO_PASS
+REMEMBER_SMOKE_PASS: photos fall, Mom escorts Grace, Dad gives her the box directly.
+ACT1_INDOOR_AUDIO_PASS
+REMEMBER_ACT_II_BRIDGE_PASS: leave the empty memory and open Act II at home.
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 3.848200 ms
+SUPPLIED_AUDIO_20_FILES_PASS
+AUDIO_CUE_MAP_PASS: night=The Teacher - Philip Glass&Paul Leonard-Morgan_[cut_115sec] rain=thunder&rain teacherLoop=4.00 cemeteryLoop=3.50 pairedScores=complete-Part1-then-loop-Part2 bakingRepeat=5.55238
+Unloading 379 unused Assets to reduce memory usage. Loaded Objects now: 991.
+Total: 1.717100 ms (FindLiveObjects: 0.099200 ms CreateObjectMapping: 0.012700 ms MarkObjects: 1.124400 ms  DeleteObjects: 0.466100 ms)
+
+SCENE_AUDIO_PASS: v61-act2-sound-settings / Bedroom music= rain=HouseRain level=0.075 LPF=1400
+V61_ACT2_SOUND_SETTINGS_PASS
+STORY_WEATHER_PASS: real bedroom rain=0.75 distortion=0
+SCENE_AUDIO_PASS: real-bedroom-rain / Bedroom music= rain=HouseRain level=0.075 LPF=1400
+SCENE_AUDIO_PASS: bedroom autosave reload / Bedroom music= rain=HouseRain level=0.075 LPF=1400
+STORY_VISIT: Opening / Open the keepsake box
+STORY_INSERT_BEGIN: GraceDream57
+STORY_INSERT_END: GraceDream57
+STORY_INSERT_BEGIN: Star stamp
+STORY_INSERT_END: Star stamp
+SCENE_AUDIO_PASS: sunny-kitchen / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: sunny-kitchen rain=0 distortion=0
+STORY_VISIT: Lids / Blue ribbon on the sugar
+STORY_VISIT: Lids / One-step picture cards
+STORY_VISIT: Lids / Grandma's covered tins
+STORY_VISIT: Lids / Grandma's covered tins
+PANTRY_TWO_APPROACHES_PASS
+STORY_VISIT: Cooperate / Stir at the mixing bowl
+SCENE_AUDIO_PASS: mixing-first-target / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: mixing-first-target rain=0 distortion=0
+SCENE_AUDIO_PASS: mixing-next-target / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: mixing-next-target rain=0 distortion=0
+STORY_VISIT: Cooperate / Shape biscuits on the blue tray
+SCENE_AUDIO_PASS: shaping-first-piece / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: shaping-first-piece rain=0 distortion=0
+STORY_VISIT: Cooperate / Stamp and bake by the oven
+STORY_INSERT_BEGIN: Bake Grandma’s star biscuit
+STORY_INSERT_END: Bake Grandma’s star biscuit
+STORY_VISIT: Cooperate / Taste a biscuit at the table
+KITCHEN_MIX_SHAPE_STAMP_PASS
+STORY_VISIT: Cookies / Kitchen doorway
+STORY_VISIT: ToStudy / Through the dining room to the parlor
+STORY_VISIT: ToStudy / Through the oak door to the clock hall
+SCENE_AUDIO_PASS: house-plan-compact / Hall music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: house-plan-compact rain=0 distortion=0
+SCENE_AUDIO_PASS: house-plan-expanded / Hall music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: house-plan-expanded rain=0 distortion=0
+HOUSE_PLAN_PASS
+SCENE_AUDIO_PASS: hall-glazed-door-day / Hall music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: hall-glazed-door-day rain=0 distortion=0
+STORY_VISIT: ToStudy / Open the glazed door to the light well
+SCENE_AUDIO_PASS: light-well-day / Court music=BakingPart1 rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: light-well-day rain=0 distortion=0
+STORY_VISIT: ToStudy / Listen to the rain barrel
+STORY_VISIT: ToStudy / Back to the inner hall
+STORY_VISIT: ToStudy / Go into the inner room
+V59_DELIVERY_GRANDMA_PASS: inner room remains empty while Grandma stays in the kitchen.
+STORY_VISIT: ToStudy / Open Grandma’s bedroom door
+SCENE_AUDIO_PASS: grandmas-bedroom-day / GrandmaBedroom music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: grandmas-bedroom-day rain=0 distortion=0
+STORY_VISIT: ToStudy / Back to the inner room
+STORY_VISIT: ToStudy / Back to the inner hall
+STORY_VISIT: ToStudy / Try the music box
+STORY_VISIT: ToStudy / Dad’s desk in the front bedroom
+SCENE_AUDIO_PASS: parents-bedroom-day / Study music=BakingPart1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: parents-bedroom-day rain=0 distortion=0
+STORY_VISIT: GiveCake / Unfold Dad's notes
+STORY_VISIT: GiveCake / Unfold Dad's notes
+STORY_VISIT: GiveCake / Give Dad the star biscuit
+DELIVERY_MAZE_AUDIO_PASS
+KITCHEN_SAVE_SLOT_PASS
+STORY_VISIT: ReturnFromDad / Return to the kitchen
+STORY_VISIT: Window / Retrace the route past the sitting room
+STORY_WEATHER_PASS: return parlor rain=1 distortion=0.2
+SCENE_AUDIO_PASS: return-parlor-storm / Parlor music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+KITCHEN_AUTOSAVE_PASS
+SCENE_AUDIO_PASS: ribbon-door / Parlor music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+STORY_VISIT: Maze / Through the door with the blue ribbon
+STORY_VISIT: Maze / Examine the plain plate
+STORY_VISIT: Maze / Examine the flowered plate
+SCENE_AUDIO_PASS: dining-steady-plate / Dining music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+STORY_WEATHER_PASS: dining-steady-plate rain=1 distortion=0.2
+STORY_VISIT: Maze / Listen at the west door
+STORY_VISIT: Maze / Knock on the wood
+STORY_VISIT: Maze / Knock once more
+STORY_VISIT: Maze / Open the kitchen door
+SCENE_AUDIO_PASS: wrong-door-study-distortion / Study music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+STORY_WEATHER_PASS: wrong-door-study-distortion rain=1 distortion=1
+STORY_VISIT: Maze / Look at the biscuit
+STORY_VISIT: Maze / Turn back through the same door
+SHIFTING_HOUSE_ROUTE_PASS
+STORY_VISIT: Lamp / Follow the voice into the parlor
+STORY_VISIT: Chase / Toward the front porch
+STORY_VISIT: Chase / Through to the front porch
+SCENE_AUDIO_PASS: front-porch-day / Porch music=chase-part1 rain=HouseRain level=0.220 LPF=22000
+STORY_WEATHER_PASS: front-porch-day rain=1 distortion=0.52
+STORY_VISIT: Chase / Back inside
+STORY_VISIT: Chase / Through to the front porch
+STORY_VISIT: Chase / Call Dad from the porch
+STORY_VISIT: Chase / Through to the front porch
+STORY_VISIT: Chase / Call Dad from the porch
+STORY_INSERT_BEGIN: Dad comes onto the porch
+STORY_INSERT_END: Dad comes onto the porch
+STORY_INSERT_BEGIN: PorchReunion57
+STORY_INSERT_END: PorchReunion57
+RELAX_RESOLUTION_AUDIO_PASS
+STORY_VISIT: Garden / Line up the bench photo
+GARDEN_SLOW_FRAME_APPROACH_PASS
+STORY_VISIT: Garden / Sit on the bench
+STORY_INSERT_BEGIN: WriteGrace57
+STORY_INSERT_END: WriteGrace57
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+STORY_VISIT: Goodbye / Garden gate
+STORY_VISIT: Photograph / Take the kitchen photograph
+STORY_VISIT: Sit / Sit beside Dad
+STORY_INSERT_BEGIN: SofaEnding57
+STORY_INSERT_END: SofaEnding57
+V57_ENDING_SAVE_PASS: quiet_sit
+CHASE_TWO_PATHS_PASS
+SHADE_FURNITURE_PASS
+STORY_VISIT: Chase / Reach under the sofa
+SOFA_COVER_PASS
+FATHER_PURSUIT_GAIT_PASS
+STORY_VISIT: Chase / Follow Grandma’s voice
+STORY_VISIT: Chase / Wind the music box
+STORY_VISIT: Chase / Ease the print under the door
+MUSIC_BOX_DIVERSION_PASS
+STORY_VISIT: Chase / Duck into Grace’s bedroom
+STORY_VISIT: Chase / Back to the clock hall
+STORY_VISIT: Chase / Follow Grandma’s voice
+STORY_VISIT: Chase / Call to Dad
+STORY_VISIT: Chase / Take Dad’s outstretched photograph
+DAD_OFFERS_PHOTO_PASS
+STORY_VISIT: Chase / Go to Grandma
+STORY_INSERT_BEGIN: Dad comes to a stop
+STORY_INSERT_END: Dad comes to a stop
+STORY_VISIT: Exit / Through Grandma’s glasshouse door
+SCENE_AUDIO_PASS: glasshouse-entry / Garden music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: glasshouse-entry rain=0 distortion=0
+HOUSE_DOOR_AND_GLASSHOUSE_PASS
+GARDEN_SLOW_FRAME_APPROACH_PASS
+STORY_VISIT: Garden / Sit on the bench
+STORY_VISIT: Name / Continue beside Grandma
+STORY_INSERT_BEGIN: WriteGrace57
+STORY_INSERT_END: WriteGrace57
+SCENE_AUDIO_PASS: v58-garden-before-last-song / Garden music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: v58-garden-before-last-song rain=0 distortion=0
+V58_GARDEN_CONTINUATION_AND_BGM_PASS
+MUSICBOX_REALTIME_PASS: 33.82 seconds
+STORY_VISIT: Goodbye / Look back at Grandma
+STORY_VISIT: Goodbye / Garden gate
+STORY_VISIT: Goodbye / Garden gate
+STORY_VISIT: Goodbye / Garden gate
+STORY_VISIT: Photograph / Take the kitchen photograph
+STORY_VISIT: Sit / Sit beside Dad
+STORY_INSERT_BEGIN: SofaEnding57
+STORY_INSERT_END: SofaEnding57
+V57_ENDING_SAVE_PASS: count_to_two
+V57_ENDINGS_PASS
+SCENE_AUDIO_PASS: v41-ending / Parlor music=Farewell41 rain=HouseRain level=0.009 LPF=1600
+KITCHEN_ROUTE_PASS: v4.1 pantry, star biscuit received by Dad, changed corridor on return, restored save, two fading rooms, saved boundaries, three photos, two catches with progress retained, reconciliation, latch, copied name, garden, sofa and care card.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

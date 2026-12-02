@@ -1,0 +1,154 @@
+Process is running in low integrity mode...
+Mono path[0] = 'D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/RememberMe_Data/Managed'
+Mono config path = 'D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.1f1 (7efac9f6c10e)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/Game_Your_Psychology/.diag/hearth-v62/windows-delivery/RememberMe_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 3050 Ti Laptop GPU (ID=0x25a0)
+    Vendor:   NVIDIA
+    VRAM:     3962 MB
+    Driver:   32.0.16.1692
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.007 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+
+<RI> Input initialized.
+
+UnloadTime: 0.634600 ms
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.284000 ms
+Unloading 201 unused Assets to reduce memory usage. Loaded Objects now: 1108.
+Total: 0.907100 ms (FindLiveObjects: 0.091200 ms CreateObjectMapping: 0.015400 ms MarkObjects: 0.662300 ms  DeleteObjects: 0.122900 ms)
+
+V59_KITCHEN_THRESHOLD_WALK_PASS
+SCENE_AUDIO_PASS: spatial-Bedroom / Bedroom music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Bedroom rain=0 distortion=0
+V59_SPATIAL_ROOM: Bedroom projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Kitchen / Kitchen music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Kitchen rain=0 distortion=0
+V59_SPATIAL_ROOM: Kitchen projected=0.165647
+SCENE_AUDIO_PASS: spatial-Dining / Dining music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Dining rain=0 distortion=0
+V59_SPATIAL_ROOM: Dining projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Parlor / Parlor music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Parlor rain=0 distortion=0
+V59_SPATIAL_ROOM: Parlor projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Foyer / Foyer music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Foyer rain=0 distortion=0
+V59_SPATIAL_ROOM: Foyer projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Hall / Hall music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Hall rain=0 distortion=0
+V59_SPATIAL_ROOM: Hall projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Study / Study music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Study rain=0 distortion=0
+V59_SPATIAL_ROOM: Study projected=0.1656471
+SCENE_AUDIO_PASS: spatial-DeepRoom / DeepRoom music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-DeepRoom rain=0 distortion=0
+V59_SPATIAL_ROOM: DeepRoom projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Court / Court music= rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: spatial-Court rain=0 distortion=0
+V59_SPATIAL_ROOM: Court projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Porch / Porch music= rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: spatial-Porch rain=0 distortion=0
+V59_SPATIAL_ROOM: Porch projected=0.1656471
+SCENE_AUDIO_PASS: spatial-GrandmaBedroom / GrandmaBedroom music= rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-GrandmaBedroom rain=0 distortion=0
+V59_SPATIAL_ROOM: GrandmaBedroom projected=0.1656471
+SCENE_AUDIO_PASS: spatial-Garden / Garden music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-Garden rain=0 distortion=0
+V59_SPATIAL_ROOM: Garden projected=0.1656471
+SCENE_AUDIO_PASS: door-Kitchen-Dining / Kitchen music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Kitchen-Dining rain=0 distortion=0
+V62_DOOR_CHECK: Kitchen -> Dining standing=(576.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: door-Dining-Kitchen / Dining music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Dining-Kitchen rain=0 distortion=0
+V62_DOOR_CHECK: Dining -> Kitchen standing=(114.00, 342.00) sill=(77.00, 342.00) art=(x:77.00, y:252.00, width:51.00, height:164.00)
+SCENE_AUDIO_PASS: door-Dining-Parlor / Dining music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Dining-Parlor rain=0 distortion=0
+V62_DOOR_CHECK: Dining -> Parlor standing=(575.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: door-Parlor-Dining / Parlor music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Parlor-Dining rain=0 distortion=0
+V62_DOOR_CHECK: Parlor -> Dining standing=(214.00, 247.00) sill=(214.00, 225.00) art=(x:168.00, y:90.00, width:92.00, height:135.00)
+SCENE_AUDIO_PASS: door-Parlor-Hall / Parlor music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Parlor-Hall rain=0 distortion=0
+V62_DOOR_CHECK: Parlor -> Hall standing=(922.00, 247.00) sill=(922.00, 225.00) art=(x:876.00, y:90.00, width:92.00, height:135.00)
+SCENE_AUDIO_PASS: door-Hall-Parlor / Hall music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Hall-Parlor rain=0 distortion=0
+V62_DOOR_CHECK: Hall -> Parlor standing=(575.00, 795.00) sill=(576.50, 817.00) art=(x:512.00, y:720.00, width:129.00, height:97.00)
+SCENE_AUDIO_PASS: door-Hall-Study / Hall music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Hall-Study rain=0 distortion=0
+V62_DOOR_CHECK: Hall -> Study standing=(317.00, 351.00) sill=(317.00, 329.00) art=(x:256.00, y:86.00, width:122.00, height:243.00)
+SCENE_AUDIO_PASS: door-Study-Hall / Study music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Study-Hall rain=0 distortion=0
+V62_DOOR_CHECK: Study -> Hall standing=(576.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: door-Hall-DeepRoom / Hall music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Hall-DeepRoom rain=0 distortion=0
+V62_DOOR_CHECK: Hall -> DeepRoom standing=(836.00, 351.00) sill=(836.00, 329.00) art=(x:775.00, y:86.00, width:122.00, height:243.00)
+SCENE_AUDIO_PASS: door-DeepRoom-Hall / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-DeepRoom-Hall rain=0 distortion=0
+V62_DOOR_CHECK: DeepRoom -> Hall standing=(576.00, 806.00) sill=(575.00, 828.00) art=(x:506.00, y:761.00, width:138.00, height:67.00)
+SCENE_AUDIO_PASS: door-Hall-Bedroom / Hall music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Hall-Bedroom rain=0 distortion=0
+V62_DOOR_CHECK: Hall -> Bedroom standing=(576.00, 351.00) sill=(576.00, 329.00) art=(x:515.00, y:86.00, width:122.00, height:243.00)
+SCENE_AUDIO_PASS: door-Bedroom-Hall / Bedroom music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Bedroom-Hall rain=0 distortion=0
+V62_DOOR_CHECK: Bedroom -> Hall standing=(576.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: door-Hall-Court / Hall music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Hall-Court rain=0 distortion=0
+V62_DOOR_CHECK: Hall -> Court standing=(956.00, 351.00) sill=(956.00, 329.00) art=(x:895.00, y:86.00, width:122.00, height:243.00)
+SCENE_AUDIO_PASS: door-Court-Hall / Court music=relax-part1 rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: door-Court-Hall rain=0 distortion=0
+V62_DOOR_CHECK: Court -> Hall standing=(576.00, 816.00) sill=(576.00, 838.00) art=(x:500.00, y:760.00, width:152.00, height:78.00)
+SCENE_AUDIO_PASS: door-Parlor-Foyer / Parlor music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Parlor-Foyer rain=0 distortion=0
+V62_DOOR_CHECK: Parlor -> Foyer standing=(576.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: door-Foyer-Parlor / Foyer music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Foyer-Parlor rain=0 distortion=0
+V62_DOOR_CHECK: Foyer -> Parlor standing=(576.00, 835.00) sill=(576.50, 857.00) art=(x:438.00, y:800.00, width:277.00, height:57.00)
+SCENE_AUDIO_PASS: door-Foyer-Porch / Foyer music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Foyer-Porch rain=0 distortion=0
+V62_DOOR_CHECK: Foyer -> Porch standing=(443.00, 351.00) sill=(436.50, 329.00) art=(x:333.00, y:18.00, width:207.00, height:311.00)
+SCENE_AUDIO_PASS: door-Porch-Foyer / Porch music=relax-part1 rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: door-Porch-Foyer rain=0 distortion=0
+V62_DOOR_CHECK: Porch -> Foyer standing=(936.00, 334.00) sill=(936.00, 316.00) art=(x:885.00, y:86.00, width:102.00, height:230.00)
+SCENE_AUDIO_PASS: door-Porch-Garden / Porch music=relax-part1 rain= level=0.000 LPF=22000
+STORY_WEATHER_PASS: door-Porch-Garden rain=0 distortion=0
+V62_DOOR_CHECK: Porch -> Garden standing=(111.00, 404.00) sill=(76.00, 404.00) art=(x:76.00, y:351.00, width:49.00, height:95.00)
+SCENE_AUDIO_PASS: door-Garden-Porch / Garden music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Garden-Porch rain=0 distortion=0
+V62_DOOR_CHECK: Garden -> Porch standing=(1038.00, 650.00) sill=(1040.00, 700.00) art=(x:1010.00, y:600.00, width:60.00, height:100.00)
+SCENE_AUDIO_PASS: door-DeepRoom-Garden / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-DeepRoom-Garden rain=0 distortion=0
+V62_DOOR_CHECK: DeepRoom -> Garden standing=(576.00, 434.00) sill=(577.00, 377.00) art=(x:462.00, y:48.00, width:230.00, height:329.00)
+SCENE_AUDIO_PASS: door-Garden-DeepRoom / Garden music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-Garden-DeepRoom rain=0 distortion=0
+V62_DOOR_CHECK: Garden -> DeepRoom standing=(1038.00, 650.00) sill=(1040.00, 700.00) art=(x:1010.00, y:600.00, width:60.00, height:100.00)
+SCENE_AUDIO_PASS: door-DeepRoom-GrandmaBedroom / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-DeepRoom-GrandmaBedroom rain=0 distortion=0
+V62_DOOR_CHECK: DeepRoom -> GrandmaBedroom standing=(882.00, 409.00) sill=(882.00, 377.00) art=(x:827.00, y:183.00, width:110.00, height:194.00)
+SCENE_AUDIO_PASS: door-GrandmaBedroom-DeepRoom / GrandmaBedroom music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: door-GrandmaBedroom-DeepRoom rain=0 distortion=0
+V62_DOOR_CHECK: GrandmaBedroom -> DeepRoom standing=(576.00, 784.00) sill=(575.50, 806.00) art=(x:516.00, y:675.00, width:119.00, height:131.00)
+SCENE_AUDIO_PASS: spatial-baking-tools / Kitchen music=relax-part1 rain= level=0.000 LPF=1400
+STORY_WEATHER_PASS: spatial-baking-tools rain=0 distortion=0
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

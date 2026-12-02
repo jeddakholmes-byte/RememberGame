@@ -24,29 +24,15 @@ const server = http.createServer((req, res) => {
   try {
     const page = await browser.newPage();
     await page.route('**/Build/**', route => route.abort());
-    for (let version = 2; version <= 9; version++) {
-      const expected = `${prefix}archive/web/unity-v${version}/?embedded=1#handoff`;
-      await page.goto(`http://127.0.0.1:${server.address().port}${prefix}unity-v${version}/?embedded=1#handoff`);
-      await page.waitForURL(url => url.pathname + url.search + url.hash === expected);
-      assert(fs.existsSync(path.join(root, `archive/web/unity-v${version}/index.html`)));
+    const entries=['','unity/','unity-v10/','unity-v11/','game/','house-review/game/',
+      ...Array.from({length:8},(_,i)=>`unity-v${i+2}/`),
+      ...Array.from({length:8},(_,i)=>`archive/web/unity-v${i+2}/`),
+      ...['v41','v54','v55.1','v57.1','v58','v60'].map(v=>`house-review/game/${v}.html`)];
+    for(const entry of entries){
+      await page.goto(`http://127.0.0.1:${server.address().port}${prefix}${entry}?embedded=1#handoff`);
+      await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}house-review/game/v62.html?embedded=1#handoff`);
+      assert.match(await page.locator('h1').innerText(),/\bv62\b/);
     }
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    const home = `http://127.0.0.1:${server.address().port}${prefix}`;
-    await page.goto(home);
-    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert((await page.locator('[data-doc]').evaluateAll(links => links.map(link => link.href)))
-      .every(link => link.endsWith('.md') && !link.endsWith('.zh-CN.md')));
-    await page.locator('[data-set-lang="zh"]').click();
-    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
-    assert((await page.locator('[data-doc]').evaluateAll(links => links.map(link => link.href)))
-      .every(link => link.endsWith('.zh-CN.md')));
-    await page.reload();
-    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
-    await page.goto(home + '?lang=en');
-    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert.deepEqual(errors, []);
-    console.log('ARCHIVE_ROUTES_PASS: all eight archived entry URLs preserve query and hash.');
-    console.log('PORTAL_LANGUAGES_PASS: English default, Chinese links, stored choice and explicit English selection.');
+    console.log(`ARCHIVE_ROUTES_PASS: ${entries.length} historical/current entries preserve query and hash and reach v62.`);
   } finally {await browser.close(); server.close();}
 })().catch(error => {console.error(error);server.close();process.exitCode = 1;});
