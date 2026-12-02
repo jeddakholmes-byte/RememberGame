@@ -28,13 +28,13 @@ jobs:
           cp -a house-review/game/. _site/house-review/game/
           find _site/house-review/game/Build -mindepth 1 -maxdepth 1 ! -name 'v62' -exec rm -rf {} +
           cp .nojekyll _site/.nojekyll
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en"><head><meta charset="utf-8">
-          <meta http-equiv="refresh" content="0;url=house-review/game/v62.html">
-          <title>Remember Me</title></head>
-          <body><a href="house-review/game/v62.html">Play Remember Me</a></body></html>
-          HTML
+          cp index.html 404.html _site/
+          for entry in unity unity-v10 unity-v11 game; do
+            mkdir -p "_site/$entry"
+            cp "$entry/index.html" "_site/$entry/index.html"
+          done
+          mkdir -p _site/archive
+          cp -a archive/web _site/archive/
           du -sh _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
