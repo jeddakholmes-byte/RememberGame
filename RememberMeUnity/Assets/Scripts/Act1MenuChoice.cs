@@ -15,13 +15,15 @@ namespace RememberMe
         Text arrow;
         Color normalFill;
         Color normalText;
+        Color focusedFill;
+        Color focusedText;
         GameObject confirmHint;
         System.Action<Button> remember;
 
         public bool IsFocused => arrow.gameObject.activeSelf;
 
         public void Initialize(Button choice, Image surface, Image accent, Text caption, Text marker, Color fill, Color text,
-            GameObject confirm = null, System.Action<Button> rememberFocus = null)
+            GameObject confirm = null, System.Action<Button> rememberFocus = null, bool coverMenu = false)
         {
             button = choice;
             background = surface;
@@ -30,6 +32,8 @@ namespace RememberMe
             arrow = marker;
             normalFill = fill;
             normalText = text;
+            focusedFill = coverMenu ? new Color(.16f,.23f,.26f,.96f) : confirm ? new Color(.13f,.25f,.22f) : SelectedFill;
+            focusedText = coverMenu || confirm ? new Color(.99f,.97f,.90f) : SelectedText;
             confirmHint = confirm;
             remember = rememberFocus;
             Draw(false);
@@ -37,11 +41,9 @@ namespace RememberMe
 
         void Draw(bool focused)
         {
-            Color selectedFill = confirmHint ? new Color(.13f,.25f,.22f) : SelectedFill;
-            Color selectedText = confirmHint ? new Color(.99f,.97f,.90f) : SelectedText;
             if (confirmHint) confirmHint.SetActive(focused && button.interactable);
-            background.color = !button.interactable ? new Color(.68f, .66f, .59f) : focused ? selectedFill : normalFill;
-            label.color = !button.interactable ? new Color(.27f, .26f, .22f) : focused ? selectedText : normalText;
+            background.color = !button.interactable ? new Color(.68f, .66f, .59f) : focused ? focusedFill : normalFill;
+            label.color = !button.interactable ? new Color(.27f, .26f, .22f) : focused ? focusedText : normalText;
             label.fontStyle = focused ? FontStyle.Bold : FontStyle.Normal;
             arrow.gameObject.SetActive(focused);
             rail.enabled = focused;

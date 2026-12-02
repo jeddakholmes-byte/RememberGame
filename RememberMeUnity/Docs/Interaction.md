@@ -42,3 +42,7 @@ After running `Act1Builder.Build`, launch the Windows build with `-remember-smok
 - Resuming stirring after closing, drag and drop, and threshold prompts.
 - Visible water-portal dialogue and a clickable return action.
 - Grandma's following behavior and the ending.
+
+## Echoes in the wrong study
+
+After the biscuit delivery, listen by the bay window to hear two drops on the sill and one in the tin. At the door, listen to the wood and brass from the other side. Each sound has a written material cue with its beat count. When the pattern finishes, use 1 for wood and 2 for brass, or click the matching buttons. Answer all three in order at your own pace. R replays the call and Esc steps away. Grandma taps a different pattern depending on how Grace opened the dining door. The window discovery and answered doorway survive save/load.

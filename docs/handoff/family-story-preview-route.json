@@ -1,0 +1,150 @@
+{
+  "branch": "story/family-and-the-open-door",
+  "scope": "One continuous run from launch through the sofa ending, before the separate title-screen pass.",
+  "player": "Windows x64 Unity Mono player; Apple Silicon host, Wine and DXMT",
+  "takeCount": 1,
+  "originalFrames": 20486,
+  "video": {
+    "file": "RememberMe-完整实机通关.mp4",
+    "sha256": "0b8a241fd5812028450ed0f54354cc47ccd1d85139b16a658aa5c64a8fba9724",
+    "bytes": 117455550,
+    "durationSeconds": 766.233333,
+    "width": 960,
+    "height": 720,
+    "fps": 30,
+    "codec": "H.264",
+    "audio": "48 kHz stereo AAC (original game audio)"
+  },
+  "chapters": [
+    {
+      "startSeconds": 0.0,
+      "label": "Opening",
+      "titleInVideo": "开场题词"
+    },
+    {
+      "startSeconds": 5.989,
+      "label": "Storm night",
+      "titleInVideo": "风雨夜"
+    },
+    {
+      "startSeconds": 82.162,
+      "label": "Two Cups",
+      "titleInVideo": "两杯茶"
+    },
+    {
+      "startSeconds": 113.797,
+      "label": "Cemetery",
+      "titleInVideo": "墓园"
+    },
+    {
+      "startSeconds": 232.735,
+      "label": "The Fold",
+      "titleInVideo": "折角"
+    },
+    {
+      "startSeconds": 286.554,
+      "label": "Keepsake box and kitchen",
+      "titleInVideo": "再进厨房"
+    },
+    {
+      "startSeconds": 461.024,
+      "label": "Deliver the star biscuit",
+      "titleInVideo": "送饼干"
+    },
+    {
+      "startSeconds": 506.335,
+      "label": "Wrong door",
+      "titleInVideo": "错门"
+    },
+    {
+      "startSeconds": 520.694,
+      "label": "Listen and reply",
+      "titleInVideo": "听声回敲"
+    },
+    {
+      "startSeconds": 534.815,
+      "label": "Follow the voice",
+      "titleInVideo": "走廊里的脚步"
+    },
+    {
+      "startSeconds": 555.024,
+      "label": "Call Dad from the porch",
+      "titleInVideo": "在门廊求助"
+    },
+    {
+      "startSeconds": 617.885,
+      "label": "Pear-tree bench",
+      "titleInVideo": "梨树下"
+    },
+    {
+      "startSeconds": 730.101,
+      "label": "Take the kitchen photograph",
+      "titleInVideo": "醒来以后"
+    },
+    {
+      "startSeconds": 741.322,
+      "label": "Sit beside Dad",
+      "titleInVideo": "一，二"
+    }
+  ],
+  "observed": {
+    "filmsInPlayer": [
+      "TwoCups",
+      "TheFold"
+    ],
+    "filmPlaybackMode": "painted-panels",
+    "mazeEntrance": "Steady the flowered plate with the folded recipe scrap",
+    "wrongStudy": "Inspect the unbroken biscuit, listen by the bay window, reply on the door",
+    "pursuit": "Call Dad from the front porch",
+    "ending": "Sit beside Dad; One, Two",
+    "entireVideoAndAudioDecoded": true,
+    "chromeVideoPlayback": [
+      "start",
+      "seek to wrong-study puzzle",
+      "ended event at 766.233333 s"
+    ]
+  },
+  "laterTitleRevision": {
+    "artPath": "RememberMeUnity/Assets/Art/Story/Cover.png",
+    "sha256": "f495ae2932eaea7a0fd64b34118e6e13107ed66f50fed492ba68513a2c086cd6",
+    "size": [
+      1448,
+      1086
+    ],
+    "references": [
+      "WriteGrace57",
+      "NamedParcel41"
+    ],
+    "shownInFullRecording": false,
+    "clip": {
+      "file": "RememberMe-新版片头实录.mp4",
+      "durationSeconds": 14.25,
+      "originalFrames": 423,
+      "sha256": "2feefba50a144f40f508a97eab9e77fb9c0867f7e7d1a8df8cbf4689087e3291",
+      "pathThroughGame": [
+        "epigraph",
+        "title menu",
+        "New Game",
+        "Grace: …Grandma?"
+      ]
+    },
+    "epigraphFrame": {
+      "pixels": 691200,
+      "pureBlackPixels": 687679,
+      "nonblackBounds": [
+        229,
+        351,
+        729,
+        375
+      ]
+    },
+    "menuScreenshotByteIdenticalToDistributionScreenshot": true,
+    "windowsPreview": {
+      "file": "RememberMe-音乐盒封面-Windows.zip",
+      "bytes": 322529842,
+      "sha256": "05a47c3c0bc26a032e4ecc05fd5e8f23dbf8f5d149babafc5ca52927c48ca02a",
+      "zipCrcVerified": true,
+      "coverMatchesSourcePixels": true
+    }
+  }
+}

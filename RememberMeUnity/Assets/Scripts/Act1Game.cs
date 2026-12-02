@@ -359,7 +359,8 @@ namespace RememberMe
         IEnumerator OpeningWords()
         {
             HUD.ShowHUD(false);
-            HUD.Fade(1);
+            HUD.OpeningWords(0);
+            yield return null;
             float elapsed = 0;
             while (elapsed < 4.3f)
             {
@@ -367,7 +368,7 @@ namespace RememberMe
                     Mathf.SmoothStep(0, 1, (4.3f - elapsed) / .7f);
                 HUD.OpeningWords(opacity);
                 yield return null;
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += Mathf.Min(Time.unscaledDeltaTime, .1f);
                 if (elapsed > .8f && elapsed < 3.6f &&
                     (StoryInput.ConfirmPressed || Input.GetMouseButtonDown(0))) elapsed = 3.6f;
             }

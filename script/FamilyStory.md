@@ -8,7 +8,7 @@ I want to start with something a seven-year-old might be ashamed to say. At Elea
 
 Thunder wakes Grace. The player walks her through the house to Grandma’s door. “One.” On other storm nights a voice used to answer from the other side. Tonight Grace gives it some time and says “Two” herself. Back at her bedside, Dad hears her try once more. He supplies the missing number.
 
-Morning. Mom is wearing her good dark coat. A blue mug sits on her side of the breakfast table. She puts a cream cup of tea at the empty chair opposite. Her hand comes back to her own mug. We stay with the two cups for a moment. By the time Grace sees her in the hall, Mom is doing up her daughter’s coat. Dad has the umbrella and his hands are full. The player opens the front door for them.
+Morning. Mom is wearing her good dark coat. A blue mug sits on her side of the breakfast table. She puts a cream cup of tea at the empty chair opposite. Her hand comes back to her side of the table and rests on the bare wood beside the blue mug. We stay with the two cups for a moment. By the time Grace sees her in the hall, Mom is doing up her daughter’s coat. Dad has the umbrella and his hands are full. The player opens the front door for them.
 
 ### The first one through the gate
 
@@ -37,6 +37,8 @@ At his desk Dad has the one-step cards. Eleanor had asked him to draw just the b
 ### The way back
 
 The player knows this route because they have just carried the biscuit along it. The light changes on the return. The dining door can be opened by steadying a plate with a folded recipe card or listening and answering with two knocks. It opens very successfully onto the wrong room. Dad’s desk is there, his chair is empty and the star still has all its points. The player can walk up to it. The half Dad was saving for Eleanor is still attached to his half.
+
+There are two places to listen in the empty study. Two drops hit the windowsill and one hits the tin below. The rain keeps going when Grace holds her breath. At the door, a knock on wood and the brighter brass tap come in a three-note phrase, then wait. Listen again or answer on wood and brass. Each surface also shows a visual cue. A missed reply brings a slower repeat. When the answer gets through, the player has discovered someone listening back.
 
 Back through the same door, Grace hears Eleanor trying to find the kitchen. Dad’s shoes sound close in the hall. Being caught puts Grace back near safety with the pictures she has already found. There are two ways through. Go back for the photographs, crouch beside the sofa, use the tune to draw Dad toward the hall and call to him beside Grandma. Dad stops and asks where she wanted to go. “I knew you were my boy. I couldn’t work out why my boy wouldn’t let me past.” Eleanor knows exactly how to work the glasshouse latch when the wood is damp. She opens it for them.
 

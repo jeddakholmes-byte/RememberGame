@@ -20,6 +20,7 @@ namespace RememberMe
             public int houseMazePhase;
             public DiningMemory diningMemory;
             public int replyKnocks;
+            public bool heardStudyRain, answeredStudyDoor;
             public Vector2 dadPosition;
             public string firstChoice="", comfortChoice="", endingChoice="";
             public bool stayedLittle, dadCalmed;

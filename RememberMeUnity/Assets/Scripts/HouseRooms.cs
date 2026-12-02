@@ -181,7 +181,9 @@ namespace RememberMe
             Room.Hall => "Follow the runner to the sitting room.",
             Room.Parlor => "Go through the door with the blue ribbon.",
             Room.Dining when storyDemo.diningMemory == DiningMemory.None => "Listen at the west door or inspect the table settings.",
-            Room.Study => "Go back through the door you just opened.",
+            Room.Study when storyDemo.answeredStudyDoor => "Open the door. Grandma’s on the other side.",
+            Room.Study when storyDemo.heardStudyRain => "The rain keeps going. Listen at the door.",
+            Room.Study => "Trace the tapping. Try the window or the door.",
             _ => "Open the kitchen door to find Grandma."
         } : storyDemo.tintRoom != 0 ? "Turn back through the entrance." :
             storyDemo.houseMazePhase > 0 ? ShiftedMazeObjective() : currentRoom switch
@@ -341,7 +343,13 @@ namespace RememberMe
                 case Room.Study:
                     list.Add(Spot(529, 423, "Look at the biscuit", () => Say("Grace", Expression.Concern,
                         new[] { "The star with the bent point. He was saving half for her. It’s still in one piece." })));
-                    list.Add(HouseDoor(Room.Dining, "Turn back through the same door", () => {
+                    if (!storyDemo.answeredStudyDoor)
+                    {
+                        list.Add(Spot(385,480,WindowListen,ListenToRain));
+                        list.Add(HouseDoor(Room.Dining, DoorListen, OpenDoorEcho));
+                        break;
+                    }
+                    list.Add(HouseDoor(Room.Dining, ReturnFromEcho, () => {
                         Cross(Room.Dining);
                         storyDemo.step = Beat.Lamp;
                         ConfigureStoryRoom();
@@ -403,7 +411,7 @@ namespace RememberMe
             target.Label == StudyFoldDoor || target.Label == ClockFoldDoor || target.Label == LightWellFoldDoor ||
             target.Label == ParlorFoldDoor || target.Label == "Listen at the west door" || target.Label == "Knock on the wood" ||
             target.Label == "Knock once more" || target.Label == "Open the kitchen door" ||
-            target.Label == "Turn back through the same door" || target.Label.StartsWith("Retreat", StringComparison.Ordinal);
+            target.Label == DoorListen || target.Label == ReturnFromEcho || target.Label.StartsWith("Retreat", StringComparison.Ordinal);
 
         void SetLightWellDoorArt()
         {

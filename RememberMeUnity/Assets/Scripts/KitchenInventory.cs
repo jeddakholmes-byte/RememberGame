@@ -178,6 +178,7 @@ namespace RememberMe
             lastAutoMazePhase = storyDemo.houseMazePhase;
             lastAutoPhotoCount = storyDemo.photos;
             HideLids();
+            CloseDoorEcho();
             chapter = save.chapter;
             ingredients = save.ingredients; cards = save.cards; baking = save.baking;
             recipeOrder.Clear();

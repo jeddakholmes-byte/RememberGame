@@ -6,20 +6,30 @@
 
 ## Family story preview
 
-[Full story, playable beats and design rationale](../script/FamilyStory.md). The two silent film inserts are triggered at the transition to the funeral morning and after Mom escorts Grace away from the argument. Masters and shot anchors are in art/family-films and tools/render-family-films.py. The first painting for The Fold comes from DadDoor41, and its last painting is the existing funeral photograph. The new paintings use two-panel locked-camera compositions. One shows a hand leaving a second cup at an empty place. The other shows a thumb releasing the bent top-right corner of the same print. Frame the hands and the objects, retain the muted house light and keep the cut on the same side of each object.
+At the funeral breakfast, Mom leaves a cream cup at the empty chair. Her hand comes to rest on bare wood beside her own blue mug. Later, after Mom leads Grace away from the argument, Dad smooths the bent corner of a photograph. Both films are skippable. Their painted panels, shot order and timing live in `RememberMeUnity/Assets/StreamingAssets/FamilyFilms`. The rendering script also produces their H.264 versions. [Story and design notes](../script/FamilyStory.md) · [Film renderer](../tools/render-family-films.py)
 
-The preview also revises the funeral family, the purpose of the recipe cards, the biscuit delivery and wrong room, two ways to ask for help, the copied name and the sofa conversation. The release links and verification record below describe the published v62 build. The preview requires a fresh full Unity playthrough on both targets.
+The crooked star biscuit carries a clue between visits. Grace gives it to Dad, who promises to save half for Eleanor. Coming back through the kitchen door, she finds his empty study and the biscuit still whole. The player can compare the rain tapping at the window with the knock at the door, listen again, then answer on wood and brass. A missed reply leaves a longer pause before the pattern repeats. Grace describes the rain in dialogue, and each tap at the door has a text cue. [Interaction guide](../RememberMeUnity/Docs/Interaction.md)
 
-Verification for this branch covered C# compilation with both Windows and WebGL defines against the v62 managed assemblies, standalone Chrome playback of both H.264 files (156 and 210 frames), film completion/skip/timeout/error paths in a simulated playback harness, versioned Pages packaging, and CRC/content checks of the Windows preview. A native Unity playthrough and a rebuilt WebGL playthrough remain pending.
+### Recorded Windows playthrough
 
-## Active material
+The local Windows x64 preview uses the v62 Unity Mono player with the branch’s managed game code and story assets. A recording driver walked Grace through normal collision and interaction points on an Apple Silicon Mac running Wine and DXMT. One continuous run went from launch through the cemetery, kitchen, wrong study, porch, garden and sofa ending. Both films ran in the game’s painted-panel fallback mode. The recording preserves the original game audio. Its 20,486 captured frames produced a 12:46.23 MP4 at 960 × 720 and 30 fps with 14 chapters. The full H.264 picture and stereo AAC soundtrack decoded to the end. Chrome playback checks covered startup, a seek to the wrong study and the ending. [Chapter times, chosen route and MP4 checksum](handoff/family-story-preview-route.json)
+
+To inspect the repaired hand, jump to the breakfast film at 01:22 in the recording. The wrong room appears at 08:26, the door reply begins at 08:40 and Grace sits beside Dad at 12:21.
+
+### Platform and opening-screen checks
+
+The source preview compiled with Windows and WebGL defines against the v62 managed assemblies. Standalone Chrome decoding covered all 156 frames of *Two Cups* and 210 of *The Fold*. A playback harness exercised completion, keyboard and mouse skip, timeout and decoder-error recovery. End-to-end evidence for this revision covers the Windows player and the recorded route. A new Unity WebGL build and browser playthrough are still pending. The public play link and release downloads at the top of this page point to v62.
+
+The full recording predates two opening-screen changes. The first gives “Remembering is God’s punishment for humanity.” its own black screen before the menu and protects its reading time during slow startup. The new 1448 × 1086 cover picks up the name-writing scene. In cool window light, the tied wooden box bears GRACE, a handwritten Grace lies on the slip in front, and the blue checked cloth sits at the right. The artist used the existing `WriteGrace57` and `NamedParcel41` panels as references. A separate 14.25-second capture (423 source frames) followed the revised title sequence through New Game to Grace’s first line, “…Grandma?” Of the 691,200 pixels in the epigraph frame, 687,679 were pure black. The remaining pixels were confined to the line of text. The menu screenshot matched the screenshot from the local Windows distribution byte for byte. The route record includes SHA-256 checksums for the cover, title clip and Windows ZIP.
+
+## Published v62 material
 
 - Project: RememberMeUnity/, Unity 6000.6.1f1.
 - [Complete story and walkthrough](../RememberMeUnity/Docs/CompleteStory.md), including optional discoveries, both pursuit routes and both epilogues.
 - [Art and proportion acceptance](../RememberMeUnity/Docs/VisualContinuity.md); [changes and checks](../RememberMeUnity/Docs/Release62.md).
 - Separate Windows, WebGL and Unity artwork/source archives. The source archive includes active assets without caches or obsolete players.
 
-## Completed checks
+## Published v62 verification
 
 Windows and Chrome full routes, normal browser startup, twelve-room framing, 24 doorway ends, both pursuit resolutions, both epilogues, save/load, sound controls and low-frame-rate garden movement passed. Matching day/night parlor paintings were compared with runtime characters, wall geometry, door scale, light/weather and story context. ZIP CRC, source-asset hashes and delivery SHA-256 passed.
 

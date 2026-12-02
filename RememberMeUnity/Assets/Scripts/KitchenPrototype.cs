@@ -343,6 +343,7 @@ namespace RememberMe
             pursuitLead = 0;
             revealingDad=false; reunionFocus=0;
             HideLids();
+            CloseDoorEcho();
             afterBeat = null;
             duringBeat = null;
             flourSetOut = false;
@@ -518,6 +519,7 @@ namespace RememberMe
                 }
                 return;
             }
+            if (EchoOpen) { UpdateDoorEcho(cancel); return; }
             if (lidBoardOpen) { UpdateLidInput(cancel, confirm); return; }
             if (hud.BagIsOpen) { hud.HandleBagInput(cancel, simulatedConfirm); return; }
             if (CanExplore && hud.TakeBag())
@@ -1506,7 +1508,7 @@ namespace RememberMe
             hud.ShowHUD(false);
         }
 
-        bool CanExplore => !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
+        bool CanExplore => !EchoOpen && !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
             !mixing && !shaping && whenGrandmaArrives == null && chapter < Chapter.Ending;
 
         void LateUpdate()
@@ -1516,7 +1518,8 @@ namespace RememberMe
             if (studyHintWait > 0 && exploring && !mapExpanded && transition <= 0)
             {
                 studyHintWait -= Time.deltaTime;
-                if (studyHintWait <= 0) Notice(null, "Grace: If this is Dad’s room… where does the door behind me go?", 5f);
+                if (studyHintWait <= 0 && !storyDemo.answeredStudyDoor)
+                    Notice(null, "Grace: Something’s tapping. Is that the window or the door?", 5f);
             }
             hud.ShowHUD(exploring);
             if (exploring)

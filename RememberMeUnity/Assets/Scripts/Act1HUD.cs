@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Video;
 using UnityEngine.EventSystems;
 
 namespace RememberMe
@@ -131,7 +130,7 @@ namespace RememberMe
 #if UNITY_WEBGL && !UNITY_EDITOR
             serif = BrowserTypeface ? BrowserTypeface : fallback;
 #else
-            serif = Font.CreateDynamicFontFromOSFont("Times New Roman", 24) ?? fallback;
+            serif = BrowserTypeface ? BrowserTypeface : Font.CreateDynamicFontFromOSFont("Times New Roman", 24) ?? fallback;
 #endif
             var stage = new GameObject("Storybook Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var component = stage.GetComponent<Canvas>();
@@ -449,60 +448,17 @@ namespace RememberMe
             bool skipped = false;
             button.onClick.AddListener(() => skipped = true);
 
-            var video = screen.gameObject.AddComponent<VideoPlayer>();
-            video.playOnAwake = false;
-            video.renderMode = VideoRenderMode.APIOnly;
-            video.audioOutputMode = VideoAudioOutputMode.None;
-            video.source = VideoSource.Url;
-            string path = Application.streamingAssetsPath.TrimEnd('/') + "/FamilyFilms/" + title + ".mp4";
-#if UNITY_WEBGL && !UNITY_EDITOR
-            video.url = path;
-#else
-            video.url = new Uri(path).AbsoluteUri;
-#endif
-            bool ended = false;
-            string error = null;
-            video.loopPointReached += _ => ended = true;
-            video.errorReceived += (_, message) => error = message;
+            bool SkipRequested()
+            {
+                if (StoryInput.Consume(Input.GetKeyDown(KeyCode.Escape))) skipped = true;
+                return skipped;
+            }
             try
             {
-                video.Prepare();
-                float lastProgress = Time.realtimeSinceStartup;
-                double previousTime = -1;
-                bool started = false;
-                while (!ended && !skipped && error == null)
-                {
-                    if (StoryInput.Consume(Input.GetKeyDown(KeyCode.Escape))) break;
-                    if (video.isPrepared && !started)
-                    {
-                        video.Play();
-                        started = true;
-                    }
-                    if (started && video.texture)
-                    {
-                        picture.texture = video.texture;
-                        picture.enabled = true;
-                        if (video.time > previousTime + .02)
-                        {
-                            previousTime = video.time;
-                            lastProgress = Time.realtimeSinceStartup;
-                        }
-                    }
-                    if (Time.realtimeSinceStartup - lastProgress > 6f)
-                        error = "Video playback timed out.";
-                    yield return null;
-                }
-                if (error != null)
-                {
-                    if (verify) throw new InvalidOperationException(title + ": " + error);
-                    Debug.LogWarning(title + ": " + error);
-                }
-                else if (verify && ended)
-                    Debug.Log("FAMILY_FILM_PASS: " + title);
+                yield return FamilyFilm.Play(title, picture, SkipRequested, verify);
             }
             finally
             {
-                video.Stop();
                 screen.gameObject.SetActive(false);
                 Destroy(screen.gameObject);
             }
@@ -547,6 +503,8 @@ namespace RememberMe
         {
             if (!openingLine)
             {
+                splash.enabled = true;
+                splash.color = Color.black;
                 openingLine = Copy(splash.transform, "Remembering is God’s punishment for humanity.",
                     34, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
                 var rect = openingLine.rectTransform;
@@ -744,7 +702,7 @@ namespace RememberMe
             if (photoMenu)
                 Surface(modal,"Paper shadow",new Color(.035f,.065f,.055f,.31f),anchor,anchor,
                     new Vector2(-width/2+3,minimum-5),new Vector2(width/2+3,minimum+height-5)).raycastTarget = false;
-            var box = Surface(modal, "Menu sheet", coverMenu ? new Color(.11f,.17f,.21f,.90f) : Paper, anchor, anchor,
+            var box = Surface(modal, "Menu sheet", coverMenu ? Color.clear : Paper, anchor, anchor,
                 new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
             if (!coverMenu) Frame(box, photoMenu ? 5 : 7, Edge);
             if (photoMenu)
@@ -774,8 +732,8 @@ namespace RememberMe
                 float buttonWidth = photoMenu ? width-44 : horizontal ? (width - 28 - (choices.Length - 1) * 9) / choices.Length : 410;
                 float left = horizontal ? 14 + index * (buttonWidth + 9) : (width - buttonWidth) / 2;
                 float buttonHeight = photoMenu ? rowHeight : coverMenu ? 46 : 43;
-                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : horizontal ? new Color(.84f, .87f, .86f) : new Color(.18f, .25f, .22f);
-                Color normalText = photoMenu || horizontal ? Ink : Paper;
+                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? new Color(.035f,.05f,.06f,.78f) : new Color(.18f,.25f,.22f);
+                Color normalText = photoMenu ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));
                 var button = image.gameObject.AddComponent<Button>();
@@ -791,11 +749,12 @@ namespace RememberMe
                     label.resizeTextMinSize = 20;
                     label.resizeTextMaxSize = 26;
                 }
-                var marker = Copy(image.rectTransform, "›", photoMenu ? 37 : 29, photoMenu ? Gold : Ink, TextAnchor.MiddleCenter,
+                var marker = Copy(image.rectTransform, "›", photoMenu ? 37 : 29, photoMenu ? Gold : coverMenu ? Paper : Ink, TextAnchor.MiddleCenter,
                     new Vector2(photoMenu ? 11 : 7, 0), new Vector2(photoMenu ? 36 : 28, buttonHeight));
                 var accent = Surface(image.rectTransform, "Focus rule", new Color(.44f, .29f, .12f),
                     Vector2.zero, Vector2.up, new Vector2(0, 3), new Vector2(4, -3));
                 accent.raycastTarget = false;
+                if (coverMenu) accent.color = new Color(.59f,.70f,.72f);
                 GameObject confirmHint = null;
                 if (photoMenu)
                 {
@@ -811,7 +770,7 @@ namespace RememberMe
                     confirmHint = hint.gameObject;
                 }
                 image.gameObject.AddComponent<Act1MenuChoice>().Initialize(button,image,accent,label,marker,
-                    normalFill,normalText,confirmHint,photoMenu ? (Action<Button>)(selection => lastStoryChoice=selection) : null);
+                    normalFill,normalText,confirmHint,photoMenu ? (Action<Button>)(selection => lastStoryChoice=selection) : null, coverMenu);
                 if (button.interactable) available.Add(button);
             }
             for (int i = 0; i < available.Count; i++)

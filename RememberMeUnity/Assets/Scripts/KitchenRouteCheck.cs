@@ -354,7 +354,34 @@ namespace RememberMe
                 if (storyDemo.houseMazePhase != 1 || currentRoom != Room.Study)
                     throw new InvalidOperationException("The shifted passage layout did not survive load.");
                 yield return Visit("Look at the biscuit",529,423);
-                yield return Visit("Turn back through the same door",576,788);
+                yield return Visit(WindowListen,414,510);
+                if (!storyDemo.heardStudyRain || storyDemo.answeredStudyDoor)
+                    throw new InvalidOperationException("The rain was mistaken for a reply.");
+                yield return Visit(DoorListen,576,788);
+                yield return new WaitUntil(() => !playingPattern);
+                echoBrass.onClick.Invoke(); // The knock route begins on wood.
+                if (!playingPattern || answeredTones != 0)
+                    throw new InvalidOperationException("A crossed reply did not start a fresh listen.");
+                yield return null;
+                routeCancel = true;
+                yield return null;
+                if (EchoOpen || storyDemo.answeredStudyDoor)
+                    throw new InvalidOperationException("Stepping away moved the door.");
+                yield return Visit(DoorListen,576,788);
+                yield return new WaitUntil(() => !playingPattern);
+                yield return Capture("study-listening-at-the-wood");
+                foreach (var tone in HeardPattern)
+                {
+                    yield return null;
+                    (tone == EchoTone.Wood ? echoWood : echoBrass).onClick.Invoke();
+                }
+                yield return Read();
+                LoadChapter(CaptureChapter());
+                yield return null;
+                if (!storyDemo.answeredStudyDoor || !storyDemo.heardStudyRain || EchoOpen)
+                    throw new InvalidOperationException("The answered doorway was lost after loading.");
+                Debug.Log("STUDY_ECHO_PASS: rain, wrong tone, exit, three correct taps and restore.");
+                yield return Visit(ReturnFromEcho,576,788);
                 if (currentRoom != Room.Dining || storyDemo.step != Beat.Lamp)
                     throw new InvalidOperationException("The return from the changed door did not lead to Grandma’s call.");
                 Debug.Log("SHIFTING_HOUSE_ROUTE_PASS");
