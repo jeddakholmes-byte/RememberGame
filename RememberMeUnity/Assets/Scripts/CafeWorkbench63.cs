@@ -80,8 +80,8 @@ namespace RememberMe
             BoardArt63(pane,3,new Rect(34,138,539,228));
             for(int i=0;i<c.portions;i++)
             {
-                int size=i==2?112:(c.largePieces&(1<<i))!=0?94:64;
-                BoardArt63(pane,(c.crookedPieces&(1<<i))!=0?2:1,new Rect(105+i*82-size*.15f,245-i*20-size*.2f,size,size));
+                int size=i==2?86:(c.largePieces&(1<<i))!=0?76:55;
+                BoardArt63(pane,(c.crookedPieces&(1<<i))!=0?2:1,new Rect(105+i*74-size*.15f,246-i*16-size*.2f,size,size));
             }
             if(c.portions<3)
             {

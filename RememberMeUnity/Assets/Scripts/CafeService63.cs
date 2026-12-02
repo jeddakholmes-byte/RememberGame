@@ -34,7 +34,7 @@ namespace RememberMe
                     CafeProp63(1,new Vector2(538,552),21,15);
                 CafeProp63(6,new Vector2(570,569),34,26);
                 CafeProp63(11,new Vector2(595,566),23,12);
-                if(!string.IsNullOrEmpty(c.packingMethod))
+                if(!string.IsNullOrEmpty(c.packingMethod) && !(c.bakerPaid && c.packingMethod=="seat"))
                 {
                     Vector2 packet=c.bakerPaid?(c.packingMethod=="seat"?new Vector2(868,552):new Vector2(850,629)):new Vector2(599,574);
                     CafeProp63(c.packingMethod=="tin"?6:7,packet,29,18);
