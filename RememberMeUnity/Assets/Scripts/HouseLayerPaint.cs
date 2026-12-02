@@ -21,8 +21,8 @@ namespace RememberMe
         {
             bool reality = !InNewStory && currentRoom == Room.Bedroom;
             bool epilogue = storyDemo.step == Beat.Photograph || storyDemo.step == Beat.Sit || storyDemo.step == Beat.End;
-            bool storm = IsHouseMaze || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase;
-            float target = reality ? .75f : epilogue ? (storyDemo.step == Beat.Photograph ? .32f : .16f) : storm ? 1 : 0;
+            bool storm = CafeDrizzle63 || RainAtCafe63 || IsHouseMaze || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase;
+            float target = reality ? .75f : epilogue ? (storyDemo.step == Beat.Photograph ? .32f : .16f) : CafeDrizzle63 ? .25f : storm ? 1 : 0;
             if (!weatherInitialized)
             {
                 houseRain = target;
@@ -129,7 +129,7 @@ namespace RememberMe
             var feet = grace.Feet;
             var light = new Vector4(feet.x / Width, 1 - feet.y / Height, maze ? 1 : 0, lanternTime > 0 ? 1 : 0);
             float alarm = maze ? Mathf.Max(houseShock, failing ? .65f : 0) : 0;
-            float distortion = failing ? 1 : anomaly ? (currentRoom == Room.Study ? 1 : .52f) : maze ? .20f : 0;
+            float distortion = FoldUnease63 ? .16f : failing ? 1 : anomaly ? (currentRoom == Room.Study ? 1 : .52f) : maze ? .20f : 0;
             var mood = new Vector4((int)currentRoom, distortion, alarm, evening ? 1 : 0);
             var weather = RoomWeather();
             roomMaterial.SetVector(HouseWeather, weather);
@@ -137,7 +137,7 @@ namespace RememberMe
             bool epilogue = storyDemo.step == Beat.Photograph || storyDemo.step == Beat.Sit || storyDemo.step == Beat.End;
             roomMaterial.SetFloat("_DreamDay", InNewStory && !epilogue ? 1 : 0);
             var stormArt = stormPaintings[(int)currentRoom];
-            bool storm = maze || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase || storyDemo.step == Beat.Exit;
+            bool storm = CafeDrizzle63 || RainAtCafe63 || maze || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase || storyDemo.step == Beat.Exit;
             roomMaterial.SetTexture("_StormRoom", stormArt ? stormArt : backdrop.sprite.texture);
             roomMaterial.SetFloat("_StormBlend", storm && stormArt ? weather.x : 0);
             housePropMaterial.SetVector(HouseWeather, weather);

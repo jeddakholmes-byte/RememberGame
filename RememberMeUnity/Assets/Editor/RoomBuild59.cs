@@ -8,7 +8,7 @@ namespace RememberMe.Editor
     {
         public static void Prepare()
         {
-            PlayerSettings.bundleVersion="62.0";
+            PlayerSettings.bundleVersion="63.0";
             const string folder="Assets/Resources/RoomLayers59/Props/";
             var atlas=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"KitchenUnitsAtlas.png");
             var names=new[]{"FlourCupboard","StoveCounter","Refrigerator","ServingCupboard"};

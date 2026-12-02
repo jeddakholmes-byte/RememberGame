@@ -696,7 +696,7 @@ namespace RememberMe
         void ShowEnding()
         {
             RecordEnding57();
-            Story41Log.Finish(storyDemo.firstChoice,storyDemo.ribbon,storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
+            Story41Log.Finish(storyDemo.cafe?.helperRole ?? storyDemo.firstChoice,storyDemo.cafe?.sawSugar ?? storyDemo.ribbon,storyDemo.cafe?.sawCard ?? storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
             StoreChapterSlot(GameSaveSlots.Auto);
             Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title"},choice=>{
                 if(choice==0) EndCard();
@@ -707,8 +707,8 @@ namespace RememberMe
         void EndCard()
         {
             hud.Picture(null);
-            Say("Remember Me",new[]{"Take time to listen. Offer one clear step, and leave time for an answer.",
-                "Caregivers need support too. The communication guide below offers practical help and links to caregiver support."},()=>EndButtons());
+            Say("Remember Me",new[]{"When did Eleanor help Grace? Think of one thing she knew how to do that Grace needed.",
+                "Was there a moment when changing jobs helped them carry on together? If this felt familiar, the communication guide has support for families."},()=>EndButtons());
         }
         [SerializeField] string posttestUrl;
         void EndButtons()

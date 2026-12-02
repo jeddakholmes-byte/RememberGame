@@ -10,22 +10,43 @@ namespace RememberMe
         {
             float storm=StoryStorm57;
             var expected=storm>.001f?AmbientBridge57.RainForRoom(Act1Game.LoadSoundtrack("HouseRain"),
-                currentRoom==Room.Porch || currentRoom==Room.Court?22000:1400):null;
+                currentRoom==Room.Porch || currentRoom==Room.Court || currentRoom==Room.Garden?22000:1400):null;
             if(AmbientBridge57.Player.Current!=expected ||
                 (music.Current && (music.Current.name=="Rain" || music.Current.name=="rainfall")))
                 throw new InvalidOperationException("Incorrect indoor audio at "+label);
-            bool outside=currentRoom==Room.Porch || currentRoom==Room.Court;
+            bool outside=currentRoom==Room.Porch || currentRoom==Room.Court || currentRoom==Room.Garden;
             if(!outside && AmbientBridge57.RainCutoff>1800)
                 throw new InvalidOperationException("Unfiltered outdoor rain in "+currentRoom);
             Debug.Log("SCENE_AUDIO_PASS: "+label+" / "+currentRoom+" music="+music.Current?.name+
                 " rain="+expected?.name+" level="+AmbientBridge57.RainLevel.ToString("F3")+
                 " LPF="+AmbientBridge57.RainCutoff);
+            if (InCafe63)
+            {
+                float stageRain = CafeDrizzle63 ? .25f : RainAtCafe63 ? 1f : 0f;
+                VerifyStoryWeather57(label,stageRain-.01f,stageRain+.01f,FoldUnease63);
+                return;
+            }
             bool maze=IsHouseMaze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Chase;
             bool ending=storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End;
             if(maze && (currentRoom!=Room.Parlor || storyDemo.houseMazePhase>0 || storyDemo.step!=Beat.Maze))
                 VerifyStoryWeather57(label,.99f,1.01f,true);
             else if(!maze && !ending && InNewStory && storyDemo.step!=Beat.Exit)
                 VerifyStoryWeather57(label,0,.001f,false);
+        }
+
+        IEnumerator CheckCafeSoundtrack63()
+        {
+            VerifySuppliedAudio57();
+            PlayBakingMusic();
+            yield return VerifyBakingSoundtrack();
+            PlayMazeMusic();
+            yield return VerifyScoreLoop("Maze-Part1","Maze-Part2");
+            PlayChaseMusic();
+            yield return VerifyScoreLoop("chase-part1","chase-part2",AudioTiming57.ChaseRepeatFrom);
+            PlayRelaxMusic();
+            yield return VerifyScoreLoop("relax-part1","relax-part2",AudioTiming57.RelaxRepeatFrom);
+            Debug.Log("CAFE63_COMPLETE_SOUNDTRACK_PASS");
+            Application.Quit(0);
         }
 
         void VerifySuppliedAudio57()

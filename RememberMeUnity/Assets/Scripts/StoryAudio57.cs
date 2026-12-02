@@ -65,7 +65,7 @@ namespace RememberMe
         void TickStoryAudio57()
         {
             float storm=StoryStorm57;
-            bool outside=currentRoom==Room.Porch || currentRoom==Room.Court;
+            bool outside=currentRoom==Room.Porch || currentRoom==Room.Court || currentRoom==Room.Garden;
             bool garden=currentRoom==Room.Garden;
             bool ending=storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End;
             // rainfall.ogg includes the cemetery's open-air soundscape. Never bring it into the house.

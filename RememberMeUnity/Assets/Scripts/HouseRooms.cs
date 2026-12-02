@@ -66,6 +66,13 @@ namespace RememberMe
         void Cross(Room to)
         {
             Room from = currentRoom;
+            bool leavingDadsDesk = InCafe63 && from == Room.Study && storyDemo.cafe.stage == CafeStage63.FoldReturn &&
+                !storyDemo.cafe.leftDadAtDesk;
+            if (InCafe63)
+            {
+                storyDemo.cafe.entryFrom = (int)from;
+                if (leavingDadsDesk) storyDemo.cafe.leftDadAtDesk = true;
+            }
             var feet=InsideDoor(currentRoom,to);
             if (IsHouseMaze)
             {
@@ -78,6 +85,7 @@ namespace RememberMe
             Vector2 threshold = DoorPoint(to, from);
             var heading = World(feet) - World(threshold);
             motor.View.Look(heading.sqrMagnitude > .001f ? heading : Vector2.up);
+            if (leavingDadsDesk) SaveKeepsake();
         }
         const string DinnerDoor="Through the dining room to the parlor";
         const string ClockHallDoor="Through the oak door to the clock hall";

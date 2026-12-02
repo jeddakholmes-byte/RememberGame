@@ -1,5 +1,7 @@
 # 交互约定
 
+本地家庭茶馆版的操作与章节推进请看[当前玩法说明](FamilyCafe63.zh-CN.md)。本页下方保留先前版本的交互记录。
+
 [English](Interaction.md) | 简体中文
 
 第一幕与第二幕共用 StoryInput 和 Act1HUD。后续修改交互时先阅读本文件。

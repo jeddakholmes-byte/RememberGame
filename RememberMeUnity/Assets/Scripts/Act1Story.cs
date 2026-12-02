@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RememberMe
 {
     // Saves store numeric stages. Stage 5 was Reunion before the empty-house memory.
-    public enum StoryStage { Farewell = 0, FindDad = 1, FindMom = 2, OpenParcel = 3, FindStudy = 4, ExploreMemory = 5, Complete = 6 }
+    public enum StoryStage { Farewell = 0, FindDad = 1, FindMom = 2, OpenParcel = 3, FindStudy = 4, ExploreMemory = 5, Complete = 6, BeforeArgument = 7 }
 
     [Serializable]
     public sealed class Act1Story
@@ -69,7 +69,7 @@ namespace RememberMe
                 bool prologue = story != null && story.Prologue != PrologueStep.None;
                 Vector2 size = !prologue && story?.Room == RoomId.Cemetery ? Act1Room.CemeterySize : Act1Room.HouseSize;
                 return story != null && Enum.IsDefined(typeof(RoomId), story.Room) &&
-                    Enum.IsDefined(typeof(StoryStage), story.Stage) && story.Room != RoomId.Flashback &&
+                    Enum.IsDefined(typeof(StoryStage), story.Stage) && (story.Room == RoomId.Flashback) == (story.Stage == StoryStage.BeforeArgument) &&
                     Enum.IsDefined(typeof(PrologueStep), story.Prologue) &&
                     Enum.IsDefined(typeof(PrologueRoom), story.NightRoom) &&
                     (!prologue || story.Stage == StoryStage.Farewell && story.Room == RoomId.Cemetery) &&

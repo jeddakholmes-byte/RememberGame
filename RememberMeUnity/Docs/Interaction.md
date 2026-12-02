@@ -1,5 +1,7 @@
 # Interaction Conventions
 
+For the current local family café build, see [family café controls and progression](FamilyCafe63.md). The notes below describe earlier game versions.
+
 English | [简体中文](Interaction.zh-CN.md)
 
 Act I and Act II share `StoryInput` and `Act1HUD`. Read this document before changing interactions.

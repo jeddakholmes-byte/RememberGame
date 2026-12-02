@@ -8,7 +8,7 @@ namespace RememberMe
         Grave, WiltedGrave, MossGrave, SlateGrave, PebbleGrave, Dad, Mom, Parcel, Ribbon,
         Birdbath, Grandfather, Gate, Photo, Blanket, Window, Clock, Sewing, Book, Shelf,
         Letters, Tea, ToStudy, ToHall, LeaveMemory, WhiteFlowers, Uncle, Aunt, Puddle, Plaque,
-        Register, Note, FamilyPlot, Memorial, OldCross
+        Register, Note, FamilyPlot, Memorial, OldCross, MemoryGrandma63, MemoryPhoto63, MemoryCoat63, MemoryMom63, MemoryDoor63
     }
 
     public sealed class Act1Room : MonoBehaviour

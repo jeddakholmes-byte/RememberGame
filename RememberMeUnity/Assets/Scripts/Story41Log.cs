@@ -68,6 +68,9 @@ namespace RememberMe
         [Serializable] internal class Behaviors
         {
             public string kitchen_coop_first_choice, act3_comfort_choice, epilogue_ending_choice;
+            public string cafe_sign, cafe_package, cafe_family_job, cafe_shelter;
+            public int cafe_buttons, cafe_clues_seen;
+            public bool cafe_door_wedged;
             public string[] act1_optional_npcs_talked;
             public int storm_bump_count, photos_collected_count;
             public bool storm_adaptivity_triggered, act3_looked_back, act3_stayed_a_little;
@@ -84,18 +87,20 @@ namespace RememberMe
                     case "prologue":prologue+=seconds;break;
                     case "cemetery":cemetery+=seconds;break;
                     case "01c_Bedroom":bedroom+=seconds;break;
+                    case "cafe_CafeOpen": case "cafe_CafeBake": case "cafe_CafeGrandpa": case "cafe_CafeMom":
+                    case "cafe_CafePack": case "cafe_CafeCarry": case "cafe_CafeSeparate": case "cafe_Reopen":
                     case "kitchen":kitchen+=seconds;break;
-                    case "maze":maze+=seconds;break;
-                    case "dad_interlude":dad_interlude+=seconds;break;
-                    case "chase":chase+=seconds;break;
-                    case "garden":garden+=seconds;break;
+                    case "cafe_FoldReturn": case "maze":maze+=seconds;break;
+                    case "cafe_CafeDelivery": case "dad_interlude":dad_interlude+=seconds;break;
+                    case "cafe_Search": case "chase":chase+=seconds;break;
+                    case "cafe_PearWalk": case "garden":garden+=seconds;break;
                     case "epilogue":epilogue+=seconds;break;
                 }
             }
         }
         [Serializable] internal class Session
         {
-            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v60",script_version="v57.0",act2_route="";
+            public string participant_id=Guid.NewGuid().ToString("N").Substring(0,12),build_version="v63-local",script_version="family-cafe-63",act2_route="";
             public float total_duration_sec;
             public Durations scene_durations_sec=new Durations();
             public Behaviors key_behaviors=new Behaviors();
@@ -121,7 +126,7 @@ namespace RememberMe
             Accumulate();active=phase;
         }
         public static Session Snapshot(){Accumulate();return Data;}
-        public static void Restore(Session session){if(session==null)return;data=session;finished=false;active=null;entered=Time.realtimeSinceStartup;}
+        public static void Restore(Session session){if(session==null)return;data=session;data.build_version="v63-local";data.script_version="family-cafe-63";finished=false;active=null;entered=Time.realtimeSinceStartup;}
         public static void Finish(string choice,bool ribbon,bool cards,int errors,bool mazeHelp,bool notes,int catches,bool looked)
         {
             if(finished)return;

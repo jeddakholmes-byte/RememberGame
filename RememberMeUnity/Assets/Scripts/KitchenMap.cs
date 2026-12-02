@@ -35,7 +35,7 @@ namespace RememberMe
         readonly Text[] mapNames = new Text[houseRooms.Length];
         RectTransform miniMap, mapPin, mapConnections, mapThresholds;
         Passage[] drawnPassages;
-        Text mapLocation, mapShortcut;
+        Text mapLocation, mapShortcut, mapFold63;
         RectTransform mapChaseKey;
         Button mapButton;
         bool mapExpanded;
@@ -58,7 +58,7 @@ namespace RememberMe
             if (CanExplore && Input.GetKeyDown(KeyCode.M)) ToggleHousePlan();
             miniMap.gameObject.SetActive(true);
             mapButton.interactable = CanExplore;
-            var passages = ActiveHousePassages;
+            var passages = HouseActive63 ? CafeMap63() : ActiveHousePassages;
             if (drawnPassages != passages) DrawMapPassages(passages);
             Rect display = hud.OverlayRoot.rect;
             float fit = Mathf.Min((display.width - 40) / MapWidth, (display.height - 190) / MapHeight);
@@ -69,6 +69,7 @@ namespace RememberMe
             {
                 if (!mapRooms[room]) continue;
                 mapNames[room].enabled = mapExpanded;
+                if(room==(int)Room.DeepRoom)mapNames[room].text=InCafe63?"Glasshouse":mapLabels[room];
                 mapRooms[room].color = room == (int)currentRoom ? MapHere :
                     chasing && room == (int)Room.Porch ? MapOutside :
                     chasing && room == (int)Room.DeepRoom ? MapMemory : MapRoom;
@@ -82,10 +83,12 @@ namespace RememberMe
                 Mathf.Lerp(cell.xMin + 14, cell.xMax - 14, u) - size * .5f,
                 -Mathf.Lerp(cell.yMin + 9, cell.yMax - 9, v) + size * .5f);
             mapLocation.fontSize = mapExpanded ? 20 : 32;
-            mapLocation.text = houseLabels[(int)currentRoom];
+            mapLocation.text = InCafe63 && currentRoom==Room.DeepRoom ? "Inner room · Glasshouse" : houseLabels[(int)currentRoom];
             mapShortcut.fontSize = mapExpanded ? 21 : 28;
             mapShortcut.text = mapExpanded ? "M  Close" : "M  Open";
             mapChaseKey.gameObject.SetActive(mapExpanded && chasing);
+            mapFold63.gameObject.SetActive(mapExpanded && HouseActive63);
+            if (mapExpanded && HouseActive63) mapFold63.text = FoldMapLabel63();
         }
 
         void CreateHousePlan()
@@ -115,6 +118,7 @@ namespace RememberMe
             KitchenFill(miniMap, "Map footer rule", new Rect(21, 319, MapWidth - 42, 1), Brass);
             mapLocation = KitchenText(miniMap, "Current room", new Rect(22, 322, 219, 36), "", 20, FolioInk,
                 TextAnchor.MiddleLeft, true);
+            mapFold63 = KitchenText(miniMap, "Marked doorway", new Rect(238, 322, 324, 36), "", 15, FolioMuted, TextAnchor.MiddleRight);
             mapChaseKey = KitchenRect(miniMap, "Pursuit destinations", new Rect(260, 322, 302, 36));
             KitchenOvalShape(mapChaseKey, "Porch color", new Rect(10, 12, 12, 12), MapWall, MapOutside, .12f);
             KitchenText(mapChaseKey, "Porch exit", new Rect(28, 0, 81, 36), "Porch exit", 16, FolioMuted, TextAnchor.MiddleLeft);
@@ -141,7 +145,7 @@ namespace RememberMe
             foreach (var passage in passages)
             {
                 // The porch is an outdoor exit. Grace reaches the garden from there in a later scene.
-                if (passage.a == Room.Porch && passage.b == Room.Garden) continue;
+                if (!InCafe63 && passage.a == Room.Porch && passage.b == Room.Garden) continue;
                 var (a, aFacing) = MapDoor(passage.a, passage.atA);
                 var (b, bFacing) = MapDoor(passage.b, passage.atB);
                 Vector2 first = a + aFacing * 7, last = b + bFacing * 7;

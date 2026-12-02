@@ -50,7 +50,8 @@ namespace RememberMe
 
             }
             gardenProps.SetActive(true);
-            gardenBox.enabled = !storyDemo.copied;
+            seatedGrandma57.enabled = !InCafe63;
+            gardenBox.enabled = !InCafe63 && !storyDemo.copied;
             // Resume beside the bench with a visible character and an explicit continuation target.
             SetGardenSeating(false);
             // An earlier save can overlap a prop or the boundary of the new layout.
@@ -59,6 +60,7 @@ namespace RememberMe
                 grace.Feet = storyDemo.step == Beat.Goodbye ? GardenBenchSpot : GardenEntry;
                 motor.Place(World(grace.Feet));
             }
+            if (InCafe63) return;
             if(storyDemo.songPlayed || storyDemo.step==Beat.Goodbye) PlayMusic("Farewell41");
             else PlayRelaxMusic();
         }

@@ -2,9 +2,9 @@
 
 # Remember Me Unity 工程
 
-当前版本 v62。用 Unity Hub 打开本目录，编辑器版本 6000.6.1f1，打开 Assets/Scenes/RememberMeAct1.unity。Windows 与 WebGL 支持模块用于相应平台构建。
+当前本地工程为 v63 家庭茶馆版。用 Unity Hub 打开本目录，编辑器版本 6000.6.1f1，打开 Assets/Scenes/RememberMeAct1.unity。Windows 与 WebGL 支持模块用于相应平台构建。
 
-[完整剧情与流程](Docs/CompleteStory.zh-CN.md) · [美术与比例标准](Docs/VisualContinuity.zh-CN.md) · [本轮修改](Docs/Release62.zh-CN.md)
+[家庭茶馆剧情、操作和源码入口](Docs/FamilyCafe63.zh-CN.md) · [美术与比例标准](Docs/VisualContinuity.zh-CN.md) · [v62 发行记录](Docs/Release62.zh-CN.md)
 
 场景由 Assets/Editor/Act1Builder.cs 组装；持久布局修改应写进生成脚本。第二幕由 KitchenPrototype 及其 partial 文件管理。RoomLayout59 管理人物与场景标定、家具碰撞与可见门槛，HouseRooms 管理房屋连通和门前安全站位。
 

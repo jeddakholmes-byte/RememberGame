@@ -7,10 +7,11 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End, Cooperate, Lamp, Chase, Exit, ToStudy, GiveCake, ReturnFromDad }
+        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End, Cooperate, Lamp, Chase, Exit, ToStudy, GiveCake, ReturnFromDad, Cafe }
         [Serializable] sealed class StoryProgress
         {
             public Beat step;
+            public CafeState63 cafe;
             public int matched, crossing, photos, touches, wrongHere, wrongTotal;
             public bool called, noteRead, lookedBack, ribbon, cardsSeen, assistedMaze, packed, copied, songPlayed, foundPhoto;
             public bool newPassages, cakeDelivered, leftThroughPorch, chaseForkSeen, enteredBedroomChase;
@@ -44,6 +45,7 @@ namespace RememberMe
             baking == 1 ? "Shape biscuits on the blue tray" : baking == 2 ? "Stamp and bake by the oven" : "Taste a biscuit at the table";
         string StoryObjective()
         {
+            if (InCafe63) return CafeOrdersActive63 ? CafeOrdersGoal63() : CafeHouseGoal63();
             switch (storyDemo.step)
             {
                 case Beat.Lids: return "Find three pantry pairs.";
@@ -102,12 +104,7 @@ namespace RememberMe
 
         void BeginStoryKitchen()
         {
-            chapter = Chapter.Ingredients;
-            storyDemo.step = Beat.Lids;
-            ConfigureStoryRoom();
-            PlayBakingMusic();
-            Say("Grandma", Expression.Warm, new[] {"Your dad tied that ribbon for me. I picked the blue myself. Now blue means sweet, so I never mix up sugar and salt.",
-                "See the covered tins on the table? Two of each, love. Bring me the flour, butter and sugar while I find our spoon."});
+            OpenCafe63();
         }
 
         Target Spot(int x, int y, string label, Action use) => new Target(x,y,label,use,Reach.Spot);
@@ -127,6 +124,8 @@ namespace RememberMe
         {
             ShowBakingProps(currentRoom == Room.Kitchen && storyDemo.step == Beat.Cooperate);
             ShowDiningCard();
+            ClearCafeOrders63();
+            ClearCafeHouse63();
             if (!InNewStory) return;
             if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
             if (!dadInRoom)
@@ -154,6 +153,7 @@ namespace RememberMe
                 waitingBox = RoomProp("The empty wooden box", "Parcel", new Vector2(743,366), 58,45);
             }
             nearby = null;
+            if (InCafe63) { ConfigureCafe63(); return; }
             var list = new List<Target>();
             var step = storyDemo.step;
             grandmaTarget = null;
@@ -316,7 +316,7 @@ namespace RememberMe
             return cakeIcon;
         }
         float cakePass;
-        bool CarryingCake => !storyDemo.cakeDelivered && (storyDemo.step==Beat.Cookies || storyDemo.step==Beat.ToStudy || storyDemo.step==Beat.GiveCake);
+        bool CarryingCake => InCafe63 ? storyDemo.cafe.stage == CafeStage63.CafeDelivery && !storyDemo.cafe.biscuitDelivered : !storyDemo.cakeDelivered && (storyDemo.step==Beat.Cookies || storyDemo.step==Beat.ToStudy || storyDemo.step==Beat.GiveCake);
 
         static readonly Vector2Int BirdbathSpot = new Vector2Int(842, 490);
         bool AtBakingTable => currentRoom == Room.Kitchen && !IsHouseMaze &&
@@ -324,7 +324,7 @@ namespace RememberMe
         bool AtDadsDesk => currentRoom == Room.Study &&
             (storyDemo.step == Beat.GiveCake || storyDemo.step == Beat.ReturnFromDad);
         bool CanFrameBench => currentRoom == Room.Garden && storyDemo.step == Beat.Garden &&
-            !storyDemo.packed && (storyDemo.photos >= 2 || storyDemo.leftThroughPorch);
+            !storyDemo.packed && (storyDemo.cafe != null ? storyDemo.cafe.sawBenchPrint : storyDemo.photos >= 2 || storyDemo.leftThroughPorch);
 
         void SaveKeepsake()
         {
@@ -439,7 +439,8 @@ namespace RememberMe
                 Say("Grace",Expression.Surprise,new[]{"...Grandma, that leaning G... this is the box Dad gave me today."},() => {
                     storyDemo.copied=true;
                     gardenBox.enabled = false;
-                    Say("Grandma",Expression.Warm,new[]{"Good. I’d know that G anywhere."},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
+                    Say("Grandma",Expression.Warm,new[]{"It's crooked."},() =>
+                        Say("Grace",Expression.Warm,new[]{"I can read it."},()=>{storyDemo.step=Beat.LastSong;CollarBeat();}));
                 });
             });
         }
@@ -452,6 +453,16 @@ namespace RememberMe
                 if(!storyDemo.copied) WriteName();
                 else if(string.IsNullOrEmpty(storyDemo.comfortChoice)) CollarBeat();
                 else OfferLastSong();
+                return;
+            }
+            if (storyDemo.cafe != null)
+            {
+                Say("Grandma", Expression.Warm, new[] {"Pass me the blue cloth, would you? That one of us baking is yours. Your dad can keep the other two."}, () =>
+                    Required("Grandma holds the lid up with her thumb.", new[] {"Tuck in the blue cloth and star stamp"}, _ => {
+                        storyDemo.packed = true; storyDemo.step = Beat.Name;
+                        SaveKeepsake();
+                        WriteName();
+                    }));
                 return;
             }
             bool allPhotos = storyDemo.photos == PhotoArt.Length;
@@ -543,9 +554,9 @@ namespace RememberMe
         }
         void SitWithDad()
         {
-            Say("Grace",Expression.Quiet,new[]{"Look at the flour on her nose. I know she laughed. I still can’t hear it, Dad."},()=>
-            Say("Dad",Expression.Warm,new[]{"She always put her cup down first. If you were quick, you could move your plate before the tea went everywhere."},()=>
-            Say("Grace",Expression.Reflective,new[]{"I remember the cup."},()=>
+            Say("Grace",Expression.Quiet,new[]{"I dreamed about Grandma."},()=>
+            Say("Dad",Expression.Warm,new[]{"What did you two do?"},()=>
+            Say("Grace",Expression.Reflective,new[]{"We opened a café. She saved you the biggest one."},()=>
             Required(storyDemo.framedBench ? "Dad pats the empty cushion twice." : "Dad makes room.",new[]{"Sit beside Dad"},_=>{
                 grace.Feet=new Vector2(328,608);motor.Place(World(grace.Feet));
                 hud.Picture(Plate41("SofaEnding57"));
@@ -566,6 +577,15 @@ namespace RememberMe
                     items.Add((PantryNames[i], InventorySprite(ingredientArtwork,
                         new Rect(Vector2.Scale(crop.position, size), Vector2.Scale(crop.size, size)))));
                 }
+            }
+            if (storyDemo.cafe != null)
+            {
+                if (CarryingCake) items.Add(("Dad’s biscuit on the blue-rimmed plate", CakeIcon()));
+                if (storyDemo.cafe.trayTaken63 && !storyDemo.cafe.traySet63) items.Add(("Our tray for the tea table", CakeIcon()));
+                if (storyDemo.cafe.signTaken63 && !storyDemo.cafe.signSet63) items.Add(("Café sign and folded cloth", Plate41("RecipeFold41")));
+                if (storyDemo.foundPhoto) items.Add(("Our baking photograph", Plate41("BakingPhoto57")));
+                if (storyDemo.noteRead) items.Add(("Dad’s steps for the recipe", Plate41("NotesV3")));
+                return;
             }
             if(storyDemo.cakeDelivered || CarryingCake)items.Add(("Folded recipe card",Plate41("RecipeFold41")));
             if (CarryingCake) items.Add(("Crooked-Star Biscuit for Dad", CakeIcon()));

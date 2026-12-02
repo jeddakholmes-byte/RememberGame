@@ -4,6 +4,10 @@
 
 [Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v62)
 
+## Local family café revision
+
+Start with [the family café walkthrough](../RememberMeUnity/Docs/FamilyCafe63.md) for the current local branch. The release links and recording below belong to earlier versions.
+
 ## Family story preview
 
 At the funeral breakfast, Mom leaves a cream cup at the empty chair. Her hand comes to rest on bare wood beside her own blue mug. Later, after Mom leads Grace away from the argument, Dad smooths the bent corner of a photograph. Both films are skippable. Their painted panels, shot order and timing live in `RememberMeUnity/Assets/StreamingAssets/FamilyFilms`. The rendering script also produces their H.264 versions. [Story and design notes](../script/FamilyStory.md) · [Film renderer](../tools/render-family-films.py)

@@ -2,9 +2,9 @@
 
 # Remember Me Unity project
 
-Current version: v62. Add this directory in Unity Hub, use Unity 6000.6.1f1, and open Assets/Scenes/RememberMeAct1.unity. Install Windows and WebGL support for the respective targets.
+This local project contains v63, the family café revision. Add this directory in Unity Hub, use Unity 6000.6.1f1, and open Assets/Scenes/RememberMeAct1.unity. Install Windows and WebGL support for the respective targets.
 
-[Complete story](Docs/CompleteStory.md) · [Art and scene acceptance](Docs/VisualContinuity.md) · [Release changes](Docs/Release62.md)
+[Family café story, controls and source guide](Docs/FamilyCafe63.md) · [Art and scene acceptance](Docs/VisualContinuity.md) · [Historical v62 release](Docs/Release62.md)
 
 Assets/Editor/Act1Builder.cs assembles scenes; put lasting layout changes in the builder. KitchenPrototype and its partial files own Act II. RoomLayout59 owns figure/scene calibration, furniture collision and painted thresholds; HouseRooms owns connections and safe standing marks.
 

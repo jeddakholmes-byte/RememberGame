@@ -15,6 +15,7 @@ namespace RememberMe.Editor
             var controller = Type.GetType("RememberMe.Act1Game, Assembly-CSharp");
             if (controller == null)
                 throw new InvalidOperationException("The Act I playable controller is not implemented.");
+            KitchenFlowCheck.Verify();
             Debug.Log("Validated 2D defaults, URP and Act I controller.");
         }
 

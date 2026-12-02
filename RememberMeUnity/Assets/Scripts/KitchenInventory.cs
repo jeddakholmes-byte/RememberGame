@@ -16,9 +16,11 @@ namespace RememberMe
         Act1Story cemeteryItems;
         [SerializeField] Sprite cemeteryRibbon, musicBoxArt, letterArt;
         readonly Dictionary<(Texture2D, Rect), Sprite> bagSprites = new Dictionary<(Texture2D, Rect), Sprite>();
-        string SaveKey => verifyingRoute ? ChapterSaveKey + ".QA" : ChapterSaveKey;
+        string SaveKey => ChapterSaveKey + (verifyingRoute ? ".cafe63.QA" : ".cafe63");
         [Serializable] sealed class ChapterSave
         {
+            public int layoutVersion;
+            public Vector2 facing;
             public Act1Story cemeteryItems;
             public StoryProgress story;
             public Story41Log.Session session;
@@ -74,7 +76,7 @@ namespace RememberMe
         void MaybeAutosaveChapter()
         {
             var step = storyDemo.step;
-            if (chapterPreview || !CanExplore || transition > 0) return;
+            if (chapterPreview || !CanExplore || transition > 0 || InCafe63) return;
             if (lastAutoBeat == step &&
                 (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase) &&
                 (step != Beat.Chase || lastAutoPhotoCount == storyDemo.photos)) return;
@@ -106,9 +108,8 @@ namespace RememberMe
             if (cemeteryItems != null)
             {
                 if (cemeteryItems.Ribbon) items.Add(("Blue ribbon", cemeteryRibbon));
-                if (cemeteryItems.Photo) items.Add(("Family photograph", Plate41("Photograph")));
                 if (cemeteryItems.Book && !cemeteryItems.Shelved) items.Add(("Blue storybook", deskBookArt));
-                if (cemeteryItems.ParcelOpened && cemeteryItems.Stage > StoryStage.OpenParcel) { items.Add(("Music box & key", musicBoxArt)); items.Add(("Grandma’s letter", letterArt)); }
+                if (cemeteryItems.ParcelOpened && cemeteryItems.Stage > StoryStage.OpenParcel) { items.Add(("Music box & key", musicBoxArt)); items.Add(("Blue cloth from the parcel", Plate41("RecipeFold41"))); }
             }
             if (storyDemo.packed && (cemeteryItems == null || !cemeteryItems.ParcelOpened || cemeteryItems.Stage <= StoryStage.OpenParcel))
                 items.Add(("Music box & key", musicBoxArt));
@@ -122,7 +123,7 @@ namespace RememberMe
             if (sugarClueFound)
                 items.Add(("Dad’s note", InventorySprite(kitchenArt, new Rect(565f / Width * kitchenArt.width,
                     (1 - 239f / Height) * kitchenArt.height, 70f / Width * kitchenArt.width, 51f / Height * kitchenArt.height))));
-            if (chapter >= Chapter.FirstCollapse)
+            if (storyDemo.cafe == null && chapter >= Chapter.FirstCollapse)
                 items.Add(("Cookies & blue tray", InventorySprite(cardArt[2], new Rect(0, 0, cardArt[2].width, cardArt[2].height))));
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
@@ -132,7 +133,7 @@ namespace RememberMe
 
         string CaptureChapter()
         {
-            var save = new ChapterSave { cemeteryItems = cemeteryItems, session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
+            var save = new ChapterSave { layoutVersion = 63, facing = motor.View.Forward, cemeteryItems = cemeteryItems, session=Story41Log.Snapshot(), story = storyDemo, chapter = chapter, room = currentRoom, feet = grace.Feet,
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
@@ -152,18 +153,98 @@ namespace RememberMe
             LoadChapter(PlayerPrefs.GetString(SaveKey));
         }
 
+        static string UpgradeChapter63(ChapterSave save)
+        {
+            if (save.layoutVersion >= 63) return null;
+            bool legacyFinale = false;
+            if (save.story == null)
+            {
+                // Early standalone chapter saves predate StoryProgress. Preserve their
+                // nearest playable milestone instead of reactivating retired minigames.
+                save.story = new StoryProgress();
+                if (save.chapter >= Chapter.Ending)
+                {
+                    save.story.step = Beat.Sit;
+                    legacyFinale = true;
+                    save.room = Room.Parlor;
+                    save.feet = new Vector2(576,740);
+                    save.story.foundPhoto = true;
+                }
+                else if (save.chapter >= Chapter.ReturnForGrandma) save.story.step = Beat.Chase;
+                else if (save.chapter >= Chapter.FirstCollapse) save.story.step = Beat.Maze;
+                else if (save.chapter == Chapter.Tray) save.story.step = Beat.ToStudy;
+                else if (save.chapter >= Chapter.Ingredients) save.story.step = Beat.Lids;
+            }
+            var old = save.story.step;
+            if (old == Beat.Opening && save.chapter == Chapter.Bedroom) return null;
+            var original = save.story;
+            var cafe = new CafeState63();
+            original.cafe = cafe;
+            save.layoutVersion = 63;
+            bool atGardenOrLater = old == Beat.Garden || old == Beat.Name || old == Beat.LastSong ||
+                old == Beat.Goodbye || old == Beat.Photograph || old == Beat.Sit || old == Beat.End;
+            if (atGardenOrLater)
+            {
+                cafe.RestoreDeliveredOrder63();
+                cafe.sawBenchPrint = original.framedBench || original.photos >= 2;
+                cafe.plateReturned = true;
+                return legacyFinale ? "Your earlier chapter reached the end of the dream. Take the photograph to Dad on the sofa." : null;
+            }
+            save.chapter = Chapter.Ingredients;
+            original.step = Beat.Cafe;
+            save.ingredients = save.cards = save.baking = save.anchors = 0;
+            if (old == Beat.Chase || old == Beat.Exit || old == Beat.Lamp)
+            {
+                cafe.RestoreDeliveredOrder63();
+                cafe.RestoreSearch63();
+                cafe.stage = CafeStage63.Search;
+                original.cakeDelivered = true;
+                save.room = Room.Dining; save.feet = new Vector2(575,560);
+                return "You had started looking for Grandma. The café table is inside and the starred door is held open. Look for the tea cosy or ask Mom.";
+            }
+            if (original.cakeDelivered || old == Beat.Window || old == Beat.Maze || old == Beat.ReturnFromDad)
+            {
+                cafe.RestoreDeliveredOrder63(); cafe.stage = CafeStage63.FoldReturn;
+                original.cakeDelivered = true;
+                save.room = Room.Study; save.feet = new Vector2(576,556);
+                return "Dad has the biscuit. Continue from his desk on your way back to the café. Your old version didn't record a chair, so it's under the porch roof.";
+            }
+            if (old == Beat.Cookies || old == Beat.ToStudy || old == Beat.GiveCake || old == Beat.Search)
+            {
+                cafe.RestoreDeliveredOrder63(); cafe.stage = CafeStage63.CafeSeparate;
+                cafe.biscuitDelivered = cafe.chairLocked = cafe.pickedDadPlate = false;
+                original.cakeDelivered = false;
+                save.room = Room.Dining; save.feet = new Vector2(575,560);
+                return "Your biscuits are baked. You can choose where to leave the chair at the dining table before you take Dad his plate.";
+            }
+            bool started = old == Beat.Cooperate || old == Beat.Lids;
+            if (started) cafe.signName = "The Button Café";
+            cafe.stage = started ? CafeStage63.CafeBake : CafeStage63.CafeOpen;
+            save.room = Room.Kitchen; save.feet = new Vector2(585,540);
+            return started ? "Your kitchen is now a café. Your sign is up. Continue at the biscuit tray beside Grandma." :
+                "You've kept your place after the funeral. Put up the sign in the kitchen to open the café.";
+        }
+
         void LoadChapter(string data)
         {
             ChapterSave save;
-            try { save = JsonUtility.FromJson<ChapterSave>(data); }
+            try { save = !string.IsNullOrEmpty(data) && data.Contains("\"chapter\"") && data.Contains("\"room\"") && data.Contains("\"feet\"") ? JsonUtility.FromJson<ChapterSave>(data) : null; }
             catch (ArgumentException) { save = null; }
-            if (save == null || !Enum.IsDefined(typeof(Room),save.room) || !Enum.IsDefined(typeof(Chapter),save.chapter) ||
+            if (save == null || save.layoutVersion > 63 || (save.story?.step == Beat.Cafe &&
+                (save.story.cafe == null || !Enum.IsDefined(typeof(CafeStage63), save.story.cafe.stage))) || !Enum.IsDefined(typeof(Room),save.room) || !Enum.IsDefined(typeof(Chapter),save.chapter) ||
                 (save.story != null && !Enum.IsDefined(typeof(Beat),save.story.step)) ||
                 float.IsNaN(save.feet.sqrMagnitude) || float.IsInfinity(save.feet.sqrMagnitude))
             {
                 PauseChapter("This save could not be read. Resume to keep playing.");
                 return;
             }
+            string restoredAt = UpgradeChapter63(save);
+            closeDoorAt = 0;
+            bedroomArrival = 0;
+            whenGrandmaArrives = null;
+            mapExpanded = false;
+            hud.Fade(0);
+            CloseCafeWorkbench63();
             clockEchoPending = false;
             clockTick57 = 0;
             Story41Log.Restore(save.session);
@@ -199,7 +280,8 @@ namespace RememberMe
             if(insert) EndInsert();
             hud.HideDialogue();
             hud.Picture(null);
-            if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End ||
+            if (InCafe63) PlayCafeScore63();
+            else if(storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End ||
                 storyDemo.step==Beat.Goodbye || storyDemo.songPlayed)
                 PlayMusic("Farewell41");
             else if(storyDemo.step==Beat.Chase) { if(storyDemo.dadCalmed) PlayRelaxMusic(); else PlayChaseMusic(); }
@@ -225,6 +307,8 @@ namespace RememberMe
             if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return;}
             lanternTime=toolCooldown=houseShock=0;
             Enter(save.room, save.feet);
+            if (save.facing.sqrMagnitude > .1f) motor.View.Look(save.facing);
+            if (restoredAt != null) Say("Your earlier save", new[] {restoredAt, "This version writes to its own slots. The original save is still available in the earlier game."});
             if((save.room==Room.Dining || save.room==Room.Hall || save.room==Room.Court ||
                 save.room==Room.Foyer || save.room==Room.Porch) &&
                 Physics2D.OverlapCircle(World(grace.Feet),motor.Feet.bounds.extents.x,1<<8)){

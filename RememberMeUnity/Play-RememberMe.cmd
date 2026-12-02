@@ -1,2 +1,9 @@
 @echo off
-start "" "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html"
+setlocal
+set "game=%~dp0Build\Windows\RememberMe.exe"
+if exist "%game%" (
+    start "" "%game%"
+    exit /b 0
+)
+echo Open the local Windows package and start RememberMe.exe, or build this project into Build\Windows.
+pause

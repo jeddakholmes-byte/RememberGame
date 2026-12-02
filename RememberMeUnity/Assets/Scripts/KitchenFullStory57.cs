@@ -56,7 +56,7 @@ namespace RememberMe
                     hud.Dialogue("Grace","...One.",graceFaces[(int)Expression.Quiet]);
                     PauseBeat(.65f,()=>{
                         hud.HideDialogue();
-                        Say("Dad",Expression.Warm,new[]{"Two. Right here with you."},close);
+                        Say("Dad",Expression.Warm,new[]{"Two."},close);
                     });
                 }
                 else PauseBeat(2.8f,close);
@@ -76,6 +76,19 @@ namespace RememberMe
             keys.act3_looked_back=storyDemo.lookedBack;
             keys.act3_stayed_a_little=storyDemo.stayedLittle;
             keys.epilogue_ending_choice=storyDemo.endingChoice;
+            var cafe = storyDemo.cafe;
+            if (cafe != null)
+            {
+                keys.cafe_sign = cafe.signName;
+                keys.cafe_package = cafe.packingMethod;
+                keys.cafe_family_job = cafe.helperRole;
+                keys.cafe_shelter = cafe.chairChoice == 1 ? "porch" : "glasshouse";
+                keys.cafe_buttons = cafe.buttons;
+                keys.cafe_clues_seen = (cafe.cupboardSeen ? 1 : 0) + (cafe.windowSeen ? 1 : 0) + (cafe.coatSeen ? 1 : 0);
+                keys.cafe_door_wedged = cafe.doorWedged;
+                session.act2_route = keys.cafe_shelter;
+                session.act2_biscuit_delivered = cafe.biscuitDelivered;
+            }
         }
     }
 }

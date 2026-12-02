@@ -4,6 +4,10 @@
 
 [Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v62)
 
+## 本地家庭茶馆版
+
+本地分支的故事、玩法和存档规则见[家庭茶馆完整流程](../RememberMeUnity/Docs/FamilyCafe63.zh-CN.md)。下方发行链接和录像对应此前的版本。
+
 ## 家庭故事预览
 
 葬礼当天的清晨，妈妈把一杯茶放在空椅子前。她把手收回来，停在自己那只蓝杯旁边的桌面上。后来，妈妈带 Grace 离开争执现场，爸爸独自抚平照片翘起的一角。两段过场都可以跳过。分镜原画、镜头顺序和时长放在 `RememberMeUnity/Assets/StreamingAssets/FamilyFilms`，渲染脚本可用同一套分镜生成 H.264 短片。[故事与设计理由](../script/FamilyStory.zh-CN.md) · [短片渲染脚本](../tools/render-family-films.py)

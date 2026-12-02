@@ -244,6 +244,23 @@ namespace RememberMe
             else if (preview == "maze"){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);PlayBakingMusic();}
             else if (preview == "chase") { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
             else if (preview == "garden") StartGardenPreview();
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (BeginSlotCheck63()) return;
+            if (GameSaveSlots.IsVerification() && Array.IndexOf(Environment.GetCommandLineArgs(), "-cafe-soundtrack") >= 0)
+            {
+                StartCoroutine(CheckCafeSoundtrack63());
+                return;
+            }
+#else
+            if (GameSaveSlots.IsVerification() && Application.absoluteURL.EndsWith("#reopen", StringComparison.Ordinal))
+            {
+                if (storyDemo.step != Beat.End || storyDemo.cafe == null || string.IsNullOrEmpty(storyDemo.endingChoice) ||
+                    choices == null || choices[0] != "Care and resources")
+                    throw new InvalidOperationException("The saved café ending did not restore from the title screen.");
+                Debug.Log("V63_WEB_CAFE_SLOT_REOPENED: " + storyDemo.endingChoice);
+                return;
+            }
+#endif
             StartPlaythroughIfRequested();
         }
 
@@ -339,6 +356,7 @@ namespace RememberMe
             clockEchoPending = false;
             clockTick57 = 0;
             lastAutoBeat = null;
+            CloseCafeWorkbench63();
             storyDemo = new StoryProgress();
             pursuitLead = 0;
             revealingDad=false; reunionFocus=0;
@@ -519,6 +537,7 @@ namespace RememberMe
                 }
                 return;
             }
+            if (TickCafeWorkbench63()) return;
             if (EchoOpen) { UpdateDoorEcho(cancel); return; }
             if (lidBoardOpen) { UpdateLidInput(cancel, confirm); return; }
             if (hud.BagIsOpen) { hud.HandleBagInput(cancel, simulatedConfirm); return; }
@@ -582,9 +601,15 @@ namespace RememberMe
             else if (chapter != Chapter.Finished)
             {
                 MoveGrace();
+                if (InCafe63 && !CafeOrdersActive63)
+                {
+                    UpdateCafeHouse63(dt);
+                    if (!CanExplore) return;
+                }
                 if (TickStory41(dt)) return;
                 FindTarget();
                 if (StoryInput.Consume(simulatedConfirm) || hud.TakeInteraction()) ActivateNearby();
+                if (InCafe63 && storyDemo.cafe.stage == CafeStage63.CafeCarry && lines == null && choices == null) FollowCafeCarry63(dt);
                 if ((chapter == Chapter.Escort || StoryFollowing) && lines == null && choices == null) FollowGrace(dt);
             }
         }
@@ -851,7 +876,7 @@ namespace RememberMe
             }
             else if (target.Kind == Reach.Character)
             {
-                approach = grandma.Feet;
+                if (target == grandmaTarget) approach = grandma.Feet;
                 if ((approach - grace.Feet).sqrMagnitude > 62 * 62) return false;
             }
             else
@@ -943,8 +968,8 @@ namespace RememberMe
         {
             grace.View.Look(World(grandma.Feet-grace.Feet));
             PauseBeat(.65f,()=>
-                Say("Grace",Expression.Surprise,new[]{"Grandma... before it starts raining outside, can we bake the star biscuits one more time?"},()=>
-                Say("Grandma",Expression.Quiet,new[]{"Oh, my little helper—just in time! The oven’s nice and warm."},ContinueReunion)));
+                Say("Grace",Expression.Surprise,new[]{"Grandma? You found the button dish! Can we open our café today?"},()=>
+                Say("Grandma",Expression.Quiet,new[]{"Only if the boss lets me lick the spoon."},ContinueReunion)));
         }
 
         void ContinueReunion()
@@ -1508,7 +1533,7 @@ namespace RememberMe
             hud.ShowHUD(false);
         }
 
-        bool CanExplore => !EchoOpen && !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
+        bool CanExplore => !CafeWorkbenchOpen63 && !EchoOpen && !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
             !mixing && !shaping && whenGrandmaArrives == null && chapter < Chapter.Ending;
 
         void LateUpdate()
@@ -1632,7 +1657,7 @@ namespace RememberMe
             grace.View.HoldingPlate=graceCarries && cakePass<=.001f;
             enamel.SetFloat("_Cake",graceCarries?1:0);
             cookieTray.enabled = (graceCarries && !grace.View.HoldingPlate) || (currentRoom == Room.Parlor && serving);
-            platedCookie.enabled = currentRoom == Room.Study && storyDemo.cakeDelivered;
+            platedCookie.enabled = currentRoom == Room.Study && storyDemo.cakeDelivered && storyDemo.cafe == null;
             plateMaterial.SetFloat("_Cake",1);
             if(platedCookie.enabled){platedCookie.transform.position=World(new Vector2(529,323));platedCookie.sortingOrder=studyDesk.sortingOrder+3;}
             if (!cookieTray.enabled) return;

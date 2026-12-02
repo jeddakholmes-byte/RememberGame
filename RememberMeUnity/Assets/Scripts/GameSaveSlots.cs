@@ -7,7 +7,9 @@ namespace RememberMe
     {
         internal const int Auto = 0;
         internal const int Count = 4;
-        static readonly string Prefix = IsVerification() ? "RememberMe.SaveSlots.QA.v1." : "RememberMe.SaveSlots.v1.";
+        static readonly string LegacyPrefix = IsVerification() ? "RememberMe.SaveSlots.QA.v1." : "RememberMe.SaveSlots.v1.";
+
+        static readonly string Prefix = LegacyPrefix + "cafe63.";
 
         internal static bool IsVerification()
         {
@@ -27,6 +29,15 @@ namespace RememberMe
         internal static Entry Read(int slot)
         {
             string value = PlayerPrefs.GetString(Prefix + slot, "");
+            var current = Decode(value);
+            if (current != null) return current;
+            var previous = Decode(PlayerPrefs.GetString(LegacyPrefix + slot, ""));
+            if (previous != null && value.Length > 0) previous.label = "Recovered earlier slot · " + previous.label;
+            return previous;
+        }
+
+        static Entry Decode(string value)
+        {
             if (string.IsNullOrEmpty(value)) return null;
             try
             {
@@ -38,14 +49,23 @@ namespace RememberMe
 
         internal static bool Write(int slot, bool kitchen, string label, string data)
         {
+            string key = Prefix + slot;
+            string previous = PlayerPrefs.GetString(key, "");
             try
             {
-                PlayerPrefs.SetString(Prefix + slot, JsonUtility.ToJson(new Entry { kitchen = kitchen, label = label, data = data }));
+                PlayerPrefs.SetString(key, JsonUtility.ToJson(new Entry { kitchen = kitchen, label = label, data = data }));
                 PlayerPrefs.Save();
                 return true;
             }
             catch (PlayerPrefsException error)
             {
+                try
+                {
+                    if (previous.Length == 0) PlayerPrefs.DeleteKey(key);
+                    else PlayerPrefs.SetString(key, previous);
+                    PlayerPrefs.Save();
+                }
+                catch (PlayerPrefsException rollback) { Debug.LogWarning("Save storage could not be restored: " + rollback.Message); }
                 Debug.LogWarning("Could not write game save: " + error.Message);
                 return false;
             }
