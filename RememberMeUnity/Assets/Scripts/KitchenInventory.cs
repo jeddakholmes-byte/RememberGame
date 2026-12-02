@@ -34,11 +34,16 @@ namespace RememberMe
         {
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
-            Offer(message ?? "Paused", new[] { "Resume", "Inventory", "Save Game", "Load Game", "Return to title" }, index => {
+            Offer(message ?? "Paused", new[] { "Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to title" }, index => {
                 if (index == 1) ShowInventory();
                 else if (index == 2) ChooseChapterSlot(true);
                 else if (index == 3) ChooseChapterSlot(false);
-                else if (index == 4) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+                else if (index == 4)
+                {
+                    Offer("Sound settings",new[]{"Back"},_=>PauseChapter(),false);
+                    hud.SoundSettings(()=>{CloseChoices();PauseChapter();});
+                }
+                else if (index == 5) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
             }, false, description: ChapterThought());
         }
 

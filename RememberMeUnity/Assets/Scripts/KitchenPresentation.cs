@@ -83,7 +83,7 @@ namespace RememberMe
             if (!art && currentRoom == Room.Garden && best.Label == "Sit on the bench")
                 point = new Vector2(GrandmaSeat.x, GrandmaSeat.y - 80);
             if (!art && (best.Kind == Reach.DoorEnd || best.Kind == Reach.Threshold))
-                point += new Vector2(0, best.Feet.y < 500 ? -70 : -12);
+                point = RoomLayout59.DoorArt(currentRoom.ToString(),best.Feet).center;
             hud.Locate(view,World(point),art ? (Bounds?)art.bounds : null);
         }
 

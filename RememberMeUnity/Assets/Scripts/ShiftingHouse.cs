@@ -21,22 +21,22 @@ namespace RememberMe
         // the layout, so a player can retrace a crossing until the house visibly shifts.
         static readonly Passage[] WestDoorLayout =
         {
-            new Passage(Room.Dining, 109, 342, Room.Study, 576, 788),
-            new Passage(Room.Dining, 575, 788, Room.Parlor, 214, 242),
-            new Passage(Room.Parlor, 852, 242, Room.Hall, 575, 798)
+            new Passage(Room.Dining, 114, 342, Room.Study, 576, 784),
+            new Passage(Room.Dining, 575, 784, Room.Parlor, 214, 247),
+            new Passage(Room.Parlor, 922, 247, Room.Hall, 575, 795)
         };
 
         static readonly Passage[] ClockLayout =
         {
-            new Passage(Room.Study, 576, 788, Room.Hall, 317, 347),
-            new Passage(Room.Hall, 576, 347, Room.Court, 576, 788),
-            new Passage(Room.Hall, 575, 798, Room.Parlor, 852, 242)
+            new Passage(Room.Study, 576, 784, Room.Hall, 317, 351),
+            new Passage(Room.Hall, 576, 351, Room.Court, 576, 816),
+            new Passage(Room.Hall, 575, 795, Room.Parlor, 922, 247)
         };
 
         static readonly Passage[] RainLayout =
         {
-            new Passage(Room.Court, 576, 788, Room.Parlor, 852, 242),
-            new Passage(Room.Parlor, 214, 242, Room.Dining, 575, 788)
+            new Passage(Room.Court, 576, 816, Room.Parlor, 922, 247),
+            new Passage(Room.Parlor, 214, 247, Room.Dining, 575, 784)
         };
 
         Passage[] ShiftedPassages => storyDemo.houseMazePhase switch

@@ -2,13 +2,13 @@
 
 # Build and publish
 
-The source project is in RememberMeUnity/. The current public release is [v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html). GitHub Pages publishes static files from the root of main.
+The source project is in RememberMeUnity/. The current public release is [v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html). GitHub Pages publishes static files from the root of main.
 
 ## Current house playtest
 
-[Play v60](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v60.html). The editable project is in `RememberMeUnity/`. Keep each web payload in a versioned folder under `house-review/game/Build/`, then update the playtest entry and `release.json`. The v10 and older URLs are historical releases.
+[Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html). The editable project is in `RememberMeUnity/`. Keep each web payload in a versioned folder under `house-review/game/Build/`, then update the playtest entry and `release.json`. The v10 and older URLs are historical releases.
 
-The review player uses default gzip compression; omit `-webBrotli`. After Unity exports WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v60` to prepare the Pages files. Unity can report the raw data file exceeds the GitHub limit after building successfully. The packaging tool splits that file and checks that the parts reproduce the original bytes.
+The review player uses default gzip compression; omit `-webBrotli`. After Unity exports WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v62` to prepare the Pages files. Unity can report the raw data file exceeds the GitHub limit after building successfully. The packaging tool splits that file and checks that the parts reproduce the original bytes.
 
 ## Build
 

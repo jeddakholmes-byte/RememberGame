@@ -29,7 +29,7 @@ namespace RememberMe
             get { return Current ? Position(voices[active]) : 0; }
         }
 
-        internal CrossfadeAudio(GameObject owner, float volume)
+        internal CrossfadeAudio(GameObject owner, float volume, bool soundEffects = false)
         {
             Volume = gain = volume;
             voices = new AudioSource[2];
@@ -42,6 +42,7 @@ namespace RememberMe
                 voices[i] = voice.AddComponent<AudioSource>();
                 voices[i].playOnAwake = false;
                 voices[i].volume = 0;
+                AudioPreferences.Register(voices[i],!soundEffects);
                 filters[i] = voice.AddComponent<AudioLowPassFilter>();
                 filters[i].cutoffFrequency = filterCutoff;
                 filters[i].enabled = false;
@@ -80,13 +81,13 @@ namespace RememberMe
         void Switch(AudioClip clip, float fade, bool matchingPassage = false, float position = 0)
         {
             // If another cue interrupts a fade, leave the louder source to finish fading out.
-            if (voices[1 - active].volume > voices[active].volume) active = 1 - active;
-            outgoing = gain > 0 ? voices[active].volume / gain : 0;
+            if (AudioPreferences.Level(voices[1 - active]) > AudioPreferences.Level(voices[active])) active = 1 - active;
+            outgoing = gain > 0 ? AudioPreferences.Level(voices[active]) / gain : 0;
             active = 1 - active;
             AudioSource incoming = voices[active];
             incoming.Stop();
             incoming.clip = clip;
-            incoming.volume = 0;
+            AudioPreferences.SetVolume(incoming,0);
             incoming.loop = false;
             startPosition=position;
             if(clip && clip.loadState==AudioDataLoadState.Unloaded)clip.LoadAudioData();
@@ -158,13 +159,13 @@ namespace RememberMe
             elapsed = Mathf.Min(duration, elapsed + dt);
             float blend = duration > 0 ? elapsed / duration : 1;
             AudioSource previous = voices[1 - active];
-            source.volume = source.clip ? gain * (aligned ? blend : Mathf.Sin(blend * Mathf.PI / 2)) : 0;
-            previous.volume = gain * outgoing * (aligned ? 1 - blend : Mathf.Cos(blend * Mathf.PI / 2));
+            AudioPreferences.SetVolume(source,source.clip ? gain * (aligned ? blend : Mathf.Sin(blend * Mathf.PI / 2)) : 0);
+            AudioPreferences.SetVolume(previous,gain * outgoing * (aligned ? 1 - blend : Mathf.Cos(blend * Mathf.PI / 2)));
             if (blend >= 1 && previous.clip)
             {
                 previous.Stop();
                 previous.clip = null;
-                previous.volume = 0;
+                AudioPreferences.SetVolume(previous,0);
             }
             if (pendingRepeat && blend >= 1)
             {
@@ -191,7 +192,7 @@ namespace RememberMe
                     float age = position - onset;
                     if (age < 0 || age > .8f) continue;
                     float pulse = Mathf.SmoothStep(0, 1, age / .12f) * (1 - Mathf.SmoothStep(0, 1, age / .8f));
-                    envelope = Mathf.Max(envelope, pulse * Mathf.Clamp01(voice.volume / .12f));
+                    envelope = Mathf.Max(envelope, pulse * Mathf.Clamp01(AudioPreferences.Level(voice) / .12f));
                 }
             }
             return envelope;

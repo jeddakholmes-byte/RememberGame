@@ -55,7 +55,7 @@ namespace RememberMe
                 stormPaintings[(int)room] = Resources.Load<Sprite>("Story/Night/" + room)?.texture;
             stormPaintings[(int)Room.DeepRoom] = Resources.Load<Sprite>("Story/Night/InnerRoom")?.texture;
             for(int i=0;i<stormPaintings.Length;i++) {
-                var clean=RoomLayout59.Ground(((Room)i).ToString());
+                var clean=RoomLayout59.NightGround(((Room)i).ToString());
                 if(clean)stormPaintings[i]=clean;
             }
             housePropMaterial.SetVector(HouseCoordinates, coordinates);
@@ -101,9 +101,6 @@ namespace RememberMe
                 case Room.Court:
                     BindRoomLayer(lightWellDoor);
                     BindRoomLayer(lightWellSill);
-                    break;
-                case Room.Parlor:
-                    BindRoomLayer(eastDoor);
                     break;
                 case Room.Study:
                     BindRoomLayer(parentsBed);

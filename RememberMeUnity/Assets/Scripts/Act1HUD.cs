@@ -12,6 +12,9 @@ namespace RememberMe
         bool clickedInteraction, clickedBag;
         Action bagBack;
         Button firstMenuChoice, lastStoryChoice;
+        Action soundBack;
+        Slider musicSlider, effectsSlider;
+        public bool SoundSettingsOpen=>soundBack!=null;
         public bool BagIsOpen => bagBack != null;
         static bool BagKeyPressed => Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.B);
         public bool TakeBag()
@@ -795,6 +798,8 @@ namespace RememberMe
 
         public void HideMenu()
         {
+            if(soundBack!=null)AudioPreferences.Save();
+            soundBack=null;musicSlider=effectsSlider=null;
             firstMenuChoice = lastStoryChoice = null;
             bagBack = null;
             clickedBag = clickedInteraction = false;
@@ -809,6 +814,55 @@ namespace RememberMe
             }
             modal.gameObject.SetActive(false);
         }
+
+        public void SoundSettings(Action back)
+        {
+            HideMenu();HideDialogue();ShowHUD(false);
+            soundBack=back;
+            modal.gameObject.SetActive(true);
+            modal.GetComponent<Image>().color=new Color(.03f,.05f,.05f,.74f);
+            var sheet=Surface(modal,"Sound settings",Paper,Vector2.one/2,Vector2.one/2,new(-285,-218),new(285,218)).rectTransform;
+            Frame(sheet,7,Edge);
+            Copy(sheet,"Sound settings",36,Ink,TextAnchor.MiddleCenter,new(24,354),new(546,410));
+            Stroke(sheet,Edge,new(42,349),new(528,350));
+            Copy(sheet,"Drag a slider or use the arrow keys. 0% mutes.",17,Ink,TextAnchor.MiddleCenter,new(24,305),new(546,337));
+            Slider Control(string title,float y,float initial,Action<float> changed)
+            {
+                var label=Copy(sheet,title,24,Ink,TextAnchor.MiddleLeft,new(48,y+32),new(460,y+70));
+                var value=Copy(sheet,Mathf.RoundToInt(initial*100)+"%",22,Ink,TextAnchor.MiddleRight,new(450,y+32),new(522,y+70));
+                var root=Rect(sheet,title+" slider",Vector2.zero,Vector2.zero,new(48,y-6),new(522,y+28));
+                var track=Surface(root,"Track",new Color(.32f,.36f,.30f),Vector2.zero,Vector2.one,new(0,12),new(0,-12));
+                var area=Rect(root,"Fill area",Vector2.zero,Vector2.one,new(9,12),new(-9,-12));
+                var fill=Surface(area,"Fill",Gold,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
+                var handleArea=Rect(root,"Handle area",Vector2.zero,Vector2.one,new(9,0),new(-9,0));
+                var handle=Surface(handleArea,"Handle",Ink,new(0,.5f),new(0,.5f),new(-9,-14),new(9,14));
+                var slider=root.gameObject.AddComponent<Slider>();
+                slider.targetGraphic=handle;slider.fillRect=fill.rectTransform;slider.handleRect=handle.rectTransform;
+                slider.minValue=0;slider.maxValue=100;slider.wholeNumbers=true;slider.SetValueWithoutNotify(initial*100);
+                var colors=slider.colors;colors.selectedColor=Gold;colors.highlightedColor=new Color(.73f,.58f,.34f);slider.colors=colors;
+                slider.onValueChanged.AddListener(amount=>{value.text=Mathf.RoundToInt(amount)+"%";changed(amount/100);});
+                return slider;
+            }
+            musicSlider=Control("Music",226,AudioPreferences.Music,AudioPreferences.SetMusic);
+            effectsSlider=Control("Sound effects",132,AudioPreferences.Effects,AudioPreferences.SetEffects);
+            var buttonArt=Surface(sheet,"Back",new Color(.18f,.25f,.22f),Vector2.zero,Vector2.zero,new(80,33),new(490,83));
+            var button=buttonArt.gameObject.AddComponent<Button>();
+            button.targetGraphic=buttonArt;
+            button.onClick.AddListener(CloseSoundSettings);
+            Copy(buttonArt.transform,"Back",24,Paper,TextAnchor.MiddleCenter,Vector2.zero,new(410,50));
+            var controls=new Selectable[]{musicSlider,effectsSlider,button};
+            for(int i=0;i<controls.Length;i++)controls[i].navigation=new Navigation {mode=Navigation.Mode.Explicit,
+                selectOnUp=controls[(i+2)%3],selectOnDown=controls[(i+1)%3]};
+            firstMenuChoice=button;
+            musicSlider.Select();
+        }
+        public void CloseSoundSettings(){var back=soundBack;if(back==null)return;HideMenu();back();}
+        internal void SetSoundForVerification(float music,float effects)
+        {
+            if(!SoundSettingsOpen)throw new InvalidOperationException("Sound settings are closed.");
+            musicSlider.value=music*100;effectsSlider.value=effects*100;
+        }
+        internal Vector2 SoundLevelsForVerification=>new(musicSlider.value/100,effectsSlider.value/100);
 
         static RectTransform Rect(Transform parent, string name, Vector2 min, Vector2 max, Vector2 lo, Vector2 hi)
         {

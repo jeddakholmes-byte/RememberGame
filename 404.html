@@ -1,20 +1,2 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Remember Me</title>
-  <script>
-    // Keep previously shared version links usable after archiving their files.
-    const previousRelease = location.pathname.match(/^(.*\/)unity-v([2-9])(?:\/(.*))?$/);
-    if (previousRelease) {
-      const [, base, version, resource = ''] = previousRelease;
-      location.replace(base + 'archive/web/unity-v' + version + '/' + resource + location.search + location.hash);
-    }
-  </script>
-</head>
-<body>
-  <p>Remember Me</p>
-  <p><a href="/RememberGame/unity/">Play the current release</a> · <a lang="zh-CN" href="/RememberGame/unity/">打开当前试玩</a></p>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><title>Remember Me</title><script>location.replace("https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html"+location.search+location.hash);</script></head><body><a href="https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html">Play Remember Me v62</a></body></html>

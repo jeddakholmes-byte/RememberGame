@@ -580,11 +580,13 @@ namespace RememberMe
             if (!musicBoxVoice)
             {
                 musicBoxVoice = gameObject.AddComponent<AudioSource>();
+                AudioPreferences.Register(musicBoxVoice,true);
                 musicBoxVoice.playOnAwake = false;
             }
             if (!musicBoxTail)
             {
                 musicBoxTail = gameObject.AddComponent<AudioSource>();
+                AudioPreferences.Register(musicBoxTail,true);
                 musicBoxTail.playOnAwake = false;
                 musicBoxTail.loop = false;
             }
@@ -594,13 +596,13 @@ namespace RememberMe
                 musicBoxTail.Stop();
                 musicBoxTail.clip = musicBoxVoice.clip;
                 musicBoxTail.time = musicBoxVoice.time;
-                musicBoxTail.volume = musicBoxVoice.volume;
+                AudioPreferences.SetVolume(musicBoxTail,AudioPreferences.Level(musicBoxVoice));
                 musicBoxTail.Play();
             }
             musicBoxVoice.Stop();
             musicBoxVoice.clip = fullPhrase;
             musicBoxVoice.loop = false;
-            musicBoxVoice.volume = 0;
+            AudioPreferences.SetVolume(musicBoxVoice,0);
             musicBoxStart = whole ? fullPhrase.length : AudioTiming57.MusicBoxShortLength;
             musicBoxTime = musicBoxStart;
             musicBoxVoice.Play();
@@ -609,16 +611,16 @@ namespace RememberMe
         {
             if (musicBoxTail && musicBoxTail.isPlaying)
             {
-                musicBoxTail.volume = Mathf.MoveTowards(musicBoxTail.volume, 0f, dt * .35f);
-                if (musicBoxTail.volume <= .001f) musicBoxTail.Stop();
+                AudioPreferences.SetVolume(musicBoxTail,Mathf.MoveTowards(AudioPreferences.Level(musicBoxTail), 0f, dt * .35f));
+                if (AudioPreferences.Level(musicBoxTail) <= .001f) musicBoxTail.Stop();
             }
             if (!musicBoxVoice || !musicBoxVoice.isPlaying) return;
             musicBoxTime = Mathf.Max(0f, musicBoxTime - dt);
             float elapsed = Mathf.Max(0f, musicBoxStart - musicBoxTime);
             float attack = Mathf.Clamp01(elapsed / AudioTiming57.MusicBoxFadeIn);
             float release = Mathf.Clamp01(musicBoxTime / AudioTiming57.MusicBoxFadeOut);
-            musicBoxVoice.volume = AudioTiming57.MusicBoxVolume *
-                Mathf.SmoothStep(0, 1, attack) * Mathf.SmoothStep(0, 1, release);
+            AudioPreferences.SetVolume(musicBoxVoice,AudioTiming57.MusicBoxVolume *
+                Mathf.SmoothStep(0, 1, attack) * Mathf.SmoothStep(0, 1, release));
             if (musicBoxTime <= 0) musicBoxVoice.Stop();
         }
     }

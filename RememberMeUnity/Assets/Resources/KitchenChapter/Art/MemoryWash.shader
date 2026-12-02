@@ -175,7 +175,12 @@ Shader "RememberMe/Memory Wash"
                 }
                 if (_WindowLayout == 8)
                 {
-                    if(_IndependentRoom>.5) p=(p-float2(548,411))/.67+float2(548,411);
+                    // The independent foyer painting has its own measured glass bounds.
+                    // Scaling the old doorway around its center shifted rain onto the wall
+                    // and left half of the actual panes uncovered.
+                    if(_IndependentRoom>.5)
+                        return max(max(glassRect(p,float4(432,135,457,273)),glassRect(p,float4(656,135,682,273))),
+                            max(glassRect(p,float4(494,135,551,235)),glassRect(p,float4(563,135,617,235))));
                     return max(max(glassRect(p,float4(357,45,391,241)),glassRect(p,float4(710,45,745,241))),
                         max(glassRect(p,float4(456,45,540,191)),glassRect(p,float4(560,45,644,191))));
                 }
@@ -205,6 +210,11 @@ Shader "RememberMe/Memory Wash"
                 float2 view = float2(264,122) + (.5+.5*sin(p/float2(109,143))) * float2(36,29);
                 float3 outside = tex2D(_WeatherView,float2(view.x/1448,1-view.y/1086)).rgb;
                 outside *= lerp(float3(.80,.91,1.03),float3(.24,.36,.56),_HouseWeather.y);
+                // Night paintings already contain the correct exterior. Keep its trees,
+                // clouds and glass texture instead of replacing it with a tiny blue swatch.
+                if (_HouseWeather.y>.5 || (_IndependentRoom>.5 &&
+                    (_StormBlend>.5 || (_WindowLayout==8 && _HouseWeather.x>.5))))
+                    outside = color * float3(.88,.94,1.0);
                 if (clear > 0)
                 {
                     float2 sunnyView = float2(259,230) + (.5+.5*sin(p/float2(127,163))) * float2(31,45);
@@ -212,11 +222,14 @@ Shader "RememberMe/Memory Wash"
                     outside = lerp(sunny,outside,_HouseWeather.x);
                 }
                 if (_WindowLayout == 10 || _WindowLayout == 11) outside = color * float3(.76,.86,.97);
-                float column = floor(p.x / 13);
-                float slide = p.y + _Time.y * (82 + 23 * frac(sin(column*7.1)*413.7));
-                float streak = (1-smoothstep(.45,1.25,abs(frac((p.x+p.y*.13)/13)*13-6.5))) *
-                    (1-smoothstep(4,21,abs(frac(slide/81)*81-40)));
-                outside += streak * lerp(.14,.065,_HouseWeather.y) * _HouseWeather.x;
+                // Pixel Y grows downwards. Subtract time so rain follows gravity.
+                // A per-column phase avoids the old synchronized rising lattice.
+                float column = floor((p.x + p.y * .10) / 17);
+                float seed = frac(sin(column * 7.1) * 413.7);
+                float slide = p.y - _Time.y * (145 + 65 * seed) + seed * 97;
+                float streak = (1-smoothstep(.35,1.1,abs(frac((p.x+p.y*.10)/17)*17-8.5))) *
+                    (1-smoothstep(2,12,abs(frac(slide/97)*97-48.5)));
+                outside += streak * lerp(.09,.045,_HouseWeather.y) * _HouseWeather.x;
                 return lerp(color,outside,glass * .94);
             }
             fixed4 frag(Pixel input):SV_Target

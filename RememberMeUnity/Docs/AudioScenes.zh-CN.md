@@ -1,22 +1,23 @@
-# 音频场景表 · v58
+# 音频场景表 · v61
 
 [English](AudioScenes.md) | 简体中文
 
-`Assets/Scripts/AudioTiming57.cs` 记录音量和循环段。原始录音保持不变。v58 按要求完整播放一次 Part 1，再从头播放并循环 Part 2。Part 1 中途的共享采样不再作为切换点。
+`Assets/Scripts/AudioTiming57.cs` 记录音量和循环段。墓地探索始终循环 FunnelPart1，从回忆返回后恢复 Part 1；进入爸爸和奶奶的家庭回忆才切到 FunnelPart2。烘焙、迷宫、追逐、和解仍完整播放一次 Part 1，再循环 Part 2。原始录音保持不变。
 
 ## 配乐顺序
 
 | 场景 | 完整播放的开头 | 后续循环 | 音量 |
 |---|---|---|---:|
-| 墓地和家庭回忆 | FunnelPart1，46.488 秒 | FunnelPart2 | .36，争吵时 .22 |
+| 墓地，含从回忆返回 | FunnelPart1，46.488 秒 | FunnelPart1 | .36 |
+| 家庭回忆 | FunnelPart2 | FunnelPart2 | .36，争吵时 .22 |
 | 烘焙及送饼干 | BakingPart1，63.360 秒 | BakingPart2，75.336 秒 | .46 |
 | 送饼干后的迷宫 | Maze-Part1，75.677 秒 | Maze-Part2，48.222 秒 | .37 |
 | 追逐 | chase-part1，62.903 秒 | chase-part2，26.149 秒 | .20 |
 | 和解及花房 | relax-part1，166.896 秒 | relax-part2，109.845 秒 | .40 |
 
-`CrossfadeAudio.Play(..., completeIntro: true)` 提前加载 Part 2，等 Part 1 自然结束后切换。打开烘焙互动、经过房门和重复请求同一配乐都保留播放进度。读档时，如果该配乐尚未播放，则从 Part 1 开始。
+烘焙、迷宫、追逐、和解使用 `CrossfadeAudio.Play(..., completeIntro: true)`，等完整 Part 1 结束再接 Part 2。墓地与家庭回忆由房间状态选曲，不排队接另一首。重复请求同一配乐保留播放进度。
 
-Part 2 循环采用尾音交叠。烘焙使用与最后 2.4 秒钢琴乐句匹配的 5.55238 秒接入位置，交叠 2.4 秒；迷宫交叠 1.8 秒，Funnel 交叠 3.5 秒；追逐循环 2.76–24.32 秒、交叠 1.8 秒；relax 循环 13.050–107.606 秒、交叠 2.4 秒。循环段只影响 Part 2。
+循环采用尾音交叠。烘焙从 5.55238 秒接入，交叠 2.4 秒；迷宫交叠 1.8 秒；墓地 Part 1 和回忆 Part 2 各自在本曲尾部交叠 3.5 秒。追逐循环 2.76–24.32 秒、交叠 1.8 秒；relax 循环 13.050–107.606 秒、交叠 2.4 秒。烘焙、追逐和 relax 的指定循环段只影响 Part 2。
 
 ## 八音盒与背景音乐并行
 
@@ -30,4 +31,4 @@ Part 2 循环采用尾音交叠。烘焙使用与最后 2.4 秒钢琴乐句匹�
 
 ## 验证
 
-运行 QA/CrossfadeAudio.Tests.ps1、QA/AudioCueMap.Tests.ps1。构建 Windows 和 WebGL，走完两条追逐路线与两个结局，并运行原生音轨检查。核对完整 Part 1、八音盒播放时 BGM 持续、Part 2 循环、夜间上床、连续天气，以及花房中途存读档续接。日志与截图保存在 .diag/hearth-v58。
+运行 QA/CrossfadeAudio.Tests.ps1、QA/AudioCueMap.Tests.ps1。Windows 和 WebGL 走完两条追逐路线与两个结局。墓地等待超过完整 Part 1，核对始终播放 Part 1、进入回忆才切 Part 2、返回恢复 Part 1。同时核对八音盒与 BGM 并行、夜间上床、连续天气及花房存读档续接。v61 日志与截图保存在 .diag/hearth-v61。

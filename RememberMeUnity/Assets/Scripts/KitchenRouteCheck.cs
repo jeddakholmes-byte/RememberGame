@@ -41,6 +41,9 @@ namespace RememberMe
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-spatial-check") >= 0) { yield return VerifySpatial59(); yield break; }
 #endif
             verifyingRoute=true;
+            // Hidden native windows do not wait for display refresh. Keep verification
+            // at a real player frame rate, including the separate 8 fps garden check.
+            if(nativeRoute){QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
             float previousScale=Time.timeScale;
             // A real-time run allows review recordings to keep the player's timing.
             Time.timeScale=Application.absoluteURL.EndsWith("#realtime",StringComparison.Ordinal)?1f:2f;
@@ -126,10 +129,21 @@ namespace RememberMe
                     throw new InvalidOperationException("The ending choice did not survive loading: " + expected);
                 Debug.Log("V57_ENDING_SAVE_PASS: " + expected);
             }
-            bool fromParlor=nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(),"-chase-check")>=0;
+            bool sofaOnly=nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(),"-sofa-check")>=0;
+            bool fromParlor=sofaOnly || nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(),"-chase-check")>=0;
             bool verifySoundtrack = (nativeRoute && Array.IndexOf(Environment.GetCommandLineArgs(), "-verify-soundtrack") >= 0) ||
                 Application.absoluteURL.EndsWith("#soundtrack", StringComparison.Ordinal);
             VerifySuppliedAudio57();
+            yield return Read();
+            PauseChapter();yield return null;hud.HoverForVerification(4);yield return Press();
+            if(!hud.SoundSettingsOpen || motor.CanMove)throw new InvalidOperationException("Act II sound controls did not open from Pause.");
+            hud.SetSoundForVerification(.4f,.2f);yield return null;
+            if(Mathf.Abs(sound.volume-AudioPreferences.Level(sound)*.2f)>.001f ||
+                Mathf.Abs(footsteps.volume-AudioPreferences.Level(footsteps)*.2f)>.001f)
+                throw new InvalidOperationException("Act II sound gain missed effects or footsteps.");
+            yield return Capture("v61-act2-sound-settings");
+            hud.SetSoundForVerification(1,1);hud.CloseSoundSettings();yield return Select(0);
+            Debug.Log("V61_ACT2_SOUND_SETTINGS_PASS");
             if(fromParlor){
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;storyDemo.shortHouse=true;
                 StartChase(Room.Parlor);yield return Read();
@@ -212,7 +226,7 @@ namespace RememberMe
                 if(storyDemo.firstChoice!=(response==0?"coop":"takeover"))throw new InvalidOperationException("First choice was overwritten.");
                 yield return CheckBag("Crooked-Star Biscuit for Dad");
                 var portal=Array.Find(targets,t=>t.Kind==Reach.Threshold);
-                foreach(var outside in new[]{new Vector2(576,758),new Vector2(543,787)})
+                foreach(var outside in new[]{new Vector2(576,730),new Vector2(500,650)})
                 {
                     yield return WalkTo(outside);yield return null;
                     if(TryReach(portal,out _))throw new InvalidOperationException("The door triggered beside or short of its end.");
@@ -330,7 +344,7 @@ namespace RememberMe
                     throw new InvalidOperationException("The audible reply did not open the latch independently.");
                 yield return Visit("Open the kitchen door",109,342);
                 if (currentRoom != Room.Study || storyDemo.houseMazePhase != 1 ||
-                    DoorPoint(Room.Study, Room.Dining) != new Vector2(576, 788))
+                    DoorPoint(Room.Study, Room.Dining) != new Vector2(576, 784))
                     throw new InvalidOperationException("The changed door lost its study destination or reverse threshold.");
                 yield return Capture("wrong-door-study-distortion");
                 yield return VerifyMazeAutosave(1);
@@ -357,6 +371,7 @@ namespace RememberMe
                 yield return VerifyScoreLoop("chase-part1", "chase-part2", AudioTiming57.ChaseRepeatFrom);
                 Time.timeScale = 2;
             }
+            if(!sofaOnly){
             yield return VisitDoor(Room.Foyer,"Toward the front porch");
             yield return VisitDoor(Room.Porch, "Through to the front porch");
             yield return Capture("front-porch-day");
@@ -397,6 +412,7 @@ namespace RememberMe
             yield return Select(0);
             LoadChapter(chaseCheckpoint);yield return null;
             Debug.Log("CHASE_TWO_PATHS_PASS");
+            }
             // Test the actual parlor sideboard. The shortest geometric line crosses wood.
             var savedShadow=shadowFeet;var across=new Vector2(367,335);
             shadowFeet=new Vector2(170,335);
@@ -414,15 +430,26 @@ namespace RememberMe
             yield return Visit("Reach under the sofa",291,415);
             if(handAction!=HandAction.None || storyDemo.photos!=0)throw new InvalidOperationException("Standing picked up the sofa print.");
             routeCrouch=true;yield return null;yield return null;
-            float sofaDeadline=Time.realtimeSinceStartup+15;
+            float sofaDeadline=Time.realtimeSinceStartup+30;
             while(storyDemo.photos==0){
-                if(Time.realtimeSinceStartup>sofaDeadline)throw new InvalidOperationException("Sofa print could not be recovered from cover: "+grace.Feet+" dad "+shadowFeet+" crouch "+motor.Crouched+" exposed "+ExposedAtSofa+" hand "+handAction+" elapsed "+handTime+" target "+nearby?.Label);
+                if(Time.realtimeSinceStartup>sofaDeadline)throw new InvalidOperationException("Sofa print could not be recovered from cover: "+grace.Feet+" dad "+shadowFeet+" crouch "+motor.Crouched+" exposed "+ExposedAtSofa+" hand "+handAction);
+                if(lines!=null || WaitingForBeat){yield return Read();continue;}
+                if(ExposedAtSofa)
+                {
+                    // Waiting in Dad's clear view correctly prevents collecting the print.
+                    // Move around the right sofa arm and let him pass before returning.
+                    yield return WalkTo(new Vector2(430,415));
+                    float passDeadline=Time.realtimeSinceStartup+5;
+                    while(shadowFeet.x<=354 && shadowFeet.y<=435 && Time.realtimeSinceStartup<passDeadline)
+                        yield return null;
+                }
                 yield return WalkTo(SofaReach);
                 if(!motor.Crouched){routeCrouch=true;yield return null;}
                 if(!ExposedAtSofa && handAction==HandAction.None)yield return Press();
                 yield return null;
             }
             Debug.Log("SOFA_COVER_PASS");
+            if(sofaOnly){Application.Quit(0);yield break;}
             int catchesBeforeRetry = storyDemo.touches;
             for(int attempt=1;attempt<=2;attempt++){
                 // Exercise the real catch and reset from a clear strip of floor. Furniture routing is checked above.

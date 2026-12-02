@@ -1,0 +1,24 @@
+{
+  "mode": "built-in image_gen edit",
+  "reference": "Assets/Resources/RoomLayers59/ParlorBase.png at v61",
+  "outputs": [
+    "Assets/Resources/RoomLayers59/ParlorBase.png",
+    "Assets/Resources/RoomLayers59/ParlorNight61.png"
+  ],
+  "generated": [
+    "C:/Users/20269/.codex/generated_images/01a2353a-0758-7962-8595-f0215c88f80f/exec-1d16aca2-527a-4dce-862f-09cf7fa3cfa1.png",
+    "C:/Users/20269/.codex/generated_images/01a2353a-0758-7962-8595-f0215c88f80f/exec-cdb2d8f1-30c3-460e-8b69-b632121151fe.png"
+  ],
+  "day_prompt": "Use case: precise-object-edit. Edit target: supplied painterly 2D game room floorplan. Return a full room background with exactly the same 4:3 aspect, framing, wall/floor boundaries, bottom exit, left wooden door, coat, picture, central blue curtains and window. Add a second BUILT-IN wooden door in the blank upper-right wall, as architecture painted directly into this illustration. Its style, wood tone, scale, door casing height, sill baseline and lighting must match the existing upper-left door exactly. Reference coordinates in a 1152x864 logical painting: upper-right door outer bounds x=845..980, y=90..225; sill y=225, doorway center x=913. It must fit entirely between the right curtain and right wall, do not overlap either. Door vertical size matches the left door, do not extend down onto the walking floor. Adjust right wall floral wallpaper and continuous wainscoting seamlessly around door casing. Preserve broad empty floor for furniture added by game. Warm daylight, illustrated textured wood, muted hand-painted storybook style. No people, no furniture on floor, no text, no UI, no new objects, no pasted rectangle, no photorealism. Output image only.",
+  "night_prompt": "Use case: lighting-weather. Edit this exact game room background into its NIGHT version. Preserve EVERY object position, geometry, two matching built-in doors, wall edges, bottom exit, blue curtains, coat and picture, perspective and 4:3 framing pixel-aligned to the input. Change ONLY illumination and outdoors: cold muted blue moonlit storm night, very dark rainy blue garden outside window, NO orange sunset, NO golden sunlight patches or sunbeam grids anywhere on floor or walls. Broad wood floor must remain clearly readable blue-brown painted texture, softly and evenly lit by ambient moonlight with subtle shadows. Doors should share the same muted blue-brown wood tone as wall paneling, no glowing fanlights, no warm isolated door patch. Preserve painterly storybook brush texture. No people, no floor furniture, no UI, no text. This is the same room at night for a narrative game.",
+  "review": {
+    "style": "Existing painterly architecture, paired matching doors, no new character artwork.",
+    "scale": "Measured right doorway center x=922, sill y=225; safe standing y=247.",
+    "story": "Same room in night exploration, daylight delivery, storm return and pursuit.",
+    "runtime_evidence": [
+      "00a-v61-parlor-night-return-door.png",
+      "door-Parlor-Hall.png",
+      "return-parlor-storm.png"
+    ]
+  }
+}

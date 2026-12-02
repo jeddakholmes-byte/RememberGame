@@ -97,6 +97,7 @@ namespace RememberMe
             saveFile = Path.Combine(Application.persistentDataPath, qa ? "qa-act1.json" : "act1.json");
 #endif
             if (qa) Debug.Log("REMEMBER_SMOKE_STARTED");
+            if (qa){QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
             HUD.Initialize();
             graceExpressions = LoadGraceExpressions();
             grandmaExpressions = LoadGrandmaExpressions();
@@ -154,6 +155,7 @@ namespace RememberMe
         {
             var source = gameObject.AddComponent<AudioSource>();
             source.loop = loop; source.volume = volume;
+            AudioPreferences.Register(source);
             source.playOnAwake = false;
             return source;
         }
@@ -192,7 +194,10 @@ namespace RememberMe
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
                 HUD.HandleMenuInput();
-                if (Press(KeyCode.Escape) && !busy && (!atTitle || menuSave)) CloseMenu();
+                if (Press(KeyCode.Escape) && !busy && (!atTitle || menuSave))
+                {
+                    if(HUD.SoundSettingsOpen)HUD.CloseSoundSettings();else CloseMenu();
+                }
                 return;
             }
             if (atTitle) return;
@@ -418,7 +423,7 @@ namespace RememberMe
                 yield return Capture("00a-prologue-lightning");
                 Debug.Log("REMEMBER_PROLOGUE_AUDIO_PASS");
             }
-            yield return prologue.GetOutOfBed(footsteps, qa ? () => Capture("00a-prologue-getting-up") : null);
+            yield return prologue.GetOutOfBed(footsteps, qa ? frame => Capture("00a-prologue-getting-up-"+frame) : null);
             yield return Say("Grace", "...Grandma?", expression: Expression.Surprise);
             yield return Delay(1.2f);
             yield return Say("Grace", "I usually hear Grandma from the hall when it thunders. Maybe she’s still awake.", expression: Expression.Concern);
@@ -558,14 +563,17 @@ namespace RememberMe
         {
             prologue.PlaceAtBed(story);
             yield return Fade(1, 0);
-            yield return prologue.GetIntoBed(footsteps, qa ? () => Capture("00a-v58-getting-into-bed") : null);
+            yield return prologue.GetIntoBed(footsteps, qa ? frame => Capture("00a-v61-getting-into-bed-"+frame) : null);
             yield return Say("Grace", "Will you wait until I’m asleep?", expression: Expression.Quiet);
             yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
             yield return Delay(.75f);
             yield return prologue.SettleToSleep();
+            yield return prologue.HoldGracesHand();
+            if (qa) yield return Capture("00a-v61-dad-holds-hand");
             yield return Say("Grace", "...One.", expression: Expression.Quiet);
             yield return Delay(1.1f);
-            yield return Say("Dad", "...Two.", expression: Expression.Warm);
+            yield return prologue.CloseOnHands();
+            yield return Say("Dad", "...Two.", "00a-v61-dad-two-closeup", expression: Expression.Quiet);
             Story41Log.Data.prologue_count_two_dad_done=true;
             yield return Delay(.9f);
             yield return Fade(0, 1);
@@ -635,6 +643,10 @@ namespace RememberMe
             HUD.ShowButterfly(WorldCamera, null);
             butterflyGuiding = false;
             room = Array.Find(Rooms, entry => entry.Id == id);
+            // Set an absolute room scale; returning from the night or a memory must
+            // never accumulate another resize or change the cemetery's reference size.
+            float height = id == RoomId.Cemetery ? .88f : RoomLayout59.GraceHeight / 96f;
+            Grace.transform.localScale = Vector3.one * (height / Grace.View.Idle[0].bounds.size.y);
             foreach (var entry in Rooms) entry.gameObject.SetActive(entry == room);
             story.Room = id;
             gateCallLatched = false;
@@ -658,7 +670,7 @@ namespace RememberMe
                 room.Dad.SetCrying(story.Stage == StoryStage.FindDad);
                 room.Dad.Look(TargetInRoom(TargetId.Grave).FocusArt.transform.position - room.Dad.transform.position);
             }
-            WorldCamera.orthographicSize = 3.38f;
+            WorldCamera.orthographicSize = id == RoomId.Cemetery ? 2.9f : RoomLayout59.ViewHalfHeight / 96f;
             Grace.Feet.radius=(id==RoomId.Cemetery?.115f:RoomLayout59.FootRadius/96f)/Grace.transform.localScale.x;
             WorldCamera.transform.position = id == RoomId.Flashback ? new Vector3(6, 4.5f, -10) : CameraPosition(Grace.Body.position);
             foreach (var target in room.Targets)
@@ -675,9 +687,8 @@ namespace RememberMe
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
             // The cemetery bed is continuous. It never takes a silent breathing rest.
-            music.Play(cemetery || album ? funeralMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0,
-                next: cemetery || album ? argumentMusic : null, completeIntro: cemetery || album);
+            music.Play(cemetery ? funeralMusic : album ? argumentMusic : inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
+                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0);
             AmbientBridge57.Set(cemetery?cemeteryRain:LoadSoundtrack("HouseRain"),
                 cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f,
                 loopFade:AudioTiming57.CemeteryLoopFade);
@@ -1074,7 +1085,7 @@ namespace RememberMe
                 actor.Pose(travel, false, false, travel.magnitude / (2 * stride));
                 if (frameDoor)
                 {
-                    WorldCamera.orthographicSize = Mathf.Lerp(viewSize, 3.38f, travelFraction);
+                    WorldCamera.orthographicSize = Mathf.Lerp(viewSize, RoomLayout59.ViewHalfHeight / 96f, travelFraction);
                     WorldCamera.transform.position = Vector3.Lerp(cameraStart, new Vector3(6, 4.85f, -10), travelFraction);
                 }
                 yield return null;
@@ -1106,7 +1117,7 @@ namespace RememberMe
             }
         }
 
-        IEnumerator TouchFlashbackDoor(ActorView actor, bool opening)
+        IEnumerator TouchFlashbackDoor(ActorView actor, bool opening, Action onImpact = null)
         {
             if (!doorActions[0, 0])
             {
@@ -1138,6 +1149,7 @@ namespace RememberMe
             room.Door.sprite = opening ? room.OpenDoor : room.ClosedDoor;
             if (opening) doorOpened = true;
             SceneSounds.Door(effects, opening, opening ? .56f : .68f);
+            onImpact?.Invoke();
 
             yield return Delay(.12f);
             actor.Renderer.sprite = doorActions[action, 3];
@@ -1178,7 +1190,7 @@ namespace RememberMe
                 time=Mathf.Min(1,time+Time.deltaTime/duration);
                 float t=Mathf.SmoothStep(0,1,time);
                 MoveMom(Vector2.Lerp(Vector2.Lerp(start,bend,t),Vector2.Lerp(bend,end,t),t));
-                WorldCamera.orthographicSize = Mathf.Lerp(framing, 3.38f, t);
+                WorldCamera.orthographicSize = Mathf.Lerp(framing, RoomLayout59.ViewHalfHeight / 96f, t);
                 WorldCamera.transform.position = Vector3.Lerp(view, new Vector3(6, 4.13f, -10), t);
                 yield return null;
             }
@@ -1205,7 +1217,7 @@ namespace RememberMe
                 flashMom.Renderer=flashMom.gameObject.AddComponent<SpriteRenderer>();
                 flashMom.Renderer.sharedMaterial=source.Renderer.sharedMaterial;
                 flashMom.Renderer.color=source.Renderer.color;
-                flashMom.transform.localScale=source.transform.lossyScale;
+                flashMom.transform.localScale=source.transform.lossyScale * 1.25f;
                 momScale = flashMom.transform.localScale;
                 flashEscort = FlashbackEscort.Create(room.transform, Grace.View);
             }
@@ -1231,6 +1243,7 @@ namespace RememberMe
 
         IEnumerator SpillPictures()
         {
+            bool capturedImpact = false;
             var feet=(Vector2)room.Grandma.transform.position;
             var hand=feet+new Vector2(.19f,.59f);
             var landings=new[]{new Vector2(-.13f,-.17f),new Vector2(.25f,-.33f),new Vector2(.46f,-.19f)};
@@ -1258,6 +1271,11 @@ namespace RememberMe
                     float flutter=Mathf.Sin(t*Mathf.PI*2+i)*Mathf.Sin(t*Mathf.PI);
                     p.transform.rotation=Quaternion.Euler(56*t+15*flutter,0,(i-1)*19*t+7*flutter);
                     if(t>=1)p.sortingOrder=ActorView.Depth(feet.y)-2;
+                }
+                if(qa && !capturedImpact && time>.08f)
+                {
+                    capturedImpact=true;
+                    yield return Capture("02b-v61-photos-at-door-impact");
                 }
                 yield return null;
             }
@@ -1446,7 +1464,7 @@ namespace RememberMe
             music.Volume = .22f;
             if (qa)
             {
-                if ((music.Current != funeralMusic && music.Current != argumentMusic) || !argumentMusic)
+                if (music.Current != argumentMusic)
                     throw new InvalidOperationException("The argument soundtrack did not start.");
                 Debug.Log("REMEMBER_ARGUMENT_AUDIO_PASS");
             }
@@ -1455,7 +1473,15 @@ namespace RememberMe
             yield return WalkActor(room.Dad, dadMark);
             yield return WalkActor(room.Dad, dadAisle);
             yield return WalkActor(room.Dad, threshold + new Vector2(.34f, -.32f));
-            yield return TouchFlashbackDoor(room.Dad, false);
+            Coroutine falling = null;
+            yield return TouchFlashbackDoor(room.Dad, false, () =>
+            {
+                LoadDoorReactions();
+                room.Grandma.Look(Vector2.down);
+                room.Grandma.Renderer.sprite = reactionBodies[0];
+                falling = StartCoroutine(SpillPictures());
+                Debug.Log("V61_SLAM_PHOTOS_SAME_FRAME: " + Time.frameCount);
+            });
             yield return WalkActor(room.Dad, dadAisle);
             yield return WalkActor(room.Dad, dadMark);
             Vector2 grandmaFeet = room.Grandma.transform.position;
@@ -1463,10 +1489,6 @@ namespace RememberMe
             doorClosedBeside = Mathf.Abs(grandmaFeet.y - dadFeet.y) < .05f &&
                 grandmaFeet.y <= threshold.y - .65f && dadFeet.x - grandmaFeet.x > .64f &&
                 dadFeet.x > threshold.x && grandmaFeet.x < threshold.x;
-            LoadDoorReactions();
-            room.Grandma.Look(Vector2.down);
-            room.Grandma.Renderer.sprite=reactionBodies[0];
-            var falling=StartCoroutine(SpillPictures());
             yield return Say("Grandma","Oh!", "02e-startled",portraitOverride:reactionFaces[0]);
             yield return falling;
             room.Grandma.Renderer.sprite=reactionBodies[1];
@@ -1496,7 +1518,7 @@ namespace RememberMe
             ClearPrints();
             if(qa)
             {
-                if (!funeralMusic || !cemeteryRain || (music.Current != funeralMusic && music.Current != argumentMusic) || ambience.Current != cemeteryRain)
+                if (!funeralMusic || !cemeteryRain || music.Current != funeralMusic || ambience.Current != cemeteryRain)
                     throw new InvalidOperationException("The cemetery soundtrack did not return after the flashback.");
                 Debug.Log("REMEMBER_CEMETERY_AUDIO_PASS");
                 if(!doorOpened || !doorClosedBeside)throw new InvalidOperationException("Dad missed the door beside Grandma.");
@@ -1536,14 +1558,15 @@ namespace RememberMe
         void Pause()
         {
             Grace.CanMove = false; menuSave = false;
-            HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Return to Title"},
+            HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to Title"},
                 choice =>
                 {
                     if (choice == 0) CloseMenu();
                     if (choice == 1) Inventory();
                     if (choice == 2) SaveMenu(true);
                     if (choice == 3) SaveMenu(false);
-                    if (choice == 4) Title();
+                    if (choice == 4) HUD.SoundSettings(Pause);
+                    if (choice == 5) Title();
                 });
         }
         void Inventory(bool fromPause = true)
@@ -1662,7 +1685,7 @@ namespace RememberMe
         void CloseMenu()
         {
             if (menuSave) { if (atTitle) Title(); else Pause(); return; }
-            HUD.HideMenu(); Grace.CanMove = true;
+            HUD.HideMenu(); HUD.ShowHUD(true); Grace.CanMove = true;
         }
 
         bool qaWind, doorOpened, doorClosedBeside;
@@ -1752,24 +1775,26 @@ namespace RememberMe
             Vector2 At(float x, float y) => Act1Prologue.At(x, y);
 
             yield return Capture("00a-prologue-bedroom");
-            yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 616), At(576, 751));
+            yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 616), At(576, 784));
             yield return UseNightSpot("Go into your bedroom", PrologueRoom.Bedroom, At(576, 359));
-            yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 751));
+            yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 784));
             yield return UseNightSpot("Check your parents’ door", PrologueRoom.Hall, At(318, 380));
             yield return Capture("00a-v57-parents-door-closed");
             yield return UseNightSpot("Go into the inner room", PrologueRoom.InnerRoom, At(835, 369));
             yield return UseNightSpot("Check the glasshouse door", PrologueRoom.InnerRoom, At(576, 420));
-            yield return UseNightSpot("Back to the clock hall", PrologueRoom.Hall, At(576, 794));
-            yield return UseNightSpot("Go into the sitting room", PrologueRoom.Parlor, At(575, 777));
-            yield return UseNightSpot("Go into the foyer", PrologueRoom.Foyer, At(851, 414), At(576, 615), At(576, 751));
+            yield return UseNightSpot("Back to the clock hall", PrologueRoom.Hall, At(576, 806));
+            yield return UseNightSpot("Go into the sitting room", PrologueRoom.Parlor, At(575, 795));
+            yield return Capture("00a-v61-parlor-night-return-door");
+            yield return UseNightSpot("Go into the foyer", PrologueRoom.Foyer, At(851, 414), At(576, 615), At(576, 784));
             yield return UseNightSpot("Look through the front door", PrologueRoom.Foyer, At(443, 382));
             yield return WalkPrologueTo(At(735, 395));
             if (Grace.View.Renderer.color.r < .94f)
                 throw new InvalidOperationException("Grace stayed in moonlight beneath the foyer lamp.");
             yield return Capture("00a-prologue-foyer-lamp");
-            yield return UseNightSpot("Back to the sitting room", PrologueRoom.Parlor, At(576, 807));
+            yield return UseNightSpot("Back to the sitting room", PrologueRoom.Parlor, At(576, 835));
             Debug.Log("REMEMBER_PROLOGUE_EXPLORATION_PASS");
-            yield return UseNightSpot("Go into the dining room", PrologueRoom.Dining, At(575, 389), At(545, 244), At(214, 244));
+            yield return UseNightSpot("Go into the dining room", PrologueRoom.Dining, At(575, 389), At(545, 285), At(214, 247));
+            yield return Capture("00a-v61-dining-night");
             yield return UseNightSpot("Go into the kitchen", PrologueRoom.Kitchen,
                 At(575, 627), At(166, 568), At(134, 352), At(113, 342));
             yield return Capture("00a-prologue-kitchen");
@@ -1791,9 +1816,9 @@ namespace RememberMe
                 throw new InvalidOperationException("The original storm checkpoint lost its room, water or position.");
             Restore(saved);
 
-            yield return UseNightSpot("Back to the dining room", PrologueRoom.Dining, At(576, 621), At(576, 751));
-            yield return UseNightSpot("Back to the sitting room", PrologueRoom.Parlor, At(159, 567), At(575, 628), At(575, 755));
-            yield return UseNightSpot("Back to the clock hall", PrologueRoom.Hall, At(550, 244), At(852, 244));
+            yield return UseNightSpot("Back to the dining room", PrologueRoom.Dining, At(576, 621), At(576, 784));
+            yield return UseNightSpot("Back to the sitting room", PrologueRoom.Parlor, At(159, 567), At(575, 628), At(575, 784));
+            yield return UseNightSpot("Back to the clock hall", PrologueRoom.Hall, At(550, 285), At(850, 282), At(922, 247));
             yield return UseNightSpot("Go into the inner room", PrologueRoom.InnerRoom, At(835, 369));
             yield return WalkPrologueTo(At(882, 409));
             yield return new WaitUntil(() => !busy && story.Prologue == PrologueStep.OpenGrandma);
@@ -1802,6 +1827,8 @@ namespace RememberMe
             yield return Capture("00a-grandmas-door");
             yield return UseNightSpot("Open the door", PrologueRoom.Foyer, At(882, 409));
             yield return Capture("00a-funeral-departure");
+            yield return WalkPrologueTo(At(443,382));
+            yield return Capture("00a-v61-front-door-rain-panes");
             yield return UseNightSpot("Open the front door", PrologueRoom.None, At(443, 382));
             if (InPrologue || room.Id != RoomId.Cemetery || story.Stage != StoryStage.Farewell)
                 throw new InvalidOperationException("The storm did not hand off to the funeral.");
@@ -1817,12 +1844,26 @@ namespace RememberMe
             if (atTitle || story.Prologue != PrologueStep.LeaveBedroom)
                 throw new InvalidOperationException("New Game must open at night in Grace’s bedroom.");
             yield return new WaitUntil(() => !busy && !atTitle);
+            yield return VerifySoundSettings61();
             yield return SmokePrologue();
             if (!WorldCamera.orthographic || Rooms.Length != 4) { Application.Quit(2); yield break; }
             Inventory(false); HUD.VerifyInventory(0); CloseMenu();
             Grace.Place(room.Entry);
             Debug.Log("EMPTY_START_INVENTORY_PASS");
             yield return Capture("01-cemetery");
+            // Stay beyond a complete score cycle: Part 2 must never start on a timer.
+            yield return new WaitForSecondsRealtime(funeralMusic.length + 2);
+            if (music.Current != funeralMusic)
+                throw new InvalidOperationException("Cemetery advanced to Part 2 before entering the memory.");
+            Debug.Log("V61_CEMETERY_PART1_LOOP_PASS");
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-presentation-check")>=0)
+            {
+                Debug.Log("V61_PRESENTATION_PASS");
+                Application.Quit(0);
+                yield break;
+            }
+#endif
             if (room.Size != new Vector2(22, 15) || room.GetComponentsInChildren<ActorView>().Length != 5 ||
                 room.GetComponentInChildren<Act1Patrol>())
                 throw new InvalidOperationException("The cemetery must contain only Grace’s five family NPCs.");
@@ -1937,12 +1978,54 @@ namespace RememberMe
             for (int i = 0; i < count; i++) yield return new WaitForFixedUpdate();
             yield return new WaitForEndOfFrame();
         }
+        IEnumerator VerifySoundSettings61()
+        {
+            float originalMusic=AudioPreferences.Music,originalEffects=AudioPreferences.Effects;
+            var score=music.Current;float position=music.PositionSeconds;
+            Pause();HUD.ChooseForVerification(4);
+            if(!HUD.SoundSettingsOpen || Grace.CanMove)throw new InvalidOperationException("Act I sound controls did not open from Pause.");
+            try
+            {
+                HUD.SetSoundForVerification(.65f,.25f);
+                HUD.MoveFocusForVerification(MoveDirection.Right);
+                if(Mathf.Abs(AudioPreferences.Music-.66f)>.001f || Mathf.Abs(AudioPreferences.Effects-.25f)>.001f)
+                    throw new InvalidOperationException("Music slider did not handle the right arrow independently.");
+                HUD.MoveFocusForVerification(MoveDirection.Down);HUD.MoveFocusForVerification(MoveDirection.Right);
+                if(Mathf.Abs(AudioPreferences.Effects-.26f)>.001f)
+                    throw new InvalidOperationException("Sound slider keyboard navigation failed.");
+                HUD.SetSoundForVerification(.65f,.25f);
+                yield return null;
+                if(Mathf.Abs(effects.volume-AudioPreferences.Level(effects)*.25f)>.001f)
+                    throw new InvalidOperationException("Act I sound effects gain did not reach its source.");
+                yield return Capture("00a-v61-sound-settings");
+                HUD.SetSoundForVerification(0,0);yield return null;
+                if(music.AudibleLevel>.001f || ambience.AudibleLevel>.001f || effects.volume>.001f)
+                    throw new InvalidOperationException("Sound settings did not mute score, rain and effects.");
+                HUD.CloseSoundSettings();HUD.ChooseForVerification(4);
+                if(HUD.SoundLevelsForVerification.sqrMagnitude>.001f ||
+                    PlayerPrefs.GetFloat(AudioPreferences.MusicKey,-1)!=0 || PlayerPrefs.GetFloat(AudioPreferences.EffectsKey,-1)!=0)
+                    throw new InvalidOperationException("Sound settings did not persist after closing the panel.");
+                if(music.Current!=score || music.PositionSeconds<position)
+                    throw new InvalidOperationException("Changing volume restarted the score.");
+                Debug.Log("V61_ACT1_SOUND_SETTINGS_PASS");
+            }
+            finally
+            {
+                AudioPreferences.SetMusic(originalMusic);AudioPreferences.SetEffects(originalEffects);AudioPreferences.Save();
+                if(HUD.SoundSettingsOpen)HUD.CloseSoundSettings();
+                HUD.ChooseForVerification(0);
+            }
+        }
+
         IEnumerator Capture(string name, int minimumLit = 1500)
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             yield return null;
 #else
             string location = Path.Combine(Application.dataPath, "..", "..", "..", "QA");
+            var arguments = Environment.GetCommandLineArgs();
+            int captureArgument = Array.IndexOf(arguments,"-kitchen-capture");
+            if(captureArgument>=0 && captureArgument+1<arguments.Length) location=arguments[captureArgument+1];
             Directory.CreateDirectory(location);
             var target = RenderTexture.GetTemporary(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32);
             var prior = RenderTexture.active;

@@ -56,6 +56,12 @@ namespace RememberMe
             }
         }
 
+        internal void SetRoomScale(Vector3 scale)
+        {
+            transform.localScale=scale;
+            if(grandmaPoses!=null)grandmaScale=scale;
+        }
+
         public static int Direction(Vector2 input, int fallback)
         {
             if (input.sqrMagnitude < 0.0001f) return fallback;

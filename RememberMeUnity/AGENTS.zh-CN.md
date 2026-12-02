@@ -1,9 +1,7 @@
-# Unity 项目交互说明
+[English](AGENTS.md) · 简体中文
 
-[English](AGENTS.md) | 简体中文
+# Unity 接手规范
 
-接力开发先阅读[当前交接记录](../docs/HANDOFF.zh-CN.md)，核对版本、验证范围和后续任务。
+先读 Docs/CompleteStory.zh-CN.md、Docs/Interaction.zh-CN.md 和 Docs/VisualContinuity.zh-CN.md。保持现有手绘风格与角色身份。每次新增或替换美术都检查相邻实机画面的比例、落脚、遮挡、门槛、碰撞与剧情语境，并保存参考、提示词和检查证据。
 
-修改输入、对话、暂停菜单、物品栏、场景碰撞或章节切换前，阅读[交互约定](Docs/Interaction.zh-CN.md)。
-
-第一幕和第二幕共用 `StoryInput` 与 `Act1HUD`。键盘与鼠标应调用同一个剧情处理方法，每帧只执行一次操作。保持现有绘本画风并复用实际物品美术。修改后验证具体故障所在的章节、房间与操作路径。
+修改后重新构建，运行受影响场景与完整路线，包含双向门、两条找人路线、两个尾声和存读档。按使用者当前指令发布已验证成品。工程仅保留一份有效源码；旧打包成品放 GitHub Releases，当前网页保留一个版本，历史链接转到当前入口。

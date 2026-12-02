@@ -9,7 +9,7 @@ namespace RememberMe
     public static class RoomLayout59
     {
         internal const float GraceHeight = 84.48f, GrandmaHeight = 98.88f;
-        internal const float ViewHalfHeight = 324.48f, FootRadius = 18f;
+        internal const float ViewHalfHeight = 255f, FootRadius = 18f;
         internal readonly struct Item
         {
             internal readonly string Name, Image;
@@ -41,7 +41,7 @@ namespace RememberMe
                 I("Family photograph sideboard","Sideboard",196,265,132,108,200,337,124,35),
                 I("Grandma's upper chair","Chair",665,263,85,105,675,337,65,30),
                 I("Biscuit tea table","TeaTable",756,299,65,69,764,340,49,28),
-                I("Parlor book cabinet","Cabinet",900,246,96,124,906,342,84,27),
+                I("Parlor book cabinet","Cabinet",930,385,96,124,936,481,84,27),
                 I("Grandma's sofa","Sofa",183,443,186,141,192,545,168,38),
                 I("Window armchair","Chair",831,483,83,107,841,559,63,30),
                 I("Lower tea table","TeaTable",923,523,61,67,931,563,45,26),
@@ -94,6 +94,8 @@ namespace RememberMe
             "HallDay" => "Hall", "DeepRoom41" => "DeepRoom", "InnerRoom" => "DeepRoom",
             "LightCourtDay" => "Court", "RainPorch" => "Porch", _ => art };
         internal static Texture2D Ground(string room) => Resources.Load<Texture2D>("RoomLayers59/" + Key(room) + "Base");
+        internal static Texture2D NightGround(string room) =>
+            Resources.Load<Texture2D>("RoomLayers59/" + Key(room) + "Night61") ?? Ground(room);
         internal static Sprite Image(string name)
         {
             if (Sprites.TryGetValue(name, out var cached)) return cached;
@@ -152,6 +154,42 @@ namespace RememberMe
         internal static Vector2 CameraCenter(Vector2 feet,float halfWidth) => new(
             halfWidth>=576?576:Mathf.Clamp(feet.x,halfWidth,1152-halfWidth),
             Mathf.Clamp(feet.y-26.88f,ViewHalfHeight,864-ViewHalfHeight));
+        internal static float FigureScale(string room) => Key(room) switch {
+            "Hall"=>1.6f, "Foyer"=>2f, "DeepRoom"=>1.35f, "Porch"=>1.4f,
+            "Kitchen"=>1.15f, _=>1f };
+        internal static Vector2 CameraCenter(Vector2 feet,float halfWidth,float halfHeight) => new(
+            halfWidth>=576?576:Mathf.Clamp(feet.x,halfWidth,1152-halfWidth),
+            halfHeight>=432?432:Mathf.Clamp(feet.y-26.88f,halfHeight,864-halfHeight));
+
+        // Standing marks allow room for the character's feet; cues belong to the painted opening.
+        internal static Rect DoorArt(string room, Vector2 standing)
+        {
+            room=Key(room);
+            if(room=="Dining" && standing.x<140)return new Rect(77,252,51,164);
+            if(room=="Porch" && standing.x<140)return new Rect(76,351,49,95);
+            if(room=="Garden")return new Rect(1010,600,60,100);
+            if(standing.y>650) {
+                if(room=="Foyer")return new Rect(438,800,277,57);
+                if(room=="DeepRoom")return new Rect(506,761,138,67);
+                if(room=="Court")return new Rect(500,760,152,78);
+                if(room=="Hall")return new Rect(512,720,129,97);
+                return new Rect(516,675,119,131);
+            }
+            if(room=="Parlor")return new Rect(standing.x-46,90,92,135);
+            if(room=="Hall")return new Rect(standing.x-61,86,122,243);
+            if(room=="DeepRoom" && standing.x>750)return new Rect(827,183,110,194);
+            if(room=="DeepRoom")return new Rect(462,48,230,329);
+            if(room=="Foyer")return new Rect(333,18,207,311);
+            if(room=="Porch")return new Rect(885,86,102,230);
+            return new Rect(standing.x-48,standing.y-150,96,130);
+        }
+        internal static Vector2 DoorSill(string room,Vector2 standing)
+        {
+            var art=DoorArt(room,standing);
+            if((Key(room)=="Dining" || Key(room)=="Porch") && standing.x<140)
+                return new Vector2(art.xMin,standing.y);
+            return new Vector2(art.center.x,art.yMax);
+        }
 
         public static void Walls(Transform root,string room,float ppu,float originY)
         {

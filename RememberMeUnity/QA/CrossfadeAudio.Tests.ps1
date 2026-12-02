@@ -1,10 +1,18 @@
-# Runs with Windows PowerShell 5.1 and PowerShell 7+.
+# Run with PowerShell 7 (pwsh) to compile the controller's current C# syntax.
 $ErrorActionPreference = 'Stop'
 # Compile the actual controller against a deterministic audio clock, without opening Unity.
 $source = Get-Content -Raw (Join-Path $PSScriptRoot '../Assets/Scripts/CrossfadeAudio.cs')
+$preferences=(Get-Content -Raw (Join-Path $PSScriptRoot '../Assets/Scripts/AudioPreferences.cs')) -replace 'using UnityEngine;',''
 $harness = @'
 namespace UnityEngine
 {
+    public static class PlayerPrefs
+    {
+        static System.Collections.Generic.Dictionary<string,float> values=new System.Collections.Generic.Dictionary<string,float>();
+        public static float GetFloat(string key,float fallback){float value;return values.TryGetValue(key,out value)?value:fallback;}
+        public static void SetFloat(string key,float value){values[key]=value;}
+        public static void Save(){}
+    }
     public enum AudioDataLoadState { Unloaded, Loading, Loaded, Failed }
     public class Object { public static implicit operator bool(Object value) { return value != null; } }
     public class Transform { public void SetParent(Transform parent, bool worldPositionStays) {} }
@@ -72,6 +80,7 @@ namespace UnityEngine
 }
 namespace RememberMe
 {
+    internal static class GameSaveSlots { internal static bool IsVerification(){return true;} }
     public static class CrossfadeAudioTests
     {
         static void Check(bool ok, string message) { if (!ok) throw new System.Exception(message); }
@@ -200,6 +209,30 @@ namespace RememberMe
                 Near(UnityEngine.AudioLowPassFilter.All[1].cutoffFrequency,cutoff,"voice filter mismatch");
                 audio.Tick(10); Near(UnityEngine.AudioLowPassFilter.All[0].cutoffFrequency,800,"filter target");
             }, ref failures);
+            Test("user music and effects controls are independent and persistent", delegate {
+                var musicVoice=new UnityEngine.AudioSource();var effectVoice=new UnityEngine.AudioSource();
+                AudioPreferences.Register(musicVoice,true);AudioPreferences.Register(effectVoice);
+                AudioPreferences.SetVolume(musicVoice,.6f);AudioPreferences.SetVolume(effectVoice,.8f);
+                try {
+                    AudioPreferences.SetMusic(0);Near(musicVoice.volume,0,"music mute");Near(effectVoice.volume,.8f,"music changed effects");
+                    AudioPreferences.SetEffects(.25f);Near(effectVoice.volume,.2f,"effects gain");
+                    Near(AudioPreferences.Level(musicVoice),.6f,"muting lost authored gain");
+                    Near(UnityEngine.PlayerPrefs.GetFloat(AudioPreferences.EffectsKey,-1),.25f,"effects were not stored");
+                    AudioPreferences.SetMusic(.5f);Near(musicVoice.volume,.3f,"music restore");
+                } finally { AudioPreferences.SetMusic(1);AudioPreferences.SetEffects(1); }
+            }, ref failures);
+            Test("muted crossfades keep advancing and restore the authored level", delegate {
+                var audio=Create();var clip=new UnityEngine.AudioClip(100);
+                audio.Play(clip,.1f);audio.Tick(.1f);
+                AudioPreferences.SetMusic(0);
+                try {
+                    UnityEngine.AudioSource.Advance(3);audio.Tick(1);
+                    Near(audio.AudibleLevel,0,"muted score remains audible");
+                    Check(audio.Current==clip && audio.PositionSeconds>=3,"muting restarted score");
+                    Check(audio.PeakEnvelope(clip,new float[]{2.8f})>.1f,"muting disabled visual thunder timing");
+                    AudioPreferences.SetMusic(1);Near(audio.AudibleLevel,1,"unmuting lost the cue level");
+                } finally { AudioPreferences.SetMusic(1);AudioPreferences.SetEffects(1); }
+            }, ref failures);
             if (failures > 0) throw new System.Exception(failures + " audio regression checks failed");
         }
         static void Test(string name, System.Action body, ref int failures)
@@ -210,5 +243,5 @@ namespace RememberMe
     }
 }
 '@
-Add-Type -TypeDefinition ($source + "`n" + $harness)
+Add-Type -TypeDefinition ($source + "`n" + $preferences + "`n" + $harness)
 [RememberMe.CrossfadeAudioTests]::Run()

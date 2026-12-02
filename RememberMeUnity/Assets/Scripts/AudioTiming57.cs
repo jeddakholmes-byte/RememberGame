@@ -15,7 +15,7 @@ namespace RememberMe
         internal const float NightRainVolume = .11f;
         internal const float NightScoreVolume = .36f;
 
-        // Funnel Part 1 finishes once; Part 2 then repeats continuously.
+        // Cemetery loops Part 1. Part 2 belongs only to the family flashback.
         internal const float CemeteryLoopFade = 3.5f;
 
         // The Teacher is 114.65 seconds. Fade the last four seconds into the

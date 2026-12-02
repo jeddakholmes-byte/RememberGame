@@ -1,22 +1,23 @@
-# Audio cue map · v58
+# Audio cue map · v61
 
 English | [简体中文](AudioScenes.zh-CN.md)
 
-`Assets/Scripts/AudioTiming57.cs` records gains and repeat passages. The supplied recordings remain unchanged. v58 follows the requested order: finish the entire Part 1 once, start Part 2 at zero, then repeat Part 2. Shared samples inside Part 1 are not transition points.
+`Assets/Scripts/AudioTiming57.cs` records gains and repeat passages. The supplied recordings remain unchanged. Cemetery loops FunnelPart1 throughout exploration and resumes it on return. Entering the family flashback selects FunnelPart2. Baking, maze, pursuit and reconciliation finish their entire Part 1 once, then repeat Part 2.
 
 ## Score order
 
 | Scene | Complete introduction | Repeating score | Gain |
 |---|---|---|---:|
-| Cemetery and family flashback | FunnelPart1, 46.488 s | FunnelPart2 | .36, .22 during the argument |
+| Cemetery, including return from flashback | FunnelPart1, 46.488 s | FunnelPart1 | .36 |
+| Family flashback | FunnelPart2 | FunnelPart2 | .36, .22 during the argument |
 | Baking and biscuit delivery | BakingPart1, 63.360 s | BakingPart2, 75.336 s | .46 |
 | Maze after delivery | Maze-Part1, 75.677 s | Maze-Part2, 48.222 s | .37 |
 | Pursuit | chase-part1, 62.903 s | chase-part2, 26.149 s | .20 |
 | Reconciliation and garden | relax-part1, 166.896 s | relax-part2, 109.845 s | .40 |
 
-`CrossfadeAudio.Play(..., completeIntro: true)` preloads Part 2 and waits for Part 1's natural end. Opening a baking station, crossing a door or repeating the same cue preserves the playhead. Loading a scene starts Part 1 if that cue is not already playing.
+For baking, maze, pursuit and reconciliation, `CrossfadeAudio.Play(..., completeIntro: true)` preloads Part 2 and waits for Part 1's natural end. Cemetery and flashback use separate room cues with no queued next clip. Opening an interaction or requesting the same cue preserves the playhead.
 
-Part 2 repeats use overlapping tail voices. Baking repeats from the matching piano phrase at 5.55238 s with a 2.4 s overlap; the match was measured against the final 2.4 s of the supplied recording. Maze overlaps 1.8 s, Funnel 3.5 s, chase repeats 2.76–24.32 s with a 1.8 s overlap, and relax repeats 13.050–107.606 s with a 2.4 s overlap. Repeat passages affect only Part 2.
+Score repeats use overlapping tail voices. Baking repeats from 5.55238 s with a 2.4 s overlap. Maze overlaps 1.8 s; each Funnel room cue overlaps its own tail by 3.5 s. Chase repeats 2.76–24.32 s with a 1.8 s overlap; relax repeats 13.050–107.606 s with a 2.4 s overlap. Baking, chase and relax repeat passages affect only Part 2.
 
 ## Independent music box
 
@@ -30,4 +31,4 @@ Connected dream rooms share daylight until the maze storm. The hall's glazed doo
 
 ## Verification
 
-Run QA/CrossfadeAudio.Tests.ps1 and QA/AudioCueMap.Tests.ps1. Build Windows and WebGL, complete both pursuit routes and both endings, and run the native soundtrack checks. Verify complete-intro timing, continuing BGM during music-box phrases, Part 2 repeats, the night bed return, connected weather and the garden continuation after save/load. Keep logs and captures under .diag/hearth-v58.
+Run QA/CrossfadeAudio.Tests.ps1 and QA/AudioCueMap.Tests.ps1. Build Windows and WebGL, complete both pursuit routes and both endings. Wait beyond a full FunnelPart1 cycle in the cemetery; verify Part 2 only in the flashback, then Part 1 on return. Also verify music-box/BGM overlap, night bed return, connected weather and garden save/load continuation. Keep v61 logs and captures under .diag/hearth-v61.

@@ -58,7 +58,7 @@ namespace RememberMe
         [SerializeField] Sprite[] graceIdle, graceWalk, graceDiagonal, graceRun, graceCrouch;
         [SerializeField] Sprite[] grandmaIdle, grandmaWalk;
         GraceMotor motor;
-        Vector3 indoorGraceScale;
+        Vector3 indoorGraceScale, indoorGrandmaScale;
         GameObject obstacles;
         Collider2D grandmaFeet;
         Collider2D keepsakeCollider;
@@ -154,6 +154,7 @@ namespace RememberMe
             motor.Feet.offset = Vector2.zero;
             indoorGraceScale=grace.View.transform.localScale;
             grandma = CreateActor("Grandma", grandmaIdle, grandmaWalk, RoomLayout59.GrandmaHeight/Ppu);
+            indoorGrandmaScale=grandma.View.transform.localScale;
             grandma.View.UseGrandmaWalk();
             var figure = new GameObject("Grandma figure");
             figure.transform.SetParent(grandma.View.transform,false);
@@ -173,9 +174,11 @@ namespace RememberMe
             grandmaShadow = feetShade;
             footsteps = gameObject.AddComponent<AudioSource>();
             footsteps.volume = .55f;
+            AudioPreferences.Register(footsteps);
             motor.Footfall += PlayWoodStep;
             music = new CrossfadeAudio(gameObject, .32f);
             sound = gameObject.AddComponent<AudioSource>();
+            AudioPreferences.Register(sound);
             bed = RoomProp("Grace’s bed", "Bed", new Vector2(300, 489), 177, 242);
             parentsBed = RoomProp("Parents’ double bed", "Bed", new Vector2(274, 499), 225, 244);
             keepsake = RoomProp("Keepsake box", "Parcel", new Vector2(411, 484), 43, 34);
@@ -376,7 +379,9 @@ namespace RememberMe
             roomMaterial.SetFloat("_IndependentRoom",RoomLayout59.Ground(catalog.rooms[(int)room].art ?? "") ? 1 : 0);
             backdrop.transform.position=World(new Vector2(0,Height));
             lastPassageShake=Vector2.zero;
-            grace.View.transform.localScale = indoorGraceScale;
+            float figureScale=InPassages?1:RoomLayout59.FigureScale(room.ToString());
+            grace.View.SetRoomScale(indoorGraceScale*figureScale);
+            grandma.View.SetRoomScale(indoorGrandmaScale*figureScale);
             motor.Feet.radius=RoomLayout59.FootRadius/Ppu/grace.View.transform.localScale.x;
             transition = .45f;
             var art = room == Room.Garden ? GardenGround() : LoadTexture(catalog.rooms[(int)room].art);
@@ -584,6 +589,7 @@ namespace RememberMe
 
         void CancelInteraction()
         {
+            if(hud.SoundSettingsOpen){hud.CloseSoundSettings();return;}
             choiceFrame = Time.frameCount;
             if (CanExplore && CloseHousePlan()) return;
             if (choices != null && requiredChoice) return;
@@ -627,10 +633,10 @@ namespace RememberMe
             float aspect = Mathf.Clamp(ratio, 1.25f, 1.72f);
             trayFocus = Mathf.MoveTowards(trayFocus, showingFreshCookies ? 1f : 0f, Time.deltaTime / .85f);
             float focus = Mathf.SmoothStep(0f,1f,trayFocus);
-            float halfHeight = Mathf.Lerp(RoomLayout59.ViewHalfHeight,142f,focus);
+            float halfHeight = Mathf.Lerp(RoomLayout59.ViewHalfHeight*RoomLayout59.FigureScale(currentRoom.ToString()),142f,focus);
             float halfWidth = halfHeight * ratio;
             view.orthographicSize = halfHeight / Ppu;
-            Vector2 center = RoomLayout59.CameraCenter(grace.Feet,halfWidth);
+            Vector2 center = RoomLayout59.CameraCenter(grace.Feet,halfWidth,halfHeight);
             if (kitchen) center = Vector2.Lerp(center, new Vector2(895,243), focus);
             if(currentRoom==Room.DeepRoom && reunionFocus>0)
                 center=Vector2.Lerp(center,new Vector2(612,408),Mathf.SmoothStep(0,1,reunionFocus));
@@ -822,11 +828,11 @@ namespace RememberMe
             if (target.Kind == Reach.Threshold)
             {
                 approach.y=doorwayPassage.yMax-footRadius;
-                if(Mathf.Abs(grace.Feet.y-approach.y)>9 || Mathf.Abs(grace.Feet.x-approach.x)>25)return false;
+                if(Mathf.Abs(grace.Feet.y-approach.y)>28 || Mathf.Abs(grace.Feet.x-approach.x)>38)return false;
             }
             else if (target.Kind == Reach.DoorEnd)
             {
-                if (Mathf.Abs(grace.Feet.y - approach.y) > 12 || Mathf.Abs(grace.Feet.x - approach.x) > 31) return false;
+                if (Mathf.Abs(grace.Feet.y - approach.y) > 28 || Mathf.Abs(grace.Feet.x - approach.x) > 38) return false;
             }
             else if (target.Kind == Reach.Fixture)
             {

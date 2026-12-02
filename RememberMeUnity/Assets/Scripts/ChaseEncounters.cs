@@ -142,7 +142,7 @@ namespace RememberMe
         {
             if(!Within(KeyReach,63)){Notice(null,"The key is on the little hall table.",2);return;}
             hallKeyTurned=true; melodyTime=12; shadowRoute.Clear(); nextPath=0;
-            directional.Stop(); directional.panStereo=-.55f; directional.volume=.43f;
+            directional.Stop(); directional.panStereo=-.55f; AudioPreferences.SetVolume(directional,.43f);
             directional.clip=Act1Game.LoadSoundtrack("musicbox");
             var winding=Resources.Load<AudioClip>("MusicBox/Winding");
             if(winding)sound.PlayOneShot(winding,.18f);
@@ -174,7 +174,7 @@ namespace RememberMe
         {
             if(melodyTime>0){
                 melodyTime=Mathf.Max(0,melodyTime-dt);
-                directional.volume=.43f*Mathf.Clamp01(melodyTime/1.2f);
+                AudioPreferences.SetVolume(directional,.43f*Mathf.Clamp01(melodyTime/1.2f));
                 if(melodyTime==0)directional.Stop();
                 windingBox.transform.position=boxRest+Vector3.up*(.012f*Mathf.Abs(Mathf.Sin(melodyTime*6)));
             }

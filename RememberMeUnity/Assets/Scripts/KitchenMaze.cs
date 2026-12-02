@@ -155,7 +155,7 @@ namespace RememberMe
                     if(delta.sqrMagnitude>2.4f*2.4f*PassageTile*PassageTile)continue;
                     if(Physics2D.Linecast(World(grace.Feet),World(soundPoint),1<<8))continue;
                     directional.panStereo=Mathf.Clamp(delta.x/(PassageTile*2),-.75f,.75f);
-                    directional.volume=.12f+.24f*(1-Mathf.Clamp01(delta.magnitude/(PassageTile*2.4f)));
+                    AudioPreferences.SetVolume(directional,.12f+.24f*(1-Mathf.Clamp01(delta.magnitude/(PassageTile*2.4f))));
                     directional.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/PhraseV3"));break;
                 }
             }

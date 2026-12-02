@@ -25,6 +25,10 @@ foreach ($item in $expected.GetEnumerator()) {
     if ($timing -notmatch $pattern) { throw "AudioTiming57 missing $($item.Key) = $($item.Value)" }
 }
 $act1 = Get-Content -Raw (Join-Path $root 'Assets/Scripts/Act1Game.cs')
+if ($act1 -match 'next\s*:\s*(cemetery|album)') { throw 'Cemetery/flashback queues a different score on a timer' }
+if ($act1 -notmatch 'cemetery\s*\?\s*funeralMusic\s*:\s*album\s*\?\s*argumentMusic') {
+    throw 'Cemetery Part 1 and flashback Part 2 must be selected by room state'
+}
 if ($act1 -match 'breathingGap\s*:\s*cemetery') { throw 'Cemetery still uses a silent breathing gap' }
 if ($act1 -match 'breathingGap\s*:\s*5\.5f') { throw 'A score cue still uses the removed 5.5 second rest' }
 $kitchen = Get-Content -Raw (Join-Path $root 'Assets/Scripts/KitchenPrototype.cs')

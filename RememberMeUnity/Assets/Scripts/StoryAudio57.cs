@@ -18,8 +18,8 @@ namespace RememberMe
                 {
                     instance=new GameObject("Remember Me · continuous ambience").AddComponent<AmbientBridge57>();
                     DontDestroyOnLoad(instance.gameObject);
-                    instance.player=new CrossfadeAudio(instance.gameObject,.18f);
-                    instance.room=new CrossfadeAudio(instance.gameObject,0);
+                    instance.player=new CrossfadeAudio(instance.gameObject,.18f,true);
+                    instance.room=new CrossfadeAudio(instance.gameObject,0,true);
                 }
                 return instance.player;
             }

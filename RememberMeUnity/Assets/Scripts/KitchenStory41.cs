@@ -10,7 +10,7 @@ namespace RememberMe
     {
         static readonly Room[] chaseRooms={Room.Parlor,Room.Hall,Room.DeepRoom,Room.Bedroom,Room.Foyer,Room.Porch};
         static readonly Vector2[] prints={new Vector2(291,435),new Vector2(832,365),new Vector2(509,532)};
-        static readonly Vector2[] exits={new Vector2(852,242),new Vector2(836,346),new Vector2(581,475),new Vector2(576,225),new Vector2(430,346)};
+        static readonly Vector2[] exits={new Vector2(922,247),new Vector2(836,346),new Vector2(581,475),new Vector2(576,225),new Vector2(430,346)};
         static readonly Vector2 PorchDadStop = new Vector2(205, 416);
         const float PorchAisle = 397;
         const float DadHeight = 104.64f;
@@ -22,7 +22,7 @@ namespace RememberMe
         readonly Dictionary<string,Sprite> plates=new Dictionary<string,Sprite>();
         SpriteRenderer shadowDad, loosePrint, trailLight;
         Sprite glow;
-        AudioSource directional, pursuitSteps;
+        AudioSource directional, pursuitSteps, latchVoice;
         AudioClip[] pursuitStepClips;
         int nextPursuitStep;
         Vector2 shadowFeet;
@@ -83,10 +83,8 @@ namespace RememberMe
         }
         void PlayLatch(Vector2 threshold)
         {
-            directional.Stop();
-            directional.panStereo = Mathf.Clamp((threshold.x - grace.Feet.x) / 320f, -.7f, .7f);
-            directional.volume = .62f;
-            directional.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/RM_StoryTap"), .55f);
+            latchVoice.panStereo = Mathf.Clamp((threshold.x - grace.Feet.x) / 320f, -.7f, .7f);
+            latchVoice.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/RM_StoryTap"), .55f);
         }
         void PlayPursuitStep(bool running)
         {
@@ -291,7 +289,6 @@ namespace RememberMe
         Material dadHallLight;
         static readonly int Tension = Shader.PropertyToID("_Tension");
         float PhotoTension => storyDemo.dadCalmed ? .08f : Mathf.Max(.08f,1f - storyDemo.photos * .29f);
-        SpriteRenderer eastDoor;
         void ConfigureChaseProps()
         {
             if(!shadowDad){
@@ -308,29 +305,25 @@ namespace RememberMe
                 trailLight=Prop("Gold light in the doorway",glow,Vector2.zero,81,40);
                 trailLight.sortingOrder=3;
                 directional=gameObject.AddComponent<AudioSource>();
+                AudioPreferences.Register(directional,true);
                 directional.playOnAwake=false;
                 pursuitSteps=gameObject.AddComponent<AudioSource>();
+                AudioPreferences.Register(pursuitSteps);
                 pursuitSteps.playOnAwake=false;
+                latchVoice=gameObject.AddComponent<AudioSource>();latchVoice.playOnAwake=false;latchVoice.volume=.62f;
+                AudioPreferences.Register(latchVoice);
                 pursuitStepClips = new[] {
                     Resources.Load<AudioClip>("KitchenChapter/Audio/RM_ChaseStepA"),
                     Resources.Load<AudioClip>("KitchenChapter/Audio/RM_ChaseStepB")
                 };
             }
             shadowRoute.Clear();shadowDrift=Vector2.zero;nextPath=0;recoilLeft=0;
-            if(!eastDoor){
-                var parlor=LoadTexture("Parlor");
-                // Match the existing west door's scale and floor line on the opposite wall.
-                var frame=new Rect(213f/1448*parlor.width,(1086-279f)/1086*parlor.height,
-                    115f/1448*parlor.width,165f/1086*parlor.height);
-                eastDoor=Prop("Door toward the inner hall",InventorySprite(parlor,frame),new Vector2(852,156),92,132);
-            }
-            float roomScale=1f;
+            float roomScale=RoomLayout59.FigureScale(currentRoom.ToString());
             var dadScale=new Vector3(dadBaseScale.x*roomScale,dadBaseScale.y*roomScale,1);
             dadInRoom.transform.localScale=shadowDad.transform.localScale=dadScale;
             dadInRoom.color=Color.white;
             bool chasing=storyDemo.step==Beat.Chase;
             ResetEncounter();
-            eastDoor.enabled=currentRoom==Room.Parlor;
             shadowDad.enabled=chasing;shadowDad.flipX=false;
             loosePrint.enabled=chasing && ChaseRoom>=0 && ChaseRoom<prints.Length && storyDemo.photos==ChaseRoom;
             if(chasing){

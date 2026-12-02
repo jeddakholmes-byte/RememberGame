@@ -26,14 +26,14 @@ jobs:
         run: |
           mkdir -p _site/house-review/game
           cp -a house-review/game/. _site/house-review/game/
-          find _site/house-review/game/Build -mindepth 1 -maxdepth 1 ! -name 'v60' ! -name 'v58' -exec rm -rf {} +
+          find _site/house-review/game/Build -mindepth 1 -maxdepth 1 ! -name 'v62' -exec rm -rf {} +
           cp .nojekyll _site/.nojekyll
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="en"><head><meta charset="utf-8">
-          <meta http-equiv="refresh" content="0;url=house-review/game/v60.html">
+          <meta http-equiv="refresh" content="0;url=house-review/game/v62.html">
           <title>Remember Me</title></head>
-          <body><a href="house-review/game/v60.html">Play Remember Me</a></body></html>
+          <body><a href="house-review/game/v62.html">Play Remember Me</a></body></html>
           HTML
           du -sh _site
       - uses: actions/configure-pages@v5

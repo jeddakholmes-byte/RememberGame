@@ -16,18 +16,18 @@ namespace RememberMe
             { this.a=a;this.b=b;atA=new Vector2(ax,ay);atB=new Vector2(bx,by); }
         }
         static readonly Passage[] floorplan={
-            new Passage(Room.Kitchen,576,788, Room.Dining,109,342),
-            new Passage(Room.Dining,575,788, Room.Parlor,214,242),
-            new Passage(Room.Parlor,852,242, Room.Hall,575,798),
-            new Passage(Room.Hall,317,347, Room.Study,576,788),
-            new Passage(Room.Hall,836,346, Room.DeepRoom,576,788),
-            new Passage(Room.Hall,576,347, Room.Bedroom,576,788),
-            new Passage(Room.Hall,956,347, Room.Court,576,788),
-            new Passage(Room.Parlor,576,788, Room.Foyer,576,792),
-            new Passage(Room.Foyer,430,346, Room.Porch,936,334),
+            new Passage(Room.Kitchen,576,784, Room.Dining,114,342),
+            new Passage(Room.Dining,575,784, Room.Parlor,214,247),
+            new Passage(Room.Parlor,922,247, Room.Hall,575,795),
+            new Passage(Room.Hall,317,351, Room.Study,576,784),
+            new Passage(Room.Hall,836,351, Room.DeepRoom,576,806),
+            new Passage(Room.Hall,576,351, Room.Bedroom,576,784),
+            new Passage(Room.Hall,956,351, Room.Court,576,816),
+            new Passage(Room.Parlor,576,784, Room.Foyer,576,835),
+            new Passage(Room.Foyer,443,351, Room.Porch,936,334),
             new Passage(Room.Porch,111,404, Room.Garden,1038,650),
             new Passage(Room.DeepRoom,576,434, Room.Garden,1038,650),
-            new Passage(Room.DeepRoom,882,409, Room.GrandmaBedroom,576,788)
+            new Passage(Room.DeepRoom,882,409, Room.GrandmaBedroom,576,784)
         };
         static readonly Passage[] shortRoute = Array.FindAll(floorplan, edge =>
             (edge.a == Room.Kitchen && edge.b == Room.Dining) ||
@@ -48,8 +48,8 @@ namespace RememberMe
         {
             var threshold=DoorPoint(to,from);
             if(to==Room.Parlor){
-                if(threshold.x > 750)return new Vector2(852,298);
-                if(threshold.x < 270)return new Vector2(214,247);
+                if(threshold.x > 750)return new Vector2(threshold.x,280);
+                if(threshold.x < 270)return new Vector2(214,280);
                 return new Vector2(576,740);
             }
             if(to==Room.Dining && threshold.y > 720)return new Vector2(575,739);
@@ -367,10 +367,7 @@ namespace RememberMe
             SetLightWellDoorArt();
             if (!grandmaBedroomDoor && currentRoom == Room.DeepRoom)
             {
-                var hall = LoadTexture("HallDay");
-                var frame = new Rect(762 * hall.width / Width, (Height - 331) * hall.height / Height,
-                    151 * hall.width / Width, 230 * hall.height / Height);
-                grandmaBedroomDoor = Prop("Grandma’s bedroom door", InventorySprite(hall, frame), new Vector2(882, 238), 158, 276);
+                grandmaBedroomDoor = Prop("Grandma’s bedroom door", RoomLayout59.Image("InteriorDoor"), new Vector2(882, 280), 110, 194);
                 grandmaBedroomDoor.sortingOrder = 2;
             }
             if (grandmaBedroomDoor) grandmaBedroomDoor.enabled = currentRoom == Room.DeepRoom;
@@ -386,7 +383,9 @@ namespace RememberMe
                 var light=thresholdLights[i];light.enabled=i<thresholdTargets.Count;
                 if(!light.enabled)continue;
                 var target = thresholdTargets[i];
-                light.transform.position=World(target.Feet);light.sortingOrder=5;
+                light.transform.position=World(RoomLayout59.DoorSill(currentRoom.ToString(),target.Feet));light.sortingOrder=5;
+                bool side=(currentRoom==Room.Dining || currentRoom==Room.Porch) && target.Feet.x<140;
+                light.transform.rotation=Quaternion.Euler(0,0,side?90:0);
                 bool outside = target.Label == LightWellDoor || target.Label == LightWellFoldDoor ||
                     (storyDemo.step==Beat.Chase && (currentRoom==Room.Parlor || currentRoom==Room.Foyer) &&
                      target.Feet==DoorPoint(currentRoom,currentRoom==Room.Parlor?Room.Foyer:Room.Porch));

@@ -9,7 +9,7 @@ namespace RememberMe
         internal const int Count = 4;
         static readonly string Prefix = IsVerification() ? "RememberMe.SaveSlots.QA.v1." : "RememberMe.SaveSlots.v1.";
 
-        static bool IsVerification()
+        internal static bool IsVerification()
         {
             var args = Environment.GetCommandLineArgs();
             return Array.IndexOf(args, "-remember-smoke") >= 0 || Array.IndexOf(args, "-kitchen-check") >= 0 ||
