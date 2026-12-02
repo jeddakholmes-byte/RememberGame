@@ -22,3 +22,15 @@ game/save/*.rpgsave
 
 # macOS Finder duplicate copies
 * 2.*
+# Unity generated cache and player output
+RememberMeUnity/Library/
+RememberMeUnity/Temp/
+RememberMeUnity/Logs/
+RememberMeUnity/Obj/
+RememberMeUnity/UserSettings/
+RememberMeUnity/Build/
+RememberMeUnity/Builds/
+RememberMeUnity/QA/node_modules/
+RememberMeUnity/QA/playthrough/
+RememberMeUnity/QA/spatial/
+RememberMeUnity/QA/*.log
