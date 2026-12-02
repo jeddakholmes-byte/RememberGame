@@ -1,7 +1,9 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using UnityEngine.EventSystems;
 
 namespace RememberMe
@@ -426,6 +428,85 @@ namespace RememberMe
         }
 
         internal void EveningLight(float amount) => illustration.color = Color.Lerp(Color.white, new Color(.73f,.77f,.83f), Mathf.Clamp01(amount));
+
+        internal IEnumerator PlayFamilyFilm(string title, bool verify)
+        {
+            var screen = Surface(canvas, title, Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var frame = Rect(screen.transform, "Film", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var picture = frame.gameObject.AddComponent<RawImage>();
+            picture.enabled = false;
+            picture.raycastTarget = false;
+            var fit = frame.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 4f / 3f;
+
+            var skipArea = Rect(screen.transform, "Skip film", Vector2.one, Vector2.one, new(-136,-54), new(-12,-10));
+            var background = skipArea.gameObject.AddComponent<Image>();
+            background.color = new Color(.06f,.07f,.08f,.7f);
+            var button = skipArea.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            Copy(skipArea, "Esc  ·  Skip", 17, Paper, TextAnchor.MiddleCenter, Vector2.zero, new(124,44)).raycastTarget = false;
+            bool skipped = false;
+            button.onClick.AddListener(() => skipped = true);
+
+            var video = screen.gameObject.AddComponent<VideoPlayer>();
+            video.playOnAwake = false;
+            video.renderMode = VideoRenderMode.APIOnly;
+            video.audioOutputMode = VideoAudioOutputMode.None;
+            video.source = VideoSource.Url;
+            string path = Application.streamingAssetsPath.TrimEnd('/') + "/FamilyFilms/" + title + ".mp4";
+#if UNITY_WEBGL && !UNITY_EDITOR
+            video.url = path;
+#else
+            video.url = new Uri(path).AbsoluteUri;
+#endif
+            bool ended = false;
+            string error = null;
+            video.loopPointReached += _ => ended = true;
+            video.errorReceived += (_, message) => error = message;
+            try
+            {
+                video.Prepare();
+                float lastProgress = Time.realtimeSinceStartup;
+                double previousTime = -1;
+                bool started = false;
+                while (!ended && !skipped && error == null)
+                {
+                    if (StoryInput.Consume(Input.GetKeyDown(KeyCode.Escape))) break;
+                    if (video.isPrepared && !started)
+                    {
+                        video.Play();
+                        started = true;
+                    }
+                    if (started && video.texture)
+                    {
+                        picture.texture = video.texture;
+                        picture.enabled = true;
+                        if (video.time > previousTime + .02)
+                        {
+                            previousTime = video.time;
+                            lastProgress = Time.realtimeSinceStartup;
+                        }
+                    }
+                    if (Time.realtimeSinceStartup - lastProgress > 6f)
+                        error = "Video playback timed out.";
+                    yield return null;
+                }
+                if (error != null)
+                {
+                    if (verify) throw new InvalidOperationException(title + ": " + error);
+                    Debug.LogWarning(title + ": " + error);
+                }
+                else if (verify && ended)
+                    Debug.Log("FAMILY_FILM_PASS: " + title);
+            }
+            finally
+            {
+                video.Stop();
+                screen.gameObject.SetActive(false);
+                Destroy(screen.gameObject);
+            }
+        }
 
         public void WindMusicBox(float progress)
         {

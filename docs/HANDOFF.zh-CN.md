@@ -4,6 +4,14 @@
 
 [Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v62)
 
+## 家庭故事预览
+
+[完整故事、交互与设计理由](../script/FamilyStory.zh-CN.md)。两段无对白短片分别在葬礼清晨、妈妈牵 Grace 离开争执现场后播放。分镜原画在 art/family-films，镜头位置和时长在 tools/render-family-films.py。《折角》以已有 DadDoor41 为首镜、墓园照片为末镜。新画采用同机位上下两格，分别表现手松开空位前的第二杯茶，以及拇指松开同一张照片翘起的右上角。近景对准手和物，沿用家中偏冷的光，衔接时保持物体方位一致。
+
+试玩分支还更新了亲友的葬礼段落、食谱卡的由来、送饼干与错门的照应、两条找人路线、写名字和沙发上的谈话。下方链接与验证记录对应已发布的 v62。故事预览需要在两个目标平台上完成新版 Unity 全流程实机复测。
+
+本次已用 v62 托管程序集编译 Windows 与 WebGL 两套条件分支。两个 H.264 文件在 Chrome 独立播放到结尾，共 156 帧与 210 帧。模拟播放测试覆盖自然结束、按 Esc、鼠标跳过、超时和解码失败。另已校验版本化网页打包路径、Windows 预览包 CRC 与内容。Unity 原生客户端和重新构建的 WebGL 尚待端到端通关。
+
 ## 有效内容
 
 - 工程：RememberMeUnity/，Unity 6000.6.1f1。

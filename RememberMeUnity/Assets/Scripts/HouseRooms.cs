@@ -340,7 +340,7 @@ namespace RememberMe
                     break;
                 case Room.Study:
                     list.Add(Spot(529, 423, "Look at the biscuit", () => Say("Grace", Expression.Concern,
-                        new[] { "That bent point on the star… Dad hasn’t even taken a bite." })));
+                        new[] { "The star with the bent point. He was saving half for her. It’s still in one piece." })));
                     list.Add(HouseDoor(Room.Dining, "Turn back through the same door", () => {
                         Cross(Room.Dining);
                         storyDemo.step = Beat.Lamp;

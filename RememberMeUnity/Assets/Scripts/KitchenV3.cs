@@ -179,7 +179,7 @@ namespace RememberMe
                 }
                 list.Add(new Target(975,339,"Old baking tray",InspectOldTray));
                 list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{storyDemo.ribbon=true;Say("Grandma",Expression.Warm,new[]{"I can find the sugar from across the room. He let me pick the colour."});}));
-                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"Each card only has one step drawn on it: stir, shape and stamp, bake. One step per card keeps Grandma’s head nice and clear."});}));
+                list.Add(new Target(761,339,"One-step picture cards",()=>{storyDemo.cardsSeen=true;Say("Grace",new[]{"A spoon on one card, a tray on the next. There’s an old pencil mark where somebody rubbed out the spoon."});}));
                 list.Add(grandmaTarget=new Target(625,397,"Talk to Grandma",()=>{if(step==Beat.Cooperate) Say("Grace",Expression.Quiet,new[]{BakingStation + ". Grandma can help me there."}); else Say("Grandma",Expression.Warm,new[]{"We burned the first tray at the school fair. Your dad ate one anyway."});},Reach.Character));
                 list.Add(LowerDoor("Kitchen doorway",()=>{
                     if(step!=Beat.Cookies){Say("Grace",new[]{"I promised to help Grandma finish the star biscuits."});return;}
@@ -362,7 +362,7 @@ namespace RememberMe
         {
             if (storyDemo.noteRead) { CaptionSpoon(); return; }
             storyDemo.noteRead = true;
-            Say("Dad", Expression.Quiet, new[]{"Yeah... a whole page of instructions made her freeze up, so we switched to one step per card. Took me three tries to draw a wooden spoon that didn’t look like a shovel.",
+            Say("Dad", Expression.Quiet, new[]{"She kept losing her place. She said, “Draw me the bit we’re doing now.” Took me three tries to draw a spoon that didn’t look like a shovel.",
                 "Here’s the first try. You can give it a title if you like. Pencil’s by your elbow."});
         }
 
@@ -409,7 +409,8 @@ namespace RememberMe
                     Story41Log.Data.act2_biscuit_delivered=true;
                     storyDemo.step=Beat.ReturnFromDad;ConfigureStoryRoom();
                     PlayMazeMusic();
-                    Say("Dad",Expression.Warm,new[]{storyDemo.flourTicket ? "Hold on. Is that a taster’s ticket? Mine always rubbed off before the second tray. Here, break this crooked one in half." : "She did, huh... When I was your age, she used to sneak an extra sugar star onto my treats. Tell her thank you for me."},()=>
+                    Say("Dad",Expression.Warm,new[]{storyDemo.flourTicket ? "A taster’s ticket! I used to hold out both hands." : "She’s given me the big one again.",
+                        "Leave it on the plate, love. I’ll take it back to Grandma in a minute. We always have half each."},()=>
                     Say("Grace",Expression.Warm,new[]{"Grandma asked if you’ve seen the envelope with the pear-tree bench photo. She wants to sit out there when it dries."},()=>
                     Say("Dad",Expression.Quiet,new[]{"I saw a white corner under the sitting-room sofa this morning. I couldn’t see which picture it was. I’d look there first."},()=>
                     Say("Grace",Expression.Warm,new[]{"I’ll go back for Grandma. We can look together."}))));
@@ -424,10 +425,10 @@ namespace RememberMe
 
         void WriteName()
         {
-            Say("Grandma",Expression.Quiet,new[]{"How silly of me... my hand knows how to write your name, it just forgot which way the curve goes."},() =>
+            Say("Grandma",Expression.Quiet,new[]{"Leave me the pencil, love. I want to put your name on it myself. Show me which way your G goes?"},() =>
             Required("Grandma slides a slip of paper across the lid.",new[]{"Write Grace on the paper"},_ => {
-                Say("Grace",Expression.Warm,new[]{"That’s okay, Grandma—I made the G extra big so you can see it."},() => {
-                    Say("Grandma",Expression.Reflective,new[]{"Good. Leave the paper there so I can see."},() => CopyName());
+                Say("Grace",Expression.Warm,new[]{"There. Mine always leans over like that."},() => {
+                    Say("Grandma",Expression.Reflective,new[]{"I like yours. Leave the paper by my hand."},() => CopyName());
                 });
             }));
         }
@@ -437,7 +438,7 @@ namespace RememberMe
                 Say("Grace",Expression.Surprise,new[]{"...Grandma, that leaning G... this is the box Dad gave me today."},() => {
                     storyDemo.copied=true;
                     gardenBox.enabled = false;
-                    Say("Grandma",Expression.Warm,new[]{"Then I’m so glad. That means it made it safely all the way to you."},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
+                    Say("Grandma",Expression.Warm,new[]{"Good. I’d know that G anywhere."},()=>{storyDemo.step=Beat.LastSong;CollarBeat();});
                 });
             });
         }
@@ -506,8 +507,8 @@ namespace RememberMe
                     storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
                      hud.Picture(null);
                      Travel(Room.Garden, GardenBenchSpot.x, GardenBenchSpot.y);
-                    Say("Grandma",Expression.Quiet,new[]{"Go on home, sweetheart. Just leave the door cracked open a little—so I can still hear you and Dad talking inside, and the wall clock ticking."},()=>
-                        Say("Grace",Expression.Warm,new[]{"Okay. I won’t forget you, Grandma."}));
+                    Say("Grandma",Expression.Quiet,new[]{"Leave the door open a crack, would you? I like hearing the two of you talking from out here."},()=>
+                        Say("Grace",Expression.Warm,new[]{"This much? Tell me when."}));
                 },hud.EveningLight,realTime:true);
             });
         }
@@ -541,9 +542,9 @@ namespace RememberMe
         }
         void SitWithDad()
         {
-            Say("Dad",Expression.Quiet,new[]{"The day you two baked together... what do you remember from it?"},()=>
-            Say("Grace",Expression.Warm,new[]{"Grandma tried to brush the flour off my sleeves, and ended up with even more on her own sleeves—and right on her nose!"},()=>
-            Say("Dad",Expression.Warm,new[]{storyDemo.framedBench ? "Here, slide over a little. Here, Gracie. I saved you the dry end." : "She used to do the exact same thing to me—by the time she finished brushing me off, my whole sleeve was white. Come sit here, Gracie."},()=>
+            Say("Grace",Expression.Quiet,new[]{"Look at the flour on her nose. I know she laughed. I still can’t hear it, Dad."},()=>
+            Say("Dad",Expression.Warm,new[]{"She always put her cup down first. If you were quick, you could move your plate before the tea went everywhere."},()=>
+            Say("Grace",Expression.Reflective,new[]{"I remember the cup."},()=>
             Required(storyDemo.framedBench ? "Dad pats the empty cushion twice." : "Dad makes room.",new[]{"Sit beside Dad"},_=>{
                 grace.Feet=new Vector2(328,608);motor.Place(World(grace.Feet));
                 hud.Picture(Plate41("SofaEnding57"));

@@ -36,6 +36,9 @@ for file in (args.input / "Build").iterdir():
     if file.is_file() and file != data:
         shutil.copy2(file, destination / file.name)
 shutil.copy2(args.input / "Tinos-LICENSE.txt", args.output / "Tinos-LICENSE.txt")
+streaming = args.input / "StreamingAssets"
+if streaming.is_dir():
+    shutil.copytree(streaming, destination / "StreamingAssets", dirs_exist_ok=True)
 downloader = "web-playtest-download.js"
 shutil.copy2(Path(__file__).with_name(downloader), destination / downloader)
 
@@ -47,6 +50,7 @@ page = page.replace("<h1>Remember Me — The Biggest One</h1>",
 page = page.replace("Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29",
                     f"{args.version}&amp;body=Remember%20Me%20{args.version}")
 page = page.replace("'Build/", f"'{build}/")
+page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUrl: '{build}/StreamingAssets'")
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
 page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n  <script>', 1)

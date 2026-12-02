@@ -579,7 +579,7 @@ namespace RememberMe
             yield return Fade(0, 1);
             prologue.FinishSleeping();
             prologue.MoveToMorning(story);
-            yield return Delay(.55f);
+            yield return HUD.PlayFamilyFilm("TwoCups", qa);
             yield return Fade(1, 0);
             yield return Say("Mom", "All buttoned up, sweetheart. Can you open the front door for Dad?", expression: Expression.Quiet);
             yield return Say("Dad", "Gracie, can you open the front door? I’ve got the umbrella.", expression: Expression.Quiet);
@@ -885,13 +885,13 @@ namespace RememberMe
                     yield return Say("Grace", "That’s the picture from the box. My knees were all muddy that day.");
                     break;
                 case TargetId.Uncle:
-                    yield return Say("Uncle James", "Your dad hasn’t slept through a single night in months... at least now he can rest—oh, I didn’t mean it like that, kiddo.");
+                    yield return Say("Uncle James", "She used to tell me Sunday lunch was at half past eleven. Everyone else got told twelve. I was first through the gate today, Gracie.");
                     break;
                 case TargetId.Aunt:
-                    yield return Say("Aunt", "Eleanor was always so particular—and look at all these heavy lilies they picked. Though she’d still smile and say, “Don’t be rude, they meant well.”");
+                    yield return Say("Aunt", "I told the florist, “Something she’d have in her kitchen.” Then he asked me what colour. I stood there so long he picked these for me.");
                     break;
                 case TargetId.Grandfather:
-                    yield return Say("Grandpa", "Little helper, someone’s going to have to take over those star biscuits now.");
+                    yield return Say("Grandpa", "I found her biscuit recipe. Where it should say how long to bake them, she wrote, “You’ll smell them.”");
                     break;
                 case TargetId.Book:
                     story.Book = true;
@@ -1011,9 +1011,9 @@ namespace RememberMe
             ambience.Volume = originalRain;
         }
 
-        IEnumerator ChangeRoom(RoomId id, bool returnDoor = false, Sprite firstPicture = null)
+        IEnumerator ChangeRoom(RoomId id, bool returnDoor = false, Sprite firstPicture = null, bool alreadyDark = false)
         {
-            yield return Fade(0, 1);
+            if (!alreadyDark) yield return Fade(0, 1);
             HUD.Picture(null);
             Enter(id, returnDoor);
             if(id==RoomId.Cemetery && returnDoor && story.Stage==StoryStage.OpenParcel)
@@ -1350,8 +1350,8 @@ namespace RememberMe
         {
             FaceSpeaker(TargetInRoom(TargetId.Dad));
             yield return Say("Dad", "Grace? Hey—what’s on your mind?", expression:Expression.Warm);
-            yield return Say("Grace", "...Nothing.", expression:Expression.Quiet);
-            yield return Say("Grace", "He yelled so loud at Grandma that night... and now he’s crying. I still don’t understand.", expression:Expression.Concern);
+            yield return Say("Grace", "I can hear you shouting when I think about her. I’m trying to hear her laugh.", expression:Expression.Quiet);
+            yield return Say("Dad", "I remember shouting. I’m sorry you heard me, Gracie. I’m sorry I did it.", expression:Expression.Quiet);
             yield return Say("Dad","Grandma left this for you. She said whenever you want to hear the song, you can wind the music box yourself.",expression:Expression.Quiet);
             yield return PhotoCloseup("HandoffV1","Grace","It has my name on it... the G leans sideways.");
             story.ParcelOpened=true;Story41Log.Data.act1_received_box=true;
@@ -1368,7 +1368,9 @@ namespace RememberMe
             yield return Fade(1, 0);
             if (qa && (!WalkHomeInRain || !HUD.ShowsPicture(WalkHomeInRain)))
                 throw new InvalidOperationException("The walk home illustration did not open.");
-            yield return Say("Grace", "Mom’s sleeve was wet right up to the elbow. I tried to help with the umbrella, but I was still holding the box.", "05a-walk-home", Expression.Quiet);
+            yield return Say("Mom", "James was first through the gate today. I was saving that one to tell Eleanor over our tea.", "05a-walk-home", Expression.Quiet);
+            yield return Say("Grace", "Uncle James? First?", expression: Expression.Surprise);
+            yield return Say("Mom", "That’s just how she’d have said it.", expression: Expression.Warm);
             yield return Fade(0, 1);
             HUD.Picture(null);
             room.gameObject.SetActive(false);
@@ -1495,7 +1497,7 @@ namespace RememberMe
             yield return Delay(.78f);
             yield return Say("Grandma","No it isn’t! I don’t know these walls—I want to go home!","02f-looking-for-home",portraitOverride:reactionFaces[1]);
             yield return Delay(.6f);
-            yield return Say("Grandma","I want to go home. I want to go home.",portraitOverride:reactionFaces[1]);
+            yield return Say("Grandma","She waits with her coat on when I’m late.",portraitOverride:reactionFaces[1]);
             room.Dad.Look(room.Grandma.transform.position-room.Dad.transform.position);
             yield return Say("Dad","You ARE home!! How many times do we have to do this—!",expression:Expression.Tense);
             if(qa)Debug.Log("FAMILY_ESCORT_APPROACH");
@@ -1503,7 +1505,7 @@ namespace RememberMe
             ShowEscort(FlashbackEscort.Offer);
             yield return Say("Mom","Gracie. Here’s my hand. Come with me, sweetheart.", "02g-mom-offers-hand", Expression.Warm);
             yield return Say("Grace", "What about Grandma?", expression: Expression.Concern);
-            yield return Say("Mom", "It’s okay, Grace. Let’s go next door for a minute—then I’ll come right back and sit with Grandma, I promise.", expression: Expression.Quiet);
+            yield return Say("Mom", "Come next door with me. I want to stay with her too. Give me your hand, love.", expression: Expression.Quiet);
             ShowEscort(FlashbackEscort.Reach);
             if (qa) yield return Capture("02h-grace-reaches");
             yield return Delay(.24f);
@@ -1512,9 +1514,11 @@ namespace RememberMe
             yield return Delay(.30f);
             if(qa)Debug.Log("FAMILY_ESCORT_LEAVE");
             yield return LeaveWithMom();
+            yield return Fade(0, 1);
+            yield return HUD.PlayFamilyFilm("TheFold", qa);
             Story41Log.Data.act1_flashback_done=true;
             story.Stage=StoryStage.OpenParcel;
-            yield return ChangeRoom(RoomId.Cemetery,true);
+            yield return ChangeRoom(RoomId.Cemetery,true,alreadyDark:true);
             ClearPrints();
             if(qa)
             {

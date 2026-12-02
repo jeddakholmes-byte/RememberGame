@@ -74,8 +74,9 @@ namespace RememberMe
         void TasteCooledBiscuit()
         {
             Required("The smallest star biscuit is cooling beside the biggest one for Dad.",new[]{"Take a bite"},n=>{
-                    Say("Grace",Expression.Warm,new[]{"Mmm! Warm and buttery!"},()=>
-                    Say("Grandma",Expression.Warm,new[]{"Your dad’s been shut up in his room all afternoon with his shoulders tight as knots. Take him this big one while it’s warm, alright? He’s at the desk by the clock.",
+                    Say("Grace",Expression.Warm,new[]{"I saved you most of it. The bit without my teeth in it."},()=>
+                    Say("Grandma",Expression.Warm,new[]{"Oh, let me put my tea down, you.",
+                        "Take the big one to your dad, before it cools. He’s at the desk by the clock. Tell him I counted the points. He used to nibble one off and deny it.",
                         "When the ground dries, let’s sit under the pear tree again. I’ve put the picture of our bench in an envelope. Ask Dad if he’s seen it, would you?"},()=>{
                         storyDemo.step=Beat.Cookies;ConfigureStoryRoom();
                     }));
@@ -216,7 +217,7 @@ namespace RememberMe
         {
             storyDemo.leftThroughPorch=true;
             BeginPursuitResolution();
-            Say("Grace",Expression.Concern,new[]{"Dad, please stop shouting! You scared me too... Grandma isn’t trying to run away—the latch won’t open, she’s scared, and she needs you!"},DadOnPorch57);
+            Say("Grace",Expression.Concern,new[]{"Dad? I’m out here. I can hear Grandma. I’m scared to go back in."},DadOnPorch57);
         }
 
         void DadOnPorch57()
@@ -231,8 +232,8 @@ namespace RememberMe
             PauseBeat(duration,()=>{
                 shadowDad.enabled=false;
                 if(verifyingRoute) Debug.Log("STORY_INSERT_END: Dad comes onto the porch");
-                Say("Dad",Expression.Quiet,new[]{"I’m sorry, Gracie... I never should’ve scared you, or raised my voice like that. I was just so terrified she’d slip on the wet steps—I panicked and forgot how to slow down.",
-                    "Wait right here under the eaves for one minute, okay? This time, I’ll knock softly and listen to her."},ReturnFromPorch);
+                Say("Dad",Expression.Quiet,new[]{"I’m sorry I shouted. I saw the rain on the steps and grabbed the door. I scared you both.",
+                    "You can stay here in the dry. I’ll go get her."},ReturnFromPorch);
             },t=>{
                 var feet=t<.16f?Vector2.Lerp(from,landing,Ease(.02f,.16f,t)):
                     Vector2.Lerp(landing,PorchDadStop,Ease(.16f,.86f,t));
@@ -254,8 +255,8 @@ namespace RememberMe
                 hud.Fade(0);
                 StoryPainting57("PorchReunion57",3.5f,()=>{
                 var photo = storyDemo.photos < 2
-                    ? "I found the pear-tree bench photo by the hallway door—will you bring it to her? And thank you for stopping me, Gracie."
-                    : "Take the photos you found out to her. And thank you for stopping me, Gracie.";
+                    ? "I found the bench picture by the door. She asked if you’d bring it out."
+                    : "She asked to see the pictures you found. She’s saved you a seat.";
                 if (storyDemo.photos < 2) hud.Picture(Plate41(PhotoArt[1]));
                 Say("Dad",Expression.Quiet,new[]{"Grandma’s okay now. She says the rain cleared up, and she wants to sit under the pear tree with you.", photo},()=>{
                     hud.Picture(null);
@@ -659,12 +660,12 @@ namespace RememberMe
         {
             hud.Picture(Plate41("DadDoor41"));
             Say("Dad",Expression.Quiet,new[]{
-                    "Mom, I’m so sorry... It was pouring that night, and I was terrified you’d slip on the wet steps.",
-                "After Grace left with Mom, I just sat on the floor picking up every single photo, and my hands wouldn’t stop shaking."
+                    "Mom, I saw the wet steps. I thought if I could just shut the door you’d be safe.",
+                "Where were you trying to get to, Mom?"
             },()=>{
                 hud.Picture(null);
-                Say("Grandma",Expression.Concern,new[]{"When you shouted, I was frightened. For a minute I didn’t know these walls."},()=>
-                Say("Dad",Expression.Grief,new[]{"That was my fault. I won’t yell anymore.","Could I... sit beside you for a little while?"},()=>
+                Say("Grandma",Expression.Concern,new[]{"My mum was waiting for supper.", "I knew you were my boy. I couldn’t work out why my boy wouldn’t let me past."},()=>
+                Say("Dad",Expression.Grief,new[]{"I didn’t let you tell me. I’m sorry, Mom.","Could I... sit beside you for a little while?"},()=>
                 Say("Grandma",Expression.Warm,new[]{"Sit right here, silly boy."},OpenGardenLatch)));
             });
         }

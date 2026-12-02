@@ -2,6 +2,8 @@
 
 English · [简体中文](CompleteStory.zh-CN.md)
 
+For the family story preview and the two films, see the [updated story treatment](../../script/FamilyStory.md). The walkthrough below records the published v62.
+
 Full spoilers. Updated December 2, 2026. This reading copy covers the current main route, optional discoveries, both pursuit resolutions and both epilogue choices. In-game dialogue is English. The Chinese counterpart supplies an expanded scene-by-scene account and the same route information.
 
 ## Story and controls
