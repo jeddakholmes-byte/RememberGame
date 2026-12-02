@@ -45,7 +45,7 @@ namespace RememberMe
         {
             var beat = storyDemo.step;
             bool hallConversation = currentRoom == Room.Hall && lines != null && !WaitingForBeat;
-            bool show = (CanExplore || hallConversation) && !hud.BagIsOpen && !InPassages &&
+            bool show = (CanExplore || hallConversation) && !hud.BagIsOpen && !InPassages && beat != Beat.Displaced65 &&
                 !waterSpace && houseRooms[(int)currentRoom].width > 0;
             if (!show)
             {
@@ -95,7 +95,7 @@ namespace RememberMe
         {
             miniMap = KitchenFrame(hud.OverlayRoot, "House plan", new Rect(0, 0, MapWidth, MapHeight), false);
             miniMap.anchorMin = miniMap.anchorMax = miniMap.pivot = Vector2.up;
-            miniMap.anchoredPosition = new Vector2(24, -94);
+            miniMap.anchoredPosition = new Vector2(24, -105);
             KitchenText(miniMap, "Map heading", new Rect(21, 8, 380, 37), "House plan", 29, FolioInk,
                 TextAnchor.MiddleLeft, true);
             KitchenFill(miniMap, "Map heading rule", new Rect(21, 46, MapWidth - 42, 1), Brass);

@@ -133,14 +133,11 @@ namespace RememberMe
         float doorThunder;
         bool morning;
         readonly SpriteRenderer actionArt, actionBlend;
-        Sprite[] wakePoses, drinkPoses;
-        Sprite standingPose;
-        MeshRenderer bedsideDad;
-        Material bedsideMaterial;
-        Mesh bedsideMesh;
-        Vector3[] bedsideVertices;
-        float bedsideFocus, bedsideDetail;
-        float actionMix;
+        Sprite[] wakePoses, wakeInbetweens, drinkPoses, dadsBedsidePoses;
+        Sprite standingPose, graceHand65;
+        SpriteRenderer bedsideDad;
+        float bedsideFocus;
+        float actionMix, actionFlash;
         int landingStep = -1;
         PrologueRoom chamber;
         bool visible;
@@ -456,14 +453,15 @@ namespace RememberMe
 
         internal IEnumerator GetIntoBed(AudioSource steps, System.Func<int,IEnumerator> capture = null)
         {
-            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
+            LoadWakePoses();
             EnsureStandingPose();
             grace.LookAt(BedMarks[4]);
-            yield return BlendBedPose(standingPose, wakePoses[^1], BedroomStart, BedMarks[^1], .20f);
+            yield return BlendBedPose(standingPose, wakeInbetweens[^1], BedroomStart, BedroomStart, .13f);
+            yield return BlendBedPose(wakeInbetweens[^1], wakePoses[^1], BedroomStart, BedMarks[^1], .13f);
             for (int i = wakePoses.Length - 1; i > 4; i--)
             {
                 if (i == 7 || i == 5) SceneSounds.Step(steps, false, ref landingStep, .26f);
-                yield return BlendBedPose(wakePoses[i], wakePoses[i-1], BedMarks[i], BedMarks[i-1], .30f);
+                yield return PlayBedLink(i - 1, true);
                 if(capture!=null)yield return capture(i-1);
             }
             ShowBedside();
@@ -472,7 +470,7 @@ namespace RememberMe
         internal IEnumerator SettleToSleep()
         {
             for (int i = 4; i > 0; i--)
-                yield return BlendBedPose(wakePoses[i], wakePoses[i-1], BedMarks[i], BedMarks[i-1], .38f);
+                yield return PlayBedLink(i - 1, true);
             ShowSleeping();
             Debug.Log("V58_BED_RETURN_PASS: climb, sit and settle on the same bed marks.");
         }
@@ -497,7 +495,6 @@ namespace RememberMe
         internal void MoveToMorning(Act1Story story)
         {
             bedsideFocus = 0;
-            bedsideDetail = 0;
             if (bedsideDad) bedsideDad.enabled = false;
             dad.Renderer.enabled = true;
             story.NightRoom = PrologueRoom.Foyer;
@@ -576,15 +573,16 @@ namespace RememberMe
 
         internal void Release()
         {
-            Object.Destroy(bedsideMesh);
-            Object.Destroy(bedsideMaterial);
             Object.Destroy(glazedDoor);
             Object.Destroy(grandDoor);
             Object.Destroy(bedroomSliver);
             foreach (var painting in weatherPaintings) Object.Destroy(painting);
             Object.Destroy(standingPose);
+            Object.Destroy(graceHand65);
             foreach (var sprite in furnitureCrops) Object.Destroy(sprite);
             if (wakePoses != null) foreach (var pose in wakePoses) Object.Destroy(pose);
+            if (wakeInbetweens != null) foreach (var pose in wakeInbetweens) Object.Destroy(pose);
+            if (dadsBedsidePoses != null) foreach (var pose in dadsBedsidePoses) Object.Destroy(pose);
             if (drinkPoses != null) foreach (var pose in drinkPoses) Object.Destroy(pose);
         }
 
@@ -680,9 +678,47 @@ namespace RememberMe
         // mattress length, then release the turn as Grace sits at the right edge.
         static readonly float[] BedPoseAngles = { -48,-44,-22,-10,0,0,0,0 };
 
+        void LoadWakePoses()
+        {
+            if (wakePoses != null) return;
+            wakePoses = ReadAction("GraceWake", 2, WakePivots, 410);
+            var pivots = new Vector2[] {
+                new(151,176),new(150,174),new(208,312),new(211,323),
+                new(215,326),new(229,402),new(229,401),new(229,403)
+            };
+            wakeInbetweens = ReadAction("Story65/WakeInbetweens", 2, pivots, 410);
+            var extra = Resources.Load<Texture2D>("Story65/GraceReach");
+            float ppu = 820 / (grace.View.Idle[2].bounds.size.y * grace.View.transform.lossyScale.y);
+            int half = extra.width / 2;
+            Object.Destroy(wakeInbetweens[1]);
+            wakeInbetweens[1] = Sprite.Create(extra, new Rect(0, 0, half, extra.height), new Vector2(.407f,.523f), ppu);
+            graceHand65 = Sprite.Create(extra, new Rect(half, 0, half, extra.height), new Vector2(.234f,.615f), ppu / .78f);
+        }
+
+        float PoseAngle(Sprite pose)
+        {
+            if (pose == graceHand65 && graceHand65) return 47;
+            int index = wakePoses == null ? -1 : System.Array.IndexOf(wakePoses, pose);
+            if (index >= 0) return BedPoseAngles[index];
+            index = wakeInbetweens == null ? -1 : System.Array.IndexOf(wakeInbetweens, pose);
+            return index < 0 || index >= BedPoseAngles.Length - 1 ? 0 :
+                Mathf.Lerp(BedPoseAngles[index], BedPoseAngles[index + 1], .5f);
+        }
+
+        IEnumerator PlayBedLink(int link, bool reverse, System.Func<int,IEnumerator> capture = null)
+        {
+            int from = reverse ? link + 1 : link;
+            int to = reverse ? link : link + 1;
+            var middle = Vector2.Lerp(BedMarks[from], BedMarks[to], .5f);
+            float halfBeat = WakeCadence[link] * .59f;
+            yield return BlendBedPose(wakePoses[from], wakeInbetweens[link], BedMarks[from], middle, halfBeat);
+            if (capture != null) yield return capture(10 + link);
+            yield return BlendBedPose(wakeInbetweens[link], wakePoses[to], middle, BedMarks[to], halfBeat);
+        }
+
         Sprite[] ReadAction(string name, int rows, Vector2[] pivots, float paintedHeight)
         {
-            var atlas = Resources.Load<Texture2D>("Story/Night/" + name);
+            var atlas = Resources.Load<Texture2D>(name.Contains("/") ? name : "Story/Night/" + name);
             int w = atlas.width / 4, h = atlas.height / rows;
             float standHeight = grace.View.Idle[2].bounds.size.y * grace.View.transform.lossyScale.y;
             var poses = new Sprite[4 * rows];
@@ -701,18 +737,18 @@ namespace RememberMe
             grace.View.Renderer.enabled = false;
             actionArt.enabled = true;
             actionArt.sprite = first;
+            actionArt.flipX = graceHand65 && first == graceHand65;
             actionArt.transform.position = mark;
-            int firstBedPose = wakePoses == null ? -1 : System.Array.IndexOf(wakePoses,first);
-            actionArt.transform.rotation = Quaternion.Euler(0,0,firstBedPose<0?0:BedPoseAngles[firstBedPose]);
+            actionArt.transform.rotation = Quaternion.Euler(0,0,PoseAngle(first));
             actionArt.sortingOrder = depth;
             actionBlend.enabled = mix > 0;
             actionBlend.sprite = second;
+            actionBlend.flipX = graceHand65 && second == graceHand65;
             actionBlend.transform.position = next;
-            int secondBedPose = wakePoses == null ? -1 : System.Array.IndexOf(wakePoses,second);
-            actionBlend.transform.rotation = Quaternion.Euler(0,0,secondBedPose<0?0:BedPoseAngles[secondBedPose]);
+            actionBlend.transform.rotation = Quaternion.Euler(0,0,PoseAngle(second));
             actionBlend.sortingOrder = depth + 1;
             actionMix = mix;
-            PaintGrace(0);
+            PaintGrace(actionFlash);
         }
 
         void EndAction()
@@ -723,13 +759,13 @@ namespace RememberMe
 
         internal void ShowSleeping()
         {
-            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
+            LoadWakePoses();
             DrawAction(wakePoses[0], wakePoses[0], BedMarks[0], BedMarks[0], bed.sortingOrder + 1, 0);
         }
 
         internal void ShowBedside()
         {
-            wakePoses ??= ReadAction("GraceWake", 2, WakePivots, 410);
+            LoadWakePoses();
             DrawAction(wakePoses[4], wakePoses[4], BedMarks[4], BedMarks[4], bed.sortingOrder + 1, 0);
         }
 
@@ -738,7 +774,7 @@ namespace RememberMe
         internal IEnumerator HoldGracesHand()
         {
             Vector2 start = dad.transform.localPosition;
-            Vector2 end = At(385,415);
+            Vector2 end = At(387,380);
             for (float t=0;t<1;t+=Time.unscaledDeltaTime/1.2f)
             {
                 dad.transform.localPosition = Vector2.Lerp(start,end,Mathf.SmoothStep(0,1,t));
@@ -750,77 +786,47 @@ namespace RememberMe
             dad.Renderer.enabled = false;
             if (!bedsideDad)
             {
-                // Lean the existing reaching pose from the waist. His feet remain beside
-                // the bed while his original hand meets Grace's original hand.
-                var actions = Resources.Load<Texture2D>("KitchenChapter/Art/FamilyDoorActions");
-                int width=actions.width/4,height=actions.height/2;
-                float ppu=423*(height/448f)/(dad.Idle[0].bounds.size.y*dad.transform.lossyScale.y);
-                var obj=new GameObject("Dad at the bedside");
-                obj.transform.SetParent(rooms[(int)PrologueRoom.Bedroom].transform,false);
-                bedsideDad=obj.AddComponent<MeshRenderer>();
-                bedsideMaterial=new Material(Resources.Load<Shader>("KitchenChapter/Art/BedsidePose"));
-                bedsideMaterial.mainTexture=actions;
-                bedsideMaterial.color=MoonlitActor;
-                bedsideDad.sharedMaterial=bedsideMaterial;
-                bedsideMesh=new Mesh();
-                obj.AddComponent<MeshFilter>().sharedMesh=bedsideMesh;
-                bedsideVertices=new Vector3[18];
-                var uv=new Vector2[18];
-                var triangles=new int[48];
-                for(int row=0;row<=8;row++)for(int col=0;col<2;col++)
-                {
-                    int index=row*2+col;
-                    bedsideVertices[index]=new Vector3((col-.5f)*width/ppu,(row/8f*height-height*9/448f)/ppu,0);
-                    uv[index]=new Vector2((width+col*width)/(float)actions.width,row/8f*height/actions.height);
-                    if(row<8 && col==0){int at=row*6;triangles[at]=index;triangles[at+1]=index+1;triangles[at+2]=index+2;
-                        triangles[at+3]=index+1;triangles[at+4]=index+3;triangles[at+5]=index+2;}
-                }
-                bedsideMesh.vertices=bedsideVertices;bedsideMesh.uv=uv;bedsideMesh.triangles=triangles;
-                bedsideDad.transform.position=end;
-                bedsideDad.sortingOrder=bed.sortingOrder+2;
+                var sheet = Resources.Load<Texture2D>("Story65/DadBedside");
+                int width = sheet.width / 4, height = sheet.height;
+                float standingHeight = dad.Idle[0].bounds.size.y * dad.transform.lossyScale.y;
+                float ppu = (height * 640 / 724f) / standingHeight;
+                float[] plantedFeet = { .556f, .548f, .436f, .495f };
+                dadsBedsidePoses = new Sprite[4];
+                for (int i = 0; i < dadsBedsidePoses.Length; i++)
+                    dadsBedsidePoses[i] = Sprite.Create(sheet, new Rect(i * width, 0, width, height),
+                        new Vector2(plantedFeet[i], .067f), ppu, 0, SpriteMeshType.FullRect);
+                bedsideDad = CreateActionRenderer(rooms[(int)PrologueRoom.Bedroom].transform, "Dad’s painted bedside poses");
+                bedsideDad.color = MoonlitActor;
+                bedsideDad.sortingOrder = bed.sortingOrder + 2;
             }
             bedsideDad.enabled = true;
-            var vertices=new Vector3[bedsideVertices.Length];
-            for(float t=0;t<=1;t=Mathf.Min(1,t+Time.unscaledDeltaTime/.7f))
+            bedsideDad.transform.position = end;
+            // The original standing Dad carries through the approach; the atlas starts on the bend.
+            for (int i = 1; i < dadsBedsidePoses.Length; i++)
             {
-                for(int i=0;i<vertices.Length;i++)
-                {
-                    float row=i/2/8f;
-                    float lean=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.20f,.60f,row));
-                    vertices[i]=bedsideVertices[i]+Vector3.left*(38/Pixels*lean*Mathf.SmoothStep(0,1,t));
-                }
-                bedsideMesh.vertices=vertices;bedsideMesh.RecalculateBounds();
-                if(t>=1)break;
-                yield return null;
+                bedsideDad.sprite = dadsBedsidePoses[i];
+                if (i == 2) yield return BlendBedPose(wakePoses[0], graceHand65, BedMarks[0], At(335,326), .29f);
+                else yield return new WaitForSecondsRealtime(.22f);
             }
             bedsideFocus = 1;
-            Debug.Log("V61_ORIGINAL_BEDSIDE_ART_PASS: original reaching pose; feet beside the bed; hands meet without a separate illustration.");
-        }
-
-        internal IEnumerator CloseOnHands()
-        {
-            for(float t=0;t<1;t+=Time.unscaledDeltaTime/.8f)
-            {
-                bedsideDetail=Mathf.SmoothStep(0,1,t);
-                yield return null;
-            }
-            bedsideDetail=1;
+            Debug.Log("V65_BEDSIDE_POSES_PASS: original walk and three bedside poses share the planted foot mark.");
         }
 
         internal IEnumerator GetOutOfBed(AudioSource steps, System.Func<int,IEnumerator> capture = null)
         {
             for (int i = 0; i < wakePoses.Length - 1; i++)
             {
-                if (i == 5 || i == 7) SceneSounds.Step(steps, false, ref landingStep, .34f);
+                if (i == 5 || i == 6) SceneSounds.Step(steps, false, ref landingStep, .34f);
                 if (capture != null)
                 {
                     DrawAction(wakePoses[i], wakePoses[i], BedMarks[i], BedMarks[i], bed.sortingOrder + 1, 0);
                     yield return capture(i);
                 }
-                yield return BlendBedPose(wakePoses[i], wakePoses[i+1], BedMarks[i], BedMarks[i+1], WakeCadence[i]);
+                yield return PlayBedLink(i, false, capture);
             }
             EnsureStandingPose();
-            yield return BlendBedPose(wakePoses[^1], standingPose, BedMarks[^1], BedroomStart, .20f);
+            yield return BlendBedPose(wakePoses[^1], wakeInbetweens[^1], BedMarks[^1], BedroomStart, .13f);
+            yield return BlendBedPose(wakeInbetweens[^1], standingPose, BedroomStart, BedroomStart, .13f);
             grace.Place(BedroomStart);
             grace.LookAt(BedroomStart + Vector2.right);
             EndAction();
@@ -839,8 +845,9 @@ namespace RememberMe
             // the next pivot made the head slide across the pillow before the body moved.
             for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
             {
-                float blend = Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration*.40f,duration*.75f,t));
-                DrawAction(from, to, start, end, bed.sortingOrder + 1, blend);
+                float blend = Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration*.56f,duration*.94f,t));
+                if (blend < .5f) DrawAction(from, from, start, start, bed.sortingOrder + 1, 0);
+                else DrawAction(to, to, end, end, bed.sortingOrder + 1, 0);
                 yield return null;
             }
             DrawAction(to,to,end,end,bed.sortingOrder+1,0);
@@ -891,6 +898,7 @@ namespace RememberMe
             float flash = .46f * Mathf.Max(pulse, doorThunder);
             doorThunder = Mathf.MoveTowards(doorThunder, 0, Time.unscaledDeltaTime * 2.8f);
             bed.color = Color.Lerp(MoonlitBed, new Color(.86f, .92f, 1f), flash);
+            actionFlash = flash;
             PaintGrace(flash);
             if (chamber == PrologueRoom.Bedroom)
             {
@@ -903,16 +911,27 @@ namespace RememberMe
                     bolt.endColor = new Color(.66f, .83f, 1, opacity * .87f);
                 }
             }
-            float halfHeight = Mathf.Lerp(RoomLayout59.ViewHalfHeight*RoomLayout59.FigureScale(chamber.ToString()),180,bedsideFocus);
-            halfHeight = Mathf.Lerp(halfHeight,105,bedsideDetail);
+            float halfHeight = Mathf.Lerp(RoomLayout59.ViewHalfHeight*RoomLayout59.FigureScale(chamber.ToString()),195,bedsideFocus);
             camera.orthographicSize = halfHeight / Pixels;
             var feet = grace.transform.position;
             var center = RoomLayout59.CameraCenter(new Vector2(feet.x*Pixels,Height-feet.y*Pixels),
                 halfHeight*camera.aspect,halfHeight);
             var point = At(center.x,center.y);
             point = Vector2.Lerp(point,At(342,368),bedsideFocus);
-            point = Vector2.Lerp(point,At(350,348),bedsideDetail);
             camera.transform.position = new Vector3(point.x,point.y,-10);
+        }
+
+        static readonly float[] WakeLuminance = { 104, 104, 100, 100, 100, 98, 99, 99 };
+        static readonly float[] InbetweenLuminance = { 106, 92, 102, 102, 102, 99, 98, 100 };
+
+        Color ActionLight(Sprite sprite, Color light)
+        {
+            if (sprite == standingPose) return light;
+            int frame = wakePoses == null ? -1 : System.Array.IndexOf(wakePoses, sprite);
+            int middle = wakeInbetweens == null ? -1 : System.Array.IndexOf(wakeInbetweens, sprite);
+            float luminance = frame >= 0 ? WakeLuminance[frame] : middle >= 0 ? InbetweenLuminance[middle] : 98;
+            float exposure = 86 / luminance;
+            return light * new Color(exposure, exposure, exposure, 1);
         }
 
         void PaintGrace(float flash)
@@ -932,14 +951,10 @@ namespace RememberMe
             var color = morning ? Color.white : Color.Lerp(light, new Color(.87f, .93f, 1), flash);
             grace.View.Renderer.color = color;
             if (!actionArt.enabled) return;
-            // The action atlas is painted warmer and brighter than Grace's gameplay sprites.
-            Color standingColor = color;
-            color *= new Color(.82f, .85f, .88f, 1);
-            color.a = 1 - actionMix;
-            actionArt.color = color;
-            color.a = actionMix;
-            if (actionBlend.sprite == standingPose) { standingColor.a = actionMix; color = standingColor; }
-            actionBlend.color = color;
+            actionArt.color = ActionLight(actionArt.sprite, color);
+            var next = ActionLight(actionBlend.sprite, color);
+            next.a = actionMix;
+            actionBlend.color = next;
         }
     }
 }

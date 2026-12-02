@@ -15,7 +15,7 @@ namespace RememberMe.Editor
             // layout or animation timing rather than pigment.
             if (!artwork || assetPath.StartsWith("Assets/Art/Story/") || assetPath.Contains("/Reference/") ||
                 assetPath.EndsWith("/ContactShadow.png") || assetPath.EndsWith("/GraceInkTime.png") ||
-                assetPath.EndsWith("/InventoryGrid.png")) return;
+                assetPath.EndsWith("/InventoryGrid.png") || assetPath.EndsWith("/MemoryDoorOpening65.png")) return;
             bool figure = assetPath.Contains("/Actors/") || assetPath.Contains("/Portraits/") ||
                 assetPath.Contains("/ExpressionSheets/") || assetPath.Contains("Grace") ||
                 assetPath.Contains("Grandma") || assetPath.Contains("Father") || assetPath.Contains("Family");

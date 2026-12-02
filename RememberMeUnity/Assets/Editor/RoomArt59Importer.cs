@@ -14,7 +14,8 @@ namespace RememberMe.Editor
             importer.spritePixelsPerUnit=100;
             var settings=new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            bool memoryGround=assetPath.EndsWith("MemoryHallBase.png") || assetPath.EndsWith("MemoryHallRainBase.png");
+            bool memoryGround=assetPath.EndsWith("MemoryHallBase.png") || assetPath.EndsWith("MemoryHallRainBase.png") ||
+                assetPath.EndsWith("MemoryHall65.png");
             settings.spriteAlignment=(int)SpriteAlignment.Custom;
             settings.spritePivot=memoryGround?new Vector2(.5f,0):new Vector2(.5f,.5f);
             settings.spriteMeshType=SpriteMeshType.FullRect;

@@ -42,6 +42,7 @@ namespace RememberMe
                         }
                         else
                         {
+                            PlayerPrefs.DeleteKey("RememberMe.SaveSlots.QA.v1.v65.3");
                             PlayerPrefs.DeleteKey("RememberMe.SaveSlots.QA.v1.cafe63.3");
                             PlayerPrefs.SetString(oldKey, JsonUtility.ToJson(new GameSaveSlots.Entry {kitchen=true,label="Earlier chapter",data=json}));
                         }
@@ -61,6 +62,7 @@ namespace RememberMe
                     var expected = SlotFixture63(group, slot);
                     string original = PlayerPrefs.GetString(oldKey, "");
                     UpgradeChapter63(expected);
+                    UpgradeChapter65(expected);
                     if (expected.room != currentRoom || expected.story.step != storyDemo.step ||
                         expected.story.endingChoice != storyDemo.endingChoice ||
                         JsonUtility.ToJson(expected.story.cafe) != JsonUtility.ToJson(storyDemo.cafe))

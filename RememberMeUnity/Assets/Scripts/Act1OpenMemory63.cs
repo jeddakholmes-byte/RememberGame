@@ -39,6 +39,7 @@ namespace RememberMe
             flashMom.transform.position = new Vector2(5.97f,1.65f);
             flashMom.Look(Vector2.up);
             room.Door.sprite = room.ClosedDoor;
+            room.Door.enabled = true;
             if (Array.Exists(room.Targets,t => t.Id == TargetId.MemoryDoor63)) return;
 
             // Generated scenes and earlier player scenes share these same world anchors.
@@ -76,7 +77,7 @@ namespace RememberMe
                 Make(TargetId.MemoryPhoto63,"Turn over the photograph",new Vector2(7.8f,4.94f),print),
                 Make(TargetId.MemoryCoat63,"Look at the little coat",new Vector2(1.60f,5.75f),coat),
                 Make(TargetId.MemoryMom63,"Go to Mom",new Vector2(5.97f,2.05f),flashMom.Renderer,flashMom),
-                Make(TargetId.MemoryDoor63,"Watch the front door",new Vector2(6f,6.1f),room.Door)
+                Make(TargetId.MemoryDoor63,"Help Grandma at the front door",new Vector2(6f,6.1f),room.Door)
             };
         }
     }

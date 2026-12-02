@@ -9,7 +9,8 @@ namespace RememberMe
         internal const int Count = 4;
         static readonly string LegacyPrefix = IsVerification() ? "RememberMe.SaveSlots.QA.v1." : "RememberMe.SaveSlots.v1.";
 
-        static readonly string Prefix = LegacyPrefix + "cafe63.";
+        static readonly string PreviousPrefix = LegacyPrefix + "cafe63.";
+        static readonly string Prefix = LegacyPrefix + "v65.";
 
         internal static bool IsVerification()
         {
@@ -31,7 +32,8 @@ namespace RememberMe
             string value = PlayerPrefs.GetString(Prefix + slot, "");
             var current = Decode(value);
             if (current != null) return current;
-            var previous = Decode(PlayerPrefs.GetString(LegacyPrefix + slot, ""));
+            var previous = Decode(PlayerPrefs.GetString(PreviousPrefix + slot, "")) ??
+                Decode(PlayerPrefs.GetString(LegacyPrefix + slot, ""));
             if (previous != null && value.Length > 0) previous.label = "Recovered earlier slot · " + previous.label;
             return previous;
         }

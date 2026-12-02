@@ -30,7 +30,8 @@ namespace RememberMe
         CafeState63 Order63 => storyDemo.cafe;
         static readonly Vector2 GardenService63 = new(706,571);
         static readonly Vector2 DiningTable63 = new(549,502);
-        const string Counter63 = "Work at the biscuit tray";
+        static readonly Vector2 KitchenGrandmaStation64 = new(602,431);
+        const string Counter63 = "Open the family bakery";
 
         void SetOrderStage63(CafeStage63 stage)
         {
@@ -50,7 +51,8 @@ namespace RememberMe
             switch (c.stage)
             {
                 case CafeStage63.CafeOpen: return "Stand the café sign on the kitchen table.";
-                case CafeStage63.CafeBake: return c.portions == 3 ? "Carry the tray to the oven." : "Make three biscuits at the worktop.";
+                case CafeStage63.CafeBake: return c.portions == 3 ? "Carry the tray to the oven." :
+                    "Open the bakery at the worktop.";
                 case CafeStage63.CafeGrandpa:
                     if (!c.orderHeard) return "Open the café at the garden tea table.";
                     if (c.bakerPaid) return "Choose a place for the button till.";
@@ -117,7 +119,7 @@ namespace RememberMe
         void KitchenOrders63(List<Target> list)
         {
             var c=Order63;
-            if(c.stage<=CafeStage63.CafeBake) OrderGrandma63(new Vector2(602,431));
+            if(c.stage<=CafeStage63.CafeBake) OrderGrandma63(KitchenGrandmaStation64);
             if(c.stage==CafeStage63.CafeOpen)
             {
                 CafeProp63(8,new Vector2(414,494),58,40);
@@ -125,14 +127,16 @@ namespace RememberMe
                     new[]{"The Button Café","The Crooked Star","Use our old sign"}, i=>{
                         c.signName=i==1?"The Crooked Star":"The Button Café";
                         SetOrderStage63(CafeStage63.CafeBake);
-                        Say("Grandma",Expression.Warm,new[]{"There’s my boss. A dusting of flour for the stamp, like this. We’ll keep the biggest one for your dad."});
+                        Say("Grandma",Expression.Warm,new[]{"There’s my boss. Look for the little orders above everyone’s heads. We’ll make their favourites, then save the biggest star for your dad."});
                     })));
             }
             if(c.stage==CafeStage63.CafeBake)
             {
                 if(c.interruptionPending) CafePerson63("Grandpa",new Vector2(558,722),101);
                 AddCafeDisplay63(new Vector2(733,334),false,true);
-                list.Add(Spot(703,375,Counter63,OpenCafeWorkbench63));
+                if (!c.bakeryComplete)
+                    list.Add(Spot(703,375,Counter63,c.portions > 0 || c.doughStep > 0 || c.interruptionPending ?
+                        OpenCafeWorkbench63 : OpenBakery64));
                 CafeProp63(8,new Vector2(413,490),52,36,c.signName);
                 if(c.portions==3) list.Add(Spot(506,377,"Bake our biscuits",BakeOrder63));
             }

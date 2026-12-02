@@ -206,17 +206,6 @@ namespace RememberMe
             Debug.Log("V63_SCORE_PASS: "+storyDemo.cafe.stage+" / "+currentRoom+" / "+now.name);
         }
 
-        IEnumerator CafeQaTool(string label)
-        {
-            yield return null;
-            var button=cafeTools63.Find(b=>b && b.interactable && b.GetComponentInChildren<UnityEngine.UI.Text>().text==label);
-            if (!button) throw new InvalidOperationException("Expected workbench action: "+label);
-            Debug.Log("V63_WORKBENCH: "+label);
-            button.onClick.Invoke();
-            yield return null;
-            yield return CafeQaRead();
-        }
-
         bool QaGlass63 => CafeQaFlag("cafe-glasshouse");
         bool QaReport63 => CafeQaFlag("cafe-report");
         string QaPacking63 => QaGlass63 ? (QaReport63 ? "paper" : "seat") : (QaReport63 ? "paper" : "tin");
@@ -230,25 +219,13 @@ namespace RememberMe
             if(CafeQaFlag("verify-soundtrack"))yield return VerifyBakingSoundtrack();
             yield return CafeQaVisit("Put up the café sign");
             yield return CafeQaSelect(QaGlass63 ? "The Crooked Star" : "The Button Café");
+            yield return Capture("v64-kitchen-before-worktop");
             yield return CafeQaVisit(Counter63);
-            yield return CafeQaSelect("Slide Grandma the paper");
-            yield return CafeQaTool("Tear a small piece");
-            yield return CafeQaTool("Press a centred star");
-            yield return CafeQaTool("Step away");
-            yield return CafeQaVisit(Counter63);
-            yield return CafeQaTool("Lift onto the tray");
-            yield return CafeQaSelect("Point to the one-step card");
-            yield return CafeQaTool("Tear a larger piece");
-            yield return CafeQaTool("Press a crooked star");
-            yield return CafeQaTool("Lift onto the tray");
-            yield return CafeQaTool("Reserve Dad’s largest piece");
-            yield return CafeQaTool("Press a crooked star");
-            yield return CafeQaTool("Lift onto the tray");
-            yield return Capture("v63-01-workbench");
-            yield return CafeQaTool("Step away");
-            yield return CafeQaVisit("Bake our biscuits");
+            yield return VerifyBakery64();
+            yield return Capture("v64-kitchen-after-bakery");
             if(!Order63.baked || Order63.portions!=3 || !Order63.interruptionDone || (Order63.crookedPieces&4)==0)
                 throw new InvalidOperationException("The three player-made biscuits were not retained.");
+            if (CafeQaFlag("bakery-only")) yield break;
             foreach(var room in new[]{Room.Dining,Room.Parlor,Room.Foyer,Room.Porch,Room.Garden})
                 yield return CafeQaGo(room);
             yield return CafeQaVisit("Take Grandpa’s order");

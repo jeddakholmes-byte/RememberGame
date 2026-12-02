@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 using Expression = RememberMe.Act1Game.Expression;
 
 namespace RememberMe
@@ -47,8 +48,7 @@ namespace RememberMe
                         storyDemo.step=Beat.End;
                         ConfigureStoryRoom();
                         SaveChapter();
-                        Play("RM_Chime",.14f);
-                        ShowEnding();
+                        BeginCredits66();
                     });
                 };
                 if(choice==0)
@@ -61,6 +61,63 @@ namespace RememberMe
                 }
                 else PauseBeat(2.8f,close);
             });
+        }
+
+        RectTransform creditsScreen66, creditsText66;
+        AudioClip creditsCue66;
+        float creditsTextHeight66, creditsTime66, creditsOpened66;
+        bool creditsMusicStarted66;
+
+        void BeginCredits66()
+        {
+            hud.HideDialogue();
+            hud.ShowHUD(false);
+            hud.Picture(null);
+            creditsCue66 = Act1Game.LoadSoundtrack("Light in the Dark - Philip Glass&Paul Leonard-Morgan");
+            var credits = Resources.Load<TextAsset>("KitchenChapter/Data/EndingCredits");
+            creditsScreen66 = KitchenFill(hud.OverlayRoot, "End credits", new Rect(), new Color(.035f, .038f, .033f)).rectTransform;
+            creditsScreen66.anchorMin = Vector2.zero;
+            creditsScreen66.anchorMax = Vector2.one;
+            creditsScreen66.offsetMin = creditsScreen66.offsetMax = Vector2.zero;
+            var roll = KitchenText(creditsScreen66, "Credits roll", new Rect(0, 0, 620, 1), credits.text, 28,
+                new Color(.96f, .91f, .80f), TextAnchor.UpperCenter);
+            creditsText66 = roll.rectTransform;
+            creditsText66.anchorMin = creditsText66.anchorMax = new Vector2(.5f, 0);
+            creditsText66.pivot = new Vector2(.5f, 1);
+            creditsTextHeight66 = Mathf.Ceil(roll.preferredHeight);
+            creditsText66.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, creditsTextHeight66 + 2);
+            creditsTime66 = 0;
+            creditsOpened66 = Time.unscaledTime;
+            creditsMusicStarted66 = false;
+            music.Volume = .38f;
+            music.Play(creditsCue66, fade: .25f, oneShot: true);
+        }
+
+        bool TickCredits66()
+        {
+            if (!creditsScreen66) return false;
+            motor.CanMove = false;
+            motor.SetInput(Vector2.zero, false, false);
+            hud.TakeContinue();
+            float duration = creditsCue66 ? creditsCue66.length : 131f;
+            bool followingCue = music.Current == creditsCue66 && music.IsPlaying;
+            if (followingCue)
+            {
+                creditsMusicStarted66 = true;
+                creditsTime66 = Mathf.Max(creditsTime66, music.PositionSeconds);
+            }
+            else if (creditsMusicStarted66) creditsTime66 = duration;
+            else if (!creditsCue66 || Time.unscaledTime - creditsOpened66 > 5)
+                creditsTime66 += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(creditsTime66 / Mathf.Max(1, duration));
+            float travel = creditsScreen66.rect.height + creditsTextHeight66;
+            creditsText66.anchoredPosition = Vector2.up * (-28 + (travel + 32) * progress);
+            if (progress < 1) return true;
+            Destroy(creditsScreen66.gameObject);
+            creditsScreen66 = creditsText66 = null;
+            Debug.Log("V66_CREDITS_COMPLETE: " + duration.ToString("F2") + " seconds");
+            ShowEnding();
+            return true;
         }
 
         void RecordEnding57()

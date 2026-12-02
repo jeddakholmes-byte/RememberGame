@@ -217,6 +217,12 @@ namespace RememberMe
                 hud.Fade(0);
                 LoadChapter(data);
             }
+            else if (preview == "bakery")
+            {
+                StartBakeryPreview();
+                if (CafeQaFlag("bakery-menu-check")) StartCoroutine(VerifyBakeryPreview64());
+                return;
+            }
             else if(preview == "passages"){
                 bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.cakeDelivered=true;
                 BeginHouseMaze();
@@ -410,7 +416,8 @@ namespace RememberMe
             backdrop.transform.localScale = new Vector3(Width / art.width, Height / art.height, 1f);
             grace.Feet = entry ?? (room == Room.Kitchen ? new Vector2(585, 587) : new Vector2(576, 627));
             grandma.Feet = room == Room.Kitchen
-                ? chapter == Chapter.Escort ? new Vector2(585, 627) : new Vector2(625, 397)
+                ? chapter == Chapter.Escort ? new Vector2(585, 627) :
+                    chapter == Chapter.MeetGrandma ? KitchenGrandmaStation64 : new Vector2(625, 397)
                 : room == Room.Hall ? new Vector2(576, 666) : new Vector2(542, 607);
             if(InPassages) EnterPassages(entry);
             motor.Place(World(grace.Feet));
@@ -519,6 +526,8 @@ namespace RememberMe
             bool simulatedConfirm = routeConfirm;
             bool confirm = StoryInput.ConfirmPressed || routeConfirm;
             routeCancel = routeConfirm = false;
+            if (TickCredits66()) return;
+            if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(InPassages && CanExplore);
             if (WaitingForBeat)
             {
                 motor.CanMove = false;
@@ -537,7 +546,7 @@ namespace RememberMe
                 }
                 return;
             }
-            if (TickCafeWorkbench63()) return;
+            if (TickBakery64(cancel, confirm) || TickCafeWorkbench63()) return;
             if (EchoOpen) { UpdateDoorEcho(cancel); return; }
             if (lidBoardOpen) { UpdateLidInput(cancel, confirm); return; }
             if (hud.BagIsOpen) { hud.HandleBagInput(cancel, simulatedConfirm); return; }
@@ -715,12 +724,15 @@ namespace RememberMe
                 currentRoom == Room.Foyer ? new Rect(438,800,277,57) : new Rect(516,675,119,131);
             if (currentRoom == Room.Garden) AddGardenWalls();
             else RoomLayout59.Walls(obstacles.transform,currentRoom.ToString(),Ppu,0);
+            float memoryShift = storyDemo.step == Beat.Displaced65 ? (storyDemo.displacedPasses65 % 2 == 0 ? -54 : 54) : 0;
             if(currentRoom!=Room.Garden)
-                RoomLayout59.Furnish(obstacles.transform,currentRoom.ToString(),Ppu,0,housePropMaterial,Color.white);
+                RoomLayout59.Furnish(obstacles.transform,currentRoom.ToString(),Ppu,0,housePropMaterial,Color.white,memoryShift);
             SetSolid(bed,currentRoom==Room.Bedroom,new Rect(227,330,146,150));
             keepsakeCollider=SetSolid(keepsake,currentRoom==Room.Bedroom,new Rect(390,461,42,22));
             SetSolid(parentsBed,currentRoom==Room.Study,new Rect(178,326,192,169));
-            SetSolid(table,currentRoom==Room.Kitchen,new Rect(279,507,152,24));
+            table.transform.position = World(new Vector2(355 + memoryShift,534));
+            tableShadow.transform.position = World(new Vector2(355 + memoryShift,545));
+            SetSolid(table,currentRoom==Room.Kitchen,new Rect(279 + memoryShift,507,152,24));
             SetSolid(studyDesk,currentRoom==Room.Study,new Rect(408,353,145,37));
             SetSolid(storyChair,currentRoom==Room.Study,new Rect(635,455,80,18));
             SetSolid(hallDesk,currentRoom==Room.Hall,new Rect(373,397,119,23));
@@ -1533,7 +1545,7 @@ namespace RememberMe
             hud.ShowHUD(false);
         }
 
-        bool CanExplore => !CafeWorkbenchOpen63 && !EchoOpen && !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
+        bool CanExplore => !BakeryOpen && !CafeWorkbenchOpen63 && !EchoOpen && !lidBoardOpen && bedroomArrival == 0 && !WaitingForBeat && lines == null && choices == null &&
             !mixing && !shaping && whenGrandmaArrives == null && chapter < Chapter.Ending;
 
         void LateUpdate()

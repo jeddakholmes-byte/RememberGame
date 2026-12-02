@@ -51,10 +51,17 @@ namespace RememberMe
 
         void OpenCafe63()
         {
+            Vector2 beforeHiring = grandma.Feet;
             storyDemo.cafe = new CafeState63();
             storyDemo.step = Beat.Cafe;
             chapter = Chapter.Ingredients;
             ConfigureStoryRoom();
+            if (verifyingRoute && currentRoom == Room.Kitchen)
+            {
+                if (Vector2.Distance(beforeHiring, grandma.Feet) > .01f)
+                    throw new InvalidOperationException("Grandma changed position before the café dialogue.");
+                Debug.Log("V64_HIRING_POSITION_PASS: " + grandma.Feet);
+            }
             SaveKeepsake();
             Say("Grandma", Expression.Warm, new[] { "Hiring today? I bake. You can pay me in biscuits." },
                 () => Say("Grace", Expression.Warm, new[] { "You're hired. I'll put our sign up. Do we still take buttons?" }));

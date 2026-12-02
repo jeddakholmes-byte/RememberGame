@@ -48,7 +48,7 @@ namespace RememberMe
             switch (query)
             {
                 case "?scene=passages": case "?scene=pantry": case "?scene=reunion": case "?scene=choices":
-                case "?scene=bake": case "?scene=maze": case "?scene=chase": case "?scene=garden":
+                  case "?scene=bake": case "?scene=maze": case "?scene=chase": case "?scene=garden": case "?scene=bakery":
                     pendingPreview = query.Substring("?scene=".Length);
                     return true;
                 default: return false;

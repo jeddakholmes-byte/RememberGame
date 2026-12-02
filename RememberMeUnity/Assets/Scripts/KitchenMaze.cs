@@ -8,6 +8,7 @@ namespace RememberMe
     {
         const int PassageTile = 118;
         string[] passages;
+        bool expandedPassages65;
         Texture2D passageGrid;
         Material passagePaint;
         Vector2 passageStart, passageExit;
@@ -27,7 +28,7 @@ namespace RememberMe
             echoDirection=new Vector2[w,h];
             var visited=new bool[w,h];
             var queue=new System.Collections.Generic.Queue<Vector2Int>();
-            var exit=Vector2Int.FloorToInt(passageExit/PassageTile);
+            var exit=Vector2Int.FloorToInt((storyDemo.memoryMaze65 ? MazeDestination65() : passageExit)/PassageTile);
             queue.Enqueue(exit);
             visited[exit.x,exit.y]=true;
             var directions=new[]{Vector2Int.left,Vector2Int.right,Vector2Int.up,Vector2Int.down};
@@ -45,8 +46,12 @@ namespace RememberMe
 
         void ReadPassages()
         {
-            if (passages != null) return;
-            passages = Resources.Load<TextAsset>("KitchenChapter/Data/FadingPassages").text.Trim().Replace("\r", "").Split('\n');
+            if (passages != null && expandedPassages65 == storyDemo.memoryMaze65) return;
+            if (passageGrid) Destroy(passageGrid);
+            if (passagePaint) Destroy(passagePaint);
+            expandedPassages65 = storyDemo.memoryMaze65;
+            string layout = expandedPassages65 ? "RememberingPassages65" : "FadingPassages";
+            passages = Resources.Load<TextAsset>("KitchenChapter/Data/" + layout).text.Trim().Replace("\r", "").Split('\n');
             passageStart = PassagePoint('S');
             passageExit = PassagePoint('L')+Vector2.up*(PassageTile*.5f-17); // terminal wall is south in map coordinates
             passageSounds = new[]{PassagePoint('1'),PassagePoint('2'),PassagePoint('3'),passageExit};
@@ -92,11 +97,13 @@ namespace RememberMe
             nextPassageNote=Time.time+2;
             lastPassageShake=Vector2.zero;
             passageAlarm = corridorBreath = 0;
+            passagePaint.SetFloat("_Collapse", 0);
+            passagePaint.SetFloat("_Remembering", expandedPassages65 ? 1 : 0);
             lastKnock = Time.time;
             pendingFade = storyDemo.fadingWing>0 ? 1 : 0;
             RefreshPassageGrid();
             BuildEchoDirections();
-            listening=0;
+            listening=mazeListenUntil66=0;
             backdrop.sharedMaterial = passagePaint;
             var art = backdrop.sprite.texture;
             backdrop.transform.position = World(new Vector2(0,passages.Length*PassageTile));
@@ -113,7 +120,8 @@ namespace RememberMe
             {
                 char tile = passages[y][x];
                 int wing = PassageWing(tile);
-                int ornament = tile=='L'?5 : tile=='S'?4 : tile>='1'&&tile<='3'?tile-'0' : wing!=0 && char.IsUpper(tile)?5+wing:0;
+                int ornament = tile=='L'?5 : tile=='S'?4 : tile>='1'&&tile<='3'?tile-'0' :
+                    expandedPassages65 && tile>='4'&&tile<='6' ? 8 + tile - '4' : wing!=0 && char.IsUpper(tile)?5+wing:0;
                 pixels[y*w+x]=new Color32((byte)(PassageSolid(tile)?0:255),(byte)ornament,(byte)wing,255);
             }
             passageGrid.SetPixels32(pixels);
@@ -163,7 +171,9 @@ namespace RememberMe
             bool still=motor.Body.linearVelocity.sqrMagnitude<.025f;
             listening=Mathf.MoveTowards(listening,still?1:0,Time.deltaTime*(still?.7f:2f));
             var toward=echoDirection[x,y];
-            passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,listening,0));
+            float signal = Time.unscaledTime < mazeListenUntil66 ? 1 : listening;
+            passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,signal,0));
+            if (expandedPassages65) MemoryMazeControls65(x, y, toward);
             char tile=PassageAt(x,y);
             int wing=PassageWing(tile);
             Vector2 center=new Vector2(x+.5f,y+.5f);
@@ -202,6 +212,7 @@ namespace RememberMe
             int index=y*passages[0].Length+x;
             if(mazeFootCell==index)return;
             mazeFootCell=index;
+            if (expandedPassages65) { VisitMemoryTrace65(tile); return; }
             if(tile<'1'||tile>'3')return;
             int bit=1<<(tile-'1');
             if((storyDemo.mazeMemories & bit)!=0)return;

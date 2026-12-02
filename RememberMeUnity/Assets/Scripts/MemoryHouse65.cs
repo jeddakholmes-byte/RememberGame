@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using Expression = RememberMe.Act1Game.Expression;
+
+namespace RememberMe
+{
+    public sealed partial class KitchenPrototype
+    {
+        static readonly Room[][] MemoryArrivals65 =
+        {
+            new[]{Room.Hall, Room.Study}, new[]{Room.Foyer, Room.Parlor},
+            new[]{Room.Dining, Room.Hall}, new[]{Room.Parlor, Room.DeepRoom},
+            new[]{Room.DeepRoom, Room.Foyer}
+        };
+        static readonly string[] MemoryTurns65 =
+        {
+            "The kitchen door leads to the clock hall. Listen for Grandma.",
+            "The hall comes out somewhere else. Try another door.",
+            "The table looks familiar. The doorway does not.",
+            "The rooms won't stay where they belong. Keep going.",
+            "The tune is closer. Follow it through one last door."
+        };
+        static readonly string[] CareTrace65 =
+        {
+            "Dad’s recipe card. One picture at a time. He drew the spoon again when the first one was hard to recognise.",
+            "Mom’s blue ribbon. She tied it where Grandma could find the sugar without opening every lid.",
+            "A lamp beside the glass. Mom left it lit so Grandma could find a familiar place on her way back.",
+            "Dad’s night log. ‘2:10. She got dressed to go home. 3:40. Back up again. Work in two hours.’",
+            "Mom’s note under the kettle. ‘Wake me next time. I can sit with her. You need a few hours too.’",
+            "Two cups, one still full. ‘I can stay until morning,’ James said. Dad sat down and cried into his sleeve."
+        };
+        readonly HashSet<Vector2Int> mazeSeen65 = new();
+        Texture2D memoryMap65;
+        RectTransform mazeMapCard65, mazeListenCard66;
+        Vector2 mazeToward66;
+        Vector2Int mazeMapPosition66 = new(-1, -1);
+        float mazeListenUntil66;
+        bool showMazeMap65;
+        Sprite farewell65;
+
+        void BeginBakeryHandoff66()
+        {
+            Say("Grandma", Expression.Warm, new[]{
+                "Let the dough rest a bit. I’ll fetch the tin with the star on it."
+            }, () => PauseBeat(1.35f, () =>
+            {
+                hud.Fade(0);
+                Say("Grace", Expression.Concern, new[]{
+                    "Grandma? The music box is playing in the hall. I’ll see where she’s gone."
+                }, EnterDisplaced65);
+            }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true));
+        }
+
+        void EnterDisplaced65()
+        {
+            Bakery.bakeryComplete = true;
+            storyDemo.displacedPasses65 = 0;
+            storyDemo.step = Beat.Displaced65;
+            storyDemo.houseMaze = false;
+            PlayPhrase(false);
+            Enter(Room.Kitchen, grace.Feet);
+            SaveKeepsake();
+            Notice(null, "Open a door to follow the music box.", 5f);
+        }
+
+        void DisplacedTargets65(List<Target> list)
+        {
+            int index = 0;
+            foreach (var edge in floorplan)
+            {
+                if (edge.a != currentRoom && edge.b != currentRoom) continue;
+                Room normal = edge.a == currentRoom ? edge.b : edge.a;
+                Room roomLeft = currentRoom;
+                int door = index++;
+                list.Add(HouseDoor(normal, "Try the door to " + houseLabels[(int)normal],
+                    () => CrossDisplaced65(roomLeft, normal, door)));
+            }
+        }
+
+        void CrossDisplaced65(Room from, Room expected, int door)
+        {
+            int step = storyDemo.displacedPasses65++;
+            if (step == 0) PlayMazeMusic();
+            PlayDoor(true, .45f);
+            houseShock = .64f;
+            if (step >= MemoryArrivals65.Length)
+            {
+                StartRememberingMaze65();
+                return;
+            }
+            var destinations = MemoryArrivals65[step];
+            Room to = destinations[door % destinations.Length];
+            if (to == from || to == expected) to = destinations[1 - door % destinations.Length];
+            if (to == from || to == expected)
+                to = from != Room.Kitchen && expected != Room.Kitchen ? Room.Kitchen :
+                    from != Room.Parlor && expected != Room.Parlor ? Room.Parlor : Room.Study;
+            var exits = Array.FindAll(floorplan, p => p.a == to || p.b == to);
+            var entrance = exits[(door + step + 1) % exits.Length];
+            Room opposite = entrance.a == to ? entrance.b : entrance.a;
+            Vector2 arrival = InsideDoor(opposite, to);
+            Enter(to, arrival);
+            closeDoorAt = Time.unscaledTime + .45f;
+            SaveKeepsake();
+            Notice(null, MemoryTurns65[step], 4.5f);
+            Debug.Log("V65_DISPLACED_CROSS: " + storyDemo.displacedPasses65 + " / " + from + " door for " + expected + " => " + to);
+        }
+
+        void StartRememberingMaze65()
+        {
+            toastLeft = 0;
+            if (toast) toast.gameObject.SetActive(false);
+            storyDemo.step = Beat.Maze;
+            storyDemo.memoryMaze65 = true;
+            storyDemo.houseMaze = false;
+            storyDemo.newPassages = false;
+            storyDemo.mazeMemories = 0;
+            storyDemo.sealedWings = storyDemo.fadingWing = 0;
+            mazeSeen65.Clear();
+            Enter(Room.Compass);
+            SaveKeepsake();
+            Say("Grace", Expression.Quiet, new[]{
+                "The rooms have stretched into corridors. I can hear three pieces of Grandma’s tune.",
+                "R winds the music box. The gold light shows which way to turn for the next piece. M opens the map. Look for scraps of paper in the side passages, too."
+            });
+        }
+
+        Vector2 MazeDestination65()
+        {
+            for (int i = 0; i < 3; i++)
+                if (!BakeryHas(storyDemo.mazeMemories, i)) return PassagePoint((char)('1' + i));
+            return passageExit;
+        }
+
+        void VisitMemoryTrace65(char tile)
+        {
+            int index = tile - '1';
+            if (index < 0 || index >= CareTrace65.Length || BakeryHas(storyDemo.mazeMemories, index)) return;
+            storyDemo.mazeMemories |= 1 << index;
+            if (index < 3)
+            {
+                BuildEchoDirections();
+                PlayPhrase(false);
+            }
+            Say("Grace", Expression.Reflective, new[]{CareTrace65[index]});
+            SaveKeepsake();
+        }
+
+        void MemoryMazeControls65(int x, int y, Vector2 toward)
+        {
+            bool discovered = mazeSeen65.Add(new Vector2Int(x, y));
+            mazeToward66 = toward;
+            if (!mazeListenCard66)
+            {
+                mazeListenCard66 = KitchenFrame(hud.OverlayRoot, "Maze controls", new Rect(0, 0, 338, 52), false);
+                mazeListenCard66.anchorMin = mazeListenCard66.anchorMax = mazeListenCard66.pivot = new Vector2(1, 1);
+                mazeListenCard66.anchoredPosition = new Vector2(-19, -24);
+                var listen = KitchenButton(mazeListenCard66, "Listen to the music box", new Rect(9, 7, 236, 38), ListenInMaze66);
+                KitchenText((RectTransform)listen.transform, "Listen label", new Rect(3, 0, 230, 38), "R  ·  Follow the tune", 19, FolioPaper);
+                KitchenText(mazeListenCard66, "Map key", new Rect(253, 7, 76, 38), "M  Map", 17, FolioInk);
+            }
+            mazeListenCard66.gameObject.SetActive(true);
+            if (Input.GetKeyDown(KeyCode.R)) ListenInMaze66();
+            if (Input.GetKeyDown(KeyCode.M)) showMazeMap65 = !showMazeMap65;
+            if (!showMazeMap65) { if (mazeMapCard65) mazeMapCard65.gameObject.SetActive(false); return; }
+            if (!mazeMapCard65)
+            {
+                mazeMapCard65 = KitchenFrame(hud.OverlayRoot, "Paths Grace remembers", new Rect(0,0,311,278), false);
+                mazeMapCard65.anchorMin = mazeMapCard65.anchorMax = mazeMapCard65.pivot = Vector2.one;
+                mazeMapCard65.anchoredPosition = new Vector2(-19, -99);
+                KitchenText(mazeMapCard65,"Map heading",new Rect(12,7,289,29),"Paths Grace remembers",19,FolioInk);
+                memoryMap65 = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false);
+                memoryMap65.filterMode = FilterMode.Point;
+                PantryImage(mazeMapCard65, "Explored passages", new Rect(18,39,275,207), memoryMap65);
+                KitchenText(mazeMapCard65,"Map key",new Rect(13,248,285,25),"Gold: Grace  ·  Blue: care traces  ·  M: close",16,FolioInk);
+            }
+            bool wasVisible = mazeMapCard65.gameObject.activeSelf;
+            mazeMapCard65.gameObject.SetActive(true);
+            if (!discovered && wasVisible && mazeMapPosition66 == new Vector2Int(x, y)) return;
+            mazeMapPosition66 = new Vector2Int(x, y);
+            var cells = new Color32[passages[0].Length * passages.Length];
+            int Put(int px, int py) => (passages.Length - 1 - py) * passages[0].Length + px;
+            for (int row = 0; row < passages.Length; row++)
+            for (int col = 0; col < passages[row].Length; col++)
+                cells[Put(col, row)] = new Color32(34, 38, 32, 255);
+            foreach (var cell in mazeSeen65)
+                if (!PassageSolid(PassageAt(cell.x, cell.y)))
+                    cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) is '4' or '5' or '6' ?
+                        new Color32(151, 184, 185, 255) : new Color32(167, 160, 132, 255);
+            cells[Put(x,y)] = new Color32(255, 202, 97, 255);
+            memoryMap65.SetPixels32(cells);
+            memoryMap65.Apply();
+        }
+
+        void ListenInMaze66()
+        {
+            if (!InPassages || !CanExplore) return;
+            PlayPhrase(false);
+            mazeListenUntil66 = Time.unscaledTime + 4;
+            string direction = mazeToward66.x > 0 ? "right" : mazeToward66.x < 0 ? "left" : mazeToward66.y > 0 ? "down" : "up";
+            string goal = (storyDemo.mazeMemories & 7) == 7 ? "glasshouse door" : "next fragment";
+            Notice(null, mazeToward66 == Vector2.zero ? "You’re at the " + goal + "." :
+                "Music box: go " + direction + " here for the " + goal + ".", 3.8f);
+        }
+
+        void HideMazeMap65()
+        {
+            showMazeMap65 = false;
+            mazeMapPosition66 = new Vector2Int(-1, -1);
+            if (mazeMapCard65) mazeMapCard65.gameObject.SetActive(false);
+        }
+
+        void LeaveRememberingMaze65()
+        {
+            if ((storyDemo.mazeMemories & 7) != 7)
+            {
+                Say("Grace", Expression.Quiet, new[]{"The tune is still missing a note. I’ll stop and listen for the way back to it."});
+                return;
+            }
+            HideMazeMap65();
+            if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(false);
+            Play("RM_Swell", .39f);
+            PauseBeat(2.15f, () =>
+            {
+                storyDemo.step = Beat.Glasshouse65;
+                Enter(Room.DeepRoom, new Vector2(576,653));
+                transition = 0;
+                PlayRelaxMusic();
+                ShowGlasshouse65();
+                SaveKeepsake();
+                PauseBeat(.8f, () => { hud.Fade(0); SayGlasshouse65(); }, t => hud.Fade(1 - t));
+            }, t =>
+            {
+                passageAlarm = Mathf.SmoothStep(0, 1, t * 1.5f);
+                passagePaint.SetFloat("_Collapse", t);
+                hud.Fade(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.4f, 1, t)));
+            });
+        }
+
+        void ShowGlasshouse65()
+        {
+            if (!farewell65)
+            {
+                var art = Resources.Load<Texture2D>("Story65/GreenhouseFarewell");
+                farewell65 = InventorySprite(art, new Rect(0, 0, art.width, art.height));
+            }
+            hud.Picture(farewell65);
+        }
+
+        void SayGlasshouse65()
+        {
+            ShowGlasshouse65();
+            Say("Grandma", Expression.Warm, new[]{"I kept the music box on my lap. I thought you’d know the song."}, () =>
+            Say("Grace", Expression.Quiet, new[]{"I kept listening. I found your light."}, () =>
+            Say("Grandma", Expression.Quiet, new[]{
+                "You can leave the door a little open. I like hearing you all in the kitchen.",
+                "Off you go, love. The tune will keep."
+            }, () =>
+            {
+                PlayPhrase(false);
+                PauseBeat(AudioTiming57.MusicBoxShortLength, () =>
+                    Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, LeaveGarden), realTime: true);
+            })));
+        }
+    }
+}

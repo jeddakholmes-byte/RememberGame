@@ -348,17 +348,19 @@ namespace RememberMe.Editor
                 var book = On(parent, "Book", 764, 367, 26, 18, 52);
                 var sewing = Furniture(parent, "Sewing", 369, 471, 27, 23, 24, 18);
                 DressParlour(parent);
-                room.Door = ArtAt(parent, flash ? "Props/DoorNew" : "Props/DoorOpenNew", 576, 224, flash ? 86 : 96, 156);
+                // The casing is painted into the wall. Fit only the leaf inside the jamb.
+                room.Door = ArtAt(parent, flash ? "Props/MemoryDoorLeaf65" : "Props/MemoryDoorOpening65", 576, 233, 47.7f, 118.5f);
                 if (flash)
                 {
                     foreach (var sprite in parent.GetComponentsInChildren<SpriteRenderer>())
                         sprite.color *= sprite.sortingOrder == -3000
                             ? new Color(.60f, .72f, .83f)
                             : new Color(.73f, .80f, .91f);
-                    room.ClosedDoor = Image("Props/DoorNew");
-                    room.OpenDoor = Image("Props/DoorOpenNew");
-                    room.Dad = Actor(parent, "Dad at the doorway", "Dad", P(686, 337), 1.3625f);
-                    room.Grandma = Actor(parent, "Grandma at the doorway", "Grandma", P(540, 302), 1.2875f);
+                    room.ClosedDoor = Image("Props/MemoryDoorLeaf65");
+                    room.OpenDoor = Image("Props/MemoryDoorOpening65");
+                    room.Door.color = parent.GetComponentsInChildren<SpriteRenderer>().First(r => r.sortingOrder == -3000).color;
+                    room.Dad = Actor(parent, "Dad at the doorway", "Dad", P(686, 337), 1.09f);
+                    room.Grandma = Actor(parent, "Grandma at the doorway", "Grandma", P(540, 302), 1.03f);
                 }
                 else
                 {
@@ -572,8 +574,8 @@ namespace RememberMe.Editor
         }
         static Sprite Image(string key)
         {
-            string path = key=="Ground/Hall"?"Assets/Resources/RoomLayers59/MemoryHallRainBase.png":
-                key=="Ground/HallRain"?"Assets/Resources/RoomLayers59/MemoryHallRainBase.png":Art + key + ".png";
+            string path = key=="Ground/Hall" || key=="Ground/HallRain" ?
+                "Assets/Resources/RoomLayers59/MemoryHall65.png" : Art + key + ".png";
             if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
                 throw new FileNotFoundException("Missing art " + path);
             // Double-resolution actors have the same world-space footprint at double PPU.
