@@ -24,10 +24,23 @@ namespace RememberMe
             get { return voices[active].clip; }
         }
 
+        internal bool IsPlaying => voices[active].isPlaying;
+
         internal float PositionSeconds
         {
             get { return Current ? Position(voices[active]) : 0; }
         }
+
+        internal bool Awaiting(AudioClip clip) => following == clip;
+
+        internal void QueueAfterCurrent(AudioClip clip)
+        {
+            following = clip;
+            completeIntro = true;
+            if (clip && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        }
+
+        internal void CancelFollowing() => following = null;
 
         internal CrossfadeAudio(GameObject owner, float volume, bool soundEffects = false)
         {
@@ -51,9 +64,9 @@ namespace RememberMe
 
         internal void Play(AudioClip clip, float fade = 1, float repeatFade = 0, AudioClip next = null,
             float handoffAt = 0, float repeatFrom = 0, float repeatAt = 0, float introFade = 0,
-            float breathingGap = 0, bool completeIntro = false, bool oneShot = false)
+            float breathingGap = 0, bool completeIntro = false, bool oneShot = false, bool force = false)
         {
-            if (requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat || waitingForData || loopFade > 0)) return;
+            if (!force && requested == clip && (clip == null || voices[active].isPlaying || pendingRepeat || waitingForData || loopFade > 0)) return;
             requested = clip;
             following = next;
             this.completeIntro = completeIntro;

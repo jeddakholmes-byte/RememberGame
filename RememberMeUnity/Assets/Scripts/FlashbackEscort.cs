@@ -14,6 +14,7 @@ namespace RememberMe
         SpriteRenderer art;
         Sprite[] poses;
         public Vector2 MotherOffset { get; private set; }
+        public float MotherHeight { get; private set; }
         public bool IsShowing => art.enabled;
 
         public static FlashbackEscort Create(Transform parent, ActorView grace)
@@ -32,6 +33,7 @@ namespace RememberMe
             // All frames share the same reference soles. The renderer follows Grace's collider.
             var pivot = new Vector2(91 * pixelScale / width, 23 * pixelScale / height);
             escort.MotherOffset = new Vector2(159, -9) * (pixelScale / pixelsPerUnit);
+            escort.MotherHeight = 385 * pixelScale / pixelsPerUnit;
             escort.poses = new Sprite[8];
             for (int i = 0; i < 4; i++)
             {

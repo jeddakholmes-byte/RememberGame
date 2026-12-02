@@ -1,0 +1,31 @@
+Final-player-menu.log
+V66_TITLE_SETTINGS_PASS
+Final-player-spatial.log
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
+Final-player-main.log
+V61_ACT1_SOUND_SETTINGS_PASS
+V65_BEDSIDE_POSES_PASS: original walk and three bedside poses share the planted foot mark.
+REMEMBER_PROLOGUE_PASS
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+SCENE_AUDIO_PASS: v66-maze-entrance / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-care-trace / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-maze-all-notes / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v65-10-farewell / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+KITCHEN_ROUTE_PASS
+Final-player-alternate-recheck.log
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+SCENE_AUDIO_PASS: v66-maze-entrance / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-care-trace / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-maze-all-notes / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v65-10-farewell / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+Final-save-reopen.log
+CAFE63_STORAGE_REOPEN_PASS: title Load Game / group 1 slot 3 / Kitchen / Displaced65 / Search / 
+AUDIO_CUE_MAP_TESTS_PASS
+CrossfadeAudio.Tests.ps1: two-part cues preserve the full intro and run the configured Part 2 loop.
+Delivery build after the low-frame-rate fix: V65_BAKERY_REGRESSION_PASS.

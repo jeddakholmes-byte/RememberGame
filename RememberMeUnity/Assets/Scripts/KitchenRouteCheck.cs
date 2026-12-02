@@ -48,9 +48,8 @@ namespace RememberMe
             VerifySuppliedAudio57();
             try
             {
-                yield return VerifyCafeOrders63();
-                yield return VerifyCafeFamilyRoute63();
-                Debug.Log("KITCHEN_ROUTE_PASS");
+                yield return VerifyGame65();
+                Debug.Log(CafeQaFlag("bakery-only") ? "V65_BAKERY_REGRESSION_PASS" : "KITCHEN_ROUTE_PASS");
             }
             finally
             {
@@ -61,14 +60,14 @@ namespace RememberMe
             if (nativeRoute) Application.Quit(0);
         }
 
-        IEnumerator Capture(string name)
+        IEnumerator Capture(string name, bool sparse = false)
         {
             TickStoryAudio57();
             VerifySceneAudio57(name);
-            if(storyDemo.songPlayed && storyDemo.step==Beat.Goodbye && music.Current?.name!="Farewell41")
+            if(storyDemo.songPlayed && storyDemo.step==Beat.Goodbye && !(music.Current && music.Current.name.StartsWith("relax-part", StringComparison.Ordinal)))
                 throw new InvalidOperationException("The garden farewell cue was replaced after the last song.");
             if (string.IsNullOrEmpty(captureDirectory)) yield break;
-            yield return new WaitForSeconds(.5f);
+            yield return new WaitForSeconds(.65f);
             var target = RenderTexture.GetTemporary(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32);
             var previous = RenderTexture.active;
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
@@ -80,9 +79,21 @@ namespace RememberMe
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
                 image.Apply();
-                if (image.GetPixel(target.width / 2, target.height / 2).maxColorComponent < .01f)
-                    throw new InvalidOperationException("Empty Kitchen capture: " + name);
                 File.WriteAllBytes(Path.Combine(captureDirectory, name + ".png"), image.EncodeToPNG());
+                int lit = 0, magenta = 0;
+                for (int y = target.height / 16; y < target.height; y += target.height / 8)
+                for (int x = target.width / 16; x < target.width; x += target.width / 8)
+                {
+                    var pixel = image.GetPixel(x, y);
+                    if (pixel.maxColorComponent > .08f) lit++;
+                    if (pixel.r > .9f && pixel.b > .9f && pixel.g < .1f) magenta++;
+                }
+                if (magenta > 3)
+                    throw new InvalidOperationException("Shader error colour in Kitchen capture: " + name);
+                if (lit < 4 && sparse)
+                    lit = System.Array.FindAll(image.GetPixels32(), c => c.r > 120 && c.g > 100 && c.b > 70).Length;
+                if (lit < 4)
+                    throw new InvalidOperationException("Empty Kitchen capture: " + name);
             }
             finally
             {

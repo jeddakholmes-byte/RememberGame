@@ -1,0 +1,12 @@
+Unity 6000.6.1f1 WebGL, Chrome headless, 900 × 690 browser viewport. Verified on the packaged Pages payload.
+The full-story rehearsal passed New Game through the end. The delivery build repeated normal startup and Act II after the low-frame-rate timing fix.
+REMEMBER_TITLE_READY
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+SCENE_AUDIO_PASS: v66-maze-entrance / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-care-trace / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+SCENE_AUDIO_PASS: v66-maze-all-notes / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+KITCHEN_ROUTE_PASS
+REMEMBER_WEB_VERIFIED
+ARCHIVE_ROUTES_PASS: 28 historical and current entries preserve query and hash.

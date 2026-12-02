@@ -171,11 +171,16 @@ namespace RememberMe
             ArrowWing(objectiveArrow, 1, 3, Gold);
             objectiveArrow.gameObject.SetActive(false);
             var card = Surface(hud, "Objective card", HintBackground, Vector2.up, Vector2.up,
-                new Vector2(24, -85), new Vector2(434, -24)).rectTransform;
+                new Vector2(24, -99), new Vector2(482, -24)).rectTransform;
             card.GetComponent<Image>().raycastTarget = false;
-            Copy(card, "Objective", 15, Gold, TextAnchor.MiddleLeft, new(14, 35), new(396, 54));
-            objective = Copy(card, "", 21, Paper, TextAnchor.MiddleLeft, new(14, 7), new(396, 36));
+            Copy(card, "Objective", 15, Gold, TextAnchor.MiddleLeft, new(14, 48), new(444, 69));
+            objective = Copy(card, "", 21, Paper, TextAnchor.UpperLeft, new(14, 7), new(444, 49));
             objective.fontStyle = FontStyle.Bold;
+            objective.horizontalOverflow = HorizontalWrapMode.Wrap;
+            objective.verticalOverflow = VerticalWrapMode.Truncate;
+            objective.resizeTextForBestFit = true;
+            objective.resizeTextMinSize = 15;
+            objective.resizeTextMaxSize = 21;
             interaction = HintBar(hud, "Interaction");
             interaction.GetComponent<Image>().raycastTarget = true;
             var interactButton = interaction.gameObject.AddComponent<Button>();
@@ -393,13 +398,14 @@ namespace RememberMe
             memoryButterfly.enabled = true;
             return true;
         }
-        public void ChapterCard(bool visible, bool funeral = false)
+        public void ChapterCard(bool visible, bool funeral = false, bool illustrated = false)
         {
             if (visible)
             {
                 chapterCenter.anchoredPosition = new Vector2(0, funeral ? -238 : 0);
                 chapterNumber.text = funeral ? "A C T   I" : "A C T   I I";
                 chapterTitle.text = funeral ? "The Funeral" : "The Things Grandma Left Behind";
+                chapterCard.GetComponent<Image>().color = new Color(Night.r, Night.g, Night.b, illustrated ? .48f : .81f);
             }
             chapterCard.gameObject.SetActive(visible);
         }

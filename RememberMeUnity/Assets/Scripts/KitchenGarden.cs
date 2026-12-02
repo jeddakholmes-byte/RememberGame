@@ -61,8 +61,7 @@ namespace RememberMe
                 motor.Place(World(grace.Feet));
             }
             if (InCafe63) return;
-            if(storyDemo.songPlayed || storyDemo.step==Beat.Goodbye) PlayMusic("Farewell41");
-            else PlayRelaxMusic();
+            PlayRelaxMusic();
         }
 
         SpriteRenderer GardenProp(string name, Sprite sprite, int x, int y, float height)

@@ -21,7 +21,8 @@ namespace RememberMe
         {
             bool reality = !InNewStory && currentRoom == Room.Bedroom;
             bool epilogue = storyDemo.step == Beat.Photograph || storyDemo.step == Beat.Sit || storyDemo.step == Beat.End;
-            bool storm = CafeDrizzle63 || RainAtCafe63 || IsHouseMaze || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase;
+            bool storm = CafeDrizzle63 || RainAtCafe63 || IsHouseMaze || storyDemo.step == Beat.Displaced65 ||
+                InPassages || storyDemo.step == Beat.Lamp || storyDemo.step == Beat.Chase;
             float target = reality ? .75f : epilogue ? (storyDemo.step == Beat.Photograph ? .32f : .16f) : CafeDrizzle63 ? .25f : storm ? 1 : 0;
             if (!weatherInitialized)
             {
@@ -120,7 +121,7 @@ namespace RememberMe
 
         void PaintRoomLayers()
         {
-            bool maze = IsHouseMaze;
+            bool maze = IsHouseMaze || storyDemo.step == Beat.Displaced65;
             bool failing = maze && storyDemo.tintRoom != 0;
             bool anomaly = storyDemo.shortHouse && ((maze && storyDemo.houseMazePhase > 0) ||
                 storyDemo.step == Beat.Lamp || (storyDemo.step == Beat.Chase && !storyDemo.dadCalmed));

@@ -19,6 +19,7 @@ namespace RememberMe
             yield return new WaitUntil(() => !busy && story.Prologue == PrologueStep.OpenGrandma);
             yield return UseNightSpot("Push the door open a crack", PrologueRoom.InnerRoom,At(882,409));
             yield return UseNightSpot("Open the door", PrologueRoom.Foyer,At(882,409));
+            yield return Capture("v65-foyer-composition");
             yield return UseNightSpot("Open the front door", PrologueRoom.None,At(443,382));
             bool direct = Array.IndexOf(Environment.GetCommandLineArgs(), "-cafe-direct") >= 0;
             if (!direct)
@@ -27,6 +28,8 @@ namespace RememberMe
                     yield return WalkToMemoryTarget63(id);
                 if (!story.MomCalled || qaMomPans != 1) throw new InvalidOperationException("The four-grave reminder did not occur once.");
             }
+            yield return WalkToMemoryTarget63(TargetId.Dad);
+            if (story.Stage != StoryStage.Farewell) throw new InvalidOperationException("Dad advanced the story before the headstone.");
             yield return WalkToMemoryTarget63(TargetId.Grave);
             yield return WalkToMemoryTarget63(TargetId.Dad);
             yield return Capture("cafe63-memory-before-the-door");
@@ -34,11 +37,6 @@ namespace RememberMe
                 foreach (var id in new[]{TargetId.MemoryMom63,TargetId.MemoryGrandma63,TargetId.MemoryCoat63,TargetId.MemoryPhoto63})
                     yield return WalkToMemoryTarget63(id);
             yield return WalkToMemoryTarget63(TargetId.MemoryDoor63);
-            yield return Capture("cafe63-empty-front-room");
-            yield return WalkToMemoryTarget63(TargetId.ToStudy);
-            yield return WalkToMemoryTarget63(TargetId.Window);
-            Debug.Log("CAFE63_FIRST_ACT_WALK: ready to leave empty memory");
-            yield return WalkToMemoryTarget63(TargetId.LeaveMemory);
         }
 
         IEnumerator WalkToMemoryTarget63(TargetId id)

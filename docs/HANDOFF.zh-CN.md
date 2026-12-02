@@ -1,12 +1,14 @@
 [English](HANDOFF.md) · 简体中文
 
-# v62 同学接手与发布记录
+# v66 交接与验证
 
-[Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v62)
+当前 Unity 工程为 RememberMeUnity。发布包含 Windows、WebGL 和可编辑工程。 [v66](../RememberMeUnity/Docs/Release66.zh-CN.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v66.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v66)
+
+[Windows QA](handoff/v66-native-verification.log) · [Web QA](handoff/v66-browser-verification.log)
 
 ## v63 家庭茶馆源码
 
-当前 Unity 源码的故事、操作和存档规则见[家庭茶馆完整流程](../RememberMeUnity/Docs/FamilyCafe63.zh-CN.md)。Windows 试玩包对应游戏提交 `d998493bcb15124c692107ead0d5828e6a35d211`，在 Apple Silicon Mac 上通过 Wine 和 DXMT 运行。实测覆盖沙发上的两个结尾和关怀卡、三种装饼干的方法、Eleanor 的两处避雨地点，以及八个存档状态的跨进程恢复。当前公开网页版为 v62。v63 的 Unity WebGL 导出和浏览器通关仍待验证。
+当前 Unity 源码的故事、操作和存档规则见[家庭茶馆完整流程](../RememberMeUnity/Docs/FamilyCafe63.zh-CN.md)。Windows 试玩包对应游戏提交 `d998493bcb15124c692107ead0d5828e6a35d211`，在 Apple Silicon Mac 上通过 Wine 和 DXMT 运行。实测覆盖沙发上的两个结尾和关怀卡、三种装饼干的方法、Eleanor 的两处避雨地点，以及八个存档状态的跨进程恢复。当时的公开网页版为 v62。v63 的 Unity WebGL 导出和浏览器通关仍待验证。
 
 下方家庭故事预览和录像对应此前的版本。
 

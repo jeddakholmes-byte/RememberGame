@@ -1,0 +1,65 @@
+<size=52>REMEMBER ME</size>
+A CSS5190 project
+
+<color=#D9B97E>CREATED BY</color>
+The Remember Me project team
+
+<color=#D9B97E>REPOSITORY CONTRIBUTORS</color>
+Jeddak · zhaoqda · HesseLaia
+
+<color=#D9B97E>STORY AND DESIGN</color>
+Family memories and caregiving
+Script, dialogue and interactive narrative
+Kitchen activities, shifting rooms and maze
+
+<color=#D9B97E>ART AND ANIMATION</color>
+Character portraits and expressions
+Painted rooms, keepsakes and props
+Sprite animation and cinematic staging
+
+<color=#D9B97E>GAME DEVELOPMENT</color>
+Unity 2D programming and integration
+Controls, menus, save and load
+World lighting, sound and transitions
+
+<color=#D9B97E>TESTING AND DELIVERY</color>
+Windows and browser playtesting
+Route, timing and visual continuity checks
+Thanks to everyone who played and shared feedback
+
+<color=#D9B97E>MUSIC</color>
+Tales from the Loop
+Original Soundtrack
+Philip Glass and Paul Leonard-Morgan
+Hollywood Records · 2020
+
+<color=#D9B97E>END CREDITS MUSIC</color>
+Light in the Dark
+Philip Glass and Paul Leonard-Morgan
+Music mix by Jason LaRocca
+
+<color=#D9B97E>ALBUM TRACKS</color>
+Walk to School · Blink of an Eye
+Fireflies · Running to the Loop
+The Robot · The Teacher
+Climbing the Tower · Are You a Robot
+Asking the Guard · Burying the Book
+Hope · George Tries His Radio
+Stuck Here Forever · Gaddis Is Happy
+A Normal Day · Grandpa’s Gone
+May’s Frozen Life · The Fight
+Last Forever · Gaddis Theme
+Life of May · Approaching the Loop
+Ed Pulls It Together · Always Here for You
+Flash Forward · George Returns to the Island
+Light in the Dark · Cole Looks for Jakob
+Mom Will Fix It · Tales from the Loop
+
+<color=#D9B97E>TOOLS AND TYPE</color>
+Unity
+Tinos by Steve Matteson
+GitHub
+
+<color=#D9B97E>WITH THANKS</color>
+To the families and caregivers
+who make room for one another.

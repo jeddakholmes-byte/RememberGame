@@ -26,6 +26,7 @@ namespace RememberMe
                 VerifyStoryWeather57(label,stageRain-.01f,stageRain+.01f,FoldUnease63);
                 return;
             }
+            if (storyDemo.step == Beat.Displaced65 || storyDemo.step == Beat.Glasshouse65 || InPassages && storyDemo.memoryMaze65) return;
             bool maze=IsHouseMaze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Chase;
             bool ending=storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End;
             if(maze && (currentRoom!=Room.Parlor || storyDemo.houseMazePhase>0 || storyDemo.step!=Beat.Maze))

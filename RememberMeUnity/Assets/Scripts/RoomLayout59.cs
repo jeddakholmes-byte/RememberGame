@@ -49,12 +49,12 @@ namespace RememberMe
                 I("Parlor rug","Rug",440,410,330,205)
             },
             ["Foyer"] = new[] {
-                I("Foyer console","FoyerConsole",708,208,100,148,712,330,92,25),
-                I("Foyer raincoats","FoyerCoats",86,61,136,136),
-                I("Foyer linen basket","LinenBasket",967,304,62,49,975,331,46,21),
-                I("Foyer shoes","Slippers",155,340,29,16),
-                I("Foyer umbrella stand","MemorialVase",249,299,30,58,253,338,22,18),
-                I("Foyer plant","Aspidistra",875,274,55,77,888,331,29,19)
+                I("Foyer console","FoyerConsole",692,200,143,151,715,329,120,24),
+                I("Foyer raincoats","FoyerCoats",89,72,132,130),
+                I("Foyer linen basket","LinenBasket",975,299,68,52,985,328,46,23),
+                I("Foyer shoes","Slippers",155,335,38,20),
+                I("Foyer umbrella stand","MemorialVase",239,284,37,68,247,335,23,17),
+                I("Foyer plant","Aspidistra",863,239,71,112,888,338,35,16)
             },
             ["Dining"] = new[] {
                 I("Dining sideboard","Sideboard",178,216,151,97,183,282,141,30),
@@ -121,23 +121,29 @@ namespace RememberMe
         internal static Vector2 Point(Vector2 logical,float ppu,float originY) =>
             new(logical.x/ppu,(originY-logical.y)/ppu);
 
-        public static GameObject Furnish(Transform parent,string room,float ppu,float originY,Material material,Color tint)
+        public static GameObject Furnish(Transform parent,string room,float ppu,float originY,Material material,Color tint,
+            float memoryShift = 0)
         {
             var root=new GameObject("Independent room objects · "+room);
             root.transform.SetParent(parent,false);
             if(!Layouts.TryGetValue(Key(room),out var items)) return root;
             foreach(var item in items)
             {
+                float shift = item.Image is "Rug" or "Chair" or "Aspidistra" or "LinenBasket" ? memoryShift : 0;
+                Rect art = item.Art;
+                Rect feet = item.Feet;
+                art.x += shift;
+                feet.x += shift;
                 var renderer=new GameObject(item.Name).AddComponent<SpriteRenderer>();
                 renderer.transform.SetParent(root.transform,false);
                 renderer.sprite=Image(item.Image);
                 renderer.sharedMaterial=material;
                 renderer.color=tint;
-                renderer.transform.position=Point(item.Art.center,ppu,originY);
+                renderer.transform.position=Point(art.center,ppu,originY);
                 renderer.transform.localScale=new Vector3(item.Art.width/ppu/renderer.sprite.bounds.size.x,
                     item.Art.height/ppu/renderer.sprite.bounds.size.y,1);
                 renderer.sortingOrder=item.Feet.width>0?ActorView.Depth(Point(new Vector2(0,item.Feet.yMax),ppu,originY).y):1;
-                if(item.Feet.width>0) Solid(renderer,item.Feet,ppu,originY);
+                if(feet.width>0) Solid(renderer,feet,ppu,originY);
             }
             return root;
         }
@@ -155,7 +161,7 @@ namespace RememberMe
             halfWidth>=576?576:Mathf.Clamp(feet.x,halfWidth,1152-halfWidth),
             Mathf.Clamp(feet.y-26.88f,ViewHalfHeight,864-ViewHalfHeight));
         internal static float FigureScale(string room) => Key(room) switch {
-            "Hall"=>1.6f, "Foyer"=>2f, "DeepRoom"=>1.35f, "Porch"=>1.4f,
+            "Hall"=>1.6f, "Foyer"=>1.49f, "DeepRoom"=>1.35f, "Porch"=>1.4f,
             "Kitchen"=>1.15f, _=>1f };
         internal static Vector2 CameraCenter(Vector2 feet,float halfWidth,float halfHeight) => new(
             halfWidth>=576?576:Mathf.Clamp(feet.x,halfWidth,1152-halfWidth),

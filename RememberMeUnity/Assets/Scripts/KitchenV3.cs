@@ -7,7 +7,7 @@ namespace RememberMe
 {
     public sealed partial class KitchenPrototype
     {
-        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End, Cooperate, Lamp, Chase, Exit, ToStudy, GiveCake, ReturnFromDad, Cafe }
+        enum Beat { Opening, Lids, Cookies, Window, Maze, Search, Name, Garden, LastSong, Goodbye, Photograph, Sit, End, Cooperate, Lamp, Chase, Exit, ToStudy, GiveCake, ReturnFromDad, Cafe, Displaced65, Glasshouse65 }
         [Serializable] sealed class StoryProgress
         {
             public Beat step;
@@ -27,6 +27,8 @@ namespace RememberMe
             public bool stayedLittle, dadCalmed;
             public bool flourTicket, framedBench;
             public string spoonCaption;
+            public int displacedPasses65;
+            public bool memoryMaze65;
         }
 
         StoryProgress storyDemo = new StoryProgress();
@@ -55,7 +57,12 @@ namespace RememberMe
                 case Beat.GiveCake: return "Give Dad the star biscuit.";
                 case Beat.ReturnFromDad: return "Take Dad’s clue back to Grandma.";
                 case Beat.Window: return "Take the same way back to the kitchen.";
-                case Beat.Maze: return IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
+                case Beat.Displaced65: return "Follow Grandma’s song through a door. " + storyDemo.displacedPasses65 + " / 6";
+                case Beat.Glasshouse65: return "Say goodbye to Grandma.";
+                case Beat.Maze: return storyDemo.memoryMaze65 ?
+                    (storyDemo.mazeMemories & 7) == 7 ? "Follow the tune to the glasshouse door." :
+                    "Find the three notes · " + BakeryCount(storyDemo.mazeMemories & 7) + " / 3" :
+                    IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
                 case Beat.Chase: return PursuitObjective();
@@ -158,7 +165,10 @@ namespace RememberMe
             var step = storyDemo.step;
             grandmaTarget = null;
             ShowPantryTable(currentRoom == Room.Kitchen && step == Beat.Lids);
-            if (currentRoom == Room.Kitchen && !IsHouseMaze)
+            if (step == Beat.Displaced65) DisplacedTargets65(list);
+            else if (step == Beat.Glasshouse65)
+                list.Add(Spot(576,653,"Say goodbye to Grandma",SayGlasshouse65));
+            else if (currentRoom == Room.Kitchen && !IsHouseMaze)
             {
                 if (step == Beat.Lids)
                 {
@@ -202,7 +212,8 @@ namespace RememberMe
             else if(IsHouseMaze)
                 MazeDoors(list);
             else if(step==Beat.Maze)
-                list.Add(new Target(passageExit.x,passageExit.y,"Follow the light under the door",LeavePassageMaze,Reach.DoorEnd));
+                list.Add(new Target(passageExit.x,passageExit.y,"Open the glasshouse door",
+                    storyDemo.memoryMaze65 ? LeaveRememberingMaze65 : LeavePassageMaze,Reach.DoorEnd));
             else if(step==Beat.Lamp)
                 list.Add(HouseDoor(Room.Parlor,"Follow the voice into the parlor",()=>StartChase(Room.Parlor)));
             else if(step==Beat.Chase || step==Beat.Exit) ChaseTargets(list);
@@ -226,15 +237,16 @@ namespace RememberMe
             else if (step==Beat.End)
                 list.Add(Spot(352,609,"Care and resources",EndCard));
             if (step==Beat.Sit || step==Beat.End) AddSofaPrint63(list);
-            LivedInRoom(list);
+            if (step != Beat.Displaced65 && step != Beat.Glasshouse65 && !InPassages) LivedInRoom(list);
             targets=list.ToArray();
             RefreshThresholdLights();
 
-            string phase=step==Beat.Window || step==Beat.Maze || step==Beat.Lamp?"maze":
+            string phase=step==Beat.Window || step==Beat.Maze || step==Beat.Lamp || step==Beat.Displaced65?"maze":
                 step==Beat.ToStudy || step==Beat.GiveCake || step==Beat.ReturnFromDad?"dad_interlude":currentRoom==Room.Kitchen?"kitchen":
                 currentRoom==Room.Garden?"garden":step==Beat.Sit || step==Beat.End || step==Beat.Photograph?"epilogue":"chase";
             Story41Log.Phase(phase);
-            bool withGrandma=(currentRoom==Room.Kitchen && !IsHouseMaze) || (currentRoom==Room.DeepRoom && (step==Beat.Chase || step==Beat.Exit));
+            bool withGrandma=(currentRoom==Room.Kitchen && !IsHouseMaze && step!=Beat.Displaced65) ||
+                (currentRoom==Room.DeepRoom && (step==Beat.Chase || step==Beat.Exit));
             withGrandma|=StoryFollowing;
             grandma.View.gameObject.SetActive(withGrandma);
             grandma.Renderer.enabled=grandmaShadow.enabled=withGrandma;
@@ -274,6 +286,12 @@ namespace RememberMe
         }
         bool IsStoryGuide(Target t)
         {
+            if (InCafe63 && currentRoom == Room.Kitchen)
+            {
+                if (Order63.stage == CafeStage63.CafeOpen) return t.Label == "Put up the café sign";
+                if (Order63.stage == CafeStage63.CafeBake)
+                    return t.Label == (Order63.portions == 3 ? "Bake our biscuits" : Counter63);
+            }
             if (storyDemo.step==Beat.Lids) return t.Label==PantryStation;
             if (storyDemo.step==Beat.Cookies) return t.Kind==Reach.Threshold;
             if (storyDemo.step==Beat.ToStudy) return t.Label==DeliveryHint();
@@ -531,7 +549,7 @@ namespace RememberMe
                             throw new System.InvalidOperationException("The music box left a silent low-frame-rate wait.");
                         Debug.Log("MUSICBOX_REALTIME_PASS: "+(Time.realtimeSinceStartup-began).ToString("F2")+" seconds");
                     }
-                    PlayMusic("Farewell41");
+                    PlayRelaxMusic();
                     storyDemo.songPlayed=true;storyDemo.step=Beat.Goodbye;
                      hud.Picture(null);
                      Travel(Room.Garden, GardenBenchSpot.x, GardenBenchSpot.y);
@@ -553,9 +571,9 @@ namespace RememberMe
         void TakeEndPhoto()
         {
             storyDemo.foundPhoto=true;hud.Picture(Plate41("BakingPhoto57"));
-            Say("Grace",Expression.Reflective,new[]{"It really was under the blue cloth... look, Grandma even had a dab of flour right on the tip of her nose!"},() => {
+            Say("Grace",Expression.Reflective,new[]{"There it is, under the blue cloth. Grandma kept the one with flour on her nose."},() => {
                 hud.Picture(null);
-                Say("Dad",Expression.Quiet,new[]{"Grace? The rain’s almost stopped. I left the lamp on in the living room—want to come sit for a bit?"},()=>
+                Say("Dad",Expression.Quiet,new[]{"Grace? I’m in the living room. I left the lamp on."},()=>
                     PauseBeat(.6f,()=>{
                         storyDemo.step=Beat.Sit;
                         Travel(Room.Parlor,576,740);
@@ -570,14 +588,21 @@ namespace RememberMe
         }
         void SitWithDad()
         {
-            Say("Grace",Expression.Quiet,new[]{"I dreamed about Grandma."},()=>
-            Say("Dad",Expression.Warm,new[]{"What did you two do?"},()=>
-            Say("Grace",Expression.Reflective,new[]{"We opened a café. She saved you the biggest one."},()=>
-            Required(storyDemo.framedBench ? "Dad pats the empty cushion twice." : "Dad makes room.",new[]{"Sit beside Dad"},_=>{
-                grace.Feet=new Vector2(328,608);motor.Place(World(grace.Feet));
+            Say("Grace", Expression.Quiet, new[]{
+                "I found this in the box. I miss making things with her.",
+                "Last night, when you were cross, I didn’t know what to do."
+            }, () =>
+            Say("Dad", Expression.Reflective, new[]{
+                "I was afraid she’d go out on the wet steps. I hadn’t slept, and I raised my voice.",
+                "I’m sorry I frightened you. You can always come get me."
+            }, () =>
+            Say("Grace", Expression.Warm, new[]{"Can I stay here a little while?"}, () =>
+            {
+                grace.Feet = new Vector2(328, 608);
+                motor.Place(World(grace.Feet));
                 hud.Picture(Plate41("SofaEnding57"));
-                PauseBeat(1.2f,FinalChoice57);
-            }))));
+                PauseBeat(1.2f, FinalChoice57);
+            })));
         }
 
         void AddStoryInventory(List<(string Name,Sprite Art)> items)

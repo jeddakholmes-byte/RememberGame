@@ -146,7 +146,7 @@ namespace RememberMe
                 storyDemo.step=Beat.Photograph;
                 Travel(Room.Bedroom,574,588);
                 transition=0;
-                PlayMusic("Farewell41");
+                PlayRelaxMusic();
                 PauseBeat(.9f,()=>{
                     hud.Fade(0);
                     Say("Grace",Expression.Quiet,new[]{"The song’s stopped. I can hear the rain at my window again."});
