@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require(process.env.REMEMBER_PLAYWRIGHT || '../RememberMeUnity/QA/node_modules/playwright');
 const root = path.resolve(__dirname, '..');
 const prefix = '/RememberGame/';
+const release = JSON.parse(fs.readFileSync(path.join(root, 'release.json'), 'utf8'));
 const server = http.createServer((req, res) => {
   const requested = new URL(req.url, 'http://localhost').pathname;
   let file = path.resolve(root, requested.slice(prefix.length));
@@ -30,9 +31,9 @@ const server = http.createServer((req, res) => {
       ...['v41','v54','v55.1','v57.1','v58','v60'].map(v=>`house-review/game/${v}.html`)];
     for(const entry of entries){
       await page.goto(`http://127.0.0.1:${server.address().port}${prefix}${entry}?embedded=1#handoff`);
-      await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}house-review/game/v62.html?embedded=1#handoff`);
-      assert.match(await page.locator('h1').innerText(),/\bv62\b/);
+      await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}${release.webRoot}/${release.webEntry}?embedded=1#handoff`);
+      assert((await page.locator('h1').innerText()).endsWith(release.version));
     }
-    console.log(`ARCHIVE_ROUTES_PASS: ${entries.length} historical/current entries preserve query and hash and reach v62.`);
+    console.log(`ARCHIVE_ROUTES_PASS: ${entries.length} historical/current entries preserve query and hash and reach ${release.version}.`);
   } finally {await browser.close(); server.close();}
 })().catch(error => {console.error(error);server.close();process.exitCode = 1;});

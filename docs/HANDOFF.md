@@ -1,12 +1,14 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
-# v62 contributor handoff
+# v66 contributor handoff
 
-[Play v62](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v62.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-hearth-v62)
+The active Unity project is RememberMeUnity. The release contains Windows, WebGL and the editable Unity project. [v66](../RememberMeUnity/Docs/Release66.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v66.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v66)
+
+[Windows QA](handoff/v66-native-verification.log) · [Web QA](handoff/v66-browser-verification.log)
 
 ## v63 family café source
 
-Start with [the family café walkthrough](../RememberMeUnity/Docs/FamilyCafe63.md) for the current Unity source. The Windows playtest was packaged from game commit `d998493bcb15124c692107ead0d5828e6a35d211` and run on Apple Silicon using Wine and DXMT. Test runs reached both sofa endings and the care card, exercised each packing choice and both places to find Eleanor, and reopened eight save states across processes. The public browser version is v62. Unity WebGL export and browser gameplay testing for v63 are pending.
+Start with [the family café walkthrough](../RememberMeUnity/Docs/FamilyCafe63.md) for the current Unity source. The Windows playtest was packaged from game commit `d998493bcb15124c692107ead0d5828e6a35d211` and run on Apple Silicon using Wine and DXMT. Test runs reached both sofa endings and the care card, exercised each packing choice and both places to find Eleanor, and reopened eight save states across processes. At the time of that build, the public browser version was v62. Unity WebGL export and browser gameplay testing for v63 are pending.
 
 The family story preview and its recording below document an earlier revision.
 
