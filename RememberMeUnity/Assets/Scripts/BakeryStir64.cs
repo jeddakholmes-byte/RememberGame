@@ -95,7 +95,9 @@ namespace RememberMe
 
         void TickBakeryStir(float dt)
         {
-            if (bakeryStirRunning && Bakery.bakeryFolds < BakeryFoldCount) bakeryStirTime += dt;
+            // Keep a low-frame-rate player from stepping past the entire timing window.
+            if (bakeryStirRunning && Bakery.bakeryFolds < BakeryFoldCount)
+                bakeryStirTime += Mathf.Min(dt, .05f);
             if (bakeryBeatMarker)
                 bakeryBeatMarker.rectTransform.anchoredPosition = new Vector2(70 + BakeryRail * BakeryMarkerPosition, -412);
             if (!bakeryBowlArt) return;
