@@ -8,9 +8,10 @@ namespace RememberMe
         public ActorView View;
         public Rigidbody2D Body;
         public CircleCollider2D Feet;
-        public float WalkSpeed = 2.45f;
-        public float RunSpeed = 4.15f;
-        public float CrouchSpeed = 1.42f;
+        internal const float HomeWalk = 2.05f, HomeRun = 3.25f, HomeCrouch = 1.29f;
+        public float WalkSpeed = HomeWalk;
+        public float RunSpeed = HomeRun;
+        public float CrouchSpeed = HomeCrouch;
         public bool CanMove
         {
             get => canMove;

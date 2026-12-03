@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'house-review/game/**'
+      - 'house-review/index.html'
+      - 'house-review/house-map.png'
+      - 'house-review/map-defaults.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,8 +29,9 @@ jobs:
         run: |
           mkdir -p _site/house-review/game
           cp -a house-review/game/. _site/house-review/game/
-          test -f _site/house-review/game/v69.html
-          test -d _site/house-review/game/Build/v69
+          test -f _site/house-review/game/v70.html
+          test -d _site/house-review/game/Build/v70
+          cp house-review/index.html house-review/house-map.png house-review/map-defaults.json _site/house-review/
           cp .nojekyll _site/.nojekyll
           cp index.html 404.html _site/
           for entry in unity unity-v10 unity-v11 game; do

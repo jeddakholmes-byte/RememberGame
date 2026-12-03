@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
     const entries=['','unity/','unity-v10/','unity-v11/','game/','house-review/game/',
       ...Array.from({length:8},(_,i)=>`unity-v${i+2}/`),
       ...Array.from({length:8},(_,i)=>`archive/web/unity-v${i+2}/`),
-      ...['v41','v54','v55.1','v57.1','v58','v60','v66'].map(v=>`house-review/game/${v}.html`)];
+      ...['v41','v54','v55.1','v57.1','v58','v60','v66','v67','v69'].map(v=>`house-review/game/${v}.html`)];
     for(const entry of entries){
       await page.goto(`http://127.0.0.1:${server.address().port}${prefix}${entry}?embedded=1#handoff`);
       await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}${release.webRoot}/${release.webEntry}?embedded=1#handoff`);

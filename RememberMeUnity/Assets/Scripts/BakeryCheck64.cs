@@ -14,6 +14,9 @@ namespace RememberMe
             if (!BakeryOpen || !chapterPreview || !bakeryPreview || bakeryDeck.Length != 4)
                 throw new InvalidOperationException("The title preview did not open the first 2x2 tray.");
             yield return BakeryQaClick("Lift the first lids");
+            yield return BakeryQaClick("Watch Grandma");
+            while (bakerySecondLid >= 0) yield return null;
+            yield return BakeryQaClick("Try another pair");
             yield return BakeryQaClick("Tin A1");
             if (bakeryFirstLid != 0) throw new InvalidOperationException("The title preview was not interactive.");
             Debug.Log("V66_BAKERY_PREVIEW_PASS: diagnostic entry opens playable 2x2 pairing");
@@ -40,12 +43,25 @@ namespace RememberMe
             yield return null;
         }
 
+        IEnumerator BakeryQaGrandmaTins(int tray)
+        {
+            yield return BakeryQaClick("Watch Grandma");
+            while (bakerySecondLid >= 0) yield return null;
+            if (!bakeryMemoryApology) throw new InvalidOperationException("Grandma’s turn missed its story.");
+            float frozen = bakeryMemoryTime;
+            yield return Capture("v70-pair-story-" + tray);
+            if (bakeryMemoryTime != frozen) throw new InvalidOperationException("Grandma’s turn used up the player clock.");
+            yield return BakeryQaClick("Try another pair");
+            if (!BakeryHas(Bakery.bakeryTinStories70, tray)) throw new InvalidOperationException("The pantry story did not save.");
+        }
+
         IEnumerator VerifyBakery64()
         {
             if (!BakeryOpen || bakeryDeck.Length != 4) throw new InvalidOperationException("Pairing must open before orders.");
             yield return Capture("v67-bakery-setup");
             yield return BakeryQaClick("Lift the first lids");
             yield return Capture("v65-01-pairing");
+            yield return BakeryQaGrandmaTins(0);
             if (bakeryTimeLimit != 9) throw new InvalidOperationException("The 2 × 2 tray clock was not shortened.");
             yield return BakeryQaClick("Tin " + BakeryCoordinate(0));
             bakeryMemoryTime = .001f;
@@ -56,6 +72,7 @@ namespace RememberMe
                 throw new InvalidOperationException("The retry did not extend and reset the tray clock.");
             for (int round = 0; round < BakeryRounds.Length; round++)
             {
+                if (round == 1) yield return BakeryQaGrandmaTins(1);
                 if (round == 3)
                 {
                     if (bakeryDeck[bakeryHintFirst] == bakeryDeck[bakeryHintSecond])
@@ -128,9 +145,28 @@ namespace RememberMe
                 int recipe = RecipeMask65(false);
                 for (int i = 0; i < BakeryFoods.Length; i++)
                     if (BakeryHas(recipe, i) != BakeryHas(Bakery.bakerySelected65, i))
+                    {
                         yield return BakeryQaClick(BakeryFoods[i]);
+                        if (BakeryCardStory)
+                        {
+                            float frozen = bakeryOrderSeconds;
+                            yield return Capture("v70-order-paused");
+                            if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
+                            yield return BakeryQaClick("Keep the card here");
+                        }
+                    }
                 if (order == 7) yield return Capture("v65-05-five-ingredients");
                 yield return BakeryQaClick("Check and serve");
+                if (order == 1)
+                {
+                    for (int line = 0; line < DadBakeryLines.Length; line++)
+                    {
+                        if (!BakeryDadStory || Bakery.bakeryDadLine70 != line)
+                            throw new InvalidOperationException("Dad’s order skipped a dialogue beat.");
+                        if (line == 1) yield return Capture("v70-dad-order-memory");
+                        yield return BakeryQaClick("Continue");
+                    }
+                }
                 if (!Bakery.bakeryServed65 || !bakeryHappyArt)
                     throw new InvalidOperationException("The family order did not display the happy painting.");
                 if (order == 1) yield return Capture("v65-06-served-dad");
@@ -144,33 +180,39 @@ namespace RememberMe
             yield return Capture("v67-bakery-bowl-handoff");
             yield return BakeryQaClick("Take the spoon");
             yield return Capture("v65-07-mixing");
-            yield return BakeryQaClick("Start  ·  E");
-            bakeryStirTime = 0;
-            routeConfirm = true;
-            yield return null;
-            if (Bakery.bakeryFolds != 0) throw new InvalidOperationException("An off-zone interaction folded the dough.");
-            for (int fold = 0; fold < BakeryFoldCount; fold++)
+            yield return BakeryQaClick("Start race");
+            float openingDeadline = Time.unscaledTime + 12;
+            while (bakeryStirRunning && Time.unscaledTime < openingDeadline) yield return null;
+            if (!bakeryFirstLoss || bakeryGrandmaFolds != BakeryRaceTarget || Bakery.bakeryRaceWins70 != 0)
+                throw new InvalidOperationException("The opening loss advanced the race.");
+            yield return Capture("v70-stir-grandma-wins");
+
+            for (int round = 0; round < BakeryRaceRounds; round++)
             {
-                float expires = Time.unscaledTime + 8;
-                while ((Mathf.Abs(BakeryMarkerPosition - BakeryBeatCenter) > .04f ||
-                    Time.unscaledTime - bakeryLastFoldAt < .37f) && Time.unscaledTime < expires) yield return null;
-                yield return BakeryQaClick("Stir  ·  E");
-                if (Bakery.bakeryFolds != fold + 1) throw new InvalidOperationException("An in-zone interaction missed.");
-                if (fold == 0)
+                yield return BakeryQaClick(round == 0 ? "Race again" : "Start next round");
+                if (round == 0)
                 {
-                    bakeryStirRemaining = .001f;
+                    routeConfirm = true;
                     yield return null;
-                    yield return null;
-                    if (bakeryStirRunning || Bakery.bakeryFolds != 1)
-                        throw new InvalidOperationException("Stirring expired without retaining completed folds.");
-                    yield return Capture("v68-stir-timeout");
-                    yield return BakeryQaClick("Continue with more time");
-                    if (!bakeryStirRunning || bakeryStirRemaining < 19)
-                        throw new InvalidOperationException("Stirring did not offer elastic retry time.");
-                    Debug.Log("V68_BAKERY_TIMERS_PASS");
+                    if (bakeryPlayerFolds != 0) throw new InvalidOperationException("An off-zone interaction folded the dough.");
                 }
+                for (int fold = 0; fold < BakeryRaceTarget; fold++)
+                {
+                    float expires = Time.unscaledTime + 9;
+                    while (bakeryStirRunning && (Mathf.Abs(BakeryMarkerPosition - BakeryBeatCenter) > .06f ||
+                        bakeryStirTime - bakeryLastFoldAt < .35f) && Time.unscaledTime < expires) yield return null;
+                    yield return BakeryQaClick("Stir  ·  E");
+                    if (bakeryPlayerFolds != fold + 1) throw new InvalidOperationException("An in-zone interaction missed.");
+                }
+                float deadline = Time.unscaledTime + 12;
+                while (bakeryStirRunning && Time.unscaledTime < deadline) yield return null;
+                if (Bakery.bakeryRaceWins70 != round + 1)
+                    throw new InvalidOperationException("A race win did not advance exactly one round.");
             }
-            yield return BakeryQaClick("Set the bowl down");
+            if (bakeryGrandmaSlips < 2 || !BakeryRaceDone) throw new InvalidOperationException("The final race omitted Grandma’s slips.");
+            yield return Capture("v70-stir-finish");
+            Debug.Log("V70_RACE_PASS: opening loss, three wins and two slips");
+            yield return BakeryQaClick("Set the bowls down");
             if (storyDemo.step == Beat.Displaced65 || lines == null)
                 throw new InvalidOperationException("The bakery skipped the room handoff.");
             yield return CafeQaRead();
@@ -196,19 +238,17 @@ namespace RememberMe
             yield return VerifyBakery64();
             if (CafeQaFlag("bakery-only")) yield break;
 
-            yield return CafeQaVisit("Look at the wrapped glass", readDialogue: false);
-            if (!BakeryHas(storyDemo.displacedCare68, 0) || !hud.HasIllustration)
-                throw new InvalidOperationException("The first maze missed the illustrated water-glass memory.");
-            yield return Capture("v68-first-maze-water");
-            yield return CafeQaRead();
             for (int i = 0; i < 6; i++)
             {
                 if (storyDemo.displacedPasses65 != i || storyDemo.step != Beat.Displaced65)
                     throw new InvalidOperationException("The displaced route started a chapter early.");
+                if (NeedsDisplacedLesson)
+                {
+                    yield return CafeQaVisit(i == 0 ? "Listen for Dad at the doorway" : "Listen for Mom at the doorway");
+                    if (NeedsDisplacedLesson) throw new InvalidOperationException("The parent memory did not point to the next door.");
+                }
                 var previous = currentRoom;
-                var doors = Array.FindAll(targets, item => item.Label.StartsWith("Try the door to ", StringComparison.Ordinal));
-                int target = CafeQaFlag("cafe-report") ? doors.Length - 1 : 0;
-                yield return CafeQaVisit(doors[target].Label);
+                yield return CafeQaVisit("Follow the tune through the door");
                 if (i < 5 && previous == currentRoom) throw new InvalidOperationException("A displaced door repeated its room.");
                 if (i == 2) yield return Capture("v65-08-displaced-room");
             }
@@ -248,13 +288,17 @@ namespace RememberMe
                 while (path.Count > 0)
                 {
                     var cell = path.Pop();
-                    yield return WalkTo(new Vector2(cell.x+.5f,cell.y+.5f)*PassageTile);
+                    yield return WalkTo(new Vector2(cell.x+.5f,cell.y+.5f)*PassageTile, () => choices != null);
                     yield return CafeQaRead();
                 }
                 yield return null;
             }
 
             yield return WalkMarker65('1');
+            yield return Capture("v70-maze-spoon-choice");
+            yield return CafeQaSelect("Tap as fast as I can");
+            if (BakeryHas(storyDemo.mazeMemories, 0)) throw new InvalidOperationException("A wrong maze choice changed the route.");
+            yield return CafeQaSelect("Tap twice and listen");
             if (!BakeryHas(storyDemo.mazeMemories, 0)) throw new InvalidOperationException("The first note was missed.");
             string save = CaptureChapter();
             var feet = grace.Feet;
@@ -268,15 +312,10 @@ namespace RememberMe
                 throw new InvalidOperationException("The explored maze map did not open.");
             yield return Capture("v65-09-maze");
             HideMazeMap65();
-            yield return WalkMarker65('4');
-            if (!BakeryHas(storyDemo.mazeMemories, 3)) throw new InvalidOperationException("The caregiver note was missed.");
-            yield return Capture("v66-care-trace");
-            yield return WalkMarker65('5');
-            yield return WalkMarker65('6');
-            if ((storyDemo.mazeMemories & 56) != 56)
-                throw new InvalidOperationException("One of the caregiver traces was missed.");
             yield return WalkMarker65('2');
+            yield return CafeQaSelect("Follow Grandma’s ribbon");
             yield return WalkMarker65('3');
+            yield return CafeQaSelect("Turn up the lamp and wait");
             yield return Capture("v66-maze-all-notes");
             yield return WalkMarker65('L');
             if ((storyDemo.mazeMemories & 7) != 7) throw new InvalidOperationException("The song is incomplete.");

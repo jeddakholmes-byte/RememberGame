@@ -707,8 +707,12 @@ namespace RememberMe
             bool escort = chapter == Chapter.Escort || StoryFollowing;
             bool carrying=CarryingCake;
             bool pursuit = storyDemo.step == Beat.Chase;
-            motor.WalkSpeed = escort ? 1.15f : carrying ? 1.72f : pursuit ? 2.12f : 2.45f;
-            motor.RunSpeed = pursuit ? 3.12f : 4.15f;
+            // Match Act I's painted-floor travel speed across both pixels-per-unit scales.
+            const float act1ToKitchen = 96f / Ppu;
+            bool maze = InPassages || IsHouseMaze;
+            motor.WalkSpeed = escort ? 1.15f : carrying ? 1.28f : pursuit ? 2.12f : maze ? 2.45f : GraceMotor.HomeWalk * act1ToKitchen;
+            motor.RunSpeed = pursuit ? 3.12f : maze ? 4.15f : GraceMotor.HomeRun * act1ToKitchen;
+            motor.CrouchSpeed = maze || pursuit ? 1.42f : GraceMotor.HomeCrouch * act1ToKitchen;
             motor.SetInput(input, !escort && !carrying && Held(KeyCode.LeftShift, KeyCode.RightShift), !escort && !carrying && (Input.GetKeyDown(KeyCode.C) || routeCrouch));
             routeCrouch=false;
             Vector2 position = motor.Body.position * Ppu;
@@ -994,7 +998,8 @@ namespace RememberMe
         {
             Vector2 start = grace.Feet;
             Vector2 destination = new Vector2(585, 455);
-            PauseBeat(1.6f, HelpGrandma, amount => {
+            float duration = Mathf.Max(1.6f, Vector2.Distance(World(start), World(destination)) / motor.WalkSpeed);
+            PauseBeat(duration, HelpGrandma, amount => {
                 motor.MoveScripted(World(Vector2.Lerp(start, destination, amount)));
                 var feet = motor.Body.position * Ppu;
                 grace.Feet = new Vector2(feet.x, -feet.y);

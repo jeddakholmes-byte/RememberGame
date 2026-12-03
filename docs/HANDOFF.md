@@ -1,5 +1,15 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v70 collaboration handoff
+
+The Unity project on this branch updates all three bakery games and the route through the displaced house. Pairing and orders restore the original tray and recipe-card layouts. Lid lifts, matched pairs, ingredient selection and plated dishes have short motion cues. The pantry turns and order dialogue pause their clocks. Grandma races from the right bowl and wins the opening heat. The player controls Grace at the left bowl and wins each of the three rounds to move on. The public play links and downloads are recorded in [release.json](../release.json).
+
+The bakery scenes draw on ADKS items 6, 7, 9, 15, 17, 19, 22, 24 and 30. Grandma mentions the doctor's suggestion to talk through her worries. She identifies the shaking as a separate issue when her spoon slips. Dad responds to her childhood memory by offering to share his scone. Grace leaves the picture card visible while she and Grandma finish the order.
+
+In the displaced house, Dad recalls the fun of the stirring race and Mom tells Grace about Grandma’s market stall. The maze uses these memories as directions. Grace listens for a reply to two taps, follows the blue ribbon and turns up the familiar glasshouse lamp. These scenes use DAS items 1, 10, 11, 12 and 15 and reuse the project’s paintings and character art.
+
+The foyer prompt uses the painted door sill. The argument memory positions Grace during the fade and moves her away from the latch with her walking animation. Ordinary travel uses the same painted-floor speed in both acts. Maze movement keeps its faster pace.
+
 # v69 release
 
 The Windows and browser editions share the v69 story and scene updates. Historical play entries lead to v69.
