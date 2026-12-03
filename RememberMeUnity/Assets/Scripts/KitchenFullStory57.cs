@@ -62,11 +62,27 @@ namespace RememberMe
 
         RectTransform creditsScreen66, creditsText66;
         static readonly string[] EndingShots68 = { "SofaPhotoView67", "Boy41", "Bench41", "KeepsakeTable68" };
+        static readonly string[] CreditMemories69 =
+        {
+            "SofaTogether67", "BakingPhoto57", "BiscuitBake41", "Boy41", "Bench41", "PorchReunion57",
+            "MomRibbon67", "BedsideDetail67", "CareNight68", "CareWater68", "CareLamp68", "CareBell68",
+            "PantryLinen41", "KeepsakeTable68", "NamedParcel41", "RecipeFold41"
+        };
         const float EndingShotSeconds68 = 4.4f;
+        const float CreditStickerSeconds69 = 7.4f;
         Image[] endingGallery68;
+        CreditSticker69[] creditStickers69;
+        string[] creditMemoryOrder69;
         AudioClip creditsCue66;
         float creditsTextHeight66, creditsTime66, creditsOpened66;
-        bool creditsMusicStarted66;
+
+        sealed class CreditSticker69
+        {
+            public RectTransform frame;
+            public CanvasGroup fade;
+            public RawImage art;
+            public int shown = -1;
+        }
 
         void BeginCredits66()
         {
@@ -92,6 +108,14 @@ namespace RememberMe
                 shot.enabled = i == 0;
                 endingGallery68[i] = shot;
             }
+            creditMemoryOrder69 = (string[])CreditMemories69.Clone();
+            var random = new System.Random();
+            for (int i = creditMemoryOrder69.Length - 1; i > 0; i--)
+            {
+                int other = random.Next(i + 1);
+                (creditMemoryOrder69[i], creditMemoryOrder69[other]) = (creditMemoryOrder69[other], creditMemoryOrder69[i]);
+            }
+            creditStickers69 = new[] { CreateCreditSticker69(), CreateCreditSticker69() };
             var roll = KitchenText(creditsScreen66, "Credits roll", new Rect(0, 0, 620, 1), credits.text, 28,
                 new Color(.96f, .91f, .80f), TextAnchor.UpperCenter);
             creditsText66 = roll.rectTransform;
@@ -108,9 +132,77 @@ namespace RememberMe
             KitchenText(skipRect, "Skip label", new Rect(0, 0, 170, 42), "Esc  ·  Skip ending", 19, BakeryCream);
             creditsTime66 = 0;
             creditsOpened66 = Time.unscaledTime;
-            creditsMusicStarted66 = false;
             music.Volume = .38f;
             music.Play(creditsCue66, fade: .25f, oneShot: true);
+        }
+
+        CreditSticker69 CreateCreditSticker69()
+        {
+            var frame = KitchenRect(creditsScreen66, "Credit memory print", new Rect());
+            frame.anchorMin = frame.anchorMax = new Vector2(.5f, .5f);
+            frame.pivot = new Vector2(.5f, .5f);
+            var fade = frame.gameObject.AddComponent<CanvasGroup>();
+            fade.alpha = 0;
+            fade.blocksRaycasts = fade.interactable = false;
+            var shadow = KitchenFill(frame, "Print shadow", new Rect(), new Color(.01f, .01f, .01f, .72f)).rectTransform;
+            shadow.anchorMin = Vector2.zero;
+            shadow.anchorMax = Vector2.one;
+            shadow.offsetMin = shadow.offsetMax = new Vector2(3, -5);
+            var paper = KitchenFill(frame, "Paper border", new Rect(), new Color(.88f, .80f, .66f)).rectTransform;
+            paper.anchorMin = Vector2.zero;
+            paper.anchorMax = Vector2.one;
+            paper.offsetMin = paper.offsetMax = Vector2.zero;
+            var window = KitchenRect(paper, "Memory painting", new Rect());
+            window.anchorMin = new Vector2(.06f, .08f);
+            window.anchorMax = new Vector2(.94f, .96f);
+            window.offsetMin = window.offsetMax = Vector2.zero;
+            var artwork = window.gameObject.AddComponent<RawImage>();
+            artwork.raycastTarget = false;
+            return new CreditSticker69 { frame = frame, fade = fade, art = artwork };
+        }
+
+        void TickCreditStickers69(float rollTime, float remaining)
+        {
+            if (rollTime < 0) return;
+            int current = Mathf.FloorToInt(rollTime / CreditStickerSeconds69);
+            float gutter = (creditsScreen66.rect.width - creditsText66.rect.width) * .5f;
+            float height = creditsScreen66.rect.height;
+            float width = Mathf.Max(0, Mathf.Min(222, Mathf.Min(gutter - 48, height * .27f)));
+            for (int side = 0; side < creditStickers69.Length; side++)
+            {
+                var sticker = creditStickers69[side];
+                int index = (current & 1) == side ? current : current - 1;
+                float elapsed = rollTime - index * CreditStickerSeconds69;
+                const float transition = 1.45f;
+                if (index < 0 || elapsed >= CreditStickerSeconds69 + transition || width < 32)
+                {
+                    sticker.fade.alpha = 0;
+                    continue;
+                }
+                if (sticker.shown != index)
+                {
+                    var texture = Plate41(creditMemoryOrder69[index % creditMemoryOrder69.Length]).texture;
+                    float aspect = (float)texture.width / texture.height;
+                    const float printAspect = 4f / 3f;
+                    float u = Mathf.Min(1, printAspect / aspect);
+                    float v = Mathf.Min(1, aspect / printAspect);
+                    sticker.art.uvRect = new Rect((1 - u) * .5f, (1 - v) * .5f, u, v);
+                    sticker.art.texture = texture;
+                    sticker.shown = index;
+                }
+                float arrive = elapsed / transition;
+                float depart = (elapsed - CreditStickerSeconds69) / transition;
+                float direction = side == 0 ? -1 : 1;
+                float drift = elapsed / (CreditStickerSeconds69 + transition);
+                sticker.fade.alpha = Mathf.SmoothStep(0, .96f, arrive) * Mathf.SmoothStep(1, 0, depart)
+                    * Mathf.SmoothStep(0, 1, remaining / transition);
+                sticker.frame.sizeDelta = new Vector2(width, width * .75f);
+                sticker.frame.anchoredPosition = new Vector2(
+                    direction * ((creditsText66.rect.width + gutter) * .5f + Mathf.SmoothStep(6, 0, arrive)),
+                    -direction * height * .075f + Mathf.SmoothStep(-12, 14, drift));
+                sticker.frame.localRotation = Quaternion.Euler(0, 0, direction * Mathf.SmoothStep(5, 2, drift));
+                sticker.frame.localScale = Vector3.one * Mathf.SmoothStep(.94f, 1, arrive);
+            }
         }
 
         bool TickCredits66(bool cancel)
@@ -125,15 +217,11 @@ namespace RememberMe
             motor.SetInput(Vector2.zero, false, false);
             hud.TakeContinue();
             float duration = creditsCue66 ? creditsCue66.length : 131f;
-            bool followingCue = music.Current == creditsCue66 && music.IsPlaying;
-            if (followingCue)
-            {
-                creditsMusicStarted66 = true;
-                creditsTime66 = Mathf.Max(creditsTime66, music.PositionSeconds);
-            }
-            else if (creditsMusicStarted66) creditsTime66 = duration;
-            else if (!creditsCue66 || Time.unscaledTime - creditsOpened66 > 5)
-                creditsTime66 += Time.unscaledDeltaTime;
+            // Device audio can jump or briefly report a stopped voice during WebGL playback.
+            // Start once the cue is ready, then keep every visual beat on the frame clock.
+            if (creditsTime66 > 0 || !creditsCue66 || music.Current == creditsCue66 && music.IsPlaying ||
+                Time.unscaledTime - creditsOpened66 > 5)
+                creditsTime66 += Mathf.Min(Time.unscaledDeltaTime, .15f);
             float galleryTime = EndingShots68.Length * EndingShotSeconds68;
             const float overlap = .62f;
             for (int i = 0; i < endingGallery68.Length; i++)
@@ -146,8 +234,10 @@ namespace RememberMe
                     opacity *= 1 - Mathf.SmoothStep(0, 1, (local - EndingShotSeconds68 + overlap) / overlap);
                 shot.color = new Color(1, 1, 1, opacity);
             }
-            creditsText66.gameObject.SetActive(creditsTime66 >= galleryTime);
-            float progress = Mathf.Clamp01((creditsTime66 - galleryTime) / Mathf.Max(1, duration - galleryTime));
+            float rollTime = creditsTime66 - galleryTime;
+            creditsText66.gameObject.SetActive(rollTime >= 0);
+            TickCreditStickers69(rollTime, duration - creditsTime66);
+            float progress = Mathf.Clamp01(rollTime / Mathf.Max(1, duration - galleryTime));
             float travel = creditsScreen66.rect.height + creditsTextHeight66;
             creditsText66.anchoredPosition = Vector2.up * (-28 + (travel + 32) * progress);
             if (progress >= 1)
@@ -165,6 +255,8 @@ namespace RememberMe
             Destroy(creditsScreen66.gameObject);
             creditsScreen66 = creditsText66 = null;
             endingGallery68 = null;
+            creditStickers69 = null;
+            creditMemoryOrder69 = null;
             if (skipped)
             {
                 music.Play(null, fade: .55f);

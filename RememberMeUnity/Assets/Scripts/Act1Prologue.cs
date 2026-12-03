@@ -260,8 +260,26 @@ namespace RememberMe
             var propPaint = new Material(Resources.Load<Shader>("KitchenChapter/Art/HouseProp"));
             propPaint.SetVector("_HouseCoordinates",new Vector4(Pixels/Width,Pixels/Height,0,0));
             propPaint.SetVector("_HouseWeather",new Vector4(1,1,0,0));
-            RoomLayout59.Furnish(root.transform,id.ToString(),Pixels,Height,propPaint,MoonlitBed);
+            var furnishings = RoomLayout59.Furnish(root.transform,id.ToString(),Pixels,Height,propPaint,MoonlitBed);
+            if (id == PrologueRoom.InnerRoom)
+                FurnishGrandmasLanding(furnishings.transform, propPaint);
             root.SetActive(false);
+        }
+
+        void FurnishGrandmasLanding(Transform parent, Material material)
+        {
+            void Place(string name, string art, Rect bounds, Rect feet)
+            {
+                var sprite = Paint(parent, name, RoomLayout59.Image(art), bounds.center.x, bounds.center.y,
+                    bounds.width, bounds.height, ActorView.Depth(At(0, feet.yMax).y));
+                sprite.sharedMaterial = material;
+                sprite.color = MoonlitBed;
+                RoomLayout59.Solid(sprite, feet, Pixels, Height);
+            }
+
+            Place("Bench under the rain window", "Bench", new Rect(183, 322, 158, 107), new Rect(190, 407, 144, 22));
+            Place("Family photographs beside Grandma’s door", "Sideboard", new Rect(708, 306, 103, 100), new Rect(714, 385, 91, 21));
+            Place("Linen basket beside the shawl stool", "LinenBasket", new Rect(989, 431, 73, 62), new Rect(999, 467, 54, 26));
         }
 
         static void NearWall(Transform root, float y, float left, float right, float end)
@@ -372,17 +390,19 @@ namespace RememberMe
             Show(door.Destination, door.Arrival, door.Facing);
         }
 
-        internal IEnumerator CrackDoor(float target = .28f)
+        internal IEnumerator OpenGrandmaDoor(bool fullyOpen)
         {
             doorSliver.enabled = true;
             float start = doorOpening;
+            float target = fullyOpen ? .88f : .28f;
             bool sounded = false;
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.25f)
             {
                 if (!sounded && t >= .08f)
                 {
                     sounded = true;
-                    SceneSounds.PullDoor(effects, target < .5f ? .21f : .33f);
+                    if (fullyOpen) SceneSounds.PullDoor(effects, .33f);
+                    else SceneSounds.Door(effects, true, .21f);
                 }
                 SetDoorOpening(Mathf.Lerp(start,target,Mathf.SmoothStep(0, 1, t)));
                 yield return null;

@@ -70,7 +70,7 @@ namespace RememberMe
         }
 
         public void Pose(Vector2 movement, bool fast, bool low, float delta, Vector2? facingIntent = null,
-            float strideRate = 1, float traveled = -1)
+            float strideRate = 1, float traveled = -1, int firstStep = -1)
         {
             bool moving = movement.sqrMagnitude > 0.000004f;
             Face(facingIntent ?? movement);
@@ -79,6 +79,7 @@ namespace RememberMe
             if (row != previousRow && !sharedStride) phase = 1;
             if (moving)
             {
+                if (firstStep >= 0) phase = firstStep;
                 float stride = fast ? 1.64f : low ? .74f : 1.24f;
                 float advance = traveled >= 0 ? 4 * traveled / stride : delta * strideRate * (fast ? 11 : low ? 7 : 7.2f);
                 phase = Mathf.Repeat(phase + advance, 4);

@@ -32,6 +32,8 @@ namespace RememberMe
         static readonly Vector2 DiningTable63 = new(549,502);
         static readonly Vector2 KitchenGrandmaStation64 = new(602,431);
         const string Counter63 = "Open the family bakery";
+        const string SugarRibbon63 = "Blue ribbon on the sugar";
+        const string PictureCard63 = "Dad’s one-step picture card";
 
         void SetOrderStage63(CafeStage63 stage)
         {
@@ -141,8 +143,8 @@ namespace RememberMe
                 if(c.portions==3) list.Add(Spot(506,377,"Bake our biscuits",BakeOrder63));
             }
             if(c.stage>CafeStage63.CafeBake) return;
-            list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{c.sawSugar=true;SaveKeepsake();Say("Grandma",new[]{"I chose the blue. Your dad wanted brown. Imagine trying to find brown in this kitchen."});}));
-            list.Add(new Target(803,339,"Dad’s one-step picture card",()=>{c.sawCard=true;SaveKeepsake();Say("Grace",new[]{"There’s just one thing on each card. This one says to press, then lift."});}));
+            list.Add(new Target(317,215,SugarRibbon63,()=>{c.sawSugar=true;SaveKeepsake();Say("Grandma",new[]{"I chose the blue. Your dad wanted brown. Imagine trying to find brown in this kitchen."});}));
+            list.Add(new Target(613,231,PictureCard63,()=>{c.sawCard=true;SaveKeepsake();Say("Grace",new[]{"There’s just one thing on each card. This one says to press, then lift."});}));
             list.Add(new Target(930,368,"The dent in the old tray",()=>{c.sawDent=true;SaveKeepsake();Say("Grandma",new[]{"That dent? Your dad dropped the tray. Still bakes perfectly, doesn’t it?"});}));
             list.Add(Spot(487,541,"Make a flour palm print",()=>{c.flourPalm=true;SaveKeepsake();Say("Grandma",new[]{"One little print for my official taster. Shake the flour off before you shake hands."});}));
         }

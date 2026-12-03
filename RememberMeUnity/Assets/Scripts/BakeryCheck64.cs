@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace RememberMe
 {
@@ -24,7 +25,18 @@ namespace RememberMe
             yield return null;
             var button = bakeryButtons.Find(b => b && b.interactable && b.name == label);
             if (!button) throw new InvalidOperationException("Missing bakery control " + label);
-            button.onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)button.transform;
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)),
+                button = PointerEventData.InputButton.Left
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            if (hits.Count == 0 || ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) != button.gameObject)
+                throw new InvalidOperationException("The bakery artwork or UI covers " + label);
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
             yield return null;
         }
 
@@ -175,6 +187,11 @@ namespace RememberMe
             yield return CafeQaSelect(0);
             yield return CafeQaVisit("Put up the café sign");
             yield return CafeQaSelect(0);
+            yield return CafeQaVisit(SugarRibbon63);
+            yield return CafeQaVisit(PictureCard63);
+            if (!Bakery.sawSugar || !Bakery.sawCard)
+                throw new InvalidOperationException("The kitchen clues did not activate from their painted cupboards.");
+            Debug.Log("V69_BAKERY_FIXTURES_PASS: sugar crock and picture card reached from the kitchen floor");
             yield return CafeQaVisit(Counter63);
             yield return VerifyBakery64();
             if (CafeQaFlag("bakery-only")) yield break;
@@ -281,14 +298,16 @@ namespace RememberMe
             yield return CafeQaVisit("Take the photograph to the hall");
             yield return CafeQaVisit("Go to Dad’s lamp");
             yield return CafeQaVisit("Sit beside Dad");
+            if (!hud.ShowsPicture(Plate41("SofaTogether67")))
+                throw new InvalidOperationException("The sofa dialogue did not show the shared photograph.");
+            yield return Capture("v69-sofa-dialogue");
             yield return CafeQaSelect(CafeQaFlag("cafe-report") ? 1 : 0);
             if (storyDemo.step != Beat.End) throw new InvalidOperationException("The real-world epilogue did not end.");
             if (!creditsScreen66 || !creditsCue66 || creditsCue66.length < 125 || creditsCue66.length > 140)
                 throw new InvalidOperationException("The film credits or soundtrack did not start.");
-            yield return new WaitForSecondsRealtime(1);
             if (!endingGallery68[0].enabled || !endingGallery68[0].sprite)
                 throw new InvalidOperationException("The sofa photograph did not open the ending montage.");
-            yield return Capture("v68-ending-sofa-photo", sparse: true);
+            yield return Capture("v69-ending-sofa-photo", sparse: true);
             if (CafeQaFlag("cafe-report"))
             {
                 if (CafeQaFlag("skip-ending-button-check"))
@@ -299,21 +318,54 @@ namespace RememberMe
             }
             else
             {
-                yield return new WaitForSecondsRealtime(13);
+                float galleryTime = EndingShots68.Length * EndingShotSeconds68;
+                float creditDeadline = Time.unscaledTime + creditsCue66.length + 55f;
+                while (creditsScreen66 && creditsTime66 < galleryTime - EndingShotSeconds68 + .9f &&
+                    Time.unscaledTime < creditDeadline) yield return null;
                 if (!endingGallery68[3].enabled || !endingGallery68[3].sprite)
                     throw new InvalidOperationException("The keepsakes did not close the ending montage.");
                 yield return Capture("v68-ending-keepsakes", sparse: true);
-                yield return new WaitForSecondsRealtime(8);
+                while (creditsScreen66 && creditsTime66 < galleryTime + 2 &&
+                    Time.unscaledTime < creditDeadline) yield return null;
                 if (!creditsText66.gameObject.activeSelf || hud.IsModal)
                     throw new InvalidOperationException("The rolling credits did not follow the photo montage.");
-                yield return Capture("v68-credits", sparse: true);
-                float creditDeadline = Time.unscaledTime + creditsCue66.length + 6;
+                var firstSticker = VisibleCreditSticker69();
+                yield return Capture("v69-credits-opening", sparse: true);
+                while (creditsScreen66 && creditsTime66 < creditsCue66.length * .86f && Time.unscaledTime < creditDeadline)
+                    yield return null;
+                if (!creditsScreen66 || VisibleCreditSticker69() == firstSticker)
+                    throw new InvalidOperationException("The late credits did not rotate to another illustration.");
+                yield return Capture("v69-credits-late", sparse: true);
+                Debug.Log("V69_CREDITS_STICKERS_PASS: early and late artwork stays clear of the text");
                 while (creditsScreen66 && Time.unscaledTime < creditDeadline) yield return null;
             }
             if (creditsScreen66 || !hud.IsModal)
                 throw new InvalidOperationException("Care menu did not open when the credits finished.");
             yield return Capture("v66-ending-card");
             Debug.Log("V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending " + storyDemo.endingChoice);
+        }
+
+        Texture VisibleCreditSticker69()
+        {
+            var textCorners = new Vector3[4];
+            var artCorners = new Vector3[4];
+            creditsText66.GetWorldCorners(textCorners);
+            Texture visible = null;
+            foreach (var art in creditsScreen66.GetComponentsInChildren<UnityEngine.UI.RawImage>())
+            {
+                var group = art.GetComponentInParent<CanvasGroup>();
+                if (!group || group.alpha < .15f || !art.texture) continue;
+                art.rectTransform.GetWorldCorners(artCorners);
+                float left = Mathf.Min(artCorners[0].x, artCorners[1].x, artCorners[2].x, artCorners[3].x);
+                float right = Mathf.Max(artCorners[0].x, artCorners[1].x, artCorners[2].x, artCorners[3].x);
+                if (left < textCorners[2].x && right > textCorners[0].x)
+                    throw new InvalidOperationException("A rolling-credit illustration overlaps the text column.");
+                if (Mathf.Abs(art.rectTransform.rect.width / art.rectTransform.rect.height - 4f / 3f) > .01f)
+                    throw new InvalidOperationException("A rolling-credit illustration changed the print aspect ratio.");
+                visible = art.texture;
+            }
+            if (!visible) throw new InvalidOperationException("The rolling credits had no visible memory illustration.");
+            return visible;
         }
     }
 }
