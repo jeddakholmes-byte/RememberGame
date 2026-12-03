@@ -221,7 +221,7 @@ namespace RememberMe
             // Start once the cue is ready, then keep every visual beat on the frame clock.
             if (creditsTime66 > 0 || !creditsCue66 || music.Current == creditsCue66 && music.IsPlaying ||
                 Time.unscaledTime - creditsOpened66 > 5)
-                creditsTime66 += Mathf.Min(Time.unscaledDeltaTime, .15f);
+                creditsTime66 += Time.unscaledDeltaTime;
             float galleryTime = EndingShots68.Length * EndingShotSeconds68;
             const float overlap = .62f;
             for (int i = 0; i < endingGallery68.Length; i++)
