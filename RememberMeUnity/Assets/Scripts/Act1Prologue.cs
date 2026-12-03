@@ -85,7 +85,9 @@ namespace RememberMe
         static readonly Spot OpenGrandma = new(882, 409, GrandmaDoorArt, "Open the door", Interaction.EnterGrandma);
         static readonly Spot ReturnFromGrandma = new(576, 784, NearExit, "Back to the inner room",
             PrologueRoom.InnerRoom, At(882, 433), Vector2.down);
-        static readonly Spot FrontDoor = new(443, 382, new Rect(333, 18, 207, 304), "Open the front door", Interaction.Funeral);
+        static readonly Rect FrontDoorFrame = RoomLayout59.DoorArt("Foyer", new Vector2(437, 330));
+        static readonly Spot FrontDoor = new(FrontDoorFrame.center.x, FrontDoorFrame.yMax + 29, FrontDoorFrame,
+            "Open the front door", Interaction.Funeral);
         static readonly Spot Bed = new(401, 478, new Rect(212, 246, 211, 269), "Get back into bed", Interaction.Rest);
         static readonly Spot[][] Spots =
         {
@@ -102,7 +104,7 @@ namespace RememberMe
                 "Look at the place settings", Interaction.Inspect, "We only take out the blue plates when everyone is here. Tonight there are only three spots set.") },
             new[] { KitchenDining, Sink },
             null, // Reserved for the parents’ room in older night saves.
-            new[] { FoyerParlor, FrontDoor, new Spot(443, 382, new Rect(333, 18, 207, 304),
+            new[] { FoyerParlor, FrontDoor, new Spot(FrontDoorFrame.center.x, FrontDoorFrame.yMax + 29, FrontDoorFrame,
                 "Look through the front door", Interaction.Inspect, "I can see the rain running down the glass.") },
             new[] { InnerHall, Count, Peek, OpenGrandma, new Spot(576, 420, new Rect(462, 48, 230, 329),
                 "Check the glasshouse door", Interaction.Inspect, "Nothing but rain outside the glass. The latch is bolted tight until it clears up.") },
@@ -423,6 +425,8 @@ namespace RememberMe
         internal Bounds ObjectiveArt(Act1Story story)
         {
             Vector2 feet = ObjectiveFeet(story);
+            if (story.Prologue == PrologueStep.LeaveForFuneral)
+                return new Bounds(At(FrontDoorFrame.center.x, FrontDoorFrame.yMax - 23), Vector3.zero);
             foreach (var spot in Spots[(int)chamber])
                 if (spot.Feet == feet)
                     return new Bounds(At(spot.Art.center.x, spot.Art.center.y), Vector3.zero);
@@ -671,7 +675,12 @@ namespace RememberMe
                     spot.Kind==Interaction.EnterGrandma || spot.Kind==Interaction.RememberGrandma ||
                     spot.Kind==Interaction.Funeral || spot==ClosedParentsDoor;
                 var delta=(grace.Body.position-spot.Feet)*Pixels;
-                if(doorway && (Mathf.Abs(delta.x)>38 || Mathf.Abs(delta.y)>28))continue;
+                if (spot == FrontDoor)
+                {
+                    // Stand within the central painted leaf, on the interior side of the sill.
+                    if (Mathf.Abs(delta.x) > 63 || delta.y < -37 || delta.y > 19) continue;
+                }
+                else if (doorway && (Mathf.Abs(delta.x) > 38 || Mathf.Abs(delta.y) > 28)) continue;
                 if (distance > reach || Physics2D.Linecast(grace.Body.position, spot.Feet, 1 << 8)) continue;
                 best = spot;
                 reach = distance;

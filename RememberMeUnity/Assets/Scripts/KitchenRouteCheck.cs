@@ -215,13 +215,13 @@ namespace RememberMe
             Debug.Log($"MUSIC_LOOP_PASS: {introName} → {loopName}");
         }
 
-        IEnumerator WalkTo(Vector2 goal)
+        IEnumerator WalkTo(Vector2 goal, Func<bool> interactionOpened = null)
         {
             const float limit = 12f;
             float deadline = Time.realtimeSinceStartup+limit;
             var fixedStep = new WaitForFixedUpdate();
             Vector2 CurrentFeet() => new Vector2(motor.Body.position.x, -motor.Body.position.y) * Ppu;
-            while (Vector2.Distance(CurrentFeet(),goal)>5f)
+            while (Vector2.Distance(CurrentFeet(),goal)>5f && interactionOpened?.Invoke() != true)
             {
                 if (Time.realtimeSinceStartup>deadline) {
                     Debug.Log("ROUTE_DIAG: waypoint="+FirstWaypoint(CurrentFeet(),goal)+" radius="+motor.Feet.bounds.extents.x*Ppu+" canMove="+motor.CanMove);

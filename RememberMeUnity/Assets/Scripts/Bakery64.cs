@@ -17,6 +17,8 @@ namespace RememberMe
         public int[] bakeryPantry66;
         public int bakeryWrongCard66;
         public float bakeryOrderLimit66;
+        public int bakeryTinStories70, bakeryShopStories70, bakeryDadLine70, bakeryRaceWins70;
+        public bool bakeryGrandmaWon70;
     }
 
     public sealed partial class KitchenPrototype
@@ -41,9 +43,11 @@ namespace RememberMe
         RectTransform bakeryOverlay, bakeryPage;
         readonly List<Button> bakeryButtons = new();
         readonly List<Vector2> bakeryButtonCenters = new();
-        readonly Dictionary<Button, Image> bakeryObjectLabels = new();
         readonly Dictionary<string, Texture2D> bakeryArt = new();
         int bakeryFrame, bakeryFocus;
+        string bakeryPaintedPhase;
+        float bakeryPhaseAt;
+        CanvasGroup bakeryPageFade;
         bool bakeryPreview;
         bool BakeryOpen => bakeryOverlay;
         bool BakerySetupPending => !Bakery.bakeryTinsStarted && Bakery.bakeryRound == 0;
@@ -79,13 +83,12 @@ namespace RememberMe
             bakeryPage = KitchenRect(bakeryOverlay, "Activity layout", new Rect(0, 0, BakeryWidth, BakeryHeight));
             bakeryPage.anchorMin = bakeryPage.anchorMax = bakeryPage.pivot = new Vector2(.5f, .5f);
             bakeryPage.anchoredPosition = Vector2.zero;
+            bakeryPageFade = bakeryPage.gameObject.AddComponent<CanvasGroup>();
+            bakeryPaintedPhase = null;
             bakeryFocus = 0;
             ResetBakeryRound();
             StartBakeryOrderClock();
-            bakeryStirRunning = false;
-            bakeryStirTime = 0;
-            bakeryLastFoldAt = -10;
-            bakeryMisses = bakeryStirRetries = 0;
+            ResetBakeryRace();
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
             hud.ShowHUD(false);
@@ -180,7 +183,7 @@ namespace RememberMe
 
         RectTransform BakeryPanel(string name, Rect rect, Color color)
         {
-            KitchenFill(bakeryPage, name + " edge", rect, BakeryGold);
+            KitchenFill(bakeryPage, name + " edge", rect, new Color(.41f, .31f, .22f));
             var inner = new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2);
             return KitchenFill(bakeryPage, name, inner, color).rectTransform;
         }
@@ -204,13 +207,6 @@ namespace RememberMe
             return b;
         }
 
-        void BakeryObjectLabel(Button button, Rect rect, string caption, int size)
-        {
-            var parent = (RectTransform)button.transform;
-            bakeryObjectLabels[button] = KitchenFill(parent, "Object label", rect, BakeryWood);
-            BakeryText(parent, rect, caption, size, BakeryCream, TextAnchor.MiddleCenter, true);
-        }
-
         void PaintBakery()
         {
             for (int i = bakeryPage.childCount - 1; i >= 0; i--)
@@ -221,20 +217,26 @@ namespace RememberMe
             }
             bakeryButtons.Clear();
             bakeryButtonCenters.Clear();
-            bakeryObjectLabels.Clear();
             bakeryOrderClockLabel = null;
             bakeryHappyArt = null;
+            bakerySelectedArt = bakeryServedDish = null;
             bakeryMemoryClock = null;
             bakeryBeatMarker = null;
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
             bool orders = !memory && !BakeryBetweenGames && Bakery.bakeryOrder65 < BakeryOrderCount;
-            bool closeWorktop = memory && !BakerySetupPending || !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
-            BakeryPicture(bakeryPage, "Kitchen", BakeryRoom, closeWorktop ? BakeryWorktopView : (Rect?)null);
+            bool closeWorktop = !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
+            var kitchen = BakeryPicture(bakeryPage, "Kitchen", BakeryRoom, closeWorktop ? BakeryWorktopView : (Rect?)null);
+            if (memory && !BakerySetupPending) kitchen.color = new Color(.68f, .59f, .49f);
             KitchenFill(bakeryPage, "Header backing", new Rect(0, 0, BakeryWidth, 70), BakeryWood);
             KitchenFill(bakeryPage, "Header rule", new Rect(0, 70, BakeryWidth, 2), BakeryGold);
             string phase = BakerySetupPending ? "At the worktop" : BakeryBetweenGames ? "Setting up the counter" :
-                memory ? "Pantry pairs" : orders ? "Family orders" : "Stir the dough";
-            BakeryText(bakeryPage, new Rect(25, 7, 98, 55), "✦", 31, BakeryGold, TextAnchor.MiddleCenter);
+                memory ? "Pantry pairs" : orders ? "Family orders" : "The stirring race";
+            if (phase != bakeryPaintedPhase)
+            {
+                bakeryPaintedPhase = phase;
+                bakeryPhaseAt = Time.unscaledTime;
+            }
+            BakeryText(bakeryPage, new Rect(29, 7, 62, 55), "✦", 30, BakeryGold, TextAnchor.MiddleCenter);
             BakeryText(bakeryPage, new Rect(102, 4, 405, 43), Bakery.signName, 32, BakeryCream, bold: true);
             BakeryText(bakeryPage, new Rect(104, 43, 425, 21), phase, 16, BakeryGold);
             if (BakerySetupPending)
@@ -247,7 +249,7 @@ namespace RememberMe
             else if (orders) PaintBakeryOrders();
             else if (BakeryBowlPending)
                 PaintBakeryScene("BowlHandoff67", "Grandma brings the mixing bowl",
-                    "Grandma: Our pretend shop can close now. Let’s make some real star biscuits for tea. Will you fold while I hold the bowl?",
+                    "Grandma: You thought I’d let you do all the work? Your dad took me to that doctor. He says a busy afternoon might help me sleep. Still don’t like him. Come on, race me.",
                     "Take the spoon", new Rect(297, 309, 149, 119),
                     () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
             else PaintBakeryStir();
@@ -305,8 +307,6 @@ namespace RememberMe
                 var outline = bakeryButtons[i].GetComponent<Outline>();
                 outline.effectColor = i == bakeryFocus ? BakeryGold : new Color(.19f, .12f, .07f, .65f);
                 outline.effectDistance = Vector2.one * (i == bakeryFocus ? 3 : 1);
-                if (bakeryObjectLabels.TryGetValue(bakeryButtons[i], out var label))
-                    label.color = i == bakeryFocus ? BakeryGreen : BakeryWood;
             }
         }
 
@@ -376,6 +376,7 @@ namespace RememberMe
             var rect = bakeryOverlay.rect;
             float size = Mathf.Min(rect.width / BakeryWidth, rect.height / BakeryHeight);
             bakeryPage.localScale = Vector3.one * size;
+            bakeryPageFade.alpha = Mathf.Lerp(.7f, 1, Mathf.Clamp01((Time.unscaledTime - bakeryPhaseAt) / .24f));
         }
     }
 }

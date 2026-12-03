@@ -58,6 +58,9 @@ namespace RememberMe
         static bool openingShown;
         IEnumerator Start()
         {
+            Grace.WalkSpeed = GraceMotor.HomeWalk;
+            Grace.RunSpeed = GraceMotor.HomeRun;
+            Grace.CrouchSpeed = GraceMotor.HomeCrouch;
             if (Application.isMobilePlatform)
             {
                 int refreshRate = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
@@ -1106,11 +1109,12 @@ namespace RememberMe
             ambience.Volume = originalRain;
         }
 
-        IEnumerator ChangeRoom(RoomId id, bool returnDoor = false, Sprite firstPicture = null, bool alreadyDark = false)
+        IEnumerator ChangeRoom(RoomId id, bool returnDoor = false, Sprite firstPicture = null, bool alreadyDark = false,
+            Vector2? arrival = null)
         {
             if (!alreadyDark) yield return Fade(0, 1);
             HUD.Picture(null);
-            Enter(id, returnDoor);
+            Enter(id, returnDoor, savedFeet: arrival);
             if(id==RoomId.Cemetery && returnDoor && story.Stage==StoryStage.OpenParcel)
             {
                 Grace.Place(TargetInRoom(TargetId.Dad).Approach);
@@ -1540,10 +1544,9 @@ namespace RememberMe
                 yield return Delay(.7f);
             }
             story.Stage = StoryStage.BeforeArgument;
-            yield return ChangeRoom(RoomId.Flashback,firstPicture:first);
+            yield return ChangeRoom(RoomId.Flashback, firstPicture: first, arrival: new Vector2(5.12f, 4.87f));
             if (qa && music.Current != argumentMusic)
                 throw new InvalidOperationException("Part 2 must start with the first memory picture.");
-            Grace.Place(new Vector2(5.12f,4.87f));
             Grace.LookAt(room.Grandma.transform.position);
             yield return Say("Grandma","I'd better get home. My other shoe was here a minute ago.",expression:Expression.Quiet);
             yield return Say("Mom","Grandma wants to go out. Come over to the door with me. The steps are slippery in this rain.",expression:Expression.Quiet);
@@ -1569,13 +1572,15 @@ namespace RememberMe
             Vector2 watching = new Vector2(5.25f,4.78f);
             if (Grace.CanSweep(before,watching))
             {
-                float travel = Mathf.Max(.20f, Vector2.Distance(before,watching)/1.9f);
+                float travel = Mathf.Max(.20f, 1.5f * Vector2.Distance(before, watching) / Grace.WalkSpeed);
                 for (float t=0;t<1;)
                 {
                     t=Mathf.Min(1,t+Time.deltaTime/travel);
                     Grace.MoveScripted(Vector2.Lerp(before,watching,Mathf.SmoothStep(0,1,t)));
                     yield return null;
                 }
+                if (qa && Vector2.Distance(Grace.Body.position, watching) > .1f)
+                    throw new InvalidOperationException("Grace did not finish the walk away from the latch.");
             }
             Grace.LookAt(grandmaMark);
             yield return WalkActor(room.Grandma, grandmaMark + Vector2.up * .42f, frameDoor: true);

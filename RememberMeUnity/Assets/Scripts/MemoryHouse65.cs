@@ -14,30 +14,29 @@ namespace RememberMe
             new[]{Room.Dining, Room.Hall}, new[]{Room.Parlor, Room.DeepRoom},
             new[]{Room.DeepRoom, Room.Foyer}
         };
-        static readonly string[] MemoryTurns65 =
+        static readonly string[] MazeLandmarks =
         {
-            "The kitchen door leads to the clock hall. Listen for Grandma.",
-            "The hall comes out somewhere else. Try another door.",
-            "The table looks familiar. The doorway does not.",
-            "The rooms won't stay where they belong. Keep going.",
-            "The tune is closer. Follow it through one last door."
+            "Spoon card", "Blue-ribbon tin", "Glasshouse lamp"
         };
-        static readonly string[] CareTrace65 =
+        static readonly string[] MazePaintings = { "RecipeFold41", "MomRibbon67", "CareLamp68" };
+        static readonly string[] MazeParents = { "Dad", "Mom", "Dad" };
+        static readonly string[] MazeReminders =
         {
-            "Dad drew the spoon three times. He left just one picture out at a time so Grandma could choose the next step.",
-            "Mom’s blue ribbon. Some mornings the sugar was in a different tin. Mom moved the ribbon so Grandma could still find it herself.",
-            "The glasshouse lamp. Mom left it on so Grandma could see somewhere familiar, even when she woke in the dark.",
-            "Dad wrote the times down. ‘2:10. Dressed to go home. 3:40. Up again. Work in two hours.’",
-            "Mom wrapped the glass so Grandma could hold it. ‘Wake me the next time,’ she told Dad. ‘I can sit with her for a while.’",
-            "Dad fell asleep next to his cold coffee. Mom covered his shoulders, then sat by Grandma’s door until it was time to get dressed for work."
+            "Remember how she laughed when she beat you? Tap the spoon twice. That was how she asked me for another go.",
+            "Before any of us lived here, she kept the ribbon from her first market stall. She always tied it around the tin she meant to take with her.",
+            "I used to leave that lamp on when she got up looking for home. Then I’d bring her slippers and walk beside her."
         };
-        static readonly string[] CarePaintings68 =
-            { "RecipeFold41", "MomRibbon67", "CareLamp68", "CareNight68", "CareWater68", "CareNight68" };
-        static readonly string[] BringGrandmaHome69 =
+        static readonly string[][] MazeActions =
         {
-            "I thought Dad just liked drawing. I could bring the spoon card with us so we could bake again at home.",
-            "Mom will know which tin to put out. I just need to find Grandma and show her the way.",
-            "I thought if I found her, I could walk her all the way home. They must have walked with her like that so many times."
+            new[] { "Tap twice and listen", "Tap as fast as I can" },
+            new[] { "Follow the biggest tin", "Follow Grandma’s ribbon" },
+            new[] { "Turn up the lamp and wait", "Call from the next hall" }
+        };
+        static readonly string[] MazeReplies =
+        {
+            "Two taps from the next hall. She’s playing back.",
+            "There it is again, a little blue knot on the next turn.",
+            "Now I can see the threshold. I can leave the light on for her."
         };
 
         readonly HashSet<Vector2Int> mazeSeen65 = new();
@@ -71,14 +70,18 @@ namespace RememberMe
         {
             Bakery.bakeryComplete = true;
             storyDemo.displacedPasses65 = 0;
-            storyDemo.displacedCare68 = 0;
+            storyDemo.displacedGuidance70 = 0;
             storyDemo.step = Beat.Displaced65;
             storyDemo.houseMaze = false;
             PlayPhrase(false);
             Enter(Room.Kitchen, grace.Feet);
             SaveKeepsake();
-            Notice(null, "Follow the tune through the door to the dining room.", 5f);
+            Notice(null, "Dad’s voice is coming from the marked door.", 4f);
         }
+
+        const string QuietDisplacedDoor = "Try the quiet door";
+        int DisplacedLesson => storyDemo.displacedPasses65 switch { 0 => 0, 2 => 1, _ => -1 };
+        bool NeedsDisplacedLesson => DisplacedLesson >= 0 && !BakeryHas(storyDemo.displacedGuidance70, DisplacedLesson);
 
         void DisplacedTargets65(List<Target> list)
         {
@@ -89,32 +92,47 @@ namespace RememberMe
                 Room normal = edge.a == currentRoom ? edge.b : edge.a;
                 Room roomLeft = currentRoom;
                 int door = index++;
-                list.Add(HouseDoor(normal, "Try the door to " + houseLabels[(int)normal],
-                    () => CrossDisplaced65(roomLeft, normal, door)));
+                string label = door != 0 ? QuietDisplacedDoor : NeedsDisplacedLesson ?
+                    (DisplacedLesson == 0 ? "Listen for Dad at the doorway" : "Listen for Mom at the doorway") : "Follow the tune through the door";
+                list.Add(HouseDoor(normal, label, () =>
+                {
+                    if (door != 0)
+                    {
+                        Notice(null, "Nothing on the other side. The tune is by the marked door.", 3f);
+                        return;
+                    }
+                    if (NeedsDisplacedLesson) RecallDisplacedLesson();
+                    else CrossDisplaced65(roomLeft, normal, door);
+                }));
             }
-
-            int trace = currentRoom switch { Room.Kitchen => 0, Room.Hall => 1, Room.Study => 2, _ => -1 };
-            if (trace < 0 || BakeryHas(storyDemo.displacedCare68, trace)) return;
-            var detail = trace switch
-            {
-                0 => Spot(765, 356, "Look at the wrapped glass", () => ExploreDisplacedCare68(0)),
-                1 => Spot(678, 419, "Look at the note under the clock", () => ExploreDisplacedCare68(1)),
-                _ => Spot(452, 446, "Look at Dad’s chair", () => ExploreDisplacedCare68(2))
-            };
-            list.Add(detail);
         }
 
-        void ExploreDisplacedCare68(int trace)
+        void RecallDisplacedLesson()
         {
-            storyDemo.displacedCare68 |= 1 << trace;
-            string[] art = { "CareWater68", "CareBell68", "CareNight68" };
-            string[] words =
+            int lesson = DisplacedLesson;
+            hud.Picture(Plate41(lesson == 0 ? "RecipeFold41" : "MomRibbon67"));
+            PauseBeat(.7f, () =>
             {
-                "Mom wrapped the glass in cloth so Grandma could grip it. Grandma put my hands around it when it was my turn to drink.",
-                "Dad drew a little bell on the paper. Mom said if Grandma rang it, whoever was awake could sit with her.",
-                "His cardigan is still warm. From the doorway I thought he was reading. He’d fallen asleep with his coat on."
-            };
-            ShowCareTrace68(art[trace], words[trace], "displaced-" + trace);
+                if (lesson == 0)
+                    Say("Dad", Expression.Warm, new[]{
+                        "I heard you two laughing all the way from the study. Remember the noise she made with the spoon when she wanted another race?"
+                    }, () => Say("Grace", Expression.Warm, new[]{ "Tap, tap. I can hear it through this door." },
+                        () => FinishDisplacedLesson(lesson)));
+                else
+                    Say("Mom", Expression.Warm, new[]{
+                        "She had a stall before she had this kitchen. That bit of blue used to tie up her tins for market. I used to follow it all the way to her table."
+                    }, () => Say("Grace", Expression.Reflective, new[]{ "I saw a little blue knot at the next door." },
+                        () => FinishDisplacedLesson(lesson)));
+            }, hud.EaseIntoCarePicture, realTime: true);
+        }
+
+        void FinishDisplacedLesson(int lesson)
+        {
+            storyDemo.displacedGuidance70 |= 1 << lesson;
+            hud.Picture(null);
+            PlayPhrase(false);
+            ConfigureStoryRoom();
+            SaveKeepsake();
         }
 
         void CrossDisplaced65(Room from, Room expected, int door)
@@ -140,7 +158,7 @@ namespace RememberMe
             Enter(to, arrival);
             closeDoorAt = Time.unscaledTime + .45f;
             SaveKeepsake();
-            Notice(null, MemoryTurns65[step], 4.5f);
+            Notice(null, NeedsDisplacedLesson ? "There’s a voice by the marked door." : "The tune moved. Follow it to the next marked door.", 4f);
             Debug.Log("V65_DISPLACED_CROSS: " + storyDemo.displacedPasses65 + " / " + from + " door for " + expected + " => " + to);
         }
 
@@ -159,31 +177,65 @@ namespace RememberMe
             SaveKeepsake();
             Say("Grace", Expression.Quiet, new[]{
                 "I’ll take Grandma’s hand when I find her. If the rooms change again, we can stop and listen together.",
-                "Three things from home are caught in these corridors. Each one brings back a part of Grandma’s tune.",
-                "Follow the gold light and the direction at the top. R winds the music box, and M shows where you’ve been."
+                "Dad said to listen for her spoon. Mom said to look for the ribbon. I’ll start with the sound.",
+                "Follow the light. R plays the tune and M shows the rooms you’ve walked through."
             });
+        }
+
+        int NextMazeMemory()
+        {
+            for (int i = 0; i < MazeLandmarks.Length; i++)
+                if (!BakeryHas(storyDemo.mazeMemories, i)) return i;
+            return MazeLandmarks.Length;
         }
 
         Vector2 MazeDestination65()
         {
-            for (int i = 0; i < 3; i++)
-                if (!BakeryHas(storyDemo.mazeMemories, i)) return PassagePoint((char)('1' + i));
-            return passageExit;
+            int next = NextMazeMemory();
+            return next < MazeLandmarks.Length ? PassagePoint((char)('1' + next)) : passageExit;
         }
 
         void VisitMemoryTrace65(char tile)
         {
             int index = tile - '1';
-            if (index < 0 || index >= CareTrace65.Length || BakeryHas(storyDemo.mazeMemories, index)) return;
-            storyDemo.mazeMemories |= 1 << index;
-            if (index < 3)
+            if (index < 0 || index >= MazeLandmarks.Length || index != NextMazeMemory()) return;
+            hud.Picture(Plate41(MazePaintings[index]));
+            PauseBeat(.7f, () => Say(MazeParents[index], Expression.Warm, new[]{ MazeReminders[index] },
+                () => ChooseMazeAction(index)), hud.EaseIntoCarePicture, realTime: true);
+        }
+
+        void ChooseMazeAction(int index)
+        {
+            Offer("At the " + MazeLandmarks[index].ToLowerInvariant(), MazeActions[index], choice =>
             {
-                BuildEchoDirections();
-                PlayPhrase(false);
-            }
-            ShowCareTrace68(CarePaintings68[index], CareTrace65[index], "passage-" + tile,
-                nextLine: index < BringGrandmaHome69.Length ? BringGrandmaHome69[index] : null,
-                after: index == 3 ? RememberSlippers69 : null);
+                if (choice != (index == 1 ? 1 : 0))
+                {
+                    Say(MazeParents[index], Expression.Quiet, new[]{ MazeReminders[index] }, () => ChooseMazeAction(index));
+                    return;
+                }
+                if (index == 0)
+                {
+                    Play("RM_StoryTap", .22f);
+                    PauseBeat(.24f, () => { Play("RM_StoryTap", .22f); CompleteMazeMemory(index); }, realTime: true);
+                }
+                else CompleteMazeMemory(index);
+            });
+            requiredChoice = true;
+        }
+
+        void CompleteMazeMemory(int index)
+        {
+            storyDemo.mazeMemories |= 1 << index;
+            BuildEchoDirections();
+            RefreshPassageGrid();
+            PlayPhrase(false);
+            SaveKeepsake(false);
+            Debug.Log("V70_MAZE_CARE_PASS: " + MazeLandmarks[index]);
+            Say("Grace", Expression.Reflective, new[]{ MazeReplies[index] }, () =>
+            {
+                if (index == 2) RememberSlippers69();
+                else hud.Picture(null);
+            });
         }
 
         void RememberSlippers69()
@@ -208,11 +260,6 @@ namespace RememberMe
             hud.HideAutosaveSuccess();
             SaveKeepsake(false);
             hud.Picture(Plate41(art));
-            if (verifyingRoute && (id == "passage-4" || id == "passage-5" || id == "passage-6"))
-            {
-                if (!hud.HasIllustration) throw new InvalidOperationException("The optional care painting was not visible.");
-                StartCoroutine(Capture("v68-second-maze-" + id));
-            }
             PauseBeat(.86f, () =>
             {
                 if (verifyingRoute) Debug.Log("V68_CARE_TRACE: " + id);
@@ -240,8 +287,8 @@ namespace RememberMe
                 mazeDirection67 = KitchenText(mazeListenCard66, "Next turn", new Rect(12, 48, 314, 26), "", 17, FolioInk);
             }
             mazeListenCard66.gameObject.SetActive(true);
-            string goal = (storyDemo.mazeMemories & 7) == 7 ? "Glasshouse door" :
-                "Fragment " + (BakeryCount(storyDemo.mazeMemories & 7) + 1) + " / 3";
+            int next = NextMazeMemory();
+            string goal = next == MazeLandmarks.Length ? "Glasshouse door" : MazeLandmarks[next];
             mazeDirection67.text = goal + (toward == Vector2.zero ? " · Here" : " · Go " + MazeDirection67(toward));
             if (Input.GetKeyDown(KeyCode.R)) ListenInMaze66();
             if (Input.GetKeyDown(KeyCode.M)) showMazeMap65 = !showMazeMap65;
@@ -255,7 +302,7 @@ namespace RememberMe
                 memoryMap65 = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false);
                 memoryMap65.filterMode = FilterMode.Point;
                 PantryImage(mazeMapCard65, "Explored passages", new Rect(18,39,275,207), memoryMap65);
-                KitchenText(mazeMapCard65,"Map key",new Rect(13,248,285,25),"Gold: Grace  ·  Blue: care traces  ·  M: close",16,FolioInk);
+                KitchenText(mazeMapCard65,"Map key",new Rect(13,248,285,25),"Gold: Grace  ·  Blue: waypoints  ·  M: close",16,FolioInk);
             }
             bool wasVisible = mazeMapCard65.gameObject.activeSelf;
             mazeMapCard65.gameObject.SetActive(true);
@@ -268,7 +315,7 @@ namespace RememberMe
                 cells[Put(col, row)] = new Color32(34, 38, 32, 255);
             foreach (var cell in mazeSeen65)
                 if (!PassageSolid(PassageAt(cell.x, cell.y)))
-                    cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) is '4' or '5' or '6' ?
+                    cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) is '1' or '2' or '3' ?
                         new Color32(151, 184, 185, 255) : new Color32(167, 160, 132, 255);
             cells[Put(x,y)] = new Color32(255, 202, 97, 255);
             memoryMap65.SetPixels32(cells);
@@ -284,7 +331,8 @@ namespace RememberMe
             PlayPhrase(false);
             mazeListenUntil66 = Time.unscaledTime + 4;
             string direction = MazeDirection67(mazeToward66);
-            string goal = (storyDemo.mazeMemories & 7) == 7 ? "glasshouse door" : "next fragment";
+            int next = NextMazeMemory();
+            string goal = next == MazeLandmarks.Length ? "glasshouse door" : MazeLandmarks[next].ToLowerInvariant();
             Notice(null, mazeToward66 == Vector2.zero ? "You’re at the " + goal + "." :
                 "Music box: go " + direction + " here for the " + goal + ".", 3.8f);
         }

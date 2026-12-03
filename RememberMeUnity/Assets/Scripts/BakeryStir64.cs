@@ -6,126 +6,204 @@ namespace RememberMe
     public sealed partial class KitchenPrototype
     {
         const int BakeryFoldCount = 6;
-        static readonly float[] BakeryBeatCenters = { .29f, .70f, .47f, .79f, .25f, .60f };
-        RawImage bakeryBowlArt;
+        const int BakeryRaceRounds = 3, BakeryRaceTarget = 4;
+        static readonly float[] BakeryBeatCenters = { .29f, .70f, .47f, .79f };
+        static readonly Rect BakeryRail = new(214, 604, 491, 24);
+        RawImage bakeryBowlArt, bakeryGrandmaBowl;
         Image bakeryBeatMarker;
-        Text bakeryStirFeedback, bakeryStirClock;
-        float bakeryStirTime, bakeryStirRemaining, bakeryLastFoldAt = -10;
-        int bakeryMisses, bakeryStirRetries;
-        bool bakeryStirRunning;
-        static readonly Rect BakeryRail = new(245, 665, 500, 25);
+        Text bakeryGraceScore, bakeryGrandmaScore, bakeryStirFeedback;
+        float bakeryStirTime, bakeryLastFoldAt, bakeryGrandmaNextBeat;
+        float bakeryGraceStrokeAt, bakeryGrandmaStrokeAt;
+        int bakeryPlayerFolds, bakeryGrandmaFolds, bakeryMisses, bakeryStirRetries, bakeryGrandmaSlips;
+        bool bakeryStirRunning, bakeryRaceLost, bakeryFirstLoss, bakeryGrandmaSlip;
+
         float BakeryMarkerPosition => Mathf.PingPong(bakeryStirTime * .68f, 1f);
-        float BakeryBeatCenter => BakeryBeatCenters[Mathf.Min(Bakery.bakeryFolds, BakeryFoldCount - 1)];
-        float BakeryHalfWindow => Mathf.Min(.18f, (Bakery.bakeryFolds < 2 ? .118f : .078f) + bakeryMisses * .016f);
+        float BakeryBeatCenter => BakeryBeatCenters[Mathf.Min(bakeryPlayerFolds, BakeryRaceTarget - 1)];
+        float BakeryHalfWindow => Mathf.Min(.22f, .115f + (bakeryStirRetries + bakeryMisses) * .025f);
+        bool BakeryRaceDone => Bakery.bakeryFolds >= BakeryFoldCount;
+        bool BakeryOpeningHeat => Bakery.bakeryRaceWins70 == 0 && !Bakery.bakeryGrandmaWon70;
+
+        void ResetBakeryRace()
+        {
+            bakeryStirRunning = bakeryRaceLost = bakeryFirstLoss = bakeryGrandmaSlip = false;
+            if (Bakery.bakeryGrandmaWon70 && Bakery.bakeryRaceWins70 == 0 && !BakeryRaceDone)
+                bakeryFirstLoss = bakeryRaceLost = true;
+            bakeryStirTime = 0;
+            bakeryLastFoldAt = bakeryGraceStrokeAt = bakeryGrandmaStrokeAt = -10;
+            bakeryPlayerFolds = bakeryGrandmaFolds = bakeryMisses = 0;
+            bakeryStirRetries = bakeryRaceLost ? 1 : 0;
+        }
 
         void PaintBakeryStir()
         {
-            bool done = Bakery.bakeryFolds >= BakeryFoldCount;
-            var card = BakeryPanel("Recipe card", new Rect(779, 112, 345, 393), BakeryPaper);
-            BakeryText(bakeryPage, new Rect(538, 10, 432, 50), Bakery.bakeryFolds + " / " + BakeryFoldCount + " folds",
+            int round = Mathf.Min(Bakery.bakeryRaceWins70 + 1, BakeryRaceRounds);
+            BakeryText(bakeryPage, new Rect(575, 14, 212, 42), "Round " + round + " of " + BakeryRaceRounds,
                 23, BakeryCream, TextAnchor.MiddleRight);
-            BakeryShadow(325, 395, 82);
-            BakeryPerson(bakeryPage, "Grandma", 325, 395, 223);
-            KitchenOvalShape(bakeryPage, "Bowl contact shadow", new Rect(405, 573, 190, 25),
-                new Color(.19f, .11f, .07f, .06f), new Color(.19f, .11f, .07f, .42f));
-            bakeryBowlArt = BakeryPicture(bakeryPage, "Stir", new Rect(369, 277, 252, 336), new Rect(0, 0, .25f, 1));
-            string action = done ? "Set the bowl down" : bakeryStirRunning ? "Stir  ·  E" :
-                bakeryStirRetries == 0 ? "Start  ·  E" : "Continue with more time";
-            var bowl = BakeryButton(bakeryPage, new Rect(377, 316, 236, 311), action,
-                done ? FinishBakery64 : TryBakeryStir, Color.clear, false);
-            BakeryObjectLabel(bowl, new Rect(-9, 274, 254, 37), action, 20);
-            if (!done)
+
+            BakeryPerson(bakeryPage, "Grace", 325, 435, 160);
+            BakeryPerson(bakeryPage, BakeryRaceDone || bakeryGrandmaSlip ? "GrandmaSorry67" : "Grandma", 593, 435, 192);
+            BakeryPicture(bakeryPage, "Kitchen", new Rect(198, 405, 523, 150), new Rect(.36f, .215f, .28f, .145f));
+            KitchenFill(bakeryPage, "Counter edge", new Rect(198, 555, 523, 8), BakeryWood);
+            var leftBowl = new Rect(263, 359, 124, 165);
+            var rightBowl = new Rect(531, 359, 124, 165);
+            bakeryBowlArt = PaintRaceBowl(leftBowl);
+            bakeryGrandmaBowl = PaintRaceBowl(rightBowl);
+            var board = BakeryPanel("Race controls", new Rect(198, 588, 523, 111), BakeryWood);
+            string action = BakeryRaceDone ? "Set the bowls down" : bakeryStirRunning ? "Stir  ·  E" :
+                bakeryRaceLost ? "Race again" : Bakery.bakeryRaceWins70 > 0 ? "Start next round" : "Start race";
+            if (bakeryStirRunning)
             {
-                var rail = BakeryRail;
-                KitchenFill(bakeryPage, "Beat rail", rail, BakeryWood);
-                float width = BakeryHalfWindow * 2 * rail.width;
-                var target = new Rect(rail.x + BakeryBeatCenter * rail.width - width / 2, rail.y, width, rail.height);
+                KitchenFill(bakeryPage, "Beat rail", BakeryRail, new Color(.13f, .10f, .08f));
+                var target = new Rect(BakeryRail.x + BakeryRail.width * (BakeryBeatCenter - BakeryHalfWindow),
+                    BakeryRail.y, BakeryRail.width * 2 * BakeryHalfWindow, BakeryRail.height);
                 KitchenFill(bakeryPage, "Green zone", target, BakeryGreen);
-                BakeryText(bakeryPage, target, "STIR", 16, BakeryCream, TextAnchor.MiddleCenter, true);
                 bakeryBeatMarker = KitchenFill(bakeryPage, "Timing marker",
-                    new Rect(rail.x - 3, rail.y - 5, 6, rail.height + 10), BakeryGold);
-                bakeryStirClock = KitchenText(card, "Mixing countdown", new Rect(21, 210, 301, 32), "", 19, BakeryInk);
-                UpdateBakeryStirClock();
+                    new Rect(BakeryRail.x - 3, BakeryRail.y - 5, 6, BakeryRail.height + 10), BakeryGold);
+                BakeryButton(bakeryPage, leftBowl, action, TryBakeryStir, Color.clear, false);
             }
-            BakeryText(card, new Rect(21, 15, 301, 43), done ? "The last batch is ready" : "The last batch", 27, BakeryInk, bold: true);
-            if (!done) BakeryText(card, new Rect(21, 62, 301, 108),
-                "Click the bowl or press E when the gold marker reaches the green zone. Each hit folds the dough once.", 20, BakeryInk);
-            if (!done) BakeryText(card, new Rect(21, 158, 301, 49),
-                "You keep your folds if time runs out.", 18, BakeryInk);
-            for (int i = 0; i < BakeryFoldCount; i++)
-                KitchenOvalShape(card, "Fold " + (i + 1), new Rect(23 + 50 * i, 252, 35, 35),
-                    BakeryRose, i < Bakery.bakeryFolds ? BakeryGreen : BakeryPaper, .12f);
-            bakeryStirFeedback = KitchenText(card, "Grandma’s feedback", new Rect(21, 297, 301, 77),
-                done ? "Grandma: There. Let’s give the dough a moment to rest." :
-                    !bakeryStirRunning && bakeryStirRetries > 0 ? "Grandma: Let’s switch hands. Your folds are still there." :
-                    "Grandma: I’ll steady the bowl.",
-                22, BakeryInk, TextAnchor.MiddleLeft);
-            bakeryFocus = 0;
+            BakeryButton(board, new Rect(16, 53, 489, 43), action,
+                BakeryRaceDone ? FinishBakery64 : TryBakeryStir, BakeryGreen);
+
+            var card = BakeryPanel("Race card", new Rect(765, 224, 353, 324), BakeryPaper);
+            BakeryText(card, new Rect(23, 15, 304, 35), "Four folds to win", 27, BakeryInk, bold: true);
+            BakeryText(card, new Rect(23, 53, 304, 55), "Press E or click your bowl when the marker reaches green.",
+                20, BakeryInk);
+            bakeryGraceScore = KitchenText(card, "Grace score", new Rect(23, 119, 141, 27), "", 20, BakeryInk);
+            bakeryGrandmaScore = KitchenText(card, "Grandma score", new Rect(170, 119, 157, 27), "", 20, BakeryInk);
+            KitchenFill(card, "Score rule", new Rect(23, 155, 304, 1), BakeryWood);
+            bakeryStirFeedback = KitchenText(card, "At the counter", new Rect(23, 167, 304, 133),
+                BakeryRaceDone ? "Grandma: Drat, my hand again. The doctor said the shaking was a separate thing. I still hate dropping the spoon.\nGrace: I’ll hold the bowl while you scrape." :
+                bakeryFirstLoss ? "Grandma: Still quick as ever, see? That doctor went on about somebody being there day and night. Set it back up, love. I bet you’ll have me this time." :
+                bakeryRaceLost ? "Grandma: That one’s mine. Shall we go again?" :
+                bakeryStirRunning ? "Grandma: Round and round, love." :
+                Bakery.bakeryRaceWins70 > 0 ? "Grace: That round’s mine. Ready for another?" :
+                "Grandma: Ready when you are, Gracie.", 21, BakeryInk);
+            UpdateBakeryRaceScores();
+            bakeryFocus = bakeryStirRunning ? 1 : 0;
+        }
+
+        RawImage PaintRaceBowl(Rect area)
+        {
+            KitchenOvalShape(bakeryPage, "Bowl shadow", new Rect(area.x + 20, area.y + 141, area.width - 40, 13),
+                new Color(.19f, .11f, .07f, .05f), new Color(.19f, .11f, .07f, .42f));
+            return BakeryPicture(bakeryPage, "Stir", area, new Rect(0, 0, .25f, 1));
         }
 
         void TryBakeryStir()
         {
-            if (Bakery.bakeryFolds >= BakeryFoldCount) return;
+            if (BakeryRaceDone || bakeryStirRunning && bakeryPlayerFolds >= BakeryRaceTarget) return;
             if (!bakeryStirRunning)
             {
                 bakeryStirRunning = true;
+                bakeryRaceLost = bakeryFirstLoss = bakeryGrandmaSlip = false;
                 bakeryStirTime = 0;
-                bakeryStirRemaining = 4 + 2.6f * (BakeryFoldCount - Bakery.bakeryFolds) + 3 * Mathf.Min(3, bakeryStirRetries);
+                bakeryPlayerFolds = bakeryGrandmaFolds = bakeryMisses = bakeryGrandmaSlips = 0;
+                bakeryLastFoldAt = bakeryGraceStrokeAt = bakeryGrandmaStrokeAt = -10;
+                bakeryGrandmaNextBeat = BakeryOpeningHeat ? .30f : 1.2f;
                 PaintBakery();
                 return;
             }
-            if (Time.unscaledTime - bakeryLastFoldAt < .36f) return;
+            if (bakeryStirTime - bakeryLastFoldAt < .34f) return;
+            bakeryGraceStrokeAt = Time.unscaledTime;
             if (Mathf.Abs(BakeryMarkerPosition - BakeryBeatCenter) > BakeryHalfWindow)
             {
                 bakeryMisses++;
-                if (bakeryMisses == 3) bakeryStirRemaining += 1.5f;
                 PaintBakery();
-                bakeryStirFeedback.text = "Grandma: Take your time. Wait until the marker is inside the green.";
+                bakeryStirFeedback.text = "Grandma: Wait till it comes round to the green.";
                 return;
             }
-            Bakery.bakeryFolds++;
+
+            bakeryPlayerFolds++;
             bakeryMisses = 0;
-            bakeryLastFoldAt = Time.unscaledTime;
+            bakeryLastFoldAt = bakeryStirTime;
             Play("RM_StoryTap", .22f);
-            SaveKeepsake();
-            PaintBakery();
-            if (Bakery.bakeryFolds < BakeryFoldCount)
-                bakeryStirFeedback.text = "Grandma: There it goes. Watch for the next green zone.";
+            if (bakeryPlayerFolds == BakeryRaceTarget)
+            {
+                // Give the last two slips time to play even if Grace finishes first.
+                if (Bakery.bakeryRaceWins70 == BakeryRaceRounds - 1 && bakeryGrandmaSlips < 2)
+                {
+                    PaintBakery();
+                    bakeryStirFeedback.text = "Grace: I’m done. I’ll wait for Grandma.";
+                    return;
+                }
+                EndBakeryRace(true);
+            }
+            else PaintBakery();
         }
 
-        void UpdateBakeryStirClock()
+        void EndBakeryRace(bool won)
         {
-            if (!bakeryStirClock) return;
-            bakeryStirClock.text = bakeryStirRunning ? Mathf.CeilToInt(bakeryStirRemaining) + " seconds left" :
-                bakeryStirRetries == 0 ? "Timer starts when you’re ready" : "Time is up · folds kept";
-            bakeryStirClock.color = bakeryStirRunning && bakeryStirRemaining <= 4 ? BakeryRose : BakeryInk;
+            bakeryStirRunning = false;
+            bakeryRaceLost = !won;
+            if (won)
+            {
+                Bakery.bakeryRaceWins70++;
+                if (Bakery.bakeryRaceWins70 == BakeryRaceRounds) Bakery.bakeryFolds = BakeryFoldCount;
+                bakeryStirRetries = 0;
+                Play("RM_Chime", .25f);
+            }
+            else
+            {
+                bakeryFirstLoss = BakeryOpeningHeat;
+                Bakery.bakeryGrandmaWon70 = true;
+                bakeryStirRetries++;
+            }
+            SaveKeepsake();
+            PaintBakery();
+        }
+
+        void UpdateBakeryRaceScores()
+        {
+            if (!bakeryGraceScore) return;
+            bakeryGraceScore.text = "Grace   " + bakeryPlayerFolds + " / " + BakeryRaceTarget;
+            bakeryGrandmaScore.text = "Grandma   " + bakeryGrandmaFolds + " / " + BakeryRaceTarget;
         }
 
         void TickBakeryStir(float dt)
         {
-            if (bakeryStirRunning && Bakery.bakeryFolds < BakeryFoldCount)
+            if (bakeryStirRunning)
             {
-                // Advance both the marker and its clock on the same capped tick.
-                float tick = Mathf.Min(dt, .05f);
-                bakeryStirTime += tick;
-                bakeryStirRemaining = Mathf.Max(0, bakeryStirRemaining - tick);
-                if (bakeryStirRemaining == 0)
+                bakeryStirTime += Mathf.Min(dt, .05f);
+                if (bakeryStirTime >= bakeryGrandmaNextBeat)
                 {
-                    bakeryStirRunning = false;
-                    bakeryStirRetries++;
-                    PaintBakery();
+                    bool finalRound = Bakery.bakeryRaceWins70 == BakeryRaceRounds - 1;
+                    bakeryGrandmaStrokeAt = Time.unscaledTime;
+                    if (finalRound && bakeryGrandmaFolds >= 2)
+                    {
+                        if (!bakeryGrandmaSlip)
+                        {
+                            bakeryGrandmaSlip = true;
+                            PaintBakery();
+                        }
+                        bakeryStirFeedback.text = "Grandma: Oh, the spoon slipped again.";
+                        bakeryGrandmaSlips++;
+                        if (bakeryGrandmaSlips == 2) bakeryGrandmaFolds = 3;
+                        bakeryGrandmaNextBeat += 1.15f;
+                        if (bakeryPlayerFolds >= BakeryRaceTarget && bakeryGrandmaSlips >= 2) EndBakeryRace(true);
+                    }
+                    else
+                    {
+                        bakeryGrandmaFolds++;
+                        bakeryGrandmaNextBeat += BakeryOpeningHeat ? .31f : 1.8f + bakeryStirRetries * .48f;
+                        if (bakeryGrandmaFolds == BakeryRaceTarget) EndBakeryRace(false);
+                    }
+                    UpdateBakeryRaceScores();
                 }
-                UpdateBakeryStirClock();
             }
             if (bakeryBeatMarker)
                 bakeryBeatMarker.rectTransform.anchoredPosition =
                     new Vector2(BakeryRail.x - 3 + BakeryRail.width * BakeryMarkerPosition, -BakeryRail.y + 5);
-            if (!bakeryBowlArt) return;
-            var atlas = BakeryTexture("Stir");
-            if (!atlas) return;
-            float elapsed = Time.unscaledTime - bakeryLastFoldAt;
+            PaintBowlFrame(bakeryBowlArt, Time.unscaledTime - bakeryGraceStrokeAt, false);
+            PaintBowlFrame(bakeryGrandmaBowl, Time.unscaledTime - bakeryGrandmaStrokeAt, bakeryGrandmaSlip);
+        }
+
+        void PaintBowlFrame(RawImage bowl, float elapsed, bool slipped)
+        {
+            if (!bowl) return;
             int frame = elapsed >= .40f ? 0 : Mathf.Clamp(1 + (int)(elapsed / .10f), 1, 3);
-            bakeryBowlArt.uvRect = new Rect(frame * .25f, 0, .25f, 1);
+            bowl.uvRect = new Rect(frame * .25f, 0, .25f, 1);
+            bowl.rectTransform.localEulerAngles = new Vector3(0, 0,
+                slipped && elapsed < .36f ? Mathf.Sin(elapsed * 72) * 2.2f * (1 - elapsed / .36f) : 0);
         }
     }
 }

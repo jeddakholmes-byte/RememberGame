@@ -27,8 +27,9 @@ namespace RememberMe
             public bool stayedLittle, dadCalmed;
             public bool flourTicket, framedBench;
             public string spoonCaption;
-            public int displacedPasses65, displacedCare68;
+            public int displacedPasses65;
             public bool memoryMaze65;
+            public int displacedGuidance70;
         }
 
         StoryProgress storyDemo = new StoryProgress();
@@ -57,11 +58,11 @@ namespace RememberMe
                 case Beat.GiveCake: return "Give Dad the star biscuit.";
                 case Beat.ReturnFromDad: return "Take Dad’s clue back to Grandma.";
                 case Beat.Window: return "Take the same way back to the kitchen.";
-                case Beat.Displaced65: return "Follow Grandma’s song through a door. " + storyDemo.displacedPasses65 + " / 6";
+                case Beat.Displaced65: return NeedsDisplacedLesson ? "Listen at the marked door" : "Follow Grandma’s tune through the marked door";
                 case Beat.Glasshouse65: return "Say goodbye to Grandma.";
                 case Beat.Maze: return storyDemo.memoryMaze65 ?
                     (storyDemo.mazeMemories & 7) == 7 ? "Follow the tune to the glasshouse door." :
-                    "Find the three notes · " + BakeryCount(storyDemo.mazeMemories & 7) + " / 3" :
+                    "Find the " + MazeLandmarks[NextMazeMemory()].ToLowerInvariant() + "." :
                     IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";
                 case Beat.Search: return storyDemo.called?"Follow Grandma’s call.":"Look at Dad’s desk.";
@@ -313,6 +314,7 @@ namespace RememberMe
             if (storyDemo.step==Beat.ToStudy) return t.Label==DeliveryHint();
             if (storyDemo.step==Beat.GiveCake) return t.Label=="Give Dad the star biscuit";
             if (storyDemo.step==Beat.ReturnFromDad) return t.Label=="Return to the kitchen";
+            if (storyDemo.step==Beat.Displaced65) return t.Label != QuietDisplacedDoor;
             if (storyDemo.step==Beat.Goodbye) return t.Label=="Garden gate";
             if (currentRoom==Room.Garden) return t.Label=="Sit on the bench" || t.Label=="Continue beside Grandma";
             if(storyDemo.step==Beat.Cooperate) return t.Label==BakingStation;

@@ -405,7 +405,8 @@ namespace RememberMe
                 bool outside = target.Label == LightWellDoor || target.Label == LightWellFoldDoor ||
                     (storyDemo.step==Beat.Chase && (currentRoom==Room.Parlor || currentRoom==Room.Foyer) &&
                      target.Feet==DoorPoint(currentRoom,currentRoom==Room.Parlor?Room.Foyer:Room.Porch));
-                bool intended = !IsHouseMaze || IsMazeGuide(target);
+                bool intended = storyDemo.step == Beat.Displaced65 ? target.Label != QuietDisplacedDoor :
+                    !IsHouseMaze || IsMazeGuide(target);
                 light.color=outside?new Color(.54f,.83f,.94f,.85f):intended?
                     new Color(.98f,.80f,.49f,.86f):new Color(.55f,.60f,.67f,.36f);
             }

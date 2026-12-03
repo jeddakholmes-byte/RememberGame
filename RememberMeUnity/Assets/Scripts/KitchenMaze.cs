@@ -122,8 +122,7 @@ namespace RememberMe
             {
                 char tile = passages[y][x];
                 int wing = PassageWing(tile);
-                int ornament = tile=='L'?5 : tile=='S'?4 : tile>='1'&&tile<='3'?tile-'0' :
-                    expandedPassages65 && tile>='4'&&tile<='6' ? 8 + tile - '4' : wing!=0 && char.IsUpper(tile)?5+wing:0;
+                int ornament = tile=='L'?5 : tile=='S'?4 : tile>='1'&&tile<='3' && (!expandedPassages65 || tile-'1' == NextMazeMemory()) ? tile-'0' : wing!=0 && char.IsUpper(tile)?5+wing:0;
                 pixels[y*w+x]=new Color32((byte)(PassageSolid(tile)?0:255),(byte)ornament,(byte)wing,255);
             }
             passageGrid.SetPixels32(pixels);
