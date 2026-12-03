@@ -1,10 +1,10 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
-# v66 contributor handoff
+# v67 contributor handoff
 
-The active Unity project is RememberMeUnity. The release contains Windows, WebGL and the editable Unity project. [v66](../RememberMeUnity/Docs/Release66.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v66.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v66)
+The active Unity project is RememberMeUnity. v67 repairs the night and cemetery transitions, bakery activities, maze guidance and sofa ending. [Changes and painting references](../RememberMeUnity/Docs/Release67.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)
 
-[Windows QA](handoff/v66-native-verification.log) · [Web QA](handoff/v66-browser-verification.log)
+[Windows QA](handoff/v67-native-verification.log) · [Web QA](handoff/v67-browser-verification.log)
 
 ## v63 family café source
 

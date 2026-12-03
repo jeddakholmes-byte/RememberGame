@@ -50,7 +50,7 @@ namespace RememberMe
             var c = Order63;
             switch (c.stage)
             {
-                case CafeStage63.CafeOpen: return "Stand the café sign on the kitchen table.";
+                case CafeStage63.CafeOpen: return "Stand the café sign on the kitchen worktop.";
                 case CafeStage63.CafeBake: return c.portions == 3 ? "Carry the tray to the oven." :
                     "Open the bakery at the worktop.";
                 case CafeStage63.CafeGrandpa:
@@ -122,28 +122,28 @@ namespace RememberMe
             if(c.stage<=CafeStage63.CafeBake) OrderGrandma63(KitchenGrandmaStation64);
             if(c.stage==CafeStage63.CafeOpen)
             {
-                CafeProp63(8,new Vector2(414,494),58,40);
-                list.Add(Spot(414,552,"Put up the café sign",()=>Offer("What shall we call our shop?",
+                CafeProp63(8,new Vector2(462,268),58,40);
+                list.Add(Spot(462,370,"Put up the café sign",()=>Offer("What shall we call our shop?",
                     new[]{"The Button Café","The Crooked Star","Use our old sign"}, i=>{
                         c.signName=i==1?"The Crooked Star":"The Button Café";
                         SetOrderStage63(CafeStage63.CafeBake);
-                        Say("Grandma",Expression.Warm,new[]{"There’s my boss. Look for the little orders above everyone’s heads. We’ll make their favourites, then save the biggest star for your dad."});
+                        Say("Grandma",Expression.Warm,new[]{"We’ll play shop for the family, then bake a real batch of stars for tea. Come help me sort the tins."});
                     })));
             }
             if(c.stage==CafeStage63.CafeBake)
             {
                 if(c.interruptionPending) CafePerson63("Grandpa",new Vector2(558,722),101);
-                AddCafeDisplay63(new Vector2(733,334),false,true);
+                AddCafeDisplay63(new Vector2(930,266),false,true);
                 if (!c.bakeryComplete)
                     list.Add(Spot(703,375,Counter63,c.portions > 0 || c.doughStep > 0 || c.interruptionPending ?
                         OpenCafeWorkbench63 : OpenBakery64));
-                CafeProp63(8,new Vector2(413,490),52,36,c.signName);
+                CafeProp63(8,new Vector2(462,268),58,40,c.signName);
                 if(c.portions==3) list.Add(Spot(506,377,"Bake our biscuits",BakeOrder63));
             }
             if(c.stage>CafeStage63.CafeBake) return;
             list.Add(new Target(585,339,"Blue ribbon on the sugar",()=>{c.sawSugar=true;SaveKeepsake();Say("Grandma",new[]{"I chose the blue. Your dad wanted brown. Imagine trying to find brown in this kitchen."});}));
             list.Add(new Target(803,339,"Dad’s one-step picture card",()=>{c.sawCard=true;SaveKeepsake();Say("Grace",new[]{"There’s just one thing on each card. This one says to press, then lift."});}));
-            list.Add(new Target(975,339,"The dent in the old tray",()=>{c.sawDent=true;SaveKeepsake();Say("Grandma",new[]{"That dent? Your dad dropped the tray. Still bakes perfectly, doesn’t it?"});}));
+            list.Add(new Target(930,368,"The dent in the old tray",()=>{c.sawDent=true;SaveKeepsake();Say("Grandma",new[]{"That dent? Your dad dropped the tray. Still bakes perfectly, doesn’t it?"});}));
             list.Add(Spot(487,541,"Make a flour palm print",()=>{c.flourPalm=true;SaveKeepsake();Say("Grandma",new[]{"One little print for my official taster. Shake the flour off before you shake hands."});}));
         }
 

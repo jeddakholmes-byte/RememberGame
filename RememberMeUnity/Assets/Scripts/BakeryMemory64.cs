@@ -121,13 +121,7 @@ namespace RememberMe
                 bakeryLidArt.Add(lifting);
             }
 
-            if (bakeryMemoryApology)
-            {
-                var portrait = KitchenFill(notes, "Grandma’s sad portrait", new Rect(112, 91, 151, 151), Color.white);
-                portrait.sprite = grandmaFaces[(int)Act1Game.Expression.Grief];
-                portrait.preserveAspect = true;
-            }
-            else BakeryPerson(notes, "Grandma", 187, 242, 151);
+            BakeryPerson(notes, bakeryMemoryApology ? "GrandmaSorry67" : "Grandma", 187, 242, 151);
             BakeryText(notes, new Rect(20, 11, 333, 43), "Match the ingredients", 28, BakeryInk, bold: true);
             BakeryText(notes, new Rect(20, 55, 333, 37), "Lift two tins with the same picture.", 18, BakeryInk);
             bakeryMemoryClock = KitchenText(notes, "Countdown", new Rect(20, 255, 333, 32), "", 20,

@@ -11,7 +11,7 @@
 | 墓地，含从回忆返回 | FunnelPart1，46.488 秒 | FunnelPart1 | .36 |
 | 家庭回忆 | FunnelPart2 | FunnelPart2 | .36，争吵时 .22 |
 | 烘焙及送饼干 | BakingPart1，63.360 秒 | BakingPart2，75.336 秒 | .46 |
-| 送饼干后的迷宫 | Maze-Part1，75.677 秒 | Maze-Part2，48.222 秒 | .37 |
+| 搅拌后 Grace 呼喊奶奶时进入迷宫 | Maze-Part1，75.677 秒 | Maze-Part2，48.222 秒 | .37 |
 | 追逐 | chase-part1，62.903 秒 | chase-part2，26.149 秒 | .20 |
 | 和解及花房 | relax-part1，166.896 秒 | relax-part2，109.845 秒 | .40 |
 

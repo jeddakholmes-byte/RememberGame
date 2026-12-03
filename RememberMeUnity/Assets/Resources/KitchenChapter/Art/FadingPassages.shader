@@ -4,6 +4,7 @@ Shader "RememberMe/Fading passages"
     {
         [PerRendererData] _MainTex ("Dining room painting", 2D) = "white" {}
         _Layout ("Passage cells", 2D) = "black" {}
+        _RibbonTrace ("Ribbon memory", 2D) = "black" {}
         _Board ("Grid size", Vector) = (25,20,0,0)
         _Walker ("Feet and light", Vector) = (0,0,0,0)
         _FailWing ("Fading room", Float) = 0
@@ -19,7 +20,7 @@ Shader "RememberMe/Fading passages"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex, _Layout;
+            sampler2D _MainTex, _Layout, _RibbonTrace;
             float4 _Board,_Walker;
             float _FailWing, _Breath, _Collapse, _Remembering; float4 _Echo;
             struct Vertex {float4 pos:POSITION; float2 uv:TEXCOORD0;};
@@ -80,8 +81,10 @@ Shader "RememberMe/Fading passages"
                         color=lerp(color,textile,box(f,lo,hi)*.91);
                     }
                     if(marker==2.){
-                        float ribbon=abs(f.y-.47-.09*sin(f.x*8.));
-                        color=lerp(color,float3(.39,.56,.62),box(f,float2(.16,.27),float2(.84,.66))*(1.-smoothstep(.025,.044,ribbon)));
+                        float2 lo=float2(.14,.23), hi=float2(.86,.77);
+                        float2 uv=saturate((f-lo)/(hi-lo));
+                        float3 trace=tex2D(_RibbonTrace,float2(uv.x,1.-uv.y)).rgb;
+                        color=lerp(color,trace,box(f,lo,hi));
                     }
                     if(marker==3.)color=lerp(color,paper(lerp(float2(403,52),float2(468,101),saturate((f-float2(.23,.28))/float2(.54,.42)))),box(f,float2(.23,.28),float2(.77,.70)));
                     if(_Remembering>.5&&marker>=8.){

@@ -43,7 +43,7 @@ namespace RememberMe
                 storyDemo.endingChoice=choice==0?"count_to_two":"quiet_sit";
                 Action close=()=>
                 {
-                    StoryPainting57("SofaEnding57",3.5f,()=>
+                    StoryPainting57("SofaPhotoView67",4.5f,()=>
                     {
                         storyDemo.step=Beat.End;
                         ConfigureStoryRoom();

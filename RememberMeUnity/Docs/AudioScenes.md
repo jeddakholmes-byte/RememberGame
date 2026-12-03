@@ -11,7 +11,7 @@ English | [简体中文](AudioScenes.zh-CN.md)
 | Cemetery, including return from flashback | FunnelPart1, 46.488 s | FunnelPart1 | .36 |
 | Family flashback | FunnelPart2 | FunnelPart2 | .36, .22 during the argument |
 | Baking and biscuit delivery | BakingPart1, 63.360 s | BakingPart2, 75.336 s | .46 |
-| Maze after delivery | Maze-Part1, 75.677 s | Maze-Part2, 48.222 s | .37 |
+| Maze when Grace calls for Grandma after stirring | Maze-Part1, 75.677 s | Maze-Part2, 48.222 s | .37 |
 | Pursuit | chase-part1, 62.903 s | chase-part2, 26.149 s | .20 |
 | Reconciliation and garden | relax-part1, 166.896 s | relax-part2, 109.845 s | .40 |
 

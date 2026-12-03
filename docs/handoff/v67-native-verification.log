@@ -1,0 +1,33 @@
+Windows x64, Unity 6000.6.1f1. Native player built from the v67 source.
+
+Player-main.log
+V67_BEDSIDE_APPROACH_PASS: Dad keeps his exploration proportions through the camera push.
+V58_BED_RETURN_PASS: climb, sit and settle on the same bed marks.
+REMEMBER_PROLOGUE_PASS
+V67_ARGUMENT_AUDIO_PASS: Part 2 crossfades at memory entry.
+REMEMBER_CEMETERY_AUDIO_PASS
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+SCENE_AUDIO_PASS: v66-maze-entrance / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+STORY_INSERT_BEGIN: SofaPhotoView67
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+KITCHEN_ROUTE_PASS
+
+Player-alternate.log
+V67_BAKERY_SKIP_PASS
+STORY_INSERT_BEGIN: SofaPhotoView67
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+
+Player-spatial.log
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
+
+Player-save-title.log
+REMEMBER_TITLE_LOAD_SLOTS
+CAFE63_STORAGE_REOPEN_PASS: title Load Game / group 1 slot 3 / Kitchen / Displaced65 / Search /
+
+AUDIO_CUE_MAP_TESTS_PASS
+CrossfadeAudio.Tests.ps1 passed.
+Reviewed Windows captures of bed poses, Dad’s approach and close-up, Grandma’s door, bakery transitions and expressions, and maze guidance.

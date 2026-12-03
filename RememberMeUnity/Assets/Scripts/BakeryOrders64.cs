@@ -113,7 +113,7 @@ namespace RememberMe
             BakeryText(bakeryPage, new Rect(595, 11, 376, 49), "Order " + (Bakery.bakeryOrder65 + 1) + " / " + BakeryOrderCount,
                 23, BakeryCream, TextAnchor.MiddleRight);
             DrawBakeryFamily65(104, "Grace", 169);
-            DrawBakeryFamily65(244, "Grandma", 203);
+            DrawBakeryFamily65(244, bakeryApology ? "GrandmaSorry67" : "Grandma", 203, "Grandma");
             for (int i = 0; i < BakeryGuests.Length; i++)
             {
                 float x = 387 + i * 144;
@@ -141,11 +141,11 @@ namespace RememberMe
             PaintOrderCard65();
         }
 
-        void DrawBakeryFamily65(float x, string key, int height)
+        void DrawBakeryFamily65(float x, string key, int height, string label = null)
         {
             BakeryShadow(x, BakeryFloor, 95);
             BakeryPerson(bakeryPage, key, x, BakeryFloor, height);
-            BakeryNameTag(x, key);
+            BakeryNameTag(x, label ?? key);
         }
 
         void BakeryNameTag(float x, string name)
@@ -259,10 +259,23 @@ namespace RememberMe
             PaintBakery();
         }
 
+        void SkipBakeryOrders()
+        {
+            Bakery.bakeryShopOpened66 = true;
+            Bakery.bakeryOrder65 = BakeryOrderCount;
+            ResetBakeryOrder();
+        }
+
         void NextBakeryOrder65()
         {
             if (!Bakery.bakeryServed65) return;
             Bakery.bakeryOrder65++;
+            ResetBakeryOrder();
+        }
+
+        void ResetBakeryOrder()
+        {
+            bakeryApology = false;
             Bakery.bakerySelected65 = 0;
             Bakery.bakeryCorrected65 = Bakery.bakeryServed65 = Bakery.bakeryTimeRelief65 = false;
             bakeryFocus = 0;

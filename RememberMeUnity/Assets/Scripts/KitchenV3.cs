@@ -71,7 +71,7 @@ namespace RememberMe
                 case Beat.Garden: return "Walk to Grandma’s bench.";
                 case Beat.LastSong: return "Wind the music box.";
                 case Beat.Goodbye: return "Return to the glasshouse door.";
-                case Beat.Photograph: return "Lift the blue cloth.";
+                case Beat.Photograph: return storyDemo.foundPhoto ? "Take the photograph to Dad in the sitting room." : "Lift the blue cloth.";
                 case Beat.Sit: return "Show Dad the photograph.";
                 case Beat.End: return "The end.";
                 default: return "Remember Me";
@@ -231,7 +231,21 @@ namespace RememberMe
                 }
             }
             else if (step==Beat.Photograph)
-                list.Add(new Target(411,487,"Take the kitchen photograph",TakeEndPhoto,Reach.Object));
+            {
+                if (!storyDemo.foundPhoto)
+                    list.Add(new Target(411,487,"Take the kitchen photograph",TakeEndPhoto,Reach.Object));
+                else if (currentRoom == Room.Bedroom)
+                    list.Add(HouseDoor(Room.Hall, "Take the photograph to the hall", () => CarryEndPhotoTo(Room.Hall)));
+                else if (currentRoom == Room.Hall)
+                {
+                    list.Add(HouseDoor(Room.Bedroom, "Back to the bedroom", () => CarryEndPhotoTo(Room.Bedroom)));
+                    list.Add(HouseDoor(Room.Parlor, "Go to Dad’s lamp", () =>
+                    {
+                        storyDemo.step = Beat.Sit;
+                        CarryEndPhotoTo(Room.Parlor);
+                    }));
+                }
+            }
             else if (step==Beat.Sit)
                 list.Add(Spot(349,609,"Sit beside Dad",SitWithDad));
             else if (step==Beat.End)
@@ -292,6 +306,8 @@ namespace RememberMe
                 if (Order63.stage == CafeStage63.CafeBake)
                     return t.Label == (Order63.portions == 3 ? "Bake our biscuits" : Counter63);
             }
+            if (storyDemo.step==Beat.Photograph && storyDemo.foundPhoto)
+                return t.Label is "Take the photograph to the hall" or "Go to Dad’s lamp";
             if (storyDemo.step==Beat.Lids) return t.Label==PantryStation;
             if (storyDemo.step==Beat.Cookies) return t.Kind==Reach.Threshold;
             if (storyDemo.step==Beat.ToStudy) return t.Label==DeliveryHint();
@@ -571,16 +587,22 @@ namespace RememberMe
         void TakeEndPhoto()
         {
             storyDemo.foundPhoto=true;hud.Picture(Plate41("BakingPhoto57"));
-            Say("Grace",Expression.Reflective,new[]{"There it is, under the blue cloth. Grandma kept the one with flour on her nose."},() => {
+            Say("Grace", Expression.Reflective, new[]{"It’s right where she said it would be. Dad must have been just across the table."}, () =>
+            {
                 hud.Picture(null);
-                Say("Dad",Expression.Quiet,new[]{"Grace? I’m in the living room. I left the lamp on."},()=>
-                    PauseBeat(.6f,()=>{
-                        storyDemo.step=Beat.Sit;
-                        Travel(Room.Parlor,576,740);
-                        hud.Fade(0);
-                    },hud.Fade));
+                Say("Dad", Expression.Quiet, new[]{"Grace? I’m in the sitting room. I left the lamp on."}, () =>
+                {
+                    ConfigureStoryRoom();
+                    SaveKeepsake();
+                });
             });
         }
+        void CarryEndPhotoTo(Room destination)
+        {
+            Cross(destination);
+            SaveKeepsake();
+        }
+
         void SeatDad()
         {
             dadInRoom.transform.position=World(new Vector2(286,589));
@@ -589,20 +611,26 @@ namespace RememberMe
         void SitWithDad()
         {
             Say("Grace", Expression.Quiet, new[]{
-                "I found this in the box. I miss making things with her.",
-                "Last night, when you were cross, I didn’t know what to do."
+                "Grandma kept this one for me. Do you remember taking it?"
+            }, () =>
+            Say("Dad", Expression.Warm, new[]{
+                "She tried to wipe the flour off your nose. Then you put some on hers.",
+                "I had to take the picture before either of you stopped laughing."
+            }, () =>
+            Say("Grace", Expression.Quiet, new[]{
+                "I wish I’d known what to do when she wanted to go out in the rain."
             }, () =>
             Say("Dad", Expression.Reflective, new[]{
-                "I was afraid she’d go out on the wet steps. I hadn’t slept, and I raised my voice.",
-                "I’m sorry I frightened you. You can always come get me."
+                "I was scared she’d fall. I shut the door too hard and I frightened you both.",
+                "Next time you’re scared, wake me. Even if you can only say ‘One’."
             }, () =>
             Say("Grace", Expression.Warm, new[]{"Can I stay here a little while?"}, () =>
             {
                 grace.Feet = new Vector2(328, 608);
                 motor.Place(World(grace.Feet));
-                hud.Picture(Plate41("SofaEnding57"));
+                hud.Picture(Plate41("SofaTogether67"));
                 PauseBeat(1.2f, FinalChoice57);
-            })));
+            })))));
         }
 
         void AddStoryInventory(List<(string Name,Sprite Art)> items)
