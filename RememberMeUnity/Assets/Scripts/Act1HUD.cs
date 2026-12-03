@@ -441,7 +441,10 @@ namespace RememberMe
         internal void EveningLight(float amount) => illustration.color = Color.Lerp(Color.white, new Color(.73f,.77f,.83f), Mathf.Clamp01(amount));
 
         internal void EaseIntoCarePicture(float progress) =>
-            illustration.rectTransform.localScale = Vector3.one * Mathf.SmoothStep(1.04f, 1f, progress);
+            EaseIntoCarePicture(progress, 1f);
+
+        internal void EaseIntoCarePicture(float progress, float size) =>
+            illustration.rectTransform.localScale = Vector3.one * (size * Mathf.SmoothStep(1.04f, 1f, progress));
 
         internal IEnumerator PlayFamilyFilm(string title, bool verify, Func<string,IEnumerator> capture)
         {

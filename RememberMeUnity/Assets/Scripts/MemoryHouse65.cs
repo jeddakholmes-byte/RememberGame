@@ -110,7 +110,7 @@ namespace RememberMe
         void RecallDisplacedLesson()
         {
             int lesson = DisplacedLesson;
-            hud.Picture(Plate41(lesson == 0 ? "RecipeFold41" : "MomRibbon67"));
+            ShowMazeLandmark(lesson);
             PauseBeat(.7f, () =>
             {
                 if (lesson == 0)
@@ -123,7 +123,7 @@ namespace RememberMe
                         "She had a stall before she had this kitchen. That bit of blue used to tie up her tins for market. I used to follow it all the way to her table."
                     }, () => Say("Grace", Expression.Reflective, new[]{ "I saw a little blue knot at the next door." },
                         () => FinishDisplacedLesson(lesson)));
-            }, hud.EaseIntoCarePicture, realTime: true);
+            }, progress => EaseIntoMazeLandmark(lesson, progress), realTime: true);
         }
 
         void FinishDisplacedLesson(int lesson)
@@ -199,10 +199,19 @@ namespace RememberMe
         {
             int index = tile - '1';
             if (index < 0 || index >= MazeLandmarks.Length || index != NextMazeMemory()) return;
-            hud.Picture(Plate41(MazePaintings[index]));
+            ShowMazeLandmark(index);
             PauseBeat(.7f, () => Say(MazeParents[index], Expression.Warm, new[]{ MazeReminders[index] },
-                () => ChooseMazeAction(index)), hud.EaseIntoCarePicture, realTime: true);
+                () => ChooseMazeAction(index)), progress => EaseIntoMazeLandmark(index, progress), realTime: true);
         }
+
+        void ShowMazeLandmark(int index)
+        {
+            hud.Picture(Plate41(MazePaintings[index]));
+            EaseIntoMazeLandmark(index, 0);
+        }
+
+        void EaseIntoMazeLandmark(int index, float progress) =>
+            hud.EaseIntoCarePicture(progress, index == 0 ? .46f : 1f);
 
         void ChooseMazeAction(int index)
         {

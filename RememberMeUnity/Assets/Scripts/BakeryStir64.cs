@@ -42,8 +42,8 @@ namespace RememberMe
 
             BakeryPerson(bakeryPage, "Grace", 325, 435, 160);
             BakeryPerson(bakeryPage, BakeryRaceDone || bakeryGrandmaSlip ? "GrandmaSorry67" : "Grandma", 593, 435, 192);
-            BakeryPicture(bakeryPage, "Kitchen", new Rect(198, 405, 523, 150), new Rect(.36f, .215f, .28f, .145f));
-            KitchenFill(bakeryPage, "Counter edge", new Rect(198, 555, 523, 8), BakeryWood);
+            var counter = BakeryPanel("Mixing counter", new Rect(198, 405, 523, 160), BakeryWood);
+            BakeryPicture(counter, "Kitchen", new Rect(6, 5, 509, 145), new Rect(.36f, .215f, .28f, .145f));
             var leftBowl = new Rect(263, 359, 124, 165);
             var rightBowl = new Rect(531, 359, 124, 165);
             bakeryBowlArt = PaintRaceBowl(leftBowl);
@@ -72,7 +72,7 @@ namespace RememberMe
             bakeryGrandmaScore = KitchenText(card, "Grandma score", new Rect(170, 119, 157, 27), "", 20, BakeryInk);
             KitchenFill(card, "Score rule", new Rect(23, 155, 304, 1), BakeryWood);
             bakeryStirFeedback = KitchenText(card, "At the counter", new Rect(23, 167, 304, 133),
-                BakeryRaceDone ? "Grandma: Drat, my hand again. The doctor said the shaking was a separate thing. I still hate dropping the spoon.\nGrace: I’ll hold the bowl while you scrape." :
+                BakeryRaceDone ? "Grandma: Drat, my hand again. The doctor said the shake was a separate thing.\nGrace: I’ll hold the bowl." :
                 bakeryFirstLoss ? "Grandma: Still quick as ever, see? That doctor went on about somebody being there day and night. Set it back up, love. I bet you’ll have me this time." :
                 bakeryRaceLost ? "Grandma: That one’s mine. Shall we go again?" :
                 bakeryStirRunning ? "Grandma: Round and round, love." :
