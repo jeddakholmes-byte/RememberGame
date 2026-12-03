@@ -1,10 +1,10 @@
 [English](HANDOFF.md) · 简体中文
 
-# v66 交接与验证
+# v67 项目交接
 
-当前 Unity 工程为 RememberMeUnity。发布包含 Windows、WebGL 和可编辑工程。 [v66](../RememberMeUnity/Docs/Release66.zh-CN.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v66.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v66)
+有效 Unity 工程为 RememberMeUnity。v67 修复夜间场景、墓地配乐、烘焙小游戏、迷宫指引和父女结尾。[改动与插画参考](../RememberMeUnity/Docs/Release67.zh-CN.md) · [在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [发布页](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)
 
-[Windows QA](handoff/v66-native-verification.log) · [Web QA](handoff/v66-browser-verification.log)
+[Windows 验证](handoff/v67-native-verification.log) · [网页验证](handoff/v67-browser-verification.log)
 
 ## v63 家庭茶馆源码
 
