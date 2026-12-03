@@ -614,14 +614,19 @@ namespace RememberMe
             yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
             yield return Delay(.75f);
             yield return prologue.SettleToSleep();
-            yield return prologue.HoldGracesHand();
-            if (qa) yield return Capture("00a-v61-dad-holds-hand");
+            yield return prologue.ApproachBedside();
+            if (qa) yield return Capture("v67-dad-approach");
+            yield return Fade(0, 1);
+            HUD.Picture(Resources.Load<Sprite>("KitchenChapter/Art/BedsideDetail67"));
+            yield return Fade(1, 0);
+            if (qa) yield return Capture("v67-bedside-detail");
             yield return Say("Grace", "...One.", expression: Expression.Quiet);
             yield return Delay(1.1f);
             yield return Say("Dad", "...Two.", "00a-v61-dad-two-closeup", expression: Expression.Quiet);
             Story41Log.Data.prologue_count_two_dad_done=true;
             yield return Delay(.9f);
             yield return Fade(0, 1);
+            HUD.Picture(null);
             prologue.FinishSleeping();
             prologue.MoveToMorning(story);
             yield return HUD.PlayFamilyFilm("TwoCups", qa);
@@ -733,17 +738,9 @@ namespace RememberMe
             bool cemetery = id == RoomId.Cemetery;
             bool album = id == RoomId.Flashback;
             music.Volume = cemetery || album ? .36f : .42f;
-            // The cemetery bed is continuous. It never takes a silent breathing rest.
-            if (album && music.Current == funeralMusic)
-                music.QueueAfterCurrent(argumentMusic);
-            else
-            {
-                if (cemetery) music.CancelFollowing();
-                music.Play(cemetery ? funeralMusic : album ? argumentMusic :
-                    inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
-                    fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0,
-                    force: cemetery && music.Current != funeralMusic);
-            }
+            music.Play(cemetery ? funeralMusic : album ? argumentMusic :
+                inMemory && story.Stage == StoryStage.Complete ? null : room.Music,
+                fade: 1.65f, repeatFade: cemetery || album ? AudioTiming57.CemeteryLoopFade : 0);
             AmbientBridge57.Set(cemetery?cemeteryRain:LoadSoundtrack("HouseRain"),
                 cemetery?.17f:album?.12f:.07f,cemetery?22000:1400,cemetery?0:.12f,
                 loopFade:AudioTiming57.CemeteryLoopFade);
@@ -1549,6 +1546,8 @@ namespace RememberMe
             }
             story.Stage = StoryStage.BeforeArgument;
             yield return ChangeRoom(RoomId.Flashback,firstPicture:first);
+            if (qa && music.Current != argumentMusic)
+                throw new InvalidOperationException("Part 2 must start with the first memory picture.");
             Grace.Place(new Vector2(5.12f,4.87f));
             Grace.LookAt(room.Grandma.transform.position);
             yield return Say("Grandma","I'd better get home. My other shoe was here a minute ago.",expression:Expression.Quiet);
@@ -1591,9 +1590,9 @@ namespace RememberMe
             music.Volume = .22f;
             if (qa)
             {
-                if (music.Current != argumentMusic && !music.Awaiting(argumentMusic))
-                    throw new InvalidOperationException("The argument soundtrack was neither playing nor queued after Part 1.");
-                Debug.Log("V65_ARGUMENT_AUDIO_PASS: Part 2 waits for the current Part 1 to finish.");
+                if (music.Current != argumentMusic)
+                    throw new InvalidOperationException("The argument soundtrack did not start with the memory.");
+                Debug.Log("V67_ARGUMENT_AUDIO_PASS: Part 2 crossfades at memory entry.");
             }
             yield return Say("Dad", "Mum, look at the steps. You'll slip.", expression: Expression.Concern);
             Grace.LookAt(dadMark);

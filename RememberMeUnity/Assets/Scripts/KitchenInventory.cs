@@ -296,7 +296,6 @@ namespace RememberMe
                 storyDemo.step==Beat.Glasshouse65 || storyDemo.step==Beat.Goodbye || storyDemo.songPlayed)
                 PlayRelaxMusic(resumed: true);
             else if(storyDemo.step==Beat.Chase) { if(storyDemo.dadCalmed) PlayRelaxMusic(); else PlayChaseMusic(); }
-            else if(storyDemo.step==Beat.Displaced65 && storyDemo.displacedPasses65==0) PlayBakingMusic();
             else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Displaced65 || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
             else if(storyDemo.step==Beat.Exit || storyDemo.step==Beat.Garden || storyDemo.step==Beat.Name || storyDemo.step==Beat.LastSong) PlayRelaxMusic(resumed: true);
             else if (chapter == Chapter.Baking || storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate ||

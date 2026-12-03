@@ -13,7 +13,7 @@ namespace RememberMe
         public bool bakeryComplete, bakeryTinsStarted;
         public int bakeryOrder65, bakerySelected65;
         public bool bakeryCorrected65, bakeryServed65, bakeryTimeRelief65;
-        public bool bakeryShopOpened66;
+        public bool bakeryShopOpened66, bakeryMixingStarted67;
         public int[] bakeryPantry66;
         public int bakeryWrongCard66;
         public float bakeryOrderLimit66;
@@ -42,6 +42,9 @@ namespace RememberMe
         int bakeryFrame, bakeryFocus;
         bool bakeryPreview;
         bool BakeryOpen => bakeryOverlay;
+        bool BakerySetupPending => !Bakery.bakeryTinsStarted && Bakery.bakeryRound == 0;
+        bool BakeryBowlPending => Bakery.bakeryOrder65 >= BakeryOrderCount &&
+            Bakery.bakeryFolds == 0 && !Bakery.bakeryMixingStarted67;
         CafeState63 Bakery => Order63;
 
         void StartBakeryPreview()
@@ -217,17 +220,45 @@ namespace RememberMe
             if (!orders) kitchen.color = new Color(.55f, .46f, .36f);
             KitchenFill(bakeryPage, "Header backing", new Rect(0, 0, BakeryWidth, 70), BakeryWood);
             KitchenFill(bakeryPage, "Header rule", new Rect(0, 70, BakeryWidth, 2), BakeryGold);
-            string phase = BakeryBetweenGames ? "Setting up the counter" : memory ? "Pantry pairs" : orders ? "Family orders" : "Stir the dough";
+            string phase = BakerySetupPending ? "At the worktop" : BakeryBetweenGames ? "Setting up the counter" :
+                memory ? "Pantry pairs" : orders ? "Family orders" : "Stir the dough";
             BakeryText(bakeryPage, new Rect(25, 7, 98, 55), "✦", 31, BakeryGold, TextAnchor.MiddleCenter);
             BakeryText(bakeryPage, new Rect(102, 4, 405, 43), Bakery.signName, 32, BakeryCream, bold: true);
             BakeryText(bakeryPage, new Rect(104, 43, 425, 21), phase, 16, BakeryGold);
-            if (memory) PaintBakeryMemory();
+            if (BakerySetupPending)
+                PaintBakeryScene("BakerySetup67", "Grandma sets out the tins",
+                    "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",
+                    "Lift the first lids", () => AdvanceBakeryScene(() => Bakery.bakeryTinsStarted = true));
+            else if (memory) PaintBakeryMemory();
             else if (BakeryBetweenGames) PaintBakeryInterlude();
             else if (orders) PaintBakeryOrders();
+            else if (BakeryBowlPending)
+                PaintBakeryScene("BowlHandoff67", "Grandma brings the mixing bowl",
+                    "Grandma: Our pretend shop can close now. Let’s make some real star biscuits for tea. Will you fold while I hold the bowl?",
+                    "Take the spoon", () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
             else PaintBakeryStir();
+            if (orders || BakeryBetweenGames)
+                BakeryButton(bakeryPage, new Rect(810, 21, 171, 31), "Skip family orders", SkipBakeryOrders, BakeryWood);
             BakeryButton(bakeryPage, new Rect(994, 19, 134, 34), "Step away", LeaveBakery64, BakeryWood);
             UpdateBakeryFocus();
             UpdateBakeryVisuals();
+        }
+
+        void PaintBakeryScene(string art, string title, string dialogue, string action, Action next)
+        {
+            BakeryPicture(bakeryPage, art, new Rect(33, 116, 686, 514));
+            var card = BakeryPanel(title, new Rect(740, 201, 375, 350), BakeryPaper);
+            BakeryText(card, new Rect(21, 17, 331, 78), title, 28, BakeryInk, bold: true);
+            BakeryText(card, new Rect(21, 104, 331, 147), dialogue, 22, BakeryInk);
+            BakeryButton(card, new Rect(21, 263, 331, 57), action, next, BakeryGreen);
+        }
+
+        void AdvanceBakeryScene(Action update)
+        {
+            update();
+            bakeryFocus = 0;
+            SaveKeepsake();
+            PaintBakery();
         }
 
         void PaintBakeryInterlude()
@@ -267,9 +298,9 @@ namespace RememberMe
             float dt = Time.unscaledDeltaTime;
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
             bool orders = !memory && !BakeryBetweenGames && Bakery.bakeryOrder65 < BakeryOrderCount;
-            bool stir = !memory && !orders && !BakeryBetweenGames;
+            bool stir = !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
             if (orders) TickBakeryOrders(dt);
-            else if (memory) TickBakeryMemory(dt);
+            else if (memory && !BakerySetupPending) TickBakeryMemory(dt);
             else if (stir) TickBakeryStir(dt);
             if (bakeryFrame == Time.frameCount) return true;
             if (orders && !bakeryApology && !Bakery.bakeryServed65)

@@ -460,6 +460,8 @@ namespace RememberMe
             yield return Capture("v63-09-stay");
             yield return CafeQaVisit("Garden gate");yield return CafeQaSelect("Walk home");
             yield return CafeQaVisit("Take the kitchen photograph",new Vector2(450,497));
+            yield return CafeQaVisit("Take the photograph to the hall");
+            yield return CafeQaVisit("Go to Dad’s lamp");
             if(checkPrint)
             {
                 if(!sofaPrint63 || !sofaPrint63.gameObject.activeInHierarchy ||

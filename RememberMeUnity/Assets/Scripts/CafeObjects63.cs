@@ -96,6 +96,8 @@ namespace RememberMe
             int supportDepth=shopTable?100:(currentRoom==Room.Garden || currentRoom==Room.Dining)?68:45;
             var prop=PaintProp63(counterNames63[id],CounterPiece63(id),feet,width,height,supportDepth);
             if(!prop)return;
+            if (currentRoom == Room.Kitchen && Order63.stage <= CafeStage63.CafeBake)
+                prop.sortingOrder = ActorView.Depth(World(new Vector2(feet.x, 331)).y) + 1;
             if(id<=2)prop.sortingOrder+=35;
             if(currentRoom==Room.Study && studyDesk && (id==4 || id==2))
                 prop.sortingOrder=studyDesk.sortingOrder+(id==4?6:7);

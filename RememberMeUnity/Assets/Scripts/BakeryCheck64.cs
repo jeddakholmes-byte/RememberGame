@@ -12,6 +12,7 @@ namespace RememberMe
             yield return null;
             if (!BakeryOpen || !chapterPreview || !bakeryPreview || bakeryDeck.Length != 4)
                 throw new InvalidOperationException("The title preview did not open the first 2x2 tray.");
+            yield return BakeryQaClick("Lift the first lids");
             yield return BakeryQaClick("Tin A1");
             if (bakeryFirstLid != 0) throw new InvalidOperationException("The title preview was not interactive.");
             Debug.Log("V66_BAKERY_PREVIEW_PASS: diagnostic entry opens playable 2x2 pairing");
@@ -30,6 +31,8 @@ namespace RememberMe
         IEnumerator VerifyBakery64()
         {
             if (!BakeryOpen || bakeryDeck.Length != 4) throw new InvalidOperationException("Pairing must open before orders.");
+            yield return Capture("v67-bakery-setup");
+            yield return BakeryQaClick("Lift the first lids");
             yield return Capture("v65-01-pairing");
             for (int round = 0; round < BakeryRounds.Length; round++)
             {
@@ -64,7 +67,14 @@ namespace RememberMe
                 throw new InvalidOperationException("Orders started before the player opened the counter.");
             yield return Capture("v66-bakery-interlude");
             yield return BakeryQaClick("Open the family bakery");
-            for (int order = 0; order < BakeryOrderCount; order++)
+            if (CafeQaFlag("skip-family-orders"))
+            {
+                yield return BakeryQaClick("Skip family orders");
+                if (!BakeryBowlPending || Bakery.bakerySelected65 != 0 || bakeryApology)
+                    throw new InvalidOperationException("Skipping orders did not reach the bowl transition.");
+                Debug.Log("V67_BAKERY_SKIP_PASS");
+            }
+            for (int order = Bakery.bakeryOrder65; order < BakeryOrderCount; order++)
             {
                 int count = order < 4 ? 3 : order < 7 ? 4 : 5;
                 if (BakeryCount(RecipeMask65(false)) != count || OrderTimed65 != (order >= 2))
@@ -111,6 +121,8 @@ namespace RememberMe
                         if (pantry[slot] == Bakery.bakeryPantry66[slot])
                             throw new InvalidOperationException("A pantry slot stayed fixed after serving.");
             }
+            yield return Capture("v67-bakery-bowl-handoff");
+            yield return BakeryQaClick("Take the spoon");
             yield return Capture("v65-07-mixing");
             yield return BakeryQaClick("Start  ·  E");
             bakeryStirTime = 0;
@@ -129,7 +141,8 @@ namespace RememberMe
             if (storyDemo.step == Beat.Displaced65 || lines == null)
                 throw new InvalidOperationException("The bakery skipped the room handoff.");
             yield return CafeQaRead();
-            if (storyDemo.step != Beat.Displaced65 || BakeryOpen)
+            if (storyDemo.step != Beat.Displaced65 || BakeryOpen ||
+                music.Current != Act1Game.LoadSoundtrack("Maze-Part1"))
                 throw new InvalidOperationException("The bakery handoff did not reach the displaced house.");
             Debug.Log("V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff");
         }
@@ -238,6 +251,8 @@ namespace RememberMe
             if (currentRoom != Room.Bedroom || storyDemo.step != Beat.Photograph)
                 throw new InvalidOperationException("Grace did not return to the real bedroom.");
             yield return CafeQaVisit("Take the kitchen photograph", new Vector2(450,497));
+            yield return CafeQaVisit("Take the photograph to the hall");
+            yield return CafeQaVisit("Go to Dad’s lamp");
             yield return CafeQaVisit("Sit beside Dad");
             yield return CafeQaSelect(CafeQaFlag("cafe-report") ? 1 : 0);
             if (storyDemo.step != Beat.End) throw new InvalidOperationException("The real-world epilogue did not end.");

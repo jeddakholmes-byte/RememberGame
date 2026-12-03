@@ -99,6 +99,7 @@ namespace RememberMe
             passageAlarm = corridorBreath = 0;
             passagePaint.SetFloat("_Collapse", 0);
             passagePaint.SetFloat("_Remembering", expandedPassages65 ? 1 : 0);
+            passagePaint.SetTexture("_RibbonTrace", LoadTexture("MomRibbon67"));
             lastKnock = Time.time;
             pendingFade = storyDemo.fadingWing>0 ? 1 : 0;
             RefreshPassageGrid();
@@ -171,7 +172,7 @@ namespace RememberMe
             bool still=motor.Body.linearVelocity.sqrMagnitude<.025f;
             listening=Mathf.MoveTowards(listening,still?1:0,Time.deltaTime*(still?.7f:2f));
             var toward=echoDirection[x,y];
-            float signal = Time.unscaledTime < mazeListenUntil66 ? 1 : listening;
+            float signal = Time.unscaledTime < mazeListenUntil66 ? 1 : expandedPassages65 ? Mathf.Max(.72f, listening) : listening;
             passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,signal,0));
             if (expandedPassages65) MemoryMazeControls65(x, y, toward);
             char tile=PassageAt(x,y);

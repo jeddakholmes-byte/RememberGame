@@ -34,6 +34,7 @@ namespace RememberMe
         readonly HashSet<Vector2Int> mazeSeen65 = new();
         Texture2D memoryMap65;
         RectTransform mazeMapCard65, mazeListenCard66;
+        Text mazeDirection67;
         Vector2 mazeToward66;
         Vector2Int mazeMapPosition66 = new(-1, -1);
         float mazeListenUntil66;
@@ -46,9 +47,12 @@ namespace RememberMe
                 "Let the dough rest a bit. I’ll fetch the tin with the star on it."
             }, () => PauseBeat(1.35f, () =>
             {
+                PlayMazeMusic();
+                grandma.View.gameObject.SetActive(false);
+                grandmaShadow.enabled = false;
                 hud.Fade(0);
                 Say("Grace", Expression.Concern, new[]{
-                    "Grandma? The music box is playing in the hall. I’ll see where she’s gone."
+                    "Grandma? I can hear our tune through the door to the dining room. I’ll try that first."
                 }, EnterDisplaced65);
             }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true));
         }
@@ -62,7 +66,7 @@ namespace RememberMe
             PlayPhrase(false);
             Enter(Room.Kitchen, grace.Feet);
             SaveKeepsake();
-            Notice(null, "Open a door to follow the music box.", 5f);
+            Notice(null, "Follow the tune through the door to the dining room.", 5f);
         }
 
         void DisplacedTargets65(List<Target> list)
@@ -82,7 +86,6 @@ namespace RememberMe
         void CrossDisplaced65(Room from, Room expected, int door)
         {
             int step = storyDemo.displacedPasses65++;
-            if (step == 0) PlayMazeMusic();
             PlayDoor(true, .45f);
             houseShock = .64f;
             if (step >= MemoryArrivals65.Length)
@@ -121,8 +124,8 @@ namespace RememberMe
             Enter(Room.Compass);
             SaveKeepsake();
             Say("Grace", Expression.Quiet, new[]{
-                "The rooms have stretched into corridors. I can hear three pieces of Grandma’s tune.",
-                "R winds the music box. The gold light shows which way to turn for the next piece. M opens the map. Look for scraps of paper in the side passages, too."
+                "Three things from home are caught in these corridors. Each one brings back a part of Grandma’s tune.",
+                "Follow the gold light and the direction at the top. R winds the music box, and M shows where you’ve been."
             });
         }
 
@@ -143,7 +146,12 @@ namespace RememberMe
                 BuildEchoDirections();
                 PlayPhrase(false);
             }
-            Say("Grace", Expression.Reflective, new[]{CareTrace65[index]});
+            if (index == 1)
+            {
+                hud.Picture(Plate41("MomRibbon67"));
+                Say("Grace", Expression.Reflective, new[]{CareTrace65[index]}, () => hud.Picture(null));
+            }
+            else Say("Grace", Expression.Reflective, new[]{CareTrace65[index]});
             SaveKeepsake();
         }
 
@@ -153,14 +161,18 @@ namespace RememberMe
             mazeToward66 = toward;
             if (!mazeListenCard66)
             {
-                mazeListenCard66 = KitchenFrame(hud.OverlayRoot, "Maze controls", new Rect(0, 0, 338, 52), false);
+                mazeListenCard66 = KitchenFrame(hud.OverlayRoot, "Maze controls", new Rect(0, 0, 338, 83), false);
                 mazeListenCard66.anchorMin = mazeListenCard66.anchorMax = mazeListenCard66.pivot = new Vector2(1, 1);
                 mazeListenCard66.anchoredPosition = new Vector2(-19, -24);
                 var listen = KitchenButton(mazeListenCard66, "Listen to the music box", new Rect(9, 7, 236, 38), ListenInMaze66);
                 KitchenText((RectTransform)listen.transform, "Listen label", new Rect(3, 0, 230, 38), "R  ·  Follow the tune", 19, FolioPaper);
                 KitchenText(mazeListenCard66, "Map key", new Rect(253, 7, 76, 38), "M  Map", 17, FolioInk);
+                mazeDirection67 = KitchenText(mazeListenCard66, "Next turn", new Rect(12, 48, 314, 26), "", 17, FolioInk);
             }
             mazeListenCard66.gameObject.SetActive(true);
+            string goal = (storyDemo.mazeMemories & 7) == 7 ? "Glasshouse door" :
+                "Fragment " + (BakeryCount(storyDemo.mazeMemories & 7) + 1) + " / 3";
+            mazeDirection67.text = goal + (toward == Vector2.zero ? " · Here" : " · Go " + MazeDirection67(toward));
             if (Input.GetKeyDown(KeyCode.R)) ListenInMaze66();
             if (Input.GetKeyDown(KeyCode.M)) showMazeMap65 = !showMazeMap65;
             if (!showMazeMap65) { if (mazeMapCard65) mazeMapCard65.gameObject.SetActive(false); return; }
@@ -168,7 +180,7 @@ namespace RememberMe
             {
                 mazeMapCard65 = KitchenFrame(hud.OverlayRoot, "Paths Grace remembers", new Rect(0,0,311,278), false);
                 mazeMapCard65.anchorMin = mazeMapCard65.anchorMax = mazeMapCard65.pivot = Vector2.one;
-                mazeMapCard65.anchoredPosition = new Vector2(-19, -99);
+                mazeMapCard65.anchoredPosition = new Vector2(-19, -122);
                 KitchenText(mazeMapCard65,"Map heading",new Rect(12,7,289,29),"Paths Grace remembers",19,FolioInk);
                 memoryMap65 = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false);
                 memoryMap65.filterMode = FilterMode.Point;
@@ -193,12 +205,15 @@ namespace RememberMe
             memoryMap65.Apply();
         }
 
+        static string MazeDirection67(Vector2 toward) =>
+            toward.x > 0 ? "right" : toward.x < 0 ? "left" : toward.y > 0 ? "down" : "up";
+
         void ListenInMaze66()
         {
             if (!InPassages || !CanExplore) return;
             PlayPhrase(false);
             mazeListenUntil66 = Time.unscaledTime + 4;
-            string direction = mazeToward66.x > 0 ? "right" : mazeToward66.x < 0 ? "left" : mazeToward66.y > 0 ? "down" : "up";
+            string direction = MazeDirection67(mazeToward66);
             string goal = (storyDemo.mazeMemories & 7) == 7 ? "glasshouse door" : "next fragment";
             Notice(null, mazeToward66 == Vector2.zero ? "You’re at the " + goal + "." :
                 "Music box: go " + direction + " here for the " + goal + ".", 3.8f);
@@ -255,12 +270,12 @@ namespace RememberMe
             Say("Grace", Expression.Quiet, new[]{"I kept listening. I found your light."}, () =>
             Say("Grandma", Expression.Quiet, new[]{
                 "You can leave the door a little open. I like hearing you all in the kitchen.",
-                "Off you go, love. The tune will keep."
+                "Take that baking picture to your dad when you get home. He’s the one who took it, you know."
             }, () =>
             {
                 PlayPhrase(false);
                 PauseBeat(AudioTiming57.MusicBoxShortLength, () =>
-                    Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, LeaveGarden), realTime: true);
+                    Say("Grace", Expression.Quiet, new[]{"I’ll show him. Goodnight, Grandma."}, LeaveGarden), realTime: true);
             })));
         }
     }

@@ -64,6 +64,11 @@ namespace RememberMe
                 I("Dining fern","Aspidistra",877,211,45,68,888,261,24,17),
                 I("Dining flowers","Aspidistra",949,217,43,70,960,269,23,17)
             },
+            ["DeepRoom"] = new[] {
+                I("Linen bench outside Grandma's room","Bench",935,389,126,61,943,431,111,19),
+                I("Basket of folded blankets","LinenBasket",1022,453,57,45,1030,482,40,15),
+                I("Mat by Grandma's door","Rug",826,391,112,53)
+            },
             ["GrandmaBedroom"] = new[] {
                 I("Grandma's bed","Bed",220,244,187,242,227,324,173,161),
                 I("Grandma's bedside cabinet","ConsoleFront",422,317,67,61,427,354,57,23),
