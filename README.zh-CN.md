@@ -2,18 +2,18 @@
 
 # Remember Me
 
-**当前版本：v67**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
+**Windows v68 · 浏览器 v67**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
 
-[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)
+[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v68)
 
 ## 从这里开始
 
 | 需要 | 文件或入口 |
 | --- | --- |
-| Windows | [RememberMe-v67-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-Windows.zip) |
+| Windows | [RememberMe-v68-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v68/RememberMe-v68-Windows.zip) |
 | WebGL | [RememberMe-v67-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-Web.zip) |
 | Unity 6000.6.1f1 | [RememberMe-v67-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-UnityProject.zip) |
-| 改动与操作 | [v67](RememberMeUnity/Docs/Release67.zh-CN.md) |
+| 改动与操作 | [v68](RememberMeUnity/Docs/Release68.zh-CN.md) · [v67](RememberMeUnity/Docs/Release67.zh-CN.md) |
 | 交接与验证 | [HANDOFF](docs/HANDOFF.zh-CN.md) |
 | 美术与比例检查要求 | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.zh-CN.md) |
 

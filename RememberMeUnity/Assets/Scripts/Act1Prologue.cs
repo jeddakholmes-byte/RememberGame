@@ -376,8 +376,14 @@ namespace RememberMe
         {
             doorSliver.enabled = true;
             float start = doorOpening;
+            bool sounded = false;
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.25f)
             {
+                if (!sounded && t >= .08f)
+                {
+                    sounded = true;
+                    SceneSounds.PullDoor(effects, target < .5f ? .21f : .33f);
+                }
                 SetDoorOpening(Mathf.Lerp(start,target,Mathf.SmoothStep(0, 1, t)));
                 yield return null;
             }
@@ -763,21 +769,46 @@ namespace RememberMe
 
         internal void FinishSleeping() => EndAction();
 
-        internal IEnumerator ApproachBedside()
+        internal float HallClockLevel => Mathf.Lerp(.065f, .018f,
+            Mathf.Clamp01(Vector2.Distance(grace.Body.position, At(588, 315)) * Pixels / 500));
+
+        internal IEnumerator ApproachBedside(AudioSource steps, System.Func<string,IEnumerator> capture = null)
         {
+            var gait = FatherGait.Attach(dad.Renderer);
+            gait.enabled = true;
+            gait.ResetPosition();
+            int lastDadStep = -1;
+            void Step(bool _) => SceneSounds.Step(steps, false, ref lastDadStep, .32f);
+            gait.Footfall += Step;
             Vector2 start = dad.transform.localPosition;
             Vector2 end = At(403, 381);
-            for (float t=0;t<1;t+=Time.unscaledDeltaTime/1.2f)
+            Vector2 approach = At(407, 425);
+            bool captured = false;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.65f)
             {
-                dad.transform.localPosition = Vector2.Lerp(start,end,Mathf.SmoothStep(0,1,t));
-                dad.Pose(end-start,false,false,Time.unscaledDeltaTime);
-                bedsideFocus = Mathf.SmoothStep(0,1,t);
+                Vector2 feet = t < .68f ? Vector2.Lerp(start, approach, t / .68f) :
+                    Vector2.Lerp(approach, end, (t - .68f) / .32f);
+                dad.transform.localPosition = feet;
+                dad.Renderer.sortingOrder = ActorView.Depth(dad.transform.position.y);
+                bedsideFocus = Mathf.SmoothStep(0, 1, t);
+                if (!captured && t >= .37f && capture != null)
+                {
+                    captured = true;
+                    yield return capture("v68-dad-mid-stride");
+                }
                 yield return null;
             }
+            gait.Footfall -= Step;
+            gait.enabled = false;
             dad.transform.localPosition = end;
+            dad.transform.localRotation = Quaternion.identity;
             dad.Look(BedMarks[0] - end);
             bedsideFocus = 1;
-            Debug.Log("V67_BEDSIDE_APPROACH_PASS: Dad keeps his exploration proportions through the camera push.");
+            if (capture != null)
+            {
+                if (gait.WalkFramesSeen != 15) throw new System.InvalidOperationException("Dad did not use all four painted bedside walk frames.");
+                Debug.Log("V68_BEDSIDE_WALK_PASS");
+            }
         }
 
         internal IEnumerator GetOutOfBed(AudioSource steps, System.Func<int,IEnumerator> capture = null)

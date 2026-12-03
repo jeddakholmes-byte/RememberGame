@@ -81,7 +81,7 @@ namespace RememberMe
             bakeryStirRunning = false;
             bakeryStirTime = 0;
             bakeryLastFoldAt = -10;
-            bakeryMisses = 0;
+            bakeryMisses = bakeryStirRetries = 0;
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
             hud.ShowHUD(false);

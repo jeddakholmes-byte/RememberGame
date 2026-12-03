@@ -1,5 +1,11 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v68 Windows release
+
+The Windows release adds illustrated care memories, adaptive bakery timers and a skippable photo montage. GitHub Pages continues to serve v67.
+
+[v68](../RememberMeUnity/Docs/Release68.md) · [Windows QA](handoff/v68-native-verification.log)
+
 # v67 contributor handoff
 
 The active Unity project is RememberMeUnity. v67 repairs the night and cemetery transitions, bakery activities, maze guidance and sofa ending. [Changes and painting references](../RememberMeUnity/Docs/Release67.md) · [Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [Release](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)

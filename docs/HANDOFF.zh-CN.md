@@ -1,5 +1,11 @@
 [English](HANDOFF.md) · 简体中文
 
+# v68 Windows 版交接
+
+Windows 版新增照护插画、烘焙弹性限时和可跳过的照片过场。GitHub Pages 继续提供 v67。
+
+[v68](../RememberMeUnity/Docs/Release68.zh-CN.md) · [Windows QA](handoff/v68-native-verification.log)
+
 # v67 项目交接
 
 有效 Unity 工程为 RememberMeUnity。v67 修复夜间场景、墓地配乐、烘焙小游戏、迷宫指引和父女结尾。[改动与插画参考](../RememberMeUnity/Docs/Release67.zh-CN.md) · [在线试玩](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [发布页](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)

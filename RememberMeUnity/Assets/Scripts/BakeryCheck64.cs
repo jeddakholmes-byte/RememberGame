@@ -34,6 +34,14 @@ namespace RememberMe
             yield return Capture("v67-bakery-setup");
             yield return BakeryQaClick("Lift the first lids");
             yield return Capture("v65-01-pairing");
+            if (bakeryTimeLimit != 9) throw new InvalidOperationException("The 2 × 2 tray clock was not shortened.");
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(0));
+            bakeryMemoryTime = .001f;
+            yield return null;
+            yield return null;
+            yield return BakeryQaClick("Retry with more time");
+            if (bakeryTimeLimit <= 9 || bakeryClockStarted)
+                throw new InvalidOperationException("The retry did not extend and reset the tray clock.");
             for (int round = 0; round < BakeryRounds.Length; round++)
             {
                 if (round == 3)
@@ -136,6 +144,19 @@ namespace RememberMe
                     Time.unscaledTime - bakeryLastFoldAt < .37f) && Time.unscaledTime < expires) yield return null;
                 yield return BakeryQaClick("Stir  ·  E");
                 if (Bakery.bakeryFolds != fold + 1) throw new InvalidOperationException("An in-zone interaction missed.");
+                if (fold == 0)
+                {
+                    bakeryStirRemaining = .001f;
+                    yield return null;
+                    yield return null;
+                    if (bakeryStirRunning || Bakery.bakeryFolds != 1)
+                        throw new InvalidOperationException("Stirring expired without retaining completed folds.");
+                    yield return Capture("v68-stir-timeout");
+                    yield return BakeryQaClick("Continue with more time");
+                    if (!bakeryStirRunning || bakeryStirRemaining < 19)
+                        throw new InvalidOperationException("Stirring did not offer elastic retry time.");
+                    Debug.Log("V68_BAKERY_TIMERS_PASS");
+                }
             }
             yield return BakeryQaClick("Set the bowl down");
             if (storyDemo.step == Beat.Displaced65 || lines == null)
@@ -158,13 +179,19 @@ namespace RememberMe
             yield return VerifyBakery64();
             if (CafeQaFlag("bakery-only")) yield break;
 
+            yield return CafeQaVisit("Look at the wrapped glass", readDialogue: false);
+            if (!BakeryHas(storyDemo.displacedCare68, 0) || !hud.HasIllustration)
+                throw new InvalidOperationException("The first maze missed the illustrated water-glass memory.");
+            yield return Capture("v68-first-maze-water");
+            yield return CafeQaRead();
             for (int i = 0; i < 6; i++)
             {
                 if (storyDemo.displacedPasses65 != i || storyDemo.step != Beat.Displaced65)
                     throw new InvalidOperationException("The displaced route started a chapter early.");
                 var previous = currentRoom;
-                int target = CafeQaFlag("cafe-report") ? targets.Length - 1 : 0;
-                yield return CafeQaVisit(targets[target].Label);
+                var doors = Array.FindAll(targets, item => item.Label.StartsWith("Try the door to ", StringComparison.Ordinal));
+                int target = CafeQaFlag("cafe-report") ? doors.Length - 1 : 0;
+                yield return CafeQaVisit(doors[target].Label);
                 if (i < 5 && previous == currentRoom) throw new InvalidOperationException("A displaced door repeated its room.");
                 if (i == 2) yield return Capture("v65-08-displaced-room");
             }
@@ -258,12 +285,31 @@ namespace RememberMe
             if (storyDemo.step != Beat.End) throw new InvalidOperationException("The real-world epilogue did not end.");
             if (!creditsScreen66 || !creditsCue66 || creditsCue66.length < 125 || creditsCue66.length > 140)
                 throw new InvalidOperationException("The film credits or soundtrack did not start.");
-            yield return new WaitForSecondsRealtime(12);
-            if (creditsTime66 < 9 || hud.IsModal)
-                throw new InvalidOperationException("Credits did not follow the music before the final menu.");
-            yield return Capture("v66-credits", sparse: true);
-            float creditDeadline = Time.unscaledTime + creditsCue66.length + 6;
-            while (creditsScreen66 && Time.unscaledTime < creditDeadline) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            if (!endingGallery68[0].enabled || !endingGallery68[0].sprite)
+                throw new InvalidOperationException("The sofa photograph did not open the ending montage.");
+            yield return Capture("v68-ending-sofa-photo", sparse: true);
+            if (CafeQaFlag("cafe-report"))
+            {
+                if (CafeQaFlag("skip-ending-button-check"))
+                    creditsScreen66.Find("Skip ending").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                else routeCancel = true;
+                yield return null;
+                yield return null;
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(13);
+                if (!endingGallery68[3].enabled || !endingGallery68[3].sprite)
+                    throw new InvalidOperationException("The keepsakes did not close the ending montage.");
+                yield return Capture("v68-ending-keepsakes", sparse: true);
+                yield return new WaitForSecondsRealtime(8);
+                if (!creditsText66.gameObject.activeSelf || hud.IsModal)
+                    throw new InvalidOperationException("The rolling credits did not follow the photo montage.");
+                yield return Capture("v68-credits", sparse: true);
+                float creditDeadline = Time.unscaledTime + creditsCue66.length + 6;
+                while (creditsScreen66 && Time.unscaledTime < creditDeadline) yield return null;
+            }
             if (creditsScreen66 || !hud.IsModal)
                 throw new InvalidOperationException("Care menu did not open when the credits finished.");
             yield return Capture("v66-ending-card");

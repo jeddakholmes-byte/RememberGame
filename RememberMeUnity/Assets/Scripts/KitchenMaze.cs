@@ -220,7 +220,8 @@ namespace RememberMe
             storyDemo.mazeMemories|=bit;
             PlayPhrase(false);
             string[] lines={"A runner from Grandma’s dining room. The wood feels steady here.","The blue ribbon from her sugar tin. The tune returns.","Dad’s picture frame. Beyond it, one note keeps ringing."};
-            Notice(null,lines[tile-'1'],3f);
+            string[] art = { "CareWater68", "MomRibbon67", "CareNight68" };
+            ShowCareTrace68(art[tile - '1'], lines[tile - '1'], "legacy-" + tile);
         }
 
         void PaintPassageLight()

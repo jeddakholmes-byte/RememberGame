@@ -27,7 +27,7 @@ namespace RememberMe
             public bool stayedLittle, dadCalmed;
             public bool flourTicket, framedBench;
             public string spoonCaption;
-            public int displacedPasses65;
+            public int displacedPasses65, displacedCare68;
             public bool memoryMaze65;
         }
 
@@ -361,9 +361,13 @@ namespace RememberMe
         bool CanFrameBench => currentRoom == Room.Garden && storyDemo.step == Beat.Garden &&
             !storyDemo.packed && (storyDemo.cafe != null ? storyDemo.cafe.sawBenchPrint : storyDemo.photos >= 2 || storyDemo.leftThroughPorch);
 
-        void SaveKeepsake()
+        void SaveKeepsake() => SaveKeepsake(true);
+
+        void SaveKeepsake(bool announce)
         {
-            if (!chapterPreview) hud.AutosaveNotice(StoreChapterSlot(GameSaveSlots.Auto));
+            if (chapterPreview) return;
+            bool saved = StoreChapterSlot(GameSaveSlots.Auto);
+            if (announce || !saved) hud.AutosaveNotice(saved);
         }
 
         void InspectOldTray()

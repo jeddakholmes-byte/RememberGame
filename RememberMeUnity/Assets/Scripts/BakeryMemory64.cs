@@ -11,6 +11,7 @@ namespace RememberMe
         {
             new(2, 2), new(3, 2), new(4, 3), new(4, 3), new(4, 4), new(4, 4)
         };
+        static readonly float[] BakeryPairSeconds = { 9, 15, 34, 39, 52, 58 };
         static readonly int[] PairIngredients65 = { 0, 1, 2, 3, 5, 6, 7, 9 };
         int[] bakeryDeck = Array.Empty<int>();
         Text bakeryMemoryClock;
@@ -44,7 +45,7 @@ namespace RememberMe
             bakeryMatches = bakeryHints = bakeryFoundLids = 0;
             bakeryClockStarted = bakeryMemoryApology = false;
             bakeryRevealTime = 0;
-            bakeryTimeLimit = bakeryMemoryTime = 22 + length * 4f + Math.Min(6, bakeryRetries) * 18;
+            bakeryTimeLimit = bakeryMemoryTime = BakeryPairSeconds[Bakery.bakeryRound] * (1 + .25f * Math.Min(4, bakeryRetries));
             AssignBakeryHint65();
         }
 

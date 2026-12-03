@@ -257,6 +257,11 @@ namespace RememberMe
             saveNotice.transform.parent.gameObject.SetActive(true);
         }
 
+        internal void HideAutosaveSuccess()
+        {
+            if (saveNoticeOk && saveNotice) saveNotice.transform.parent.gameObject.SetActive(false);
+        }
+
         void Update()
         {
             if (!saveNotice || !saveNotice.transform.parent.gameObject.activeSelf) return;
@@ -426,6 +431,7 @@ namespace RememberMe
         public void Picture(Sprite image)
         {
             illustration.material = null;
+            illustration.rectTransform.localScale = Vector3.one;
             illustration.color = Color.white;
             illustration.sprite = image;
             illustration.enabled = image != null;
@@ -434,7 +440,10 @@ namespace RememberMe
 
         internal void EveningLight(float amount) => illustration.color = Color.Lerp(Color.white, new Color(.73f,.77f,.83f), Mathf.Clamp01(amount));
 
-        internal IEnumerator PlayFamilyFilm(string title, bool verify)
+        internal void EaseIntoCarePicture(float progress) =>
+            illustration.rectTransform.localScale = Vector3.one * Mathf.SmoothStep(1.04f, 1f, progress);
+
+        internal IEnumerator PlayFamilyFilm(string title, bool verify, Func<string,IEnumerator> capture)
         {
             var screen = Surface(canvas, title, Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var frame = Rect(screen.transform, "Film", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -461,7 +470,7 @@ namespace RememberMe
             }
             try
             {
-                yield return FamilyFilm.Play(title, picture, SkipRequested, verify);
+                yield return FamilyFilm.Play(title, picture, SkipRequested, verify, capture);
             }
             finally
             {

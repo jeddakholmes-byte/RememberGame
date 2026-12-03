@@ -43,13 +43,10 @@ namespace RememberMe
                 storyDemo.endingChoice=choice==0?"count_to_two":"quiet_sit";
                 Action close=()=>
                 {
-                    StoryPainting57("SofaPhotoView67",4.5f,()=>
-                    {
-                        storyDemo.step=Beat.End;
-                        ConfigureStoryRoom();
-                        SaveChapter();
-                        BeginCredits66();
-                    });
+                    storyDemo.step=Beat.End;
+                    ConfigureStoryRoom();
+                    SaveChapter();
+                    BeginCredits66();
                 };
                 if(choice==0)
                 {
@@ -64,6 +61,9 @@ namespace RememberMe
         }
 
         RectTransform creditsScreen66, creditsText66;
+        static readonly string[] EndingShots68 = { "SofaPhotoView67", "Boy41", "Bench41", "KeepsakeTable68" };
+        const float EndingShotSeconds68 = 4.4f;
+        Image[] endingGallery68;
         AudioClip creditsCue66;
         float creditsTextHeight66, creditsTime66, creditsOpened66;
         bool creditsMusicStarted66;
@@ -79,6 +79,19 @@ namespace RememberMe
             creditsScreen66.anchorMin = Vector2.zero;
             creditsScreen66.anchorMax = Vector2.one;
             creditsScreen66.offsetMin = creditsScreen66.offsetMax = Vector2.zero;
+            endingGallery68 = new Image[EndingShots68.Length];
+            for (int i = 0; i < EndingShots68.Length; i++)
+            {
+                var shot = KitchenFill(creditsScreen66, EndingShots68[i], new Rect(), Color.white);
+                shot.rectTransform.anchorMin = new Vector2(.055f, .075f);
+                shot.rectTransform.anchorMax = new Vector2(.945f, .925f);
+                shot.rectTransform.pivot = new Vector2(.5f, .5f);
+                shot.rectTransform.offsetMin = shot.rectTransform.offsetMax = Vector2.zero;
+                shot.sprite = Plate41(EndingShots68[i]);
+                shot.preserveAspect = true;
+                shot.enabled = i == 0;
+                endingGallery68[i] = shot;
+            }
             var roll = KitchenText(creditsScreen66, "Credits roll", new Rect(0, 0, 620, 1), credits.text, 28,
                 new Color(.96f, .91f, .80f), TextAnchor.UpperCenter);
             creditsText66 = roll.rectTransform;
@@ -86,6 +99,13 @@ namespace RememberMe
             creditsText66.pivot = new Vector2(.5f, 1);
             creditsTextHeight66 = Mathf.Ceil(roll.preferredHeight);
             creditsText66.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, creditsTextHeight66 + 2);
+            creditsText66.gameObject.SetActive(false);
+            var skip = KitchenButton(creditsScreen66, "Skip ending", new Rect(0, 0, 170, 42), () => FinishCredits68(true));
+            var skipRect = (RectTransform)skip.transform;
+            skipRect.anchorMin = skipRect.anchorMax = skipRect.pivot = Vector2.one;
+            skipRect.anchoredPosition = new Vector2(-20, -18);
+            skip.image.color = new Color(.13f, .14f, .12f, .92f);
+            KitchenText(skipRect, "Skip label", new Rect(0, 0, 170, 42), "Esc  ·  Skip ending", 19, BakeryCream);
             creditsTime66 = 0;
             creditsOpened66 = Time.unscaledTime;
             creditsMusicStarted66 = false;
@@ -93,9 +113,14 @@ namespace RememberMe
             music.Play(creditsCue66, fade: .25f, oneShot: true);
         }
 
-        bool TickCredits66()
+        bool TickCredits66(bool cancel)
         {
             if (!creditsScreen66) return false;
+            if (StoryInput.Consume(cancel))
+            {
+                FinishCredits68(true);
+                return true;
+            }
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
             hud.TakeContinue();
@@ -109,15 +134,43 @@ namespace RememberMe
             else if (creditsMusicStarted66) creditsTime66 = duration;
             else if (!creditsCue66 || Time.unscaledTime - creditsOpened66 > 5)
                 creditsTime66 += Time.unscaledDeltaTime;
-            float progress = Mathf.Clamp01(creditsTime66 / Mathf.Max(1, duration));
+            float galleryTime = EndingShots68.Length * EndingShotSeconds68;
+            const float overlap = .62f;
+            for (int i = 0; i < endingGallery68.Length; i++)
+            {
+                float local = creditsTime66 - i * EndingShotSeconds68;
+                var shot = endingGallery68[i];
+                shot.enabled = local >= 0 && local < EndingShotSeconds68 + overlap;
+                float opacity = i == 0 ? 1 : Mathf.SmoothStep(0, 1, local / overlap);
+                if (i == endingGallery68.Length - 1)
+                    opacity *= 1 - Mathf.SmoothStep(0, 1, (local - EndingShotSeconds68 + overlap) / overlap);
+                shot.color = new Color(1, 1, 1, opacity);
+            }
+            creditsText66.gameObject.SetActive(creditsTime66 >= galleryTime);
+            float progress = Mathf.Clamp01((creditsTime66 - galleryTime) / Mathf.Max(1, duration - galleryTime));
             float travel = creditsScreen66.rect.height + creditsTextHeight66;
             creditsText66.anchoredPosition = Vector2.up * (-28 + (travel + 32) * progress);
-            if (progress < 1) return true;
+            if (progress >= 1)
+            {
+                Debug.Log("V66_CREDITS_COMPLETE: " + duration.ToString("F2") + " seconds");
+                FinishCredits68(false);
+            }
+            return true;
+        }
+
+        void FinishCredits68(bool skipped)
+        {
+            if (!creditsScreen66) return;
+            creditsScreen66.gameObject.SetActive(false);
             Destroy(creditsScreen66.gameObject);
             creditsScreen66 = creditsText66 = null;
-            Debug.Log("V66_CREDITS_COMPLETE: " + duration.ToString("F2") + " seconds");
+            endingGallery68 = null;
+            if (skipped)
+            {
+                music.Play(null, fade: .55f);
+                Debug.Log("V68_ENDING_SKIP_PASS");
+            }
             ShowEnding();
-            return true;
         }
 
         void RecordEnding57()

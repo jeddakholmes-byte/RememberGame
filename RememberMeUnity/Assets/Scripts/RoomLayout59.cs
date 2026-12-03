@@ -26,8 +26,7 @@ namespace RememberMe
                 I("Memory hearth","MemoryHearth",347,100,180,182,347,210,180,72),
                 I("Memory bookcase","MemoryBookcase",628,94,190,173,628,204,190,63),
                 I("Memory window seat","MemoryWindowSeat",842,213,166,56,842,235,166,32),
-                I("Memory square rug","Rug",202,410,298,205),
-                I("Memory round rug","Rug",755,430,243,181)
+                I("Memory square rug","Rug",202,410,298,205)
             },
             ["Bedroom"] = new[] {
                 I("Bedroom bookcase","Bookcase",113,173,97,178,119,320,85,30),
@@ -43,8 +42,8 @@ namespace RememberMe
                 I("Biscuit tea table","TeaTable",756,299,65,69,764,340,49,28),
                 I("Parlor book cabinet","Cabinet",930,385,96,124,936,481,84,27),
                 I("Grandma's sofa","Sofa",183,443,186,141,192,545,168,38),
-                I("Window armchair","Chair",831,483,83,107,841,559,63,30),
-                I("Lower tea table","TeaTable",923,523,61,67,931,563,45,26),
+                I("Window armchair","Armchair68",831,483,83,107,841,559,63,30),
+                I("Parlor sewing table","ParlourTable",922,532,65,58,930,563,49,26),
                 I("Parlor plant","Aspidistra",970,167,61,81,984,227,34,20),
                 I("Parlor rug","Rug",440,410,330,205)
             },
@@ -52,22 +51,19 @@ namespace RememberMe
                 I("Foyer console","FoyerConsole",692,200,143,151,715,329,120,24),
                 I("Foyer raincoats","FoyerCoats",89,72,132,130),
                 I("Foyer linen basket","LinenBasket",975,299,68,52,985,328,46,23),
-                I("Foyer shoes","Slippers",155,335,38,20),
-                I("Foyer umbrella stand","MemorialVase",239,284,37,68,247,335,23,17),
+                I("Foyer umbrella stand","Umbrella68",245,272,27,80,250,335,18,17),
                 I("Foyer plant","Aspidistra",863,239,71,112,888,338,35,16)
             },
             ["Dining"] = new[] {
                 I("Dining sideboard","Sideboard",178,216,151,97,183,282,141,30),
                 I("Dining table","DiningTable",441,285,310,162,451,366,290,80),
-                I("Left dining chair","Chair",477,415,65,95,487,484,45,27),
-                I("Right dining chair","Chair",635,415,65,95,645,484,45,27),
+                I("Left dining chair","DiningChair68",485,416,48,94,492,487,34,24),
+                I("Right dining chair","DiningChair68",643,416,48,94,650,487,34,24),
                 I("Dining fern","Aspidistra",877,211,45,68,888,261,24,17),
-                I("Dining flowers","Aspidistra",949,217,43,70,960,269,23,17)
+                I("Dining flowers","MemorialVase",957,215,32,60,962,260,23,15)
             },
             ["DeepRoom"] = new[] {
-                I("Linen bench outside Grandma's room","Bench",935,389,126,61,943,431,111,19),
-                I("Basket of folded blankets","LinenBasket",1022,453,57,45,1030,482,40,15),
-                I("Mat by Grandma's door","Rug",826,391,112,53)
+                I("Shawl stool beside Grandma’s room","ShawlStool68",977,324,54,58,984,365,40,17)
             },
             ["GrandmaBedroom"] = new[] {
                 I("Grandma's bed","Bed",220,244,187,242,227,324,173,161),
@@ -81,7 +77,7 @@ namespace RememberMe
             },
             ["Porch"] = new[] {
                 I("Porch hydrangea","Aspidistra",229,245,66,105,243,324,38,25),
-                I("Porch flowers","Aspidistra",327,279,40,71,336,331,23,18),
+                I("Porch lantern","Lantern68",334,301,26,44,338,333,19,12),
                 I("Porch bench","Bench",550,253,237,100,561,325,215,27),
                 I("Porch umbrella pot","MemorialVase",809,270,49,73,819,322,29,20)
             },
