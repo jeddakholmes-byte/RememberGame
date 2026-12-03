@@ -1,5 +1,11 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v69 release
+
+The Windows and browser editions share the v69 story and scene updates. Historical play entries lead to v69.
+
+[Release notes and painting references](../RememberMeUnity/Docs/Release69.md) · [Windows QA](handoff/v69-native-verification.log) · [Browser QA](handoff/v69-browser-verification.log)
+
 # v68 Windows release
 
 The Windows release adds illustrated care memories, adaptive bakery timers and a skippable photo montage. GitHub Pages continues to serve v67.

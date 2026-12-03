@@ -1,0 +1,31 @@
+Unity 6000.6.1f1 / Windows x64
+Source 6e00fad7d3898360f4843733339c9dc10c562b18
+
+Unity-Windows-v69.log
+Build Finished, Result: Success.
+
+Player-v69.log
+V69_GRACE_TAP_STEPS_PASS
+V69_NIGHT_DOOR_FOLEY_PASS
+ACT1_SAVE_SLOTS_PASS
+V69_BAKERY_FIXTURES_PASS: sugar crock and picture card reached from the kitchen floor
+V68_BAKERY_TIMERS_PASS
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+SCENE_AUDIO_PASS: v69-care-slippers / Compass music=Maze-Part1 rain=HouseRain level=0.100 LPF=1400
+V69_FAREWELL_PANEL: GoodbyeHands69
+V69_FAREWELL_PANEL: GoodbyeDoor69
+SCENE_AUDIO_PASS: v69-sofa-dialogue / Parlor music=relax-part1 rain=HouseRain level=0.009 LPF=1600
+V69_CREDITS_STICKERS_PASS: early and late artwork stays clear of the text
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+KITCHEN_ROUTE_PASS
+
+Player-alternate-v69.log
+SCENE_AUDIO_PASS: v69-sofa-dialogue / Parlor music=relax-part1 rain=HouseRain level=0.009 LPF=1600
+V68_ENDING_SKIP_PASS
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+
+Player-spatial-final.log
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
