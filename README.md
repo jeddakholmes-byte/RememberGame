@@ -2,18 +2,18 @@
 
 # Remember Me
 
-**Current release: v67.** Grace revisits her grandmother’s funeral, kitchen memories and pear-tree garden, learning to reach a frightened, tired family through familiar gestures.
+**Windows v68 · Browser v67.** Grace revisits her grandmother’s funeral, kitchen memories and pear-tree garden, learning to reach a frightened, tired family through familiar gestures.
 
-[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v67)
+[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v68)
 
 ## Start here
 
 | Task | File or entry |
 | --- | --- |
-| Windows | [RememberMe-v67-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-Windows.zip) |
+| Windows | [RememberMe-v68-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v68/RememberMe-v68-Windows.zip) |
 | WebGL | [RememberMe-v67-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-Web.zip) |
 | Unity 6000.6.1f1 | [RememberMe-v67-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-UnityProject.zip) |
-| Changes and controls | [v67](RememberMeUnity/Docs/Release67.md) |
+| Changes and controls | [v68](RememberMeUnity/Docs/Release68.md) · [v67](RememberMeUnity/Docs/Release67.md) |
 | Handoff and verification | [HANDOFF](docs/HANDOFF.md) |
 | Artwork and scene acceptance | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.md) |
 

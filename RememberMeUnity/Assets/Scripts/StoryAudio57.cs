@@ -61,6 +61,7 @@ namespace RememberMe
     {
         float worryClock57;
         float clockTick57;
+        AudioSource hallClock;
         bool clockEchoPending;
         void TickStoryAudio57()
         {
@@ -91,9 +92,9 @@ namespace RememberMe
         }
         void SoundRememberedClock()
         {
-            Play("RM_StoryTap", .25f);
+            clockTick57 = 0;
             clockEchoPending = true;
-            clockTick57 = .95f;
+            clockTick57 = 1.35f;
         }
 
         void TickHallClock()
@@ -103,22 +104,19 @@ namespace RememberMe
             bool atPorchReunion = currentRoom == Room.Porch && storyDemo.step == Beat.Exit && storyDemo.leftThroughPorch;
             if (!byRecoveredPrint && !atPorchReunion)
                 clockEchoPending = false;
-            if (hud.IsModal || Time.deltaTime <= 0) return;
             clockTick57 = Mathf.Max(0, clockTick57 - Time.deltaTime);
-            if (clockTick57 > 0) return;
-            if (clockEchoPending)
+            if (clockTick57 == 0) clockEchoPending = false;
+            float level = 0;
+            if (!hud.IsModal && Time.deltaTime > 0 && !hud.HasIllustration && !insert)
             {
-                Play("RM_StoryTap", .19f);
-                clockEchoPending = false;
-                clockTick57 = 1f;
+                if (currentRoom == Room.Hall)
+                {
+                    float distance = Vector2.Distance(grace.Feet, new Vector2(575,320));
+                    level = Mathf.Lerp(.065f, .018f, Mathf.Clamp01(distance / 650));
+                }
+                if (clockEchoPending) level = Mathf.Max(level, .045f);
             }
-            else if (currentRoom == Room.Hall && (!chase || storyDemo.photos > 0))
-            {
-                float distance = Vector2.Distance(grace.Feet, new Vector2(575,320));
-                float volume = Mathf.Lerp(.065f, .018f, Mathf.Clamp01(distance / 650));
-                Play("RM_StoryTap", chase ? volume * 2 : volume);
-                clockTick57 = 1f;
-            }
+            SceneSounds.TickClock(ref hallClock, gameObject, level);
         }
 
         void CalmDadAtCount57()

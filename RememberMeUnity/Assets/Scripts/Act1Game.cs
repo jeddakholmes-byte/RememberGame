@@ -24,7 +24,8 @@ namespace RememberMe
         public Sprite GracePortrait, MomPortrait, DadPortrait, DadSadPortrait, GrandmaPortrait, GrandpaPortrait, UnclePortrait, AuntPortrait;
         public AudioClip TitleMusic, BoxMusic, Hinge, Latch, Gravel, Board, Cloth;
         CrossfadeAudio music, ambience, rememberedSong;
-        float nightClock;
+        AudioSource nightClock;
+        bool dawnClock;
         AudioSource effects, footsteps;
         AudioClip prologueRain, cemeteryRain, funeralMusic, argumentMusic;
         // Onsets of thunder rolls measured in 50 ms RMS windows of thunder&rain.wav.
@@ -220,16 +221,10 @@ namespace RememberMe
             rememberedSong.Tick(Time.unscaledDeltaTime);
             music.SetFocus(HUD.HasIllustration,.82f);
             music.SetFilter(22000);
-            if(InPrologue && !atTitle && Time.deltaTime>0)
-            {
-                nightClock-=Time.deltaTime;
-                if(nightClock<=0)
-                {
-                    nightClock=1;
-                    effects.PlayOneShot(Resources.Load<AudioClip>("KitchenChapter/Audio/RM_StoryTap"),
-                        story.NightRoom==PrologueRoom.Hall?.085f:.025f);
-                }
-            }
+            float tickLevel = dawnClock ? .033f :
+                InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
+                    prologue.HallClockLevel : 0f;
+            SceneSounds.TickClock(ref nightClock, gameObject, tickLevel);
             if (HUD.IsModal)
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
@@ -524,7 +519,6 @@ namespace RememberMe
                     yield return CountAtGrandmasDoor();
                     break;
                 case Act1Prologue.Interaction.Peek:
-                    SceneSounds.Door(effects, true, .26f);
                     yield return prologue.CrackDoor();
                     yield return Delay(.55f);
                     yield return Say("Dad", "Tomorrow... should we bring this along?", expression: Expression.Quiet);
@@ -532,7 +526,6 @@ namespace RememberMe
                     story.NightHeardParents = true;
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:
-                    SceneSounds.Door(effects, true, .42f);
                     yield return prologue.CrackDoor(.88f);
                     yield return Fade(0, 1);
                     prologue.EnterGrandmaRoom(story);
@@ -552,7 +545,7 @@ namespace RememberMe
                     yield return BedsideToMorning();
                     break;
                 case Act1Prologue.Interaction.Funeral:
-                    SceneSounds.Door(effects, true, .50f);
+                    SceneSounds.PullDoor(effects, .30f);
                     ambience.Volume = .30f;
                     yield return Fade(0, 1);
                     prologue.Hide();
@@ -562,7 +555,7 @@ namespace RememberMe
                     yield return BeginFuneral();
                     yield break;
                 case Act1Prologue.Interaction.Door:
-                    SceneSounds.Door(effects, true, .54f);
+                    SceneSounds.PullDoor(effects, .23f);
                     yield return Fade(0, 1);
                     bool firstNightDoor = story.Prologue == PrologueStep.LeaveBedroom;
                     prologue.Travel(story, spot);
@@ -614,7 +607,7 @@ namespace RememberMe
             yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
             yield return Delay(.75f);
             yield return prologue.SettleToSleep();
-            yield return prologue.ApproachBedside();
+            yield return prologue.ApproachBedside(footsteps, qa ? name => Capture(name) : null);
             if (qa) yield return Capture("v67-dad-approach");
             yield return Fade(0, 1);
             HUD.Picture(Resources.Load<Sprite>("KitchenChapter/Art/BedsideDetail67"));
@@ -629,7 +622,9 @@ namespace RememberMe
             HUD.Picture(null);
             prologue.FinishSleeping();
             prologue.MoveToMorning(story);
-            yield return HUD.PlayFamilyFilm("TwoCups", qa);
+            dawnClock = true;
+            yield return HUD.PlayFamilyFilm("TwoCups", qa, qa ? name => Capture(name) : null);
+            dawnClock = false;
             yield return Fade(1, 0);
             yield return Say("Mom", "All buttoned up, sweetheart. Can you open the front door for Dad?", expression: Expression.Quiet);
             yield return Say("Dad", "Gracie, can you open the front door? I’ve got the umbrella.", expression: Expression.Quiet);
@@ -1656,7 +1651,7 @@ namespace RememberMe
                 yield return Say("Mom","He scared me too. You can tell me the rest. I'm listening.",expression:Expression.Quiet);
             } else yield return Say("Mom","Here, love. We can stay here together.",expression:Expression.Warm);
             yield return Fade(0, 1);
-            yield return HUD.PlayFamilyFilm("TheFold", qa);
+            yield return HUD.PlayFamilyFilm("TheFold", qa, qa ? name => Capture(name) : null);
             Story41Log.Data.act1_flashback_done=true;
             story.Stage=StoryStage.OpenParcel;
             yield return ChangeRoom(RoomId.Cemetery,true,alreadyDark:true);

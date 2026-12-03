@@ -526,7 +526,7 @@ namespace RememberMe
             bool simulatedConfirm = routeConfirm;
             bool confirm = StoryInput.ConfirmPressed || routeConfirm;
             routeCancel = routeConfirm = false;
-            if (TickCredits66()) return;
+            if (TickCredits66(cancel)) return;
             if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(InPassages && CanExplore);
             if (WaitingForBeat)
             {

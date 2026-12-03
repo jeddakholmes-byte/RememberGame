@@ -1,0 +1,58 @@
+Windows x64, Unity 6000.6.1f1.
+Windows archive CRC passed for all 175 files.
+{
+  "file": "RememberMe-v68-Windows.zip",
+  "bytes": 394631822,
+  "sha256": "377cd25d2222973cd22b932ba0b9ddcc2aa746491ad36e67b7beedfe23cb4567"
+}
+
+Player-main.log
+V68_BEDSIDE_WALK_PASS
+FAMILY_FILM_PAINTED_PASS: TwoCups
+ACT1_SAVE_SLOTS_PASS
+FAMILY_FILM_PAINTED_PASS: TheFold
+V68_BAKERY_TIMERS_PASS
+V68_CARE_TRACE: displaced-0
+V68_CARE_TRACE: passage-1
+V68_CARE_TRACE: passage-4
+V68_CARE_TRACE: passage-5
+V68_CARE_TRACE: passage-2
+V68_CARE_TRACE: passage-3
+V68_CARE_TRACE: passage-6
+V66_CREDITS_COMPLETE: 131.11 seconds
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+KITCHEN_ROUTE_PASS
+
+Player-alternate.log
+V68_BEDSIDE_WALK_PASS
+FAMILY_FILM_PAINTED_PASS: TwoCups
+ACT1_SAVE_SLOTS_PASS
+FAMILY_FILM_PAINTED_PASS: TheFold
+V68_BAKERY_TIMERS_PASS
+V68_CARE_TRACE: displaced-0
+V68_CARE_TRACE: passage-1
+V68_CARE_TRACE: passage-4
+V68_CARE_TRACE: passage-5
+V68_CARE_TRACE: passage-2
+V68_CARE_TRACE: passage-3
+V68_CARE_TRACE: passage-6
+V68_ENDING_SKIP_PASS
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+
+Player-verified-spatial.log
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
+
+Player-delivery.log
+V68_BAKERY_TIMERS_PASS
+V68_CARE_TRACE: displaced-0
+V68_CARE_TRACE: passage-1
+V68_CARE_TRACE: passage-4
+V68_CARE_TRACE: passage-5
+V68_CARE_TRACE: passage-2
+V68_CARE_TRACE: passage-3
+V68_CARE_TRACE: passage-6
+V68_ENDING_SKIP_PASS
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS

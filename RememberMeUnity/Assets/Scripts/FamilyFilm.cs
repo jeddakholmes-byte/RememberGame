@@ -19,12 +19,13 @@ namespace RememberMe
         [Serializable] sealed class Timeline { public string title; public Shot[] shots; }
         [Serializable] sealed class Shot
         {
-            public string source, panel;
+            public string source, panel, capture;
             public int frames;
             public float x, y;
         }
 
-        internal static IEnumerator Play(string title, RawImage screen, Func<bool> skipped, bool verify)
+        internal static IEnumerator Play(string title, RawImage screen, Func<bool> skipped, bool verify,
+            Func<string,IEnumerator> capture)
         {
             double reached = 0;
             string error = null;
@@ -34,6 +35,9 @@ namespace RememberMe
 #else
             bool paint = Array.IndexOf(Environment.GetCommandLineArgs(), "-painted-film") >= 0;
 #endif
+            // These scenes use the updated painted timeline on every player, including systems
+            // whose H.264 decoder reports a texture before it has produced a visible frame.
+            paint |= title == "TwoCups" || title == "TheFold";
             if (!paint)
             {
                 VideoPlayer video = null;
@@ -95,7 +99,7 @@ namespace RememberMe
                 Debug.LogWarning(title + ": " + (error ?? "Decoder returned no frames.") + " Using painted frames.");
             }
 
-            yield return Paint(title, screen, skipped, verify, reached);
+            yield return Paint(title, screen, skipped, verify, reached, capture);
         }
 
         static string Url(string name)
@@ -131,7 +135,8 @@ namespace RememberMe
 #endif
         }
 
-        static IEnumerator Paint(string title, RawImage screen, Func<bool> skipped, bool verify, double reached)
+        static IEnumerator Paint(string title, RawImage screen, Func<bool> skipped, bool verify, double reached,
+            Func<string,IEnumerator> capture)
         {
             byte[] layout = null;
             yield return Read("FamilyFilms.json", skipped, bytes => layout = bytes);
@@ -179,7 +184,7 @@ namespace RememberMe
                 const float fps = 24f;
                 float startAt = Mathf.Clamp((float)reached, 0, (total - 1) / fps);
                 float elapsed = startAt;
-                int index = 0, shotStart = 0;
+                int index = 0, shotStart = 0, capturedIndex = -1;
                 screen.enabled = true;
                 while (elapsed < total / fps)
                 {
@@ -197,6 +202,11 @@ namespace RememberMe
                         y0 + (1f - visible) * (1f - shot.y) * height, visible, visible * height);
                     float light = Mathf.Clamp01(Mathf.Min(frame, total - 1 - frame) / 6f);
                     screen.color = new Color(light, light, light, 1f);
+                    if (capture != null && capturedIndex != index && light == 1f && !string.IsNullOrEmpty(shot.capture))
+                    {
+                        capturedIndex = index;
+                        yield return capture(shot.capture);
+                    }
                     yield return null;
                     elapsed += Time.unscaledDeltaTime;
                 }

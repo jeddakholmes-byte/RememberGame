@@ -24,13 +24,16 @@ namespace RememberMe
         };
         static readonly string[] CareTrace65 =
         {
-            "Dad’s recipe card. One picture at a time. He drew the spoon again when the first one was hard to recognise.",
+            "Dad drew the spoon three times. He left just one picture out at a time so Grandma could choose the next step.",
             "Mom’s blue ribbon. She tied it where Grandma could find the sugar without opening every lid.",
-            "A lamp beside the glass. Mom left it lit so Grandma could find a familiar place on her way back.",
+            "Mom left the glasshouse lamp on. Grandma could see it when she woke and wanted to walk somewhere she knew.",
             "Dad’s night log. ‘2:10. She got dressed to go home. 3:40. Back up again. Work in two hours.’",
-            "Mom’s note under the kettle. ‘Wake me next time. I can sit with her. You need a few hours too.’",
-            "Two cups, one still full. ‘I can stay until morning,’ James said. Dad sat down and cried into his sleeve."
+            "Mom brought Grandma another glass of water. ‘Wake me next time,’ she told Dad. ‘You need a few hours too.’",
+            "Dad fell asleep next to his cold coffee. Mom covered his shoulders. In the morning she still had to go to work."
         };
+        static readonly string[] CarePaintings68 =
+            { "RecipeFold41", "MomRibbon67", "CareLamp68", "CareNight68", "CareWater68", "CareNight68" };
+
         readonly HashSet<Vector2Int> mazeSeen65 = new();
         Texture2D memoryMap65;
         RectTransform mazeMapCard65, mazeListenCard66;
@@ -61,6 +64,7 @@ namespace RememberMe
         {
             Bakery.bakeryComplete = true;
             storyDemo.displacedPasses65 = 0;
+            storyDemo.displacedCare68 = 0;
             storyDemo.step = Beat.Displaced65;
             storyDemo.houseMaze = false;
             PlayPhrase(false);
@@ -81,6 +85,29 @@ namespace RememberMe
                 list.Add(HouseDoor(normal, "Try the door to " + houseLabels[(int)normal],
                     () => CrossDisplaced65(roomLeft, normal, door)));
             }
+
+            int trace = currentRoom switch { Room.Kitchen => 0, Room.Hall => 1, Room.Study => 2, _ => -1 };
+            if (trace < 0 || BakeryHas(storyDemo.displacedCare68, trace)) return;
+            var detail = trace switch
+            {
+                0 => Spot(765, 356, "Look at the wrapped glass", () => ExploreDisplacedCare68(0)),
+                1 => Spot(678, 419, "Look at the note under the clock", () => ExploreDisplacedCare68(1)),
+                _ => Spot(452, 446, "Look at Dad’s chair", () => ExploreDisplacedCare68(2))
+            };
+            list.Add(detail);
+        }
+
+        void ExploreDisplacedCare68(int trace)
+        {
+            storyDemo.displacedCare68 |= 1 << trace;
+            string[] art = { "CareWater68", "CareBell68", "CareNight68" };
+            string[] words =
+            {
+                "Mom wrapped the glass in cloth so Grandma could grip it. Grandma put my hands around it when it was my turn to drink.",
+                "Dad drew a little bell on the paper. Mom said if Grandma rang it, whoever was awake could sit with her.",
+                "His cardigan is still warm. From the doorway I thought he was reading. He’d fallen asleep with his coat on."
+            };
+            ShowCareTrace68(art[trace], words[trace], "displaced-" + trace);
         }
 
         void CrossDisplaced65(Room from, Room expected, int door)
@@ -146,13 +173,30 @@ namespace RememberMe
                 BuildEchoDirections();
                 PlayPhrase(false);
             }
-            if (index == 1)
+            ShowCareTrace68(CarePaintings68[index], CareTrace65[index], "passage-" + tile);
+        }
+
+        void ShowCareTrace68(string art, string words, string id)
+        {
+            toastLeft = 0;
+            if (toast) toast.gameObject.SetActive(false);
+            hud.HideAutosaveSuccess();
+            SaveKeepsake(false);
+            hud.Picture(Plate41(art));
+            if (verifyingRoute && (id == "passage-4" || id == "passage-5" || id == "passage-6"))
             {
-                hud.Picture(Plate41("MomRibbon67"));
-                Say("Grace", Expression.Reflective, new[]{CareTrace65[index]}, () => hud.Picture(null));
+                if (!hud.HasIllustration) throw new InvalidOperationException("The optional care painting was not visible.");
+                StartCoroutine(Capture("v68-second-maze-" + id));
             }
-            else Say("Grace", Expression.Reflective, new[]{CareTrace65[index]});
-            SaveKeepsake();
+            PauseBeat(.86f, () =>
+            {
+                if (verifyingRoute) Debug.Log("V68_CARE_TRACE: " + id);
+                Say("Grace", Expression.Reflective, new[]{words}, () =>
+                {
+                    hud.Picture(null);
+                    if (storyDemo.step == Beat.Displaced65) ConfigureStoryRoom();
+                });
+            }, hud.EaseIntoCarePicture, realTime: true);
         }
 
         void MemoryMazeControls65(int x, int y, Vector2 toward)

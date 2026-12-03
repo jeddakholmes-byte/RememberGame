@@ -6,7 +6,38 @@ namespace RememberMe
     {
         const string Foley = "Soundtrack/Foley/";
         static AudioClip[] wood, leaves;
-        static AudioClip open, close, drink;
+        static AudioClip open, close, drink, pull;
+
+        internal static void PullDoor(AudioSource source, float volume)
+        {
+            if (!pull) pull = Resources.Load<AudioClip>(Foley + "PullDoor");
+            source.pitch = 1;
+            if (pull) source.PlayOneShot(pull, volume);
+            else Door(source, true, volume);
+        }
+
+        internal static void TickClock(ref AudioSource source, GameObject owner, float target)
+        {
+            if (!source)
+            {
+                if (target <= 0) return;
+                var clip = Resources.Load<AudioClip>(Foley + "Clock");
+                if (!clip) return;
+                var clock = new GameObject("Quiet room clock");
+                clock.transform.SetParent(owner.transform, false);
+                source = clock.AddComponent<AudioSource>();
+                clock.AddComponent<AudioLowPassFilter>().cutoffFrequency = 1650;
+                source.playOnAwake = false;
+                source.loop = true;
+                source.clip = clip;
+                source.volume = 0;
+                AudioPreferences.Register(source);
+            }
+            float level = Mathf.MoveTowards(AudioPreferences.Level(source), target, .12f * Time.unscaledDeltaTime);
+            AudioPreferences.SetVolume(source, level);
+            if (level > 0 && !source.isPlaying) source.Play();
+            if (level == 0 && source.isPlaying) source.Stop();
+        }
 
         internal static AudioClip Drink
         {
