@@ -11,18 +11,33 @@ namespace RememberMe
         public float WalkSpeed = 2.45f;
         public float RunSpeed = 4.15f;
         public float CrouchSpeed = 1.42f;
-        public bool CanMove { get; set; }
+        public bool CanMove
+        {
+            get => canMove;
+            set
+            {
+                canMove = value;
+                if (!value) ClearInput();
+            }
+        }
         public bool Crouched { get; private set; }
         public Vector2 Motion { get; private set; }
         public bool Running { get; private set; }
         public event System.Action Footfall;
         readonly RaycastHit2D[] hits = new RaycastHit2D[8];
-        const float TurnTapSeconds = .035f;
+        const float TapStepSeconds = .075f;
         const float Acceleration = 32f;
         const float SteeringAcceleration = 52f;
         Vector2 intent;
         Vector2 velocity;
+        Vector2 tapDirection;
+        Vector2 gaitMotion;
+        bool canMove;
         bool sprint;
+        bool tapSprint;
+        bool stepRequested;
+        float tapRemaining;
+        int firstStep = -1, nextStep;
         int scriptedFrame = -1;
         Vector2 scriptedMotion;
         float gaitDistance;
@@ -41,7 +56,6 @@ namespace RememberMe
                 if (strideProgress >= 1) { strideProgress -= 1; Footfall?.Invoke(); }
             }
         }
-        float turnUntil;
         float strideProgress = .55f;
         float stillFor;
 
@@ -52,11 +66,19 @@ namespace RememberMe
             Vector2 input = CanMove ? ClampInput(direction) : Vector2.zero;
             if (input != Vector2.zero)
             {
-                int priorFacing = View.Facing;
                 View.Face(input);
-                if (intent == Vector2.zero && priorFacing != View.Facing) turnUntil = Time.time + TurnTapSeconds;
+                if (intent == Vector2.zero)
+                {
+                    velocity = Vector2.zero;
+                    tapRemaining = TapStepSeconds;
+                    stepRequested = true;
+                }
+                if (tapRemaining > 0)
+                {
+                    tapDirection = input;
+                    tapSprint = run;
+                }
             }
-            else turnUntil = 0;
             intent = input;
             sprint = run;
             if (CanMove && toggle) Crouched = !Crouched;
@@ -68,32 +90,38 @@ namespace RememberMe
             Body.position = position;
             transform.position = position;
             Crouched = false;
-            Motion = Vector2.zero;
-            Running = false;
-            intent = Vector2.zero;
-            velocity = Vector2.zero;
-            turnUntil = 0;
+            ClearInput();
             strideProgress = .55f;
             stillFor = 0;
-            gaitDistance = 0;
+            nextStep = 0;
             scriptedFrame = -1;
             Physics2D.SyncTransforms();
         }
 
+        void ClearInput()
+        {
+            Motion = intent = velocity = gaitMotion = Vector2.zero;
+            tapRemaining = gaitDistance = 0;
+            Running = stepRequested = false;
+            firstStep = -1;
+        }
+
         public void LookAt(Vector2 point)
         {
-            Motion = Vector2.zero;
-            velocity = Vector2.zero;
+            ClearInput();
             View.Face(point - Body.position);
             View.Pose(Vector2.zero, false, Crouched, 0);
         }
 
         void FixedUpdate()
         {
-            Vector2 direction = CanMove && Time.time >= turnUntil ? intent : Vector2.zero;
-            Running = CanMove && sprint && !Crouched && direction.sqrMagnitude > 0;
+            // Keep a short press alive across the input/physics boundary.
+            bool held = intent != Vector2.zero;
+            Vector2 direction = held ? intent : tapRemaining > 0 ? tapDirection : Vector2.zero;
+            tapRemaining = Mathf.Max(0, tapRemaining - Time.fixedDeltaTime);
+            Running = !Crouched && direction != Vector2.zero && (held ? sprint : tapSprint);
             float speed = Crouched ? CrouchSpeed : Running ? RunSpeed : WalkSpeed;
-            // Ease the traveled heading between key combinations. Releasing the keys still stops immediately.
+            // Ease the traveled heading between key combinations.
             bool steering = velocity.sqrMagnitude > .01f && Vector2.Dot(velocity.normalized, direction) < .98f;
             float acceleration = steering ? SteeringAcceleration : Acceleration;
             velocity = direction == Vector2.zero ? Vector2.zero :
@@ -102,8 +130,20 @@ namespace RememberMe
             Vector2 before = Body.position;
             Motion = Resolve(delta);
             Body.MovePosition(before + Motion);
-            gaitDistance += Motion.magnitude;
-            AdvanceFootsteps(Motion.magnitude);
+            float distance = Motion.magnitude;
+            if (distance > .002f)
+            {
+                gaitMotion = Motion;
+                if (stepRequested)
+                {
+                    firstStep = nextStep;
+                    nextStep = 2 - nextStep;
+                    stepRequested = false;
+                }
+            }
+            else if (direction == Vector2.zero) stepRequested = false;
+            gaitDistance += distance;
+            AdvanceFootsteps(distance);
         }
 
         void AdvanceFootsteps(float distance)
@@ -186,12 +226,18 @@ namespace RememberMe
             {
                 View.Pose(scriptedMotion, false, false, 0, traveled: scriptedMotion.magnitude);
                 gaitDistance = 0;
+                gaitMotion = Vector2.zero;
+                firstStep = -1;
                 return;
             }
-            Vector2 movement = CanMove && intent != Vector2.zero ? Motion : Vector2.zero;
-            Vector2 facing = movement.sqrMagnitude > .000004f ? movement : CanMove ? intent : Vector2.zero;
-            View.Pose(movement, Running, Crouched, 0, facing, traveled: gaitDistance);
+            Vector2 movement = gaitMotion;
+            // Between physics ticks, keep the rendered pose for the current motion.
+            if (movement == Vector2.zero && (intent != Vector2.zero || tapRemaining > 0)) movement = Motion;
+            Vector2 facing = movement.sqrMagnitude > .000004f ? movement : intent;
+            View.Pose(movement, Running, Crouched, 0, facing, traveled: gaitDistance, firstStep: firstStep);
             gaitDistance = 0;
+            gaitMotion = Vector2.zero;
+            firstStep = -1;
         }
     }
 }

@@ -13,7 +13,7 @@ namespace RememberMe
         float bakeryStirTime, bakeryStirRemaining, bakeryLastFoldAt = -10;
         int bakeryMisses, bakeryStirRetries;
         bool bakeryStirRunning;
-        const float BakeryRail = 590;
+        static readonly Rect BakeryRail = new(245, 665, 500, 25);
         float BakeryMarkerPosition => Mathf.PingPong(bakeryStirTime * .68f, 1f);
         float BakeryBeatCenter => BakeryBeatCenters[Mathf.Min(Bakery.bakeryFolds, BakeryFoldCount - 1)];
         float BakeryHalfWindow => Mathf.Min(.18f, (Bakery.bakeryFolds < 2 ? .118f : .078f) + bakeryMisses * .016f);
@@ -21,54 +21,46 @@ namespace RememberMe
         void PaintBakeryStir()
         {
             bool done = Bakery.bakeryFolds >= BakeryFoldCount;
-            var stage = BakeryPanel("Mixing counter", new Rect(24, 96, 739, 593), BakeryWood);
-            var card = BakeryPanel("Recipe card", new Rect(780, 96, 347, 593), BakeryPaper);
+            var card = BakeryPanel("Recipe card", new Rect(779, 112, 345, 393), BakeryPaper);
             BakeryText(bakeryPage, new Rect(538, 10, 432, 50), Bakery.bakeryFolds + " / " + BakeryFoldCount + " folds",
                 23, BakeryCream, TextAnchor.MiddleRight);
-            BakeryText(stage, new Rect(33, 15, 673, 44), done ? "The last batch is ready" : "Fold the dough with Grandma",
-                29, BakeryCream, TextAnchor.MiddleCenter, true);
-            var worktop = new Rect(33, 71, 671, 320);
-            BakeryPicture(stage, "Kitchen", worktop, new Rect(.36f, .215f, .28f, .145f));
-            KitchenOvalShape(stage, "Bowl shadow", new Rect(252, 339, 236, 31),
-                new Color(.19f, .11f, .07f, .04f), new Color(.19f, .11f, .07f, .46f));
-            bakeryBowlArt = BakeryPicture(stage, "Stir", new Rect(248, 63, 241, 321), new Rect(0, 0, .25f, 1));
-            var rail = new Rect(73, 420, BakeryRail, 39);
-            KitchenFill(stage, "Beat rail", rail, new Color(.43f, .31f, .22f));
+            BakeryShadow(325, 395, 82);
+            BakeryPerson(bakeryPage, "Grandma", 325, 395, 223);
+            KitchenOvalShape(bakeryPage, "Bowl contact shadow", new Rect(405, 573, 190, 25),
+                new Color(.19f, .11f, .07f, .06f), new Color(.19f, .11f, .07f, .42f));
+            bakeryBowlArt = BakeryPicture(bakeryPage, "Stir", new Rect(369, 277, 252, 336), new Rect(0, 0, .25f, 1));
+            string action = done ? "Set the bowl down" : bakeryStirRunning ? "Stir  ·  E" :
+                bakeryStirRetries == 0 ? "Start  ·  E" : "Continue with more time";
+            var bowl = BakeryButton(bakeryPage, new Rect(377, 316, 236, 311), action,
+                done ? FinishBakery64 : TryBakeryStir, Color.clear, false);
+            BakeryObjectLabel(bowl, new Rect(-9, 274, 254, 37), action, 20);
             if (!done)
             {
-                float width = BakeryHalfWindow * 2 * BakeryRail;
-                var target = new Rect(rail.x + BakeryBeatCenter * BakeryRail - width / 2, rail.y, width, rail.height);
-                KitchenFill(stage, "Green zone", target, BakeryGreen);
-                BakeryText(stage, target, "STIR", 17, BakeryCream, TextAnchor.MiddleCenter, true);
-                var button = BakeryButton(stage, rail, "Timing track", TryBakeryStir, Color.clear, false);
-                button.transition = Selectable.Transition.None;
-                bakeryBeatMarker = KitchenFill(stage, "Timing marker", new Rect(rail.x, rail.y - 8, 6, rail.height + 16), BakeryGold);
-                if (bakeryStirRunning)
-                    BakeryButton(stage, new Rect(200, 483, 336, 51), "Stir  ·  E", TryBakeryStir, BakeryGreen);
-                else
-                    BakeryButton(stage, new Rect(200, 483, 336, 51),
-                        bakeryStirRetries == 0 ? "Start  ·  E" : "Continue with more time", TryBakeryStir, BakeryGreen);
-                bakeryStirClock = KitchenText(stage, "Mixing countdown", new Rect(73, 542, 590, 30), "", 21,
-                    BakeryCream);
+                var rail = BakeryRail;
+                KitchenFill(bakeryPage, "Beat rail", rail, BakeryWood);
+                float width = BakeryHalfWindow * 2 * rail.width;
+                var target = new Rect(rail.x + BakeryBeatCenter * rail.width - width / 2, rail.y, width, rail.height);
+                KitchenFill(bakeryPage, "Green zone", target, BakeryGreen);
+                BakeryText(bakeryPage, target, "STIR", 16, BakeryCream, TextAnchor.MiddleCenter, true);
+                bakeryBeatMarker = KitchenFill(bakeryPage, "Timing marker",
+                    new Rect(rail.x - 3, rail.y - 5, 6, rail.height + 10), BakeryGold);
+                bakeryStirClock = KitchenText(card, "Mixing countdown", new Rect(21, 210, 301, 32), "", 19, BakeryInk);
                 UpdateBakeryStirClock();
             }
-            else
-                BakeryButton(stage, new Rect(200, 483, 336, 51),
-                    "Set the bowl down", FinishBakery64, BakeryGreen);
-            BakeryText(card, new Rect(22, 21, 301, 43), "The last batch", 28, BakeryInk, bold: true);
-            if (!done) BakeryText(card, new Rect(22, 86, 301, 111),
-                "Press E, or click Stir, when the gold marker is inside the green zone. Each hit folds the dough once.", 21, BakeryInk);
-            if (!done) BakeryText(card, new Rect(22, 211, 301, 80),
-                "The green zone moves after every fold. If time runs out, keep your folds and take another turn.", 20, BakeryInk);
+            BakeryText(card, new Rect(21, 15, 301, 43), done ? "The last batch is ready" : "The last batch", 27, BakeryInk, bold: true);
+            if (!done) BakeryText(card, new Rect(21, 62, 301, 108),
+                "Click the bowl or press E when the gold marker reaches the green zone. Each hit folds the dough once.", 20, BakeryInk);
+            if (!done) BakeryText(card, new Rect(21, 158, 301, 49),
+                "You keep your folds if time runs out.", 18, BakeryInk);
             for (int i = 0; i < BakeryFoldCount; i++)
-                KitchenOvalShape(card, "Fold " + (i + 1), new Rect(23 + 50 * i, 315, 35, 35),
+                KitchenOvalShape(card, "Fold " + (i + 1), new Rect(23 + 50 * i, 252, 35, 35),
                     BakeryRose, i < Bakery.bakeryFolds ? BakeryGreen : BakeryPaper, .12f);
-            bakeryStirFeedback = KitchenText(card, "Grandma’s feedback", new Rect(22, 373, 300, 139),
+            bakeryStirFeedback = KitchenText(card, "Grandma’s feedback", new Rect(21, 297, 301, 77),
                 done ? "Grandma: There. Let’s give the dough a moment to rest." :
                     !bakeryStirRunning && bakeryStirRetries > 0 ? "Grandma: Let’s switch hands. Your folds are still there." :
                     "Grandma: I’ll steady the bowl.",
                 22, BakeryInk, TextAnchor.MiddleLeft);
-            bakeryFocus = done ? bakeryButtons.Count - 1 : 0;
+            bakeryFocus = 0;
         }
 
         void TryBakeryStir()
@@ -106,7 +98,7 @@ namespace RememberMe
             if (!bakeryStirClock) return;
             bakeryStirClock.text = bakeryStirRunning ? Mathf.CeilToInt(bakeryStirRemaining) + " seconds left" :
                 bakeryStirRetries == 0 ? "Timer starts when you’re ready" : "Time is up · folds kept";
-            bakeryStirClock.color = bakeryStirRunning && bakeryStirRemaining <= 4 ? BakeryGold : BakeryCream;
+            bakeryStirClock.color = bakeryStirRunning && bakeryStirRemaining <= 4 ? BakeryRose : BakeryInk;
         }
 
         void TickBakeryStir(float dt)
@@ -126,7 +118,8 @@ namespace RememberMe
                 UpdateBakeryStirClock();
             }
             if (bakeryBeatMarker)
-                bakeryBeatMarker.rectTransform.anchoredPosition = new Vector2(70 + BakeryRail * BakeryMarkerPosition, -412);
+                bakeryBeatMarker.rectTransform.anchoredPosition =
+                    new Vector2(BakeryRail.x - 3 + BakeryRail.width * BakeryMarkerPosition, -BakeryRail.y + 5);
             if (!bakeryBowlArt) return;
             var atlas = BakeryTexture("Stir");
             if (!atlas) return;

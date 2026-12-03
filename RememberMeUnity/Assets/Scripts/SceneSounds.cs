@@ -7,12 +7,12 @@ namespace RememberMe
         const string Foley = "Soundtrack/Foley/";
         static AudioClip[] wood, leaves;
         static AudioClip open, close, drink, pull;
+        internal static event System.Action<AudioSource, AudioClip> DoorPlayed;
 
         internal static void PullDoor(AudioSource source, float volume)
         {
             if (!pull) pull = Resources.Load<AudioClip>(Foley + "PullDoor");
-            source.pitch = 1;
-            if (pull) source.PlayOneShot(pull, volume);
+            if (pull) PlayDoor(source, pull, volume, 1);
             else Door(source, true, volume);
         }
 
@@ -53,8 +53,14 @@ namespace RememberMe
             if (opening && !open) open = Resources.Load<AudioClip>(Foley + "DoorOpen");
             if (!opening && !close) close = Resources.Load<AudioClip>(Foley + "DoorClose");
             var clip = opening ? open : close;
-            source.pitch=Random.Range(.98f,1.02f);
-            if (clip) source.PlayOneShot(clip, volume);
+            if (clip) PlayDoor(source, clip, volume, Random.Range(.98f, 1.02f));
+        }
+
+        static void PlayDoor(AudioSource source, AudioClip clip, float volume, float pitch)
+        {
+            source.pitch = pitch;
+            source.PlayOneShot(clip, volume);
+            DoorPlayed?.Invoke(source, clip);
         }
 
         internal static void Step(AudioSource source, bool outdoors, ref int last, float volume)

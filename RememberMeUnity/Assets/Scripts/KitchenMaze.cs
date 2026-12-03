@@ -100,6 +100,7 @@ namespace RememberMe
             passagePaint.SetFloat("_Collapse", 0);
             passagePaint.SetFloat("_Remembering", expandedPassages65 ? 1 : 0);
             passagePaint.SetTexture("_RibbonTrace", LoadTexture("MomRibbon67"));
+            passagePaint.SetTexture("_FamilyPrint", LoadTexture(MemoryPhotos.Names[1]));
             lastKnock = Time.time;
             pendingFade = storyDemo.fadingWing>0 ? 1 : 0;
             RefreshPassageGrid();

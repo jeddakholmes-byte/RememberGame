@@ -79,7 +79,7 @@ namespace RememberMe
                 toastLeft = 0;
                 if (toast) toast.gameObject.SetActive(false);
             }
-            SceneSounds.PullDoor(sound, .23f);
+            SceneSounds.Door(sound, true, .23f);
             Enter(to, feet);
             closeDoorAt = Time.unscaledTime + .48f;
             Vector2 threshold = DoorPoint(to, from);

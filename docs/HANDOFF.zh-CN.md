@@ -1,5 +1,11 @@
 [English](HANDOFF.md) · 简体中文
 
+# v69 交接
+
+Windows 与网页版均采用 v69 的场景和故事流程，历史试玩入口也会跳转到 v69。
+
+[改动与插画参考](../RememberMeUnity/Docs/Release69.zh-CN.md) · [Windows 验证](handoff/v69-native-verification.log) · [浏览器验证](handoff/v69-browser-verification.log)
+
 # v68 Windows 版交接
 
 Windows 版新增照护插画、烘焙弹性限时和可跳过的照片过场。GitHub Pages 继续提供 v67。

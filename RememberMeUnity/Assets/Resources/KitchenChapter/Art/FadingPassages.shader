@@ -5,6 +5,7 @@ Shader "RememberMe/Fading passages"
         [PerRendererData] _MainTex ("Dining room painting", 2D) = "white" {}
         _Layout ("Passage cells", 2D) = "black" {}
         _RibbonTrace ("Ribbon memory", 2D) = "black" {}
+        _FamilyPrint ("Family snapshot", 2D) = "black" {}
         _Board ("Grid size", Vector) = (25,20,0,0)
         _Walker ("Feet and light", Vector) = (0,0,0,0)
         _FailWing ("Fading room", Float) = 0
@@ -20,7 +21,7 @@ Shader "RememberMe/Fading passages"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex, _Layout, _RibbonTrace;
+            sampler2D _MainTex, _Layout, _RibbonTrace, _FamilyPrint;
             float4 _Board,_Walker;
             float _FailWing, _Breath, _Collapse, _Remembering; float4 _Echo;
             struct Vertex {float4 pos:POSITION; float2 uv:TEXCOORD0;};
@@ -80,20 +81,41 @@ Shader "RememberMe/Fading passages"
                         float3 textile=paper(lerp(float2(193,169),float2(403,293),saturate((f-lo)/(hi-lo))));
                         color=lerp(color,textile,box(f,lo,hi)*.91);
                     }
-                    if(marker==2.){
+                    if(marker==2. && _Remembering<.5){
                         float2 lo=float2(.14,.23), hi=float2(.86,.77);
                         float2 uv=saturate((f-lo)/(hi-lo));
                         float3 trace=tex2D(_RibbonTrace,float2(uv.x,1.-uv.y)).rgb;
                         color=lerp(color,trace,box(f,lo,hi));
                     }
-                    if(marker==3.)color=lerp(color,paper(lerp(float2(403,52),float2(468,101),saturate((f-float2(.23,.28))/float2(.54,.42)))),box(f,float2(.23,.28),float2(.77,.70)));
+                    if(marker==2. && _Remembering>.5){
+                        float2 ribbon=f-float2(.55,.53);
+                        float tail=box(ribbon,float2(-.115,-.025),float2(.11,.018));
+                        float loop=1.-smoothstep(.022,.031,length((ribbon+float2(.071,-.012))*float2(1.,1.45)));
+                        float3 fiber=paper(float2(150.,192.)+ribbon*28.);
+                        color=lerp(color,fiber*.34+float3(.12,.19,.25),saturate(tail+loop)*.95);
+                    }
+                    if(marker==3.){
+                        // A small print resting flat on the boards, foreshortened along their depth.
+                        float2 at=f-float2(.56,.53);
+                        float2 print=float2(at.x+at.y*.27,at.y-at.x*.17);
+                        float2 size=float2(.115,.07);
+                        float2 corner=float2(.014,.014);
+                        color*=1.-.34*box(print-float2(.006,.014),-size-corner,size+corner);
+                        float2 uv=print/(2.*(size-corner))+.5;
+                        float3 photo=tex2D(_FamilyPrint,float2(uv.x,1.-uv.y)).rgb;
+                        float3 card=lerp(float3(.74,.66,.49),photo*.83,box(print,-size+corner,size-corner));
+                        color=lerp(color,card,box(print,-size,size));
+                    }
                     if(_Remembering>.5&&marker>=8.){
-                        float2 lo=float2(.28,.29), hi=float2(.72,.71);
-                        float2 sheet=saturate((f-lo)/(hi-lo));
+                        float2 at=f-float2(.53,.56);
+                        float2 note=float2(at.x-at.y*.22,at.y+at.x*.16);
+                        float2 size=float2(.135,.085);
+                        float2 sheet=saturate(note/(2.*size)+.5);
                         float gleam=exp(-8.*length(f-.5));
                         float3 trace=paper(lerp(float2(403,52),float2(468,101),sheet));
-                        color=lerp(color,trace*float3(.89,1.03,1.10),box(f,lo,hi));
-                        color+=float3(.22,.38,.44)*gleam;
+                        color*=1.-.29*box(note-float2(.005,.012),-size-.012,size+.012);
+                        color=lerp(color,trace*float3(.89,1.03,1.10),box(note,-size,size));
+                        color+=float3(.12,.22,.26)*gleam;
                     }
                     if(marker==5.){
                         color=lerp(color,paper(lerp(float2(269,23),float2(327,135),saturate((f-float2(.18,.06))/float2(.64,.8)))),box(f,float2(.18,.06),float2(.82,.86)));

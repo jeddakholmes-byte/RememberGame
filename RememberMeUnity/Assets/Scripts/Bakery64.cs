@@ -22,6 +22,9 @@ namespace RememberMe
     public sealed partial class KitchenPrototype
     {
         const float BakeryWidth = 1152, BakeryHeight = 720;
+        static readonly Rect BakeryRoom = new(0, 72, BakeryWidth, 648);
+        // Same painted room, framed closer over the clear center of the foreground counter.
+        static readonly Rect BakeryWorktopView = new(.18f, .16f, .46f, .46f);
         static readonly string[] BakeryGuests = { "Mom", "Dad", "Grandpa", "Aunt", "James" };
         static readonly int[] BakeryGuestHeights = { 203, 218, 208, 203, 215 };
         static readonly string[] BakeryRecipes = { "Strawberry tart", "Blueberry scone", "Apple hand pie" };
@@ -37,7 +40,8 @@ namespace RememberMe
 
         RectTransform bakeryOverlay, bakeryPage;
         readonly List<Button> bakeryButtons = new();
-        readonly List<Rect> bakeryButtonAreas = new();
+        readonly List<Vector2> bakeryButtonCenters = new();
+        readonly Dictionary<Button, Image> bakeryObjectLabels = new();
         readonly Dictionary<string, Texture2D> bakeryArt = new();
         int bakeryFrame, bakeryFocus;
         bool bakeryPreview;
@@ -195,9 +199,16 @@ namespace RememberMe
             image.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1, 1);
             if (caption) BakeryText(area, new Rect(2, 0, rect.width - 4, rect.height), label, 19, BakeryCream, TextAnchor.MiddleCenter, true);
             bakeryButtons.Add(b);
-            Vector2 origin = parent == bakeryPage ? Vector2.zero : new(parent.anchoredPosition.x, -parent.anchoredPosition.y);
-            bakeryButtonAreas.Add(new Rect(rect.position + origin, rect.size));
+            var center = bakeryPage.InverseTransformPoint(area.TransformPoint(area.rect.center));
+            bakeryButtonCenters.Add(new Vector2(center.x, -center.y));
             return b;
+        }
+
+        void BakeryObjectLabel(Button button, Rect rect, string caption, int size)
+        {
+            var parent = (RectTransform)button.transform;
+            bakeryObjectLabels[button] = KitchenFill(parent, "Object label", rect, BakeryWood);
+            BakeryText(parent, rect, caption, size, BakeryCream, TextAnchor.MiddleCenter, true);
         }
 
         void PaintBakery()
@@ -209,15 +220,16 @@ namespace RememberMe
                 Destroy(child.gameObject);
             }
             bakeryButtons.Clear();
-            bakeryButtonAreas.Clear();
+            bakeryButtonCenters.Clear();
+            bakeryObjectLabels.Clear();
             bakeryOrderClockLabel = null;
             bakeryHappyArt = null;
             bakeryMemoryClock = null;
             bakeryBeatMarker = null;
-            var kitchen = BakeryPicture(bakeryPage, "Kitchen", new Rect(0, 0, BakeryWidth, 648));
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
             bool orders = !memory && !BakeryBetweenGames && Bakery.bakeryOrder65 < BakeryOrderCount;
-            if (!orders) kitchen.color = new Color(.55f, .46f, .36f);
+            bool closeWorktop = memory && !BakerySetupPending || !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
+            BakeryPicture(bakeryPage, "Kitchen", BakeryRoom, closeWorktop ? BakeryWorktopView : (Rect?)null);
             KitchenFill(bakeryPage, "Header backing", new Rect(0, 0, BakeryWidth, 70), BakeryWood);
             KitchenFill(bakeryPage, "Header rule", new Rect(0, 70, BakeryWidth, 2), BakeryGold);
             string phase = BakerySetupPending ? "At the worktop" : BakeryBetweenGames ? "Setting up the counter" :
@@ -228,14 +240,16 @@ namespace RememberMe
             if (BakerySetupPending)
                 PaintBakeryScene("BakerySetup67", "Grandma sets out the tins",
                     "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",
-                    "Lift the first lids", () => AdvanceBakeryScene(() => Bakery.bakeryTinsStarted = true));
+                    "Lift the first lids", new Rect(193, 250, 376, 189),
+                    () => AdvanceBakeryScene(() => Bakery.bakeryTinsStarted = true));
             else if (memory) PaintBakeryMemory();
             else if (BakeryBetweenGames) PaintBakeryInterlude();
             else if (orders) PaintBakeryOrders();
             else if (BakeryBowlPending)
                 PaintBakeryScene("BowlHandoff67", "Grandma brings the mixing bowl",
                     "Grandma: Our pretend shop can close now. Let’s make some real star biscuits for tea. Will you fold while I hold the bowl?",
-                    "Take the spoon", () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
+                    "Take the spoon", new Rect(297, 309, 149, 119),
+                    () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
             else PaintBakeryStir();
             if (orders || BakeryBetweenGames)
                 BakeryButton(bakeryPage, new Rect(810, 21, 171, 31), "Skip family orders", SkipBakeryOrders, BakeryWood);
@@ -244,13 +258,15 @@ namespace RememberMe
             UpdateBakeryVisuals();
         }
 
-        void PaintBakeryScene(string art, string title, string dialogue, string action, Action next)
+        void PaintBakeryScene(string art, string title, string dialogue, string action, Rect prop, Action next)
         {
             BakeryPicture(bakeryPage, art, new Rect(33, 116, 686, 514));
+            BakeryButton(bakeryPage, prop, action, next, Color.clear, false);
             var card = BakeryPanel(title, new Rect(740, 201, 375, 350), BakeryPaper);
             BakeryText(card, new Rect(21, 17, 331, 78), title, 28, BakeryInk, bold: true);
             BakeryText(card, new Rect(21, 104, 331, 147), dialogue, 22, BakeryInk);
-            BakeryButton(card, new Rect(21, 263, 331, 57), action, next, BakeryGreen);
+            BakeryButton(card, new Rect(21, 263, 331, 57), action, next, BakeryGreen).name = action + " prompt";
+            bakeryFocus = 1;
         }
 
         void AdvanceBakeryScene(Action update)
@@ -263,13 +279,15 @@ namespace RememberMe
 
         void PaintBakeryInterlude()
         {
-            var card = BakeryPanel("Between activities", new Rect(243, 173, 666, 354), BakeryPaper);
-            BakeryPerson(card, "Grandma", 117, 276, 208);
-            BakeryText(card, new Rect(221, 32, 411, 48), "At the kitchen counter", 31, BakeryInk, bold: true);
-            BakeryText(card, new Rect(221, 89, 398, 134),
+            DrawBakeryFamily65(371, 461, "Grandma", 161);
+            DrawBakeryFamily65(244, 468, "Grace", 132);
+            var card = BakeryPanel("Between activities", new Rect(748, 163, 356, 218), BakeryPaper);
+            BakeryText(card, new Rect(18, 16, 318, 48), "At the kitchen counter", 26, BakeryInk, bold: true);
+            BakeryText(card, new Rect(18, 72, 318, 132),
                 "Grandma: Tins away. Now we need someone to take the orders. Shall I set out the cards while you open the counter?",
-                23, BakeryInk);
-            BakeryButton(card, new Rect(221, 244, 398, 54), "Open the family bakery", () =>
+                21, BakeryInk);
+            var counter = BakeryPanel("Counter sign", new Rect(481, 499, 264, 70), BakeryPaper);
+            BakeryButton(counter, new Rect(10, 9, 242, 50), "Open the family bakery", () =>
             {
                 Bakery.bakeryShopOpened66 = true;
                 StartBakeryOrderClock();
@@ -287,6 +305,8 @@ namespace RememberMe
                 var outline = bakeryButtons[i].GetComponent<Outline>();
                 outline.effectColor = i == bakeryFocus ? BakeryGold : new Color(.19f, .12f, .07f, .65f);
                 outline.effectDistance = Vector2.one * (i == bakeryFocus ? 3 : 1);
+                if (bakeryObjectLabels.TryGetValue(bakeryButtons[i], out var label))
+                    label.color = i == bakeryFocus ? BakeryGreen : BakeryWood;
             }
         }
 
@@ -318,27 +338,27 @@ namespace RememberMe
             if (Input.GetKeyDown(KeyCode.Tab))
             {
                 int step = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? -1 : 1;
-                bakeryFocus = (bakeryFocus + step + bakeryButtons.Count) % bakeryButtons.Count;
+                do bakeryFocus = (bakeryFocus + step + bakeryButtons.Count) % bakeryButtons.Count;
+                while (!bakeryButtons[bakeryFocus].interactable);
                 UpdateBakeryFocus();
             }
             else if (move != Vector2.zero) MoveBakeryFocus(move);
             if (StoryInput.Consume(confirm))
             {
-                if (stir && Bakery.bakeryFolds < BakeryFoldCount) TryBakeryStir();
-                else if (bakeryButtons[bakeryFocus].interactable) bakeryButtons[bakeryFocus].onClick.Invoke();
+                if (bakeryButtons[bakeryFocus].interactable) bakeryButtons[bakeryFocus].onClick.Invoke();
             }
             return true;
         }
 
         void MoveBakeryFocus(Vector2 direction)
         {
-            var origin = bakeryButtonAreas[bakeryFocus].center;
+            var origin = bakeryButtonCenters[bakeryFocus];
             float nearest = float.MaxValue;
             int next = bakeryFocus;
             for (int i = 0; i < bakeryButtons.Count; i++)
             {
                 if (!bakeryButtons[i].interactable) continue;
-                var delta = bakeryButtonAreas[i].center - origin;
+                var delta = bakeryButtonCenters[i] - origin;
                 float forward = Vector2.Dot(direction, delta);
                 if (forward <= 5) continue;
                 float across = Mathf.Abs(direction.x * delta.y - direction.y * delta.x);

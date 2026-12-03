@@ -25,14 +25,20 @@ namespace RememberMe
         static readonly string[] CareTrace65 =
         {
             "Dad drew the spoon three times. He left just one picture out at a time so Grandma could choose the next step.",
-            "Mom’s blue ribbon. She tied it where Grandma could find the sugar without opening every lid.",
-            "Mom left the glasshouse lamp on. Grandma could see it when she woke and wanted to walk somewhere she knew.",
-            "Dad’s night log. ‘2:10. She got dressed to go home. 3:40. Back up again. Work in two hours.’",
-            "Mom brought Grandma another glass of water. ‘Wake me next time,’ she told Dad. ‘You need a few hours too.’",
-            "Dad fell asleep next to his cold coffee. Mom covered his shoulders. In the morning she still had to go to work."
+            "Mom’s blue ribbon. Some mornings the sugar was in a different tin. Mom moved the ribbon so Grandma could still find it herself.",
+            "The glasshouse lamp. Mom left it on so Grandma could see somewhere familiar, even when she woke in the dark.",
+            "Dad wrote the times down. ‘2:10. Dressed to go home. 3:40. Up again. Work in two hours.’",
+            "Mom wrapped the glass so Grandma could hold it. ‘Wake me the next time,’ she told Dad. ‘I can sit with her for a while.’",
+            "Dad fell asleep next to his cold coffee. Mom covered his shoulders, then sat by Grandma’s door until it was time to get dressed for work."
         };
         static readonly string[] CarePaintings68 =
             { "RecipeFold41", "MomRibbon67", "CareLamp68", "CareNight68", "CareWater68", "CareNight68" };
+        static readonly string[] BringGrandmaHome69 =
+        {
+            "I thought Dad just liked drawing. I could bring the spoon card with us so we could bake again at home.",
+            "Mom will know which tin to put out. I just need to find Grandma and show her the way.",
+            "I thought if I found her, I could walk her all the way home. They must have walked with her like that so many times."
+        };
 
         readonly HashSet<Vector2Int> mazeSeen65 = new();
         Texture2D memoryMap65;
@@ -55,7 +61,8 @@ namespace RememberMe
                 grandmaShadow.enabled = false;
                 hud.Fade(0);
                 Say("Grace", Expression.Concern, new[]{
-                    "Grandma? I can hear our tune through the door to the dining room. I’ll try that first."
+                    "Grandma? I can hear our tune through the dining-room door.",
+                    "I’ll find you. We can go back together before the dough’s ready."
                 }, EnterDisplaced65);
             }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true));
         }
@@ -151,6 +158,7 @@ namespace RememberMe
             Enter(Room.Compass);
             SaveKeepsake();
             Say("Grace", Expression.Quiet, new[]{
+                "I’ll take Grandma’s hand when I find her. If the rooms change again, we can stop and listen together.",
                 "Three things from home are caught in these corridors. Each one brings back a part of Grandma’s tune.",
                 "Follow the gold light and the direction at the top. R winds the music box, and M shows where you’ve been."
             });
@@ -173,10 +181,27 @@ namespace RememberMe
                 BuildEchoDirections();
                 PlayPhrase(false);
             }
-            ShowCareTrace68(CarePaintings68[index], CareTrace65[index], "passage-" + tile);
+            ShowCareTrace68(CarePaintings68[index], CareTrace65[index], "passage-" + tile,
+                nextLine: index < BringGrandmaHome69.Length ? BringGrandmaHome69[index] : null,
+                after: index == 3 ? RememberSlippers69 : null);
         }
 
-        void ShowCareTrace68(string art, string words, string id)
+        void RememberSlippers69()
+        {
+            var slippers = Plate41("CareSlippers69");
+            hud.Picture(slippers);
+            if (verifyingRoute)
+            {
+                if (!hud.ShowsPicture(slippers)) throw new InvalidOperationException("The slipper memory was not visible.");
+                StartCoroutine(Capture("v69-care-slippers"));
+            }
+            PauseBeat(.8f, () => Say("Grace", Expression.Reflective, new[]{
+                "When Grandma wanted to go home at night, Dad used to kneel and put on her slippers before they walked the hall.",
+                "I thought he only did that once. That’s the same walk, over and over, on all these pages."
+            }, () => hud.Picture(null)), hud.EaseIntoCarePicture, realTime: true);
+        }
+
+        void ShowCareTrace68(string art, string words, string id, string nextLine = null, Action after = null)
         {
             toastLeft = 0;
             if (toast) toast.gameObject.SetActive(false);
@@ -191,9 +216,10 @@ namespace RememberMe
             PauseBeat(.86f, () =>
             {
                 if (verifyingRoute) Debug.Log("V68_CARE_TRACE: " + id);
-                Say("Grace", Expression.Reflective, new[]{words}, () =>
+                Say("Grace", Expression.Reflective, nextLine == null ? new[]{words} : new[]{words, nextLine}, () =>
                 {
-                    hud.Picture(null);
+                    if (after == null) hud.Picture(null);
+                    else after();
                     if (storyDemo.step == Beat.Displaced65) ConfigureStoryRoom();
                 });
             }, hud.EaseIntoCarePicture, realTime: true);
@@ -311,16 +337,57 @@ namespace RememberMe
         {
             ShowGlasshouse65();
             Say("Grandma", Expression.Warm, new[]{"I kept the music box on my lap. I thought you’d know the song."}, () =>
-            Say("Grace", Expression.Quiet, new[]{"I kept listening. I found your light."}, () =>
+                Say("Grace", Expression.Concern, new[]{
+                    "I came to take you home. I know the way now. I can hold your hand the whole time."
+                }, () => Say("Grandma", Expression.Warm, new[]{
+                    "Come sit with me first. Listen. You can hear the kitchen clock from here."
+                }, () => GlasshouseShot69("GoodbyeHands69", SayAtGlasshouseBench69))));
+        }
+
+        void SayAtGlasshouseBench69()
+        {
             Say("Grandma", Expression.Quiet, new[]{
-                "You can leave the door a little open. I like hearing you all in the kitchen.",
-                "Take that baking picture to your dad when you get home. He’s the one who took it, you know."
-            }, () =>
+                "Your dad took this one. He laughed when he saw the flour on both our noses.",
+                "Take it with you. He’ll be glad you remembered the day."
+            }, () => Say("Grace", Expression.Quiet, new[]{
+                "I wish I could take you too."
+            }, () => Say("Grandma", Expression.Warm, new[]{
+                "I know, love. Sit with your dad a little while when you get back. Leave this door open a crack for me."
+            }, SayAtGlasshouseDoor69)));
+        }
+
+        void SayAtGlasshouseDoor69()
+        {
+            PlayPhrase(false);
+            PauseBeat(AudioTiming57.MusicBoxShortLength, () =>
+                GlasshouseShot69("GoodbyeDoor69", () =>
+                    Say("Grace", Expression.Quiet, new[]{"One…"}, () =>
+                        Say("Grandma", Expression.Warm, new[]{"Two. Goodnight, Gracie."}, () =>
+                            Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, LeaveGarden)))), realTime: true);
+        }
+
+        void GlasshouseShot69(string art, Action after)
+        {
+            var panel = Plate41(art);
+            PauseBeat(.28f, () =>
             {
-                PlayPhrase(false);
-                PauseBeat(AudioTiming57.MusicBoxShortLength, () =>
-                    Say("Grace", Expression.Quiet, new[]{"I’ll show him. Goodnight, Grandma."}, LeaveGarden), realTime: true);
-            })));
+                hud.Picture(panel);
+                if (verifyingRoute)
+                {
+                    if (!hud.ShowsPicture(panel)) throw new InvalidOperationException("Missing farewell painting " + art);
+                    Debug.Log("V69_FAREWELL_PANEL: " + art);
+                }
+                PauseBeat(.8f, () =>
+                {
+                    hud.Fade(0);
+                    if (verifyingRoute) StartCoroutine(Capture("v69-" + art));
+                    after();
+                }, t =>
+                {
+                    hud.Fade(.72f * (1 - Mathf.SmoothStep(0, 1, t)));
+                    hud.EaseIntoCarePicture(t);
+                }, realTime: true);
+            }, t => hud.Fade(.72f * Mathf.SmoothStep(0, 1, t)), realTime: true);
         }
     }
 }

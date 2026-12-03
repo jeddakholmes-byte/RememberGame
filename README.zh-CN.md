@@ -2,18 +2,18 @@
 
 # Remember Me
 
-**Windows v68 · 浏览器 v67**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
+**v69 Windows 与网页版**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
 
-[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v67.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v68)
+[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v69.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v69)
 
 ## 从这里开始
 
 | 需要 | 文件或入口 |
 | --- | --- |
-| Windows | [RememberMe-v68-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v68/RememberMe-v68-Windows.zip) |
-| WebGL | [RememberMe-v67-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-Web.zip) |
-| Unity 6000.6.1f1 | [RememberMe-v67-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v67/RememberMe-v67-UnityProject.zip) |
-| 改动与操作 | [v68](RememberMeUnity/Docs/Release68.zh-CN.md) · [v67](RememberMeUnity/Docs/Release67.zh-CN.md) |
+| Windows | [RememberMe-v69-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v69/RememberMe-v69-Windows.zip) |
+| WebGL | [RememberMe-v69-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v69/RememberMe-v69-Web.zip) |
+| Unity 6000.6.1f1 | [RememberMe-v69-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v69/RememberMe-v69-UnityProject.zip) |
+| 改动与操作 | [v69](RememberMeUnity/Docs/Release69.zh-CN.md) · [v67](RememberMeUnity/Docs/Release67.zh-CN.md) |
 | 交接与验证 | [HANDOFF](docs/HANDOFF.zh-CN.md) |
 | 美术与比例检查要求 | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.zh-CN.md) |
 
@@ -25,4 +25,4 @@
 
 [协作步骤](CONTRIBUTING.zh-CN.md) · [构建发布](docs/DEPLOY.zh-CN.md) · [交互规范](RememberMeUnity/Docs/Interaction.zh-CN.md)
 
-旧网页构建已从当前分支清除，旧入口转到 v67；历史源码和已发布旧包可从 Git 历史与 Releases 查找。项目保留原画参考和制作剧本。
+旧网页构建已从当前分支清除，旧入口转到 v69；历史源码和已发布旧包可从 Git 历史与 Releases 查找。项目保留原画参考和制作剧本。

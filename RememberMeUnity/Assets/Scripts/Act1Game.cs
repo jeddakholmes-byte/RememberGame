@@ -519,14 +519,14 @@ namespace RememberMe
                     yield return CountAtGrandmasDoor();
                     break;
                 case Act1Prologue.Interaction.Peek:
-                    yield return prologue.CrackDoor();
+                    yield return prologue.OpenGrandmaDoor(fullyOpen: false);
                     yield return Delay(.55f);
                     yield return Say("Dad", "Tomorrow... should we bring this along?", expression: Expression.Quiet);
                     yield return Say("Mom", "She kept it right by her pillow every night. Bring it. Give it to Grace yourself tomorrow.", expression: Expression.Quiet);
                     story.NightHeardParents = true;
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:
-                    yield return prologue.CrackDoor(.88f);
+                    yield return prologue.OpenGrandmaDoor(fullyOpen: true);
                     yield return Fade(0, 1);
                     prologue.EnterGrandmaRoom(story);
                     yield return Fade(1, 0);
@@ -545,7 +545,7 @@ namespace RememberMe
                     yield return BedsideToMorning();
                     break;
                 case Act1Prologue.Interaction.Funeral:
-                    SceneSounds.PullDoor(effects, .30f);
+                    SceneSounds.Door(effects, true, .30f);
                     ambience.Volume = .30f;
                     yield return Fade(0, 1);
                     prologue.Hide();
@@ -555,7 +555,7 @@ namespace RememberMe
                     yield return BeginFuneral();
                     yield break;
                 case Act1Prologue.Interaction.Door:
-                    SceneSounds.PullDoor(effects, .23f);
+                    SceneSounds.Door(effects, true, .23f);
                     yield return Fade(0, 1);
                     bool firstNightDoor = story.Prologue == PrologueStep.LeaveBedroom;
                     prologue.Travel(story, spot);
@@ -1908,14 +1908,63 @@ namespace RememberMe
                 throw new InvalidOperationException("Night interaction sent Grace to " + story.NightRoom + " instead of " + destination);
         }
 
+        IEnumerator VerifyNightDoor(string action, PrologueRoom destination, Vector2[] waypoints, params string[] cues)
+        {
+            var heard = new List<string>();
+            void Record(AudioSource source, AudioClip clip)
+            {
+                if (source == effects) heard.Add(clip.name);
+            }
+
+            SceneSounds.DoorPlayed += Record;
+            try { yield return UseNightSpot(action, destination, waypoints); }
+            finally { SceneSounds.DoorPlayed -= Record; }
+            if (heard.Count != cues.Length)
+                throw new InvalidOperationException(action + " played " + string.Join(", ", heard));
+            for (int i = 0; i < cues.Length; i++)
+                if (heard[i] != cues[i]) throw new InvalidOperationException(action + " played " + heard[i] + " instead of " + cues[i]);
+        }
+
+        IEnumerator VerifyTapSteps()
+        {
+            Vector2 start = Grace.Body.position;
+            Vector2 facing = Grace.View.Forward;
+            Sprite lastStep = null;
+            var taps = new[] { (Vector2.right, true), (Vector2.right, true), (Vector2.up, true), (Vector2.left, false), (Vector2.right, true) };
+            foreach (var (direction, settle) in taps)
+            {
+                Vector2 before = Grace.Body.position;
+                // Deliver a press and release before physics observes either input.
+                Grace.SetInput(direction, false, false);
+                Grace.SetInput(Vector2.zero, false, false);
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForEndOfFrame();
+                Sprite pose = Grace.View.Renderer.sprite;
+                int frame = Array.IndexOf(Grace.View.Walk, pose);
+                if (Vector2.Dot(Grace.Body.position - before, direction) < .008f ||
+                    frame < 0 || frame / 3 != ActorView.Direction(direction, -1) || frame % 3 == 1 || pose == lastStep)
+                    throw new InvalidOperationException("A quick direction tap missed Grace's first walking step.");
+                lastStep = pose;
+                if (!settle) continue;
+                yield return new WaitForSeconds(.14f);
+                if (Grace.Motion != Vector2.zero || Array.IndexOf(Grace.View.Idle, Grace.View.Renderer.sprite) < 0)
+                    throw new InvalidOperationException("Grace did not settle after a quick direction tap.");
+            }
+            Grace.Place(start);
+            Grace.LookAt(start + facing);
+            Debug.Log("V69_GRACE_TAP_STEPS_PASS");
+        }
+
         IEnumerator SmokePrologue()
         {
             prologue.VerifyBedroomDepth();
             yield return Capture("00a-v57-standing");
+            yield return VerifyTapSteps();
             Vector2 At(float x, float y) => Act1Prologue.At(x, y);
 
             yield return Capture("00a-prologue-bedroom");
-            yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 616), At(576, 784));
+            yield return VerifyNightDoor("Open the bedroom door", PrologueRoom.Hall,
+                new[] { At(576, 616), At(576, 784) }, "DoorOpen", "DoorClose");
             yield return UseNightSpot("Go into your bedroom", PrologueRoom.Bedroom, At(576, 359));
             yield return UseNightSpot("Open the bedroom door", PrologueRoom.Hall, At(576, 784));
             yield return UseNightSpot("Check your parents’ door", PrologueRoom.Hall, At(318, 380));
@@ -1962,14 +2011,16 @@ namespace RememberMe
             yield return UseNightSpot("Go into the inner room", PrologueRoom.InnerRoom, At(835, 369));
             yield return WalkPrologueTo(At(882, 409));
             yield return new WaitUntil(() => !busy && story.Prologue == PrologueStep.OpenGrandma);
-            yield return UseNightSpot("Push the door open a crack", PrologueRoom.InnerRoom, At(882, 409));
+            yield return VerifyNightDoor("Push the door open a crack", PrologueRoom.InnerRoom,
+                new[] { At(882, 409) }, "DoorOpen");
             yield return Capture("00a-v57-grandma-door-ajar");
             yield return Capture("00a-grandmas-door");
-            yield return UseNightSpot("Open the door", PrologueRoom.Foyer, At(882, 409));
+            yield return VerifyNightDoor("Open the door", PrologueRoom.Foyer, new[] { At(882, 409) }, "PullDoor");
             yield return Capture("00a-funeral-departure");
             yield return WalkPrologueTo(At(443,382));
             yield return Capture("00a-v61-front-door-rain-panes");
-            yield return UseNightSpot("Open the front door", PrologueRoom.None, At(443, 382));
+            yield return VerifyNightDoor("Open the front door", PrologueRoom.None, new[] { At(443, 382) }, "DoorOpen");
+            Debug.Log("V69_NIGHT_DOOR_FOLEY_PASS");
             if (InPrologue || room.Id != RoomId.Cemetery || story.Stage != StoryStage.Farewell)
                 throw new InvalidOperationException("The storm did not hand off to the funeral.");
             Debug.Log("REMEMBER_PROLOGUE_PASS");
