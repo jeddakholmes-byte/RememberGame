@@ -16,27 +16,64 @@ namespace RememberMe
         };
         static readonly string[] MazeLandmarks =
         {
-            "Spoon card", "Blue-ribbon tin", "Glasshouse lamp"
+            "Spoon card", "Blue-ribbon tin", "Glasshouse lamp",
+            "Chair-side memory", "Recipe sketches", "Glass of water"
         };
-        static readonly string[] MazePaintings = { "RecipeFold41", "MomRibbon67", "CareLamp68" };
-        static readonly string[] MazeParents = { "Dad", "Mom", "Dad" };
-        static readonly string[] MazeReminders =
+        static readonly int[] MazeStoryOrder = { 0, 3, 1, 4, 2, 5 };
+        static readonly string[] MazePaintings =
+            { "RecipeFold41", "MomRibbon67", "CareLamp68", "CareHand71", "CareRecipe71", "CareGlass71" };
+        static readonly string[] MazeParents = { "Dad", "Mom", "Dad", "Mom", "Dad", "Mom" };
+        static readonly string[][] MazeRecollections =
         {
-            "Remember how she laughed when she beat you? Tap the spoon twice. That was how she asked me for another go.",
-            "Before any of us lived here, she kept the ribbon from her first market stall. She always tied it around the tin she meant to take with her.",
-            "I used to leave that lamp on when she got up looking for home. Then I’d bring her slippers and walk beside her."
+            new[] {
+                "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
+                "I did it on purpose the last time. Then she made me wipe the whole table. Fair enough.",
+                "Two taps meant she wanted another go. Try her rhythm, and leave a gap for her to answer."
+            },
+            new[] {
+                "Your grandma ran a market stall before she had this kitchen. She could find her tins in a whole row by the knots she tied.",
+                "At home she asked me to keep the blue one by the kettle. Your grandpa used the labels. She could spot that bit of blue from her chair.",
+                "Look for the tin she marked herself. The blue knot tells you which way she went."
+            },
+            new[] {
+                "I used to get so frustrated at night. I’d tell Mum she was home, louder each time. She’d just keep reaching for the latch.",
+                "One night I heard her say she couldn’t see the step. I put the glasshouse lamp on and waited beside it. She came over and showed me where the latch stuck.",
+                "Turn up that familiar lamp and stay where she can see you."
+            },
+            new[] {
+                "When she was first diagnosed, I was scared to be alone with her. I knew so little. When she raised her voice, I found a reason to go to the kitchen.",
+                "One night I pulled up a chair. I left my hand open between us. She put two fingers in it, and we stayed like that through a whole cup of tea.",
+                "After that, I looked forward to our Thursdays. Come sit beside her. Give her time to reach for you."
+            },
+            new[] {
+                "I started reading out the whole recipe. By the time I got to the dough, I’d lost track myself. Mum slid the notebook over and sketched the steps.",
+                "She could see what came next and keep the bowl in front of her. I turned the page when she asked. We got flour all over those drawings.",
+                "Look at the bowl. The flour’s already in. Leave the spoon drawing open and let her take the next step."
+            },
+            new[] {
+                "One night Eleanor kept calling from her chair. I thought she wanted to go upstairs. Your dad sat down and asked if her throat felt dry.",
+                "He set the water where she pointed. She took it when she was ready. Then she asked him to tell her what you’d baked that day.",
+                "I used to think I couldn’t do a whole night on my own. We took turns. Set the glass within reach and wait with her."
+            }
         };
         static readonly string[][] MazeActions =
         {
             new[] { "Tap twice and listen", "Tap as fast as I can" },
             new[] { "Follow the biggest tin", "Follow Grandma’s ribbon" },
-            new[] { "Turn up the lamp and wait", "Call from the next hall" }
+            new[] { "Turn up the lamp and wait", "Call from the next hall" },
+            new[] { "Take her hand straight away", "Sit beside her and offer a hand" },
+            new[] { "Leave the spoon drawing open", "Read all three steps aloud" },
+            new[] { "Carry the glass to the next room", "Set the glass within reach" }
         };
+        static readonly int[] MazeCorrectActions = { 0, 1, 0, 1, 0, 1 };
         static readonly string[] MazeReplies =
         {
-            "Two taps from the next hall. She’s playing back.",
+            "Two taps from the next hall. She’s asking for another turn.",
             "There it is again, a little blue knot on the next turn.",
-            "Now I can see the threshold. I can leave the light on for her."
+            "Now I can see the threshold. I can leave the light on for her.",
+            "Her fingers are warm. I can stay a little while.",
+            "The spoon goes round the bowl. The candle down the hall is lit again.",
+            "It’s right where she can see it. The tune is coming from the glasshouse door."
         };
 
         readonly HashSet<Vector2Int> mazeSeen65 = new();
@@ -110,20 +147,27 @@ namespace RememberMe
         void RecallDisplacedLesson()
         {
             int lesson = DisplacedLesson;
-            ShowMazeLandmark(lesson);
+            var painting = Plate41(lesson == 0 ? "CareBell68" : "MomRibbon67");
+            toastLeft = 0;
+            if (toast) toast.gameObject.SetActive(false);
+            hud.Picture(painting);
             PauseBeat(.7f, () =>
             {
                 if (lesson == 0)
                     Say("Dad", Expression.Warm, new[]{
-                        "I heard you two laughing all the way from the study. Remember the noise she made with the spoon when she wanted another race?"
+                        "I could hear you laughing all the way from my study. I sat down for one race and stayed until the last tray came out.",
+                        "Some days the kitchen felt like work. That day Mum made me laugh so hard I forgot to put the timer on.",
+                        "She left that little bell by the stairs, but at the bowl she always called me with two taps of her spoon."
                     }, () => Say("Grace", Expression.Warm, new[]{ "Tap, tap. I can hear it through this door." },
                         () => FinishDisplacedLesson(lesson)));
                 else
-                    Say("Mom", Expression.Warm, new[]{
-                        "She had a stall before she had this kitchen. That bit of blue used to tie up her tins for market. I used to follow it all the way to her table."
+                    Say("Mom", Expression.Quiet, new[]{
+                        "I used to bring a cup to her chair on Thursdays. She always left the tin with the blue ribbon by the kettle for me.",
+                        "If you find that blue knot, go the way she used to take her tea."
                     }, () => Say("Grace", Expression.Reflective, new[]{ "I saw a little blue knot at the next door." },
                         () => FinishDisplacedLesson(lesson)));
-            }, progress => EaseIntoMazeLandmark(lesson, progress), realTime: true);
+                if (verifyingRoute) StartCoroutine(CaptureMazeMemory("v71-displaced-parent-" + lesson, painting));
+            }, hud.EaseIntoCarePicture, realTime: true);
         }
 
         void FinishDisplacedLesson(int lesson)
@@ -168,6 +212,7 @@ namespace RememberMe
             if (toast) toast.gameObject.SetActive(false);
             storyDemo.step = Beat.Maze;
             storyDemo.memoryMaze65 = true;
+            storyDemo.expandedCareMaze71 = true;
             storyDemo.houseMaze = false;
             storyDemo.newPassages = false;
             storyDemo.mazeMemories = 0;
@@ -177,15 +222,18 @@ namespace RememberMe
             SaveKeepsake();
             Say("Grace", Expression.Quiet, new[]{
                 "I’ll take Grandma’s hand when I find her. If the rooms change again, we can stop and listen together.",
-                "Dad said to listen for her spoon. Mom said to look for the ribbon. I’ll start with the sound.",
+                "Their memories are in these halls. I can follow the tune from one to the next.",
                 "Follow the light. R plays the tune and M shows the rooms you’ve walked through."
             });
         }
 
         int NextMazeMemory()
         {
-            for (int i = 0; i < MazeLandmarks.Length; i++)
-                if (!BakeryHas(storyDemo.mazeMemories, i)) return i;
+            foreach (int index in MazeStoryOrder)
+            {
+                if (index >= 3 && !storyDemo.expandedCareMaze71) continue;
+                if (!BakeryHas(storyDemo.mazeMemories, index)) return index;
+            }
             return MazeLandmarks.Length;
         }
 
@@ -199,9 +247,15 @@ namespace RememberMe
         {
             int index = tile - '1';
             if (index < 0 || index >= MazeLandmarks.Length || index != NextMazeMemory()) return;
+            toastLeft = 0;
+            if (toast) toast.gameObject.SetActive(false);
             ShowMazeLandmark(index);
-            PauseBeat(.7f, () => Say(MazeParents[index], Expression.Warm, new[]{ MazeReminders[index] },
-                () => ChooseMazeAction(index)), progress => EaseIntoMazeLandmark(index, progress), realTime: true);
+            PauseBeat(.7f, () =>
+            {
+                Say(MazeParents[index], index is 2 or 3 or 5 ? Expression.Quiet : Expression.Warm, MazeRecollections[index],
+                    () => ChooseMazeAction(index));
+                if (verifyingRoute) StartCoroutine(CaptureMazeMemory("v71-maze-memory-" + index, Plate41(MazePaintings[index])));
+            }, progress => EaseIntoMazeLandmark(index, progress), realTime: true);
         }
 
         void ShowMazeLandmark(int index)
@@ -217,15 +271,27 @@ namespace RememberMe
         {
             Offer("At the " + MazeLandmarks[index].ToLowerInvariant(), MazeActions[index], choice =>
             {
-                if (choice != (index == 1 ? 1 : 0))
+                if (choice != MazeCorrectActions[index])
                 {
-                    Say(MazeParents[index], Expression.Quiet, new[]{ MazeReminders[index] }, () => ChooseMazeAction(index));
+                    Say(MazeParents[index], Expression.Quiet, new[]{ MazeRecollections[index][2] }, () => ChooseMazeAction(index));
                     return;
                 }
                 if (index == 0)
                 {
                     Play("RM_StoryTap", .22f);
-                    PauseBeat(.24f, () => { Play("RM_StoryTap", .22f); CompleteMazeMemory(index); }, realTime: true);
+                    PauseBeat(.24f, () =>
+                    {
+                        Play("RM_StoryTap", .22f);
+                        PauseBeat(.56f, () =>
+                        {
+                            Play("RM_StoryTap", .12f);
+                            PauseBeat(.24f, () =>
+                            {
+                                Play("RM_StoryTap", .12f);
+                                CompleteMazeMemory(index);
+                            }, realTime: true);
+                        }, realTime: true);
+                    }, realTime: true);
                 }
                 else CompleteMazeMemory(index);
             });
@@ -242,7 +308,7 @@ namespace RememberMe
             Debug.Log("V70_MAZE_CARE_PASS: " + MazeLandmarks[index]);
             Say("Grace", Expression.Reflective, new[]{ MazeReplies[index] }, () =>
             {
-                if (index == 2) RememberSlippers69();
+                if (index == (storyDemo.expandedCareMaze71 ? 5 : 2)) RememberSlippers69();
                 else hud.Picture(null);
             });
         }
@@ -256,9 +322,10 @@ namespace RememberMe
                 if (!hud.ShowsPicture(slippers)) throw new InvalidOperationException("The slipper memory was not visible.");
                 StartCoroutine(Capture("v69-care-slippers"));
             }
-            PauseBeat(.8f, () => Say("Grace", Expression.Reflective, new[]{
-                "When Grandma wanted to go home at night, Dad used to kneel and put on her slippers before they walked the hall.",
-                "I thought he only did that once. That’s the same walk, over and over, on all these pages."
+            PauseBeat(.8f, () => Say("Dad", Expression.Quiet, new[]{
+                "I couldn’t picture doing this every night. Your mum and I took turns. Whoever was up put the slippers where Mum could reach them.",
+                "She’d hold out her hand if she wanted help. Some nights she’d do them herself and walk me down the hall.",
+                "At the window she’d point out which tree was moving first. I still look for that tree when the wind picks up."
             }, () => hud.Picture(null)), hud.EaseIntoCarePicture, realTime: true);
         }
 
@@ -324,7 +391,8 @@ namespace RememberMe
                 cells[Put(col, row)] = new Color32(34, 38, 32, 255);
             foreach (var cell in mazeSeen65)
                 if (!PassageSolid(PassageAt(cell.x, cell.y)))
-                    cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) is '1' or '2' or '3' ?
+                cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) >= '1' &&
+                    PassageAt(cell.x, cell.y) <= (storyDemo.expandedCareMaze71 ? '6' : '3') ?
                         new Color32(151, 184, 185, 255) : new Color32(167, 160, 132, 255);
             cells[Put(x,y)] = new Color32(255, 202, 97, 255);
             memoryMap65.SetPixels32(cells);
@@ -355,7 +423,7 @@ namespace RememberMe
 
         void LeaveRememberingMaze65()
         {
-            if ((storyDemo.mazeMemories & 7) != 7)
+            if (NextMazeMemory() < MazeLandmarks.Length)
             {
                 Say("Grace", Expression.Quiet, new[]{"The tune is still missing a note. I’ll stop and listen for the way back to it."});
                 return;

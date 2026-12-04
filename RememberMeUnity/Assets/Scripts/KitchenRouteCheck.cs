@@ -15,6 +15,7 @@ namespace RememberMe
         string captureDirectory;
         Vector2 routeInput;
         bool routeConfirm, routeCancel, routeCrouch;
+        bool capturingMazeMemory;
 
         void StartPlaythroughIfRequested()
         {
@@ -58,6 +59,14 @@ namespace RememberMe
                 verifyingRoute = false;
             }
             if (nativeRoute) Application.Quit(0);
+        }
+
+        IEnumerator CaptureMazeMemory(string name, Sprite art)
+        {
+            if (!hud.ShowsPicture(art)) throw new InvalidOperationException("Missing maze illustration at " + name);
+            capturingMazeMemory = true;
+            try { yield return Capture(name); }
+            finally { capturingMazeMemory = false; }
         }
 
         IEnumerator Capture(string name, bool sparse = false)

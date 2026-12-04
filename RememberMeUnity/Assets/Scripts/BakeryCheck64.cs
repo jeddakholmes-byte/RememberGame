@@ -46,8 +46,10 @@ namespace RememberMe
         IEnumerator BakeryQaGrandmaTins(int tray)
         {
             yield return BakeryQaClick("Watch Grandma");
-            while (bakerySecondLid >= 0) yield return null;
+            while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
             if (!bakeryMemoryApology) throw new InvalidOperationException("Grandma’s turn missed its story.");
+            if (bakeryFirstLid < 0 || bakerySecondLid < 0)
+                throw new InvalidOperationException("The reference tins closed before Grace could show Grandma their contents.");
             float frozen = bakeryMemoryTime;
             yield return Capture("v70-pair-story-" + tray);
             if (bakeryMemoryTime != frozen) throw new InvalidOperationException("Grandma’s turn used up the player clock.");
@@ -79,7 +81,7 @@ namespace RememberMe
                         throw new InvalidOperationException("The automatic hint did not exercise the false branch.");
                     yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
                     yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
-                    while (bakerySecondLid >= 0) yield return null;
+                    while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
                     if (!bakeryMemoryApology) throw new InvalidOperationException("No response to Grandma’s incorrect hint.");
                     float frozen = bakeryMemoryTime;
                     yield return Capture("v65-02-pairing-apology");
@@ -150,9 +152,11 @@ namespace RememberMe
                         if (BakeryCardStory)
                         {
                             float frozen = bakeryOrderSeconds;
-                            yield return Capture("v70-order-paused");
+                            yield return Capture("v71-order-paused-" + order);
                             if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
                             yield return BakeryQaClick("Keep the card here");
+                            if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex))
+                                throw new InvalidOperationException("The card story did not save its acknowledgement.");
                         }
                     }
                 if (order == 7) yield return Capture("v65-05-five-ingredients");
@@ -302,8 +306,11 @@ namespace RememberMe
             if (!BakeryHas(storyDemo.mazeMemories, 0)) throw new InvalidOperationException("The first note was missed.");
             string save = CaptureChapter();
             var feet = grace.Feet;
+            storyDemo.expandedCareMaze71 = false;
+            LoadChapter(CaptureChapter());
+            if (NextMazeMemory() != 1) throw new InvalidOperationException("The original three-stop maze save changed route.");
             LoadChapter(save);
-            if (!InPassages || !BakeryHas(storyDemo.mazeMemories, 0) || mazeSeen65.Count < 2 ||
+            if (!InPassages || NextMazeMemory() != 3 || mazeSeen65.Count < 2 ||
                 Vector2.Distance(feet, grace.Feet) > 2)
                 throw new InvalidOperationException("The maze checkpoint did not restore.");
             showMazeMap65 = true;
@@ -312,13 +319,22 @@ namespace RememberMe
                 throw new InvalidOperationException("The explored maze map did not open.");
             yield return Capture("v65-09-maze");
             HideMazeMap65();
+            yield return WalkMarker65('4');
+            yield return CafeQaSelect("Take her hand straight away");
+            if (NextMazeMemory() != 3) throw new InvalidOperationException("The chair-side choice advanced without waiting.");
+            yield return CafeQaSelect("Sit beside her and offer a hand");
             yield return WalkMarker65('2');
             yield return CafeQaSelect("Follow Grandma’s ribbon");
+            yield return WalkMarker65('5');
+            yield return CafeQaSelect("Leave the spoon drawing open");
             yield return WalkMarker65('3');
             yield return CafeQaSelect("Turn up the lamp and wait");
+            yield return WalkMarker65('6');
+            yield return CafeQaSelect("Set the glass within reach");
             yield return Capture("v66-maze-all-notes");
             yield return WalkMarker65('L');
-            if ((storyDemo.mazeMemories & 7) != 7) throw new InvalidOperationException("The song is incomplete.");
+            if (NextMazeMemory() != MazeLandmarks.Length) throw new InvalidOperationException("The song is incomplete.");
+            Debug.Log("V71_MAZE_SIX_MEMORIES_PASS");
             yield return WalkTo(passageExit);
             yield return null;
             if (nearby?.Label != "Open the glasshouse door")

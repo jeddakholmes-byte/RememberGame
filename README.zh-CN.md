@@ -4,6 +4,8 @@
 
 **v70 Windows 与网页版**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
 
+[v71 协作版下载](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [v71 改动与交接](docs/HANDOFF.zh-CN.md#v71-协作交接)
+
 [在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v70)
 
 ## 从这里开始

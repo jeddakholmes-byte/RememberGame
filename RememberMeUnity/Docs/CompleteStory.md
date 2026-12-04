@@ -2,10 +2,9 @@
 
 English · [简体中文](CompleteStory.zh-CN.md)
 
-The current local revision follows [the family café walkthrough](FamilyCafe63.md).
+The current v71 route goes from the rainy night through the cemetery, Grandma’s bakery, the displaced house and its maze, the glasshouse, and the sofa epilogue. In the argument memory, approach the latch around Eleanor. After Mom takes Grace away, Dad looks at the photo he picked up. In the bakery, finish the trays and orders, then win three races against Grandma after her opening win. The music box guides Grace to six memories in the maze. Tap the spoon, offer a hand, follow the blue ribbon, leave the spoon drawing open, turn up the lamp, and set the glass within reach. At the sofa, whisper “One” or sit quietly with Dad. [v71 scene and scale notes](../../docs/HANDOFF.md)
 
-
-For the family story preview and the two films, see the [updated story treatment](../../script/FamilyStory.md). The walkthrough below records the published v62.
+The walkthrough below records the published v62, including its pursuit. The [family café walkthrough](FamilyCafe63.md) covers v63, and the [story treatment](../../script/FamilyStory.md) covers the original two films.
 
 Full spoilers. Updated December 2, 2026. This reading copy covers the current main route, optional discoveries, both pursuit resolutions and both epilogue choices. In-game dialogue is English. The Chinese counterpart supplies an expanded scene-by-scene account and the same route information.
 

@@ -4,6 +4,8 @@
 
 **v70 for Windows and browsers.** Grace revisits her grandmother’s funeral, kitchen memories and pear-tree garden, learning to reach a frightened, tired family through familiar gestures.
 
+[v71 collaboration downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [v71 changes and handoff](docs/HANDOFF.md#v71-collaboration-handoff)
+
 [在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v70)
 
 ## Start here

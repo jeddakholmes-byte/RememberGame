@@ -60,6 +60,14 @@ namespace RememberMe
 
         void AssignBakeryHint65()
         {
+            if (BakeryGrandmaTurn)
+            {
+                // The dialogue names these ingredients, so Grandma selects them on both trays.
+                bakeryHintFirst = System.Array.IndexOf(bakeryDeck, 0);
+                bakeryHintSecond = System.Array.IndexOf(bakeryDeck, 1);
+                bakeryHints++;
+                return;
+            }
             bakeryHintFirst = bakeryHintSecond = -1;
             var remaining = new List<int>();
             for (int i = 0; i < bakeryDeck.Length; i++)
@@ -67,7 +75,7 @@ namespace RememberMe
             if (remaining.Count < 2) return;
             bakeryHintFirst = remaining[(bakeryHints + Bakery.bakeryRound * 3) % remaining.Count];
             int pattern = (bakeryHints++ + Bakery.bakeryRound * 2) % 5;
-            bool mistaken = remaining.Count > 2 && (BakeryGrandmaTurn || pattern == 1 || pattern == 3);
+            bool mistaken = remaining.Count > 2 && (pattern == 1 || pattern == 3);
             bakeryHintSecond = remaining.Find(i => i != bakeryHintFirst &&
                 (bakeryDeck[i] == bakeryDeck[bakeryHintFirst]) != mistaken);
             bakeryMemoryNote = "Grandma: Try " + BakeryCoordinate(bakeryHintFirst) + " and " + BakeryCoordinate(bakeryHintSecond) +
@@ -125,21 +133,22 @@ namespace RememberMe
                 bakeryLidArt.Add(lifting);
             }
 
-            if (bakeryMemoryApology)
-            {
-                BakeryPerson(notes, "GrandmaSorry67", 187, 242, 151);
-            }
-            else BakeryPerson(notes, "Grandma", 187, 242, 151);
+            BakeryPerson(notes, bakeryMemoryApology ? "GrandmaSorry67" : "Grandma", 187, 242, 151);
             BakeryText(notes, new Rect(20, 11, 333, 43), "Match the ingredients", 28, BakeryInk, bold: true);
             BakeryText(notes, new Rect(20, 55, 333, 37), "Lift two tins with the same picture.", 18, BakeryInk);
             bakeryMemoryClock = KitchenText(notes, "Countdown", new Rect(20, 255, 333, 32), "", 20,
                 BakeryInk, TextAnchor.MiddleLeft, true);
             KitchenFill(notes, "Timer rail", new Rect(21, 294, 330, 8), new Color(.61f, .49f, .33f));
             bakeryMemoryBar = KitchenFill(notes, "Timer fill", new Rect(21, 294, 330, 8), BakeryGreen);
-            BakeryText(notes, new Rect(20, 313, 333, 112),
+            var speech = new Rect(20, 311, 333, 116);
+            if (bakeryMemoryApology || BakeryGrandmaTurn)
+                KitchenFill(notes, "Grandma’s dialogue backing", speech, new Color(.95f, .88f, .73f));
+            BakeryText(notes, new Rect(28, 316, 317, 108),
                 BakeryMemoryWon ? "Grandma: These are all ready for our bakery." :
                 bakeryMemoryTime <= 0 ? "Try the same tray again with more time, or go on to the next tray." :
-                BakeryGrandmaTurn && !bakeryMemoryApology ? "Grandma: My turn first. Watch these two." :
+                BakeryGrandmaTurn && !bakeryMemoryApology ? (Bakery.bakeryRound == 0 ?
+                    "Grandma: Did I put the flour here? I only just filled the tins." :
+                    "Grandma: The little yellow one we put on toast… I know where I put that.") :
                 bakeryMemoryNote, 20, BakeryInk);
             if (BakeryMemoryWon)
                 BakeryButton(notes, new Rect(20, 433, 333, 48), Bakery.bakeryRound + 1 == BakeryRounds.Length ?
@@ -153,6 +162,7 @@ namespace RememberMe
                         SaveKeepsake();
                     }
                     bakeryMemoryApology = false;
+                    bakeryFirstLid = bakerySecondLid = -1;
                     AssignBakeryHint65();
                     PaintBakery();
                 }, BakeryGreen);
@@ -210,7 +220,7 @@ namespace RememberMe
 
         void TickBakeryMemory(float dt)
         {
-            if (bakerySecondLid >= 0)
+            if (bakerySecondLid >= 0 && !bakeryMemoryApology)
             {
                 bakeryRevealTime -= dt;
                 if (bakeryRevealTime <= 0)
@@ -230,12 +240,12 @@ namespace RememberMe
                     {
                         bakeryMemoryApology = true;
                         bakeryMemoryNote = BakeryGrandmaTurn && Bakery.bakeryRound == 0 ?
-                            "Grandma: Flour and butter. Oh dear. I paid for the flour twice at the shop and only saw it when I counted the change." :
-                            BakeryGrandmaTurn ? "Grandma: I keep thinking about the next thing and losing this one. Maybe I’ll ask the doctor about the pills. He said I could talk to someone about the worries, too." :
-                            "Grandma: I’ve mixed them up. Leave that lid up a moment, love. We can look together.";
+                            "Grandma: Did I put the flour here?\nGrace: It’s in the open tin.\nGrandma: I paid for it twice." :
+                            BakeryGrandmaTurn ? "Grandma: Flour and… what’s the word?\nGrace: Butter. It’s here.\nGrandma: Butter! Leave it open, love." :
+                            "Grandma: I’ve mixed them up. Leave the lids off a moment, love. We can look together.";
                     }
                     else AssignBakeryHint65();
-                    bakeryFirstLid = bakerySecondLid = -1;
+                    if (!bakeryMemoryApology) bakeryFirstLid = bakerySecondLid = -1;
                     PaintBakery();
                 }
             }

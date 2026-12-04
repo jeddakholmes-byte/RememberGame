@@ -25,8 +25,9 @@ namespace RememberMe
         int OrderDish65 => OrderGuest65 == 0 || OrderGuest65 == 3 ? 0 : OrderGuest65 == 1 ? 1 : 2;
         bool OrderTimed65 => Bakery.bakeryOrder65 >= 2 && !Bakery.bakeryTimeRelief65;
         bool BakeryDadStory => Bakery.bakeryOrder65 == 1 && Bakery.bakeryServed65 && Bakery.bakeryDadLine70 < DadBakeryLines.Length;
-        bool BakeryCardStory => Bakery.bakeryOrder65 == 4 && !Bakery.bakeryServed65 &&
-            Bakery.bakerySelected65 != 0 && !BakeryHas(Bakery.bakeryShopStories70, 0);
+        int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch { 4 => 0, 7 => 1, _ => -1 };
+        bool BakeryCardStory => BakeryCardStoryIndex >= 0 && !Bakery.bakeryServed65 &&
+            Bakery.bakerySelected65 != 0 && !BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex);
         static readonly string[] DadBakeryLines =
         {
             "Grandma: Apple pie. You always took the corner with the most crust when you were little.",
@@ -127,7 +128,7 @@ namespace RememberMe
             BakeryText(bakeryPage, new Rect(595, 11, 376, 49), "Order " + (Bakery.bakeryOrder65 + 1) + " / " + BakeryOrderCount,
                 23, BakeryCream, TextAnchor.MiddleLeft);
             DrawBakeryFamily65(210, 402, "Grace", 132);
-            DrawBakeryFamily65(317, 394, bakeryApology || BakeryDadStory && Bakery.bakeryDadLine70 == 1 ?
+            DrawBakeryFamily65(317, 394, bakeryApology || BakeryCardStory || BakeryDadStory && Bakery.bakeryDadLine70 == 1 ?
                 "GrandmaSorry67" : "Grandma", 161, "Grandma");
             for (int i = 0; i < BakeryGuests.Length; i++)
             {
@@ -235,15 +236,19 @@ namespace RememberMe
                 BakeryText(pane, new Rect(rect.x, rect.y + 51, rect.width, 20), BakeryFoods[i], 14, BakeryInk, TextAnchor.MiddleCenter);
             }
             string instruction = bakeryApology ? bakeryApologyText : BakeryCardStory ?
-                "Grandma: What did James ask for again?\nGrace: Let’s leave his card here, next to the plate." : Bakery.bakeryCorrected65 ?
+                (BakeryCardStoryIndex == 0 ?
+                    "Grandma: What did James ask for? I had it a moment ago.\nGrace: Here’s his card. Let’s leave it by the plate." :
+                    "Grandma: Flour, then… I’ve lost my place.\nGrace: Flour first. Then we’ll look at the next card.") : Bakery.bakeryCorrected65 ?
                 "Grandma: That’s the right card. We can look together." :
                 "Grandma: These are the pictures I remember. Find each one in the pantry.";
-            BakeryText(pane, new Rect(16, 124, 507, 61), instruction, 18, BakeryInk);
+            if (BakeryCardStory || bakeryApology)
+                KitchenFill(pane, "Grandma’s dialogue backing", new Rect(12, 120, 512, 68), new Color(.95f, .88f, .73f));
+            BakeryText(pane, new Rect(20, 124, 501, 64), instruction, 19, BakeryInk);
             if (BakeryCardStory)
             {
                 BakeryButton(pane, new Rect(20, 195, 494, 44), "Keep the card here", () =>
                 {
-                    Bakery.bakeryShopStories70 |= 1;
+                    Bakery.bakeryShopStories70 |= 1 << BakeryCardStoryIndex;
                     SaveKeepsake();
                     PaintBakery();
                 }, BakeryGreen);

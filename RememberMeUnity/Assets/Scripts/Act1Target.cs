@@ -23,7 +23,8 @@ namespace RememberMe
                 (Mathf.Abs(feet.x-point.x)>.23f || Mathf.Abs(feet.y-point.y)>.115f))return false;
             if (distance > Radius) return false;
             if (distance <= .02f) return true;
-            var obstruction = Physics2D.Linecast(feet, point, 1 << 8).collider;
+            int solid = Id is TargetId.MemoryDoor63 or TargetId.MemoryGrandma63 ? (1 << 8) | (1 << 9) : 1 << 8;
+            var obstruction = Physics2D.Linecast(feet, point, solid).collider;
             return !obstruction || obstruction == Footprint;
         }
     }

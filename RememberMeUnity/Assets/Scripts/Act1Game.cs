@@ -700,28 +700,31 @@ namespace RememberMe
             story.Room = id;
             gateCallLatched = false;
             Grace.gameObject.SetActive(true);
+            Grace.Feet.radius=(id==RoomId.Cemetery?.115f:RoomLayout59.FootRadius/96f)/Grace.transform.localScale.x;
             Grace.Place(savedFeet ?? (returnDoor ? room.ReturnEntry : room.Entry));
+            if (id == RoomId.Flashback)
+            {
+                Grace.LookAt(new Vector2(6,6.5f));
+                PrepareFlashbackMother();
+                if (story.Stage == StoryStage.BeforeArgument) PrepareOpenMemory63();
+                Physics2D.SyncTransforms();
+            }
             // Older saves may contain feet inside furniture that subsequently gained
             // a full footprint. Recover onto the floor before enabling movement.
             if (savedFeet.HasValue)
             {
                 float radius = Grace.Feet.radius * Grace.Feet.transform.lossyScale.x;
-                for (int step = 0; step < 64 && Physics2D.OverlapCircle(Grace.Body.position, radius, 1 << 8); step++)
+                int solid = (1 << 8) | (1 << 9);
+                for (int step = 0; step < 64 && Physics2D.OverlapCircle(Grace.Body.position, radius, solid); step++)
                     Grace.Place(Grace.Body.position + Vector2.down * .12f);
-                if (Physics2D.OverlapCircle(Grace.Body.position, radius, 1 << 8)) Grace.Place(room.Entry);
+                if (Physics2D.OverlapCircle(Grace.Body.position, radius, solid)) Grace.Place(room.Entry);
             }
-            if (id == RoomId.Flashback){
-                Grace.LookAt(new Vector2(6,6.5f));
-                PrepareFlashbackMother();
-            }
-            if (id == RoomId.Flashback && story.Stage == StoryStage.BeforeArgument) PrepareOpenMemory63();
             if (id == RoomId.Cemetery)
             {
                 room.Dad.SetCrying(story.Stage == StoryStage.FindDad);
                 room.Dad.Look(TargetInRoom(TargetId.Grave).FocusArt.transform.position - room.Dad.transform.position);
             }
             WorldCamera.orthographicSize = id == RoomId.Cemetery ? 2.9f : RoomLayout59.ViewHalfHeight / 96f;
-            Grace.Feet.radius=(id==RoomId.Cemetery?.115f:RoomLayout59.FootRadius/96f)/Grace.transform.localScale.x;
             WorldCamera.transform.position = id == RoomId.Flashback ? new Vector3(6, 4.5f, -10) : CameraPosition(Grace.Body.position);
             foreach (var target in room.Targets)
             {
@@ -1136,6 +1139,19 @@ namespace RememberMe
                 if (Physics2D.OverlapCircle(Grace.Body.position, Grace.Feet.radius * Grace.Feet.transform.lossyScale.x, 1 << 8))
                     throw new InvalidOperationException("An older save left Grace embedded in the flashback hearth.");
                 yield return Capture("02d-flashback-old-save-recovery");
+                var grandma = (Vector2)room.Grandma.transform.position;
+                var below = grandma + Vector2.down * .64f;
+                var door = TargetInRoom(TargetId.MemoryDoor63);
+                Vector2 side = new Vector2(6.43f, 5.80f);
+                if (Grace.CanSweep(below, grandma + Vector2.up * .40f) ||
+                    Grace.CanSweep(grandma + Vector2.right * .64f, grandma - Vector2.right * .40f) ||
+                    !Grace.CanSweep(below + Vector2.right * .49f, side) ||
+                    !door.CanReach(side, out _))
+                    throw new InvalidOperationException("Grandma’s feet must block Grace while leaving the right approach to the door clear.");
+                Enter(RoomId.Flashback, savedFeet: grandma);
+                if (Physics2D.OverlapCircle(Grace.Body.position, Grace.Feet.bounds.extents.x, (1 << 8) | (1 << 9)))
+                    throw new InvalidOperationException("An older save left Grace standing inside Grandma.");
+                Debug.Log("V71_GRANDMA_COLLISION_PASS");
                 Grace.Place(entry);
                 yield return Capture("02-flashback");
                 Debug.Log("REMEMBER_FLASHBACK_HEARTH_PASS: first flashback front and side collision verified.");
@@ -1160,6 +1176,7 @@ namespace RememberMe
             // Grandma takes shorter, tentative steps. Dad crosses the room in a hurry.
             float speed = grandma ? .80f : 1.60f;
             float stride = grandma ? .63f : .78f;
+            int solid = (1 << 8) | (grandma ? 0 : 1 << 9);
             float walked = 0;
             float duration = Vector2.Distance(start, end) / speed + .18f;
             for (float t = 0; t < 1;)
@@ -1170,7 +1187,7 @@ namespace RememberMe
                 Vector2 target = Vector2.Lerp(start, end, travelFraction);
                 Vector2 displacement = target - prior;
                 if (displacement.sqrMagnitude > .000001f &&
-                    Physics2D.CircleCast(prior, .105f, displacement.normalized, displacement.magnitude, 1 << 8))
+                    Physics2D.CircleCast(prior, .105f, displacement.normalized, displacement.magnitude, solid))
                 {
                     if (qa) throw new InvalidOperationException(actor.name + " crossed furniture at " + target);
                     break;
@@ -1569,19 +1586,23 @@ namespace RememberMe
             // Grace makes room at the latch. The same move leaves clear floor for
             // Mom to take her hand even if the player approached from the doorway.
             Vector2 before = Grace.Body.position;
-            Vector2 watching = new Vector2(5.25f,4.78f);
-            if (Grace.CanSweep(before,watching))
+            Vector2 watching = new Vector2(5.25f, 4.64f);
+            var retreat = Grace.CanSweep(before, watching) ? new[] { watching } :
+                new[] { new Vector2(6.43f, before.y), new Vector2(6.43f, watching.y), watching };
+            foreach (var stop in retreat)
             {
-                float travel = Mathf.Max(.20f, 1.5f * Vector2.Distance(before, watching) / Grace.WalkSpeed);
+                before = Grace.Body.position;
+                if (!Grace.CanSweep(before, stop)) break;
+                float travel = Mathf.Max(.20f, 1.5f * Vector2.Distance(before, stop) / Grace.WalkSpeed);
                 for (float t=0;t<1;)
                 {
                     t=Mathf.Min(1,t+Time.deltaTime/travel);
-                    Grace.MoveScripted(Vector2.Lerp(before,watching,Mathf.SmoothStep(0,1,t)));
+                    Grace.MoveScripted(Vector2.Lerp(before,stop,Mathf.SmoothStep(0,1,t)));
                     yield return null;
                 }
-                if (qa && Vector2.Distance(Grace.Body.position, watching) > .1f)
-                    throw new InvalidOperationException("Grace did not finish the walk away from the latch.");
             }
+            if (qa && Vector2.Distance(Grace.Body.position, watching) > .1f)
+                throw new InvalidOperationException("Grace did not finish the walk away from the latch.");
             Grace.LookAt(grandmaMark);
             yield return WalkActor(room.Grandma, grandmaMark + Vector2.up * .42f, frameDoor: true);
             yield return TouchFlashbackDoor(room.Grandma, true);
