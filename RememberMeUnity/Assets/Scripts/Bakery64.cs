@@ -249,7 +249,7 @@ namespace RememberMe
             else if (orders) PaintBakeryOrders();
             else if (BakeryBowlPending)
                 PaintBakeryScene("BowlHandoff67", "Grandma brings the mixing bowl",
-                    "Grandma: You thought I’d let you do all the work? Your dad took me to that doctor. He says a busy afternoon might help me sleep. Still don’t like him. Come on, race me.",
+                    "Grandma: The doctor said I could talk to someone about the worrying. He reckons keeping busy might help me sleep, too. Come on, race me.",
                     "Take the spoon", new Rect(297, 309, 149, 119),
                     () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
             else PaintBakeryStir();

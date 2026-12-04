@@ -16,6 +16,7 @@ namespace RememberMe
             public bool called, noteRead, lookedBack, ribbon, cardsSeen, assistedMaze, packed, copied, songPlayed, foundPhoto;
             public bool newPassages, cakeDelivered, leftThroughPorch, chaseForkSeen, enteredBedroomChase;
             public int sealedWings, fadingWing, mazeMemories;
+            public bool expandedCareMaze71;
             public bool houseMaze, shortHouse, alarmRaised, dadTracked;
             public int lostDoors, tintRoom, dadRoom;
             public int houseMazePhase;
@@ -61,7 +62,7 @@ namespace RememberMe
                 case Beat.Displaced65: return NeedsDisplacedLesson ? "Listen at the marked door" : "Follow Grandma’s tune through the marked door";
                 case Beat.Glasshouse65: return "Say goodbye to Grandma.";
                 case Beat.Maze: return storyDemo.memoryMaze65 ?
-                    (storyDemo.mazeMemories & 7) == 7 ? "Follow the tune to the glasshouse door." :
+                    NextMazeMemory() == MazeLandmarks.Length ? "Follow the tune to the glasshouse door." :
                     "Find the " + MazeLandmarks[NextMazeMemory()].ToLowerInvariant() + "." :
                     IsHouseMaze ? HouseMazeObjective() : "Find the lit doorway at the end of the passage.";
                 case Beat.Lamp: return "Follow Grandma’s voice into the parlor.";

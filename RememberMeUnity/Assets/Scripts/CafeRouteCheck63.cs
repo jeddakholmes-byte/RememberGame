@@ -20,7 +20,7 @@ namespace RememberMe
             {
                 if (Time.realtimeSinceStartup > until)
                     throw new InvalidOperationException("Dialogue did not release input in " + currentRoom);
-                routeConfirm = lines != null;
+                routeConfirm = lines != null && !capturingMazeMemory;
                 yield return null;
             }
             // A down edge can only act once during a frame.

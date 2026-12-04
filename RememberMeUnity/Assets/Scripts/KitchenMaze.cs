@@ -54,7 +54,6 @@ namespace RememberMe
             passages = Resources.Load<TextAsset>("KitchenChapter/Data/" + layout).text.Trim().Replace("\r", "").Split('\n');
             passageStart = PassagePoint('S');
             passageExit = PassagePoint('L')+Vector2.up*(PassageTile*.5f-17); // terminal wall is south in map coordinates
-            passageSounds = new[]{PassagePoint('1'),PassagePoint('2'),PassagePoint('3'),passageExit};
             passageGrid = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false, true);
             passageGrid.filterMode = FilterMode.Point;
             passageGrid.wrapMode = TextureWrapMode.Clamp;
@@ -88,6 +87,9 @@ namespace RememberMe
         void EnterPassages(Vector2? savedFeet)
         {
             ReadPassages();
+            passageSounds = expandedPassages65 && storyDemo.expandedCareMaze71 ?
+                new[]{PassagePoint('1'), PassagePoint('4'), PassagePoint('2'), PassagePoint('5'), PassagePoint('3'), PassagePoint('6'), passageExit} :
+                new[]{PassagePoint('1'),PassagePoint('2'),PassagePoint('3'),passageExit};
             Vector2 feet = savedFeet ?? passageStart;
             int x = Mathf.FloorToInt(feet.x/PassageTile), y = Mathf.FloorToInt(feet.y/PassageTile);
             if (!storyDemo.newPassages || PassageSolid(PassageAt(x,y))) feet = passageStart;
@@ -116,13 +118,18 @@ namespace RememberMe
         void RefreshPassageGrid()
         {
             int w = passages[0].Length;
+            int next = expandedPassages65 ? NextMazeMemory() : -1;
             var pixels = new Color32[w*passages.Length];
             for (int y=0;y<passages.Length;y++)
             for (int x=0;x<w;x++)
             {
                 char tile = passages[y][x];
                 int wing = PassageWing(tile);
-                int ornament = tile=='L'?5 : tile=='S'?4 : tile>='1'&&tile<='3' && (!expandedPassages65 || tile-'1' == NextMazeMemory()) ? tile-'0' : wing!=0 && char.IsUpper(tile)?5+wing:0;
+                int ornament = tile == 'L' ? 5 : tile == 'S' ? 4 :
+                    expandedPassages65 && tile - '1' == next && next < MazeLandmarks.Length ?
+                        (next < 3 ? next + 1 : 8 + next - 3) :
+                    !expandedPassages65 && tile is >= '1' and <= '3' ? tile - '0' :
+                    wing != 0 && char.IsUpper(tile) ? 5 + wing : 0;
                 pixels[y*w+x]=new Color32((byte)(PassageSolid(tile)?0:255),(byte)ornament,(byte)wing,255);
             }
             passageGrid.SetPixels32(pixels);

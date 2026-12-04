@@ -25,15 +25,17 @@ const server = http.createServer((req, res) => {
   try {
     const page = await browser.newPage();
     await page.route('**/Build/**', route => route.abort());
-    const entries=['','unity/','unity-v10/','unity-v11/','game/','house-review/game/',
+    const releaseRedirects = fs.readdirSync(path.join(root, release.webRoot))
+      .filter(name => /^v[\d.]+\.html$/.test(name) && name !== release.webEntry);
+    const entries=new Set(['','unity/','unity-v10/','unity-v11/','game/','house-review/game/',
       ...Array.from({length:8},(_,i)=>`unity-v${i+2}/`),
       ...Array.from({length:8},(_,i)=>`archive/web/unity-v${i+2}/`),
-      ...['v41','v54','v55.1','v57.1','v58','v60','v66','v67','v69'].map(v=>`house-review/game/${v}.html`)];
+      ...[...releaseRedirects, 'v55.1.html'].map(name => `${release.webRoot}/${name}`)]);
     for(const entry of entries){
       await page.goto(`http://127.0.0.1:${server.address().port}${prefix}${entry}?embedded=1#handoff`);
       await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}${release.webRoot}/${release.webEntry}?embedded=1#handoff`);
       assert((await page.locator('h1').innerText()).endsWith(release.version));
     }
-    console.log(`ARCHIVE_ROUTES_PASS: ${entries.length} historical/current entries preserve query and hash and reach ${release.version}.`);
+    console.log(`ARCHIVE_ROUTES_PASS: ${entries.size} historical/current entries preserve query and hash and reach ${release.version}.`);
   } finally {await browser.close(); server.close();}
 })().catch(error => {console.error(error);server.close();process.exitCode = 1;});

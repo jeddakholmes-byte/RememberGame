@@ -33,6 +33,16 @@ namespace RememberMe
         {
             room.Grandma.transform.position = new Vector2(5.94f,5.04f);
             room.Grandma.Look(Vector2.down);
+            var footprint = room.Grandma.GetComponentInChildren<BoxCollider2D>();
+            if (!footprint)
+            {
+                var feet = new GameObject("Grandma’s foot collision") { layer = 9 };
+                feet.transform.SetParent(room.Grandma.transform, false);
+                float scale = room.Grandma.transform.lossyScale.x;
+                footprint = feet.AddComponent<BoxCollider2D>();
+                footprint.size = new Vector2(.25f, .19f) / scale;
+                footprint.offset = new Vector2(0f, .035f) / scale;
+            }
             room.Dad.transform.position = new Vector2(7.2f,5.12f);
             room.Dad.Look(Vector2.left);
             flashMom.gameObject.SetActive(true);
@@ -79,6 +89,7 @@ namespace RememberMe
                 Make(TargetId.MemoryMom63,"Go to Mom",new Vector2(5.97f,2.05f),flashMom.Renderer,flashMom),
                 Make(TargetId.MemoryDoor63,"Help Grandma at the front door",new Vector2(6f,6.1f),room.Door)
             };
+            room.Targets[0].Footprint = footprint;
         }
     }
 }

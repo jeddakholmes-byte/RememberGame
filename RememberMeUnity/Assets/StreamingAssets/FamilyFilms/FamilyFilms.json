@@ -25,6 +25,14 @@
           "capture": "v68-dad-picks-up-photo"
         },
         {
+          "source": "DadWithPhoto71.jpg",
+          "panel": "full",
+          "frames": 59,
+          "x": 0.50,
+          "y": 0.42,
+          "capture": "v71-dad-looks-at-photo"
+        },
+        {
           "source": "TheFold.jpg",
           "panel": "top",
           "frames": 52,

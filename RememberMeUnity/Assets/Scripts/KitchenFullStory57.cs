@@ -218,10 +218,10 @@ namespace RememberMe
             hud.TakeContinue();
             float duration = creditsCue66 ? creditsCue66.length : 131f;
             // Device audio can jump or briefly report a stopped voice during WebGL playback.
-            // Start once the cue is ready, then keep every visual beat on the frame clock.
+            // A long frame during browser startup must leave each photograph time onscreen.
             if (creditsTime66 > 0 || !creditsCue66 || music.Current == creditsCue66 && music.IsPlaying ||
                 Time.unscaledTime - creditsOpened66 > 5)
-                creditsTime66 += Time.unscaledDeltaTime;
+                creditsTime66 += Mathf.Min(Time.unscaledDeltaTime, .25f);
             float galleryTime = EndingShots68.Length * EndingShotSeconds68;
             const float overlap = .62f;
             for (int i = 0; i < endingGallery68.Length; i++)

@@ -2,19 +2,18 @@
 
 # Remember Me
 
-**v70 Windows 与网页版**。七岁的 Grace 在奶奶的葬礼、厨房记忆和梨树花园之间，重新理解家人的害怕与陪伴。
+**v71 网页与 Windows 版**。从雷雨夜与葬礼出发，Grace 沿着六段有插画的家庭回忆，从奶奶的烘焙厨房走到花房。
 
-[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v70)
+[在浏览器试玩 v71](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html) · [下载 v71](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71)
 
 ## 从这里开始
 
 | 需要 | 文件或入口 |
 | --- | --- |
-| Windows | [RememberMe-v70-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-Windows.zip) |
-| WebGL | [RememberMe-v70-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-Web.zip) |
-| Unity 6000.6.1f1 | [RememberMe-v70-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-UnityProject.zip) |
-| 改动与操作 | [v70](docs/HANDOFF.zh-CN.md#v70-协作交接) · [v69](RememberMeUnity/Docs/Release69.zh-CN.md) |
-| 交接与验证 | [HANDOFF](docs/HANDOFF.zh-CN.md) |
+| Windows | [RememberMe-v71-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-Windows.zip) |
+| 可自行部署的 WebGL | [RememberMe-v71-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-Web.zip) |
+| Unity 6000.6.1f1 | [RememberMe-v71-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-UnityProject.zip) |
+| 剧情改动与验证 | [v71 交接](docs/HANDOFF.zh-CN.md#v71-协作交接) |
 | 美术与比例检查要求 | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.zh-CN.md) |
 
 完整解压 Windows 包后运行 RememberMe.exe，保留旁边所有文件。选择 New Game 体验完整流程。WASD/方向键移动，Shift 跑步，C 蹲下，E/Enter/Space 交互，I 物品栏，Esc 暂停与存读档，M 房屋地图。
@@ -25,4 +24,4 @@
 
 [协作步骤](CONTRIBUTING.zh-CN.md) · [构建发布](docs/DEPLOY.zh-CN.md) · [交互规范](RememberMeUnity/Docs/Interaction.zh-CN.md)
 
-旧网页构建已从当前分支清除，旧入口转到 v70；历史源码和已发布旧包可从 Git 历史与 Releases 查找。项目保留原画参考和制作剧本。
+已分享的试玩链接会打开 v71。要回看早期版本，可查看对应 Git 标签或从 [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases) 下载。

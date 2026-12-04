@@ -24,14 +24,14 @@ namespace RememberMe.Editor
     {
         public static void Web()
         {
-            PlayerSettings.bundleVersion = "70.0";
+            PlayerSettings.bundleVersion = "71.0";
             KitchenFlowCheck.Verify();
             WebBuild.Build();
         }
 
         public static void Windows()
         {
-            PlayerSettings.bundleVersion = "70.0";
+            PlayerSettings.bundleVersion = "71.0";
             KitchenFlowCheck.Verify();
             Act1Builder.Build();
         }

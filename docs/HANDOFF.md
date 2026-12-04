@@ -1,5 +1,29 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v71 collaboration handoff
+
+In the cemetery memory, walk around Eleanor’s feet to reach the latch. After Mom takes Grace away, Dad lifts the fallen print, looks down at it in a frontal close-up, presses the bent corner, and takes his hand away. The cut back to the cemetery follows the last image.
+
+The bakery gives Eleanor visible, timed-to-the-action dialogue. In the two practice trays she asks again which tin holds flour and searches for the word “butter.” The two tins stay open while Grace answers. In the order game, James’s picture card stays beside the plate and Eleanor resumes Grandpa’s second order one picture at a time. The clock pauses during these exchanges. The scenes draw on ADKS 5, 6, 7, 9, 15, 17, 19, 22, 24 and 30. Repeated questions, word-finding difficulty and losing one’s place while following a recipe also informed the actions. [Alzheimer’s Association signs and symptoms](https://www.alz.org/alzheimers-dementia/10_signs)
+
+| Scene | Family recollection | DAS items |
+| --- | --- | --- |
+| Bell card | Dad joins the race and laughs with Eleanor. | 1, 12, 14 |
+| Spoon card | Dad finds a role beside Eleanor and remembers her two taps. Grace taps and hears a reply. | 1, 4, 12, 14 |
+| Offered hand | Mom describes her fear after the diagnosis, her first instinct to leave, and learning to sit and let Eleanor initiate contact. Grace sits and offers her hand. | 2, 5, 6, 8, 9, 13, 15 |
+| Blue-ribbon tin | Mom recalls the market stall and the marking system that works for Eleanor. Grace follows her knot. | 7, 10, 11, 18 |
+| Recipe sketches | Dad recalls reading steps too quickly and following Eleanor’s pencil drawings. Grace leaves the spoon picture open at the right step. | 3, 4, 18, 19 |
+| Glasshouse lamp | Dad recalls his frustration and finally hearing Eleanor’s concern about the step. Grace leaves the light on. | 10, 15, 16, 19, 20 |
+| Glass of water and slippers | Mom describes Dad checking what Eleanor needs and the family sharing the night shift. Grace leaves the glass within reach, and Dad remembers when Eleanor wanted to put on her own slippers. | 7, 15, 17, 19, 20 |
+
+The six maze landmarks use the music-box route and appear along the original shortest path. Each choice gives Grace a concrete way to respond. An unsuccessful choice returns to the relevant line and can be retried. A saved three-landmark maze from v70 retains its original route, and a new maze starts the six-landmark version.
+
+The built-in ImageGen tool made four 4:3 panels and revised the pickup background. [Dad with the photo](../RememberMeUnity/Assets/StreamingAssets/FamilyFilms/DadWithPhoto71.jpg) uses the existing Dad portraits, PhotoPickup68 and The Fold as references. The prompt places his downcast face and the bent print between the pickup and the thumb shot, with a closed door and rainy light from the sidelight. [The pickup](../RememberMeUnity/Assets/StreamingAssets/FamilyFilms/PhotoPickup68.jpg) keeps the floor-height composition, hand and three photographs. The edit prompt shuts the same door behind him. [Offered hand](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareHand71.png) uses CareWater68 and CareSlippers69 as references, with Eleanor’s fingertips resting on Mom’s open palm beside the blue-flowered cup. [Recipe sketches](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareRecipe71.png) uses the bell’s pencil drawing and the blue cloth as references for the three graphite cooking steps. [Glass of water](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareGlass71.png) uses the earlier water and lamp scenes as references for glass size, seated hand positions and amber light.
+
+Windows completed both sofa endings. Chrome completed the story and full credits. Checks covered save recovery at Eleanor’s feet, the six stops and a restored three-stop save, 12 rooms, 24 doorway ends, and the baking, maze, pursuit and relief music transitions. A long browser frame could skip the first ending photograph, so the ending clock now limits how far it advances on one frame. The earlier chase paths are documented in the v62 walkthrough and verification record.
+
+[Play v71 online](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [Verification](handoff/v71-verification.log) · [Maze](handoff/v71-maze-final.jpg) · [Flashback](handoff/v71-flashback-final.jpg) · [Bakery](handoff/v71-bakery-delivery.jpg) · [Room review](handoff/v71-room-final.jpg)
+
 # v70 collaboration handoff
 
 The Unity project on this branch updates all three bakery games and the route through the displaced house. Pairing and orders restore the original tray and recipe-card layouts. Lid lifts, matched pairs, ingredient selection and plated dishes have short motion cues. The pantry turns and order dialogue pause their clocks. Grandma races from the right bowl and wins the opening heat. The player controls Grace at the left bowl and wins each of the three rounds to move on. The public play links and downloads are recorded in [release.json](../release.json).
