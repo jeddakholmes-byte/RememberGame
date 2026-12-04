@@ -22,7 +22,7 @@ The built-in ImageGen tool made four 4:3 panels and revised the pickup backgroun
 
 Windows completed both sofa endings. Chrome completed the story and full credits. Checks covered save recovery at Eleanor’s feet, the six stops and a restored three-stop save, 12 rooms, 24 doorway ends, and the baking, maze, pursuit and relief music transitions. A long browser frame could skip the first ending photograph, so the ending clock now limits how far it advances on one frame. The earlier chase paths are documented in the v62 walkthrough and verification record.
 
-[v71 downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [Verification](handoff/v71-verification.log) · [Maze](handoff/v71-maze-final.jpg) · [Flashback](handoff/v71-flashback-final.jpg) · [Bakery](handoff/v71-bakery-delivery.jpg) · [Room review](handoff/v71-room-final.jpg)
+[Play v71 online](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html) · [Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [Verification](handoff/v71-verification.log) · [Maze](handoff/v71-maze-final.jpg) · [Flashback](handoff/v71-flashback-final.jpg) · [Bakery](handoff/v71-bakery-delivery.jpg) · [Room review](handoff/v71-room-final.jpg)
 
 # v70 collaboration handoff
 

@@ -2,13 +2,13 @@
 
 # 构建和发布
 
-当前源码位于 RememberMeUnity/，公开版本为 [v70](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html)。GitHub Pages 从 main 分支的仓库根目录发布静态文件，提交已构建的 WebGL 输出后由 Pages 执行部署。
+GitHub Pages 通过 `Deploy Remember Me web` 工作流部署 `main` 分支的站点。[在线试玩 v71](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html)
 
 ## 当前家庭场景试玩
 
-[在线试玩 v70](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html)。可编辑工程位于 `RememberMeUnity/`。网页包按版本放在 `house-review/game/Build/`，发布时更新试玩入口和 `release.json`。v10 及更早链接为历史版本。
+可编辑工程位于 `RememberMeUnity/`。试玩入口是 `house-review/game/v71.html`，网页资源位于 `house-review/game/Build/v71/`。根目录和网页目录中的两份 `release.json` 记录当前入口和源码提交。
 
-审阅版使用默认 gzip 压缩，不添加 `-webBrotli`。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v70` 准备 Pages 文件。Unity 构建成功后仍可能提示原始数据文件超出 GitHub 限制。分包工具会切分该文件，并核对各分片拼接后的内容。
+审阅版使用默认 gzip 压缩。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v71`。脚本会按 GitHub 文件大小限制切分数据，并核对拼接后与原始文件一致。
 
 ## 构建
 
@@ -22,12 +22,12 @@ $projectPath = (Resolve-Path RememberMeUnity).Path
 $outputPath = Join-Path $projectPath 'Build/GitHubPages/docs'
 $logPath = Join-Path $projectPath 'Build/Review/WebBuild.log'
 New-Item -ItemType Directory -Path (Split-Path $logPath) -Force | Out-Null
-& $unityEditor -batchmode -nographics -quit -projectPath $projectPath -buildTarget WebGL -executeMethod RememberMe.Editor.RoomBuild59.Web -customBuildPath $outputPath -logFile $logPath
+& $unityEditor -batchmode -nographics -quit -projectPath $projectPath -buildTarget WebGL -executeMethod RememberMe.Editor.BakeryBuild64.Web -customBuildPath $outputPath -logFile $logPath
 ~~~
 
 检查退出码和日志中的 REMEMBER_CLEAN_WEB_BUILD_PASS。构建会重新装配第一幕场景。
 
-Windows 构建使用同一编辑器和工程，将目标改为 Win64，执行方法改为 RememberMe.Editor.Act1Builder.Build，省去 -customBuildPath，输出为 Build/Windows/RememberMe.exe。
+Windows 构建使用同一编辑器和工程，参数为 `-buildTarget StandaloneWindows64` 和 `-executeMethod RememberMe.Editor.BakeryBuild64.Windows`，默认输出为 `Build/Windows/RememberMe.exe`。
 
 ## 验证
 
@@ -45,11 +45,11 @@ node QA/Verify-Web.cjs
 
 ## 发布新版本
 
-1. 在任务分支完成源码、素材和验证，准备新的成品目录，例如仓库根目录的 unity-v11/。
-2. 将 Build/GitHubPages/docs/ 内的完整输出放入新版本目录，包括 .nojekyll、Build/、index.html 和 Tinos-LICENSE.txt。
-3. 更新根 index.html 的试玩链接、unity/index.html 的固定入口，以及 README 中的当前版本。同步更新 Assets/WebGLTemplates/RememberMePages/index.html 中反馈入口的版本信息。
-4. 提交源码、成品和入口修改，通过 Pull Request 合并至 main。
-5. 查看 Actions 中对应提交的 pages build and deployment。部署成功后，从公开链接检查加载、键盘操作、厨房入口与反馈按钮。
+1. 在任务分支完成源码、素材和验证。
+2. 将打包后的 `Build/<version>/` 和字体许可证放入 `house-review/game/`，将打包生成的 `index.html` 保存为该目录下的 `<version>.html`。
+3. 更新两份发布清单、README 和历史跳转入口。GitHub Releases 保留各版本的下载包，`main` 提供当前网页构建。
+4. 执行 `node tools/check-repo.cjs` 和 `node tools/check-archive-links.cjs`，通过 Pull Request 合并至 `main`。
+5. 确认对应的 Pages 部署已成功。从公开链接检查资源加载、试玩按钮、键盘操作和反馈入口版本。
 
 现有版本目录承载已分享的链接。需要调整历史目录时，先检查入口、引用和对应分享地址。
 

@@ -2,9 +2,9 @@
 
 # Remember Me Unity project
 
-This local project contains v63, the family café revision. Add this directory in Unity Hub, use Unity 6000.6.1f1, and open Assets/Scenes/RememberMeAct1.unity. Install Windows and WebGL support for the respective targets.
+This is the v71 Unity project. Add this directory in Unity Hub, use Unity 6000.6.1f1, and open Assets/Scenes/RememberMeAct1.unity. Install Windows or WebGL support for the build target you need.
 
-[Family café story, controls and source guide](Docs/FamilyCafe63.md) · [Art and scene acceptance](Docs/VisualContinuity.md) · [Historical v62 release](Docs/Release62.md)
+[v71 handoff](../docs/HANDOFF.md) · [Story and controls](Docs/CompleteStory.md) · [Art and scene acceptance](Docs/VisualContinuity.md)
 
 Assets/Editor/Act1Builder.cs assembles scenes; put lasting layout changes in the builder. KitchenPrototype and its partial files own Act II. RoomLayout59 owns figure/scene calibration, furniture collision and painted thresholds; HouseRooms owns connections and safe standing marks.
 
@@ -12,4 +12,4 @@ Art: Assets/Art and Assets/Resources. Audio: Assets/Resources/Soundtrack. Assets
 
 ## Build and verify
 
-Unity batch entry points: RememberMe.Editor.RoomBuild59.Windows / RememberMe.Editor.RoomBuild59.Web, with -customBuildPath for the output. Read Docs/Interaction.md first. After building Windows, run QA/VerifyNative.ps1 -GameFolder <Windows output directory> for spatial/full-story checks. Logs must include V62_ALL_DOOR_GEOMETRY_PASS, V59_SPATIAL_PASS and KITCHEN_ROUTE_PASS. Inspect the runtime art captures before delivery.
+Use `RememberMe.Editor.BakeryBuild64.Windows` or `RememberMe.Editor.BakeryBuild64.Web` for batch builds. Set `-customBuildPath` to choose an output path. Run the Windows player with `-remember-smoke -with-kitchen` for the current story or `-kitchen-check -spatial-check` for room and doorway checks. The logs should show `V71_MAZE_SIX_MEMORIES_PASS` and `KITCHEN_ROUTE_PASS` for the story and `V62_ALL_DOOR_GEOMETRY_PASS` and `V59_SPATIAL_PASS` for the spatial check. Review runtime captures after art changes. [Interaction conventions](Docs/Interaction.md)

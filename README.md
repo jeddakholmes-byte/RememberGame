@@ -2,21 +2,18 @@
 
 # Remember Me
 
-**v70 for Windows and browsers.** Grace revisits her grandmother’s funeral, kitchen memories and pear-tree garden, learning to reach a frightened, tired family through familiar gestures.
+**v71 for browsers and Windows.** Grace follows six illustrated family memories from Eleanor’s bakery to the glasshouse. The game opens with a rainy night and a visit to the cemetery.
 
-[v71 collaboration downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [v71 changes and handoff](docs/HANDOFF.md#v71-collaboration-handoff)
-
-[在线试玩 / Play](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v70.html) · [下载 / Downloads](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v70)
+[Play v71 in your browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html) · [Download v71](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71)
 
 ## Start here
 
 | Task | File or entry |
 | --- | --- |
-| Windows | [RememberMe-v70-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-Windows.zip) |
-| WebGL | [RememberMe-v70-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-Web.zip) |
-| Unity 6000.6.1f1 | [RememberMe-v70-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v70/RememberMe-v70-UnityProject.zip) |
-| Changes and controls | [v70](docs/HANDOFF.md#v70-collaboration-handoff) · [v69](RememberMeUnity/Docs/Release69.md) |
-| Handoff and verification | [HANDOFF](docs/HANDOFF.md) |
+| Windows | [RememberMe-v71-Windows.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-Windows.zip) |
+| WebGL for local hosting | [RememberMe-v71-Web.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-Web.zip) |
+| Unity 6000.6.1f1 | [RememberMe-v71-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-UnityProject.zip) |
+| Story changes and verification | [v71 handoff](docs/HANDOFF.md#v71-collaboration-handoff) |
 | Artwork and scene acceptance | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.md) |
 
 Extract the entire Windows ZIP and run RememberMe.exe with its neighboring files. Choose New Game for the complete route. WASD/arrows move, Shift runs, C crouches, E/Enter/Space interacts, I opens items, Esc pauses/saves, and M opens the house plan.
@@ -27,4 +24,4 @@ The active project is RememberMeUnity/. Artwork lives in Assets/Art and Assets/R
 
 [Contributing](CONTRIBUTING.md) · [Build and deploy](docs/DEPLOY.md) · [Interaction conventions](RememberMeUnity/Docs/Interaction.md)
 
-Obsolete web payloads have been removed from the current branch; old play entries redirect to v70. Earlier source and releases remain in Git history and Releases. Original art references and production scripts remain available.
+Shared play links open v71. To revisit an earlier version, use its tag or download from [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases).

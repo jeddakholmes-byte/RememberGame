@@ -8,6 +8,14 @@ on:
       - 'house-review/index.html'
       - 'house-review/house-map.png'
       - 'house-review/map-defaults.json'
+      - 'release.json'
+      - 'index.html'
+      - '404.html'
+      - 'archive/web/**'
+      - 'unity/index.html'
+      - 'unity-v10/index.html'
+      - 'unity-v11/index.html'
+      - 'game/index.html'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -29,8 +37,10 @@ jobs:
         run: |
           mkdir -p _site/house-review/game
           cp -a house-review/game/. _site/house-review/game/
-          test -f _site/house-review/game/v70.html
-          test -d _site/house-review/game/Build/v70
+          entry=$(jq -er '.webEntry' release.json)
+          version=$(jq -er '.version' release.json)
+          test -f "_site/house-review/game/$entry"
+          test -d "_site/house-review/game/Build/${version//./-}"
           cp house-review/index.html house-review/house-map.png house-review/map-defaults.json _site/house-review/
           cp .nojekyll _site/.nojekyll
           cp index.html 404.html _site/
