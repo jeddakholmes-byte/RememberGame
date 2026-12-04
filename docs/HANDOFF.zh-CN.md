@@ -20,6 +20,10 @@
 
 内置 ImageGen 绘制了四张 4:3 插画，并修了旧拾照片镜头的背景。[爸爸低头看照片](../RememberMeUnity/Assets/StreamingAssets/FamilyFilms/DadWithPhoto71.jpg) 参考原爸爸立绘和相邻镜头，提示词要求保留克制的表情、照片折角和侧窗冷光。[拾照片镜头](../RememberMeUnity/Assets/StreamingAssets/FamilyFilms/PhotoPickup68.jpg) 保留贴地视角、手势和三张照片，按提示关上背景里的同一扇门。[摊开的手掌](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareHand71.png) 参考旧递水和拖鞋图，以真人坐姿绘制奶奶的两指和妈妈的手掌。[手绘食谱](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareRecipe71.png) 参考门铃图卡的铅笔线条和厨房蓝布，画下面粉、搅拌和按面团三步。[玻璃水杯](../RememberMeUnity/Assets/Resources/KitchenChapter/Art/CareGlass71.png) 参考递水与花房灯的画面，保留自然的杯子大小、坐姿和暖色灯光。
 
+Windows 跑通沙发上的两种结尾，Chrome 跑通故事和完整字幕。回归覆盖奶奶脚下的旧存档恢复、六处回忆和旧三站存档、12 个房间、24 个门口，以及烘焙、迷宫、追逐和舒缓配乐的分段。浏览器长帧曾跳过首张片尾照片，现已限制单帧对片尾时间的推进。旧追逐双路线见 v62 流程与验收记录。
+
+[v71 下载](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71) · [验证记录](handoff/v71-verification.log) · [迷宫](handoff/v71-maze-final.jpg) · [墓地回忆](handoff/v71-flashback-final.jpg) · [烘焙](handoff/v71-bakery-delivery.jpg) · [房间比例](handoff/v71-room-final.jpg)
+
 # v70 协作交接
 
 本分支的 Unity 工程更新了三个烘焙小游戏和错位房屋的路线。配对和接单恢复原来的托盘和食谱卡布局，翻盖、配成一对、选取食材和上菜各有短动画。配对和接单中的插话会暂停计时。奶奶用右边的碗先赢下首场，玩家在左边操控 Grace，逐轮赢下三轮才能继续。公开试玩入口和下载记录见 [release.json](../release.json)。
