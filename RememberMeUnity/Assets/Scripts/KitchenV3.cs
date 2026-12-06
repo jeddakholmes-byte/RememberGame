@@ -250,8 +250,6 @@ namespace RememberMe
             }
             else if (step==Beat.Sit)
                 list.Add(Spot(349,609,"Sit beside Dad",SitWithDad));
-            else if (step==Beat.End)
-                list.Add(Spot(352,609,"Care and resources",EndCard));
             if (step==Beat.Sit || step==Beat.End) AddSofaPrint63(list);
             if (step != Beat.Displaced65 && step != Beat.Glasshouse65 && !InPassages) LivedInRoom(list);
             targets=list.ToArray();
@@ -628,9 +626,9 @@ namespace RememberMe
                 "I wish I’d known what to do when she wanted to go out in the rain."
             }, () =>
             Say("Dad", Expression.Reflective, new[]{
-                "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar. That night she was thinking of the house where she grew up.",
-                "I saw the wet step and got scared she’d fall. I shut the door too hard. I frightened you both.",
-                "Later she showed me which step she couldn’t see. I left the lamp on and waited until she took my arm."
+                "Grandma had Alzheimer’s. Sometimes she looked around this house and thought she was somewhere she’d never been. That night she wanted to go back to the house she grew up in.",
+                "I saw the wet steps and thought she’d fall. I slammed the door and scared both of you. Gracie, that was my fault.",
+                "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm."
             }, () =>
             Say("Grace", Expression.Warm, new[]{"I still remember how she sang. Can I stay here a little while?"}, () =>
             Say("Dad", Expression.Warm, new[]{"Of course. I’ll move over. And if the thunder wakes you again, come and get me."}, () =>

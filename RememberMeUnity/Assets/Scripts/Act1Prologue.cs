@@ -643,7 +643,7 @@ namespace RememberMe
 
         internal static string Objective(PrologueStep step) => step switch
         {
-            PrologueStep.LeaveBedroom => "Find Grandma · Door past the rug",
+            PrologueStep.LeaveBedroom => "Go to Grandma’s bedroom",
             PrologueStep.Rest => "Go back to bed",
             PrologueStep.OpenGrandma => "Go to Grandma’s room",
             PrologueStep.LeaveForFuneral => "Open the front door for Dad",
@@ -967,8 +967,9 @@ namespace RememberMe
             int frame = wakePoses == null ? -1 : System.Array.IndexOf(wakePoses, sprite);
             int middle = wakeInbetweens == null ? -1 : System.Array.IndexOf(wakeInbetweens, sprite);
             float luminance = frame >= 0 ? WakeLuminance[frame] : middle >= 0 ? InbetweenLuminance[middle] : 98;
-            float exposure = (frame >= 0 || middle >= 0 ? 67f : 86f) / luminance;
-            return light * new Color(exposure, exposure, exposure, 1);
+            bool gettingUp = frame >= 0 || middle >= 0;
+            float exposure = (gettingUp ? 61f : 76f) / luminance;
+            return light * new Color(exposure * .89f, exposure * .95f, exposure, 1);
         }
 
         void PaintGrace(float flash)

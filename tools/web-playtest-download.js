@@ -1,4 +1,4 @@
-/* The Pages package is versioned, so completed parts can use the browser cache. */
+/* Keep the downloaded game parts in this tab for the current session. */
 globalThis.downloadPlaytestData = async function (parts, partSize, total, progress) {
   const sizes = parts.map((_, i) => Math.min(partSize, total - i * partSize));
   const received = parts.map(() => 0);
@@ -23,7 +23,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         const offset = received[index];
         resetTimeout();
         const options = offset ? {headers: {Range: `bytes=${offset}-`}} : {};
-        const response = await fetch(parts[index], {...options, signal: request.signal});
+        const response = await fetch(parts[index], {...options, cache: "no-store", signal: request.signal});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (offset && response.status === 206) {
           const expectedRange = `bytes ${offset}-${sizes[index] - 1}/${sizes[index]}`;

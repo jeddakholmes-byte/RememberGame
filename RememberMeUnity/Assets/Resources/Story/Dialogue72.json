@@ -62,7 +62,7 @@
     },
     {
       "source": "Remember Me",
-      "zh": "记得我",
+      "zh": "Remember Me",
       "en": "Remember Me",
       "thought": false
     },
@@ -158,13 +158,13 @@
     },
     {
       "source": "Return to Title",
-      "zh": "返回标题",
+      "zh": "返回标题画面",
       "en": "Return to Title",
       "thought": false
     },
     {
       "source": "Return to title",
-      "zh": "返回标题",
+      "zh": "返回标题画面",
       "en": "Return to title",
       "thought": false
     },
@@ -206,7 +206,7 @@
     },
     {
       "source": "E / Enter  ·  Continue",
-      "zh": "E / 回车 · 继续",
+      "zh": "E／回车 · 继续",
       "en": "E / Enter  ·  Continue",
       "thought": false
     },
@@ -230,7 +230,7 @@
     },
     {
       "source": "W / S  or  arrow keys to choose     ·     Click or press Enter to confirm",
-      "zh": "W / S 或方向键选择，点击或按回车确认",
+      "zh": "W／S 或方向键选择　·　点击或按回车确认",
       "en": "W / S  or  arrow keys to choose     ·     Click or press Enter to confirm",
       "thought": false
     },
@@ -554,8 +554,8 @@
     },
     {
       "source": "I usually hear Grandma from the hall when it thunders. Maybe she’s still awake.",
-      "zh": "以前一打雷，隔着走廊都能听见奶奶喊我。刚才怎么没听见？",
-      "en": "She always calls through the hall after thunder. I couldn’t hear her that time.",
+      "zh": "以前一打雷，奶奶就会出来找我。她会不会还没睡？",
+      "en": "Grandma used to come and find me when it thundered. Maybe she’s still awake.",
       "thought": true
     },
     {
@@ -572,26 +572,26 @@
     },
     {
       "source": "Should I take Grandma’s wooden box to the funeral tomorrow?",
-      "zh": "明天去葬礼，我要把妈的木盒带上吗？",
-      "en": "Should I take Grandma’s wooden box to the funeral tomorrow?",
+      "zh": "明天去墓园，我把妈留下的木盒也带上？",
+      "en": "Shall I bring Mum’s wooden box to the cemetery tomorrow?",
       "thought": false
     },
     {
       "source": "She kept the music box beside her pillow. She packed it in this wooden box for Grace. Keep it dry and give it to her when you’re ready.",
-      "zh": "她以前把八音盒放在枕头边。后来她把它收进这只木盒，留给 Grace。你替她护着，等你准备好了再亲手交给 Grace。",
-      "en": "She kept the music box beside her pillow. She packed it in this wooden box for Grace. Keep it dry and give it to her when you’re ready.",
+      "zh": "带上吧。她以前总把八音盒放在枕头边，后来特意装进这个木盒，要留给格蕾丝。明天别淋湿了，你找个时候交给她。",
+      "en": "Yes. She used to keep the music box beside her pillow. She put it in here for Grace. Keep it out of the rain and give it to her when you’re ready.",
       "thought": false
     },
     {
       "source": "Gracie? Did the thunder wake you up?",
-      "zh": "Grace？雷把你吵醒了？",
-      "en": "Gracie? Did the thunder wake you up?",
+      "zh": "格蕾丝，吓着了？来，爸爸在这儿。",
+      "en": "Gracie? That was a big one, wasn’t it? Come here.",
       "thought": false
     },
     {
       "source": "I sang our song outside your door. For a second I thought Grandma would sing back.",
-      "zh": "我在奶奶门外唱了我们的歌。有那么一小会儿，我还以为她会接着唱。",
-      "en": "I sang our song outside your door. For a second I thought Grandma would sing back.",
+      "zh": "我刚才在门外唱奶奶教我的歌。我还以为她会接着唱呢。",
+      "en": "I sang Grandma’s song at the door. For a second I thought she’d sing the next part.",
       "thought": false
     },
     {
@@ -602,8 +602,8 @@
     },
     {
       "source": "Will you wait until I’m asleep?",
-      "zh": "你能等我睡着了再走吗？",
-      "en": "Will you wait until I’m asleep?",
+      "zh": "你们能等我睡着了再走吗？",
+      "en": "Will you both stay until I fall asleep?",
       "thought": false
     },
     {
@@ -854,20 +854,20 @@
     },
     {
       "source": "See the white flowers on the right? That’s her stone. I’ll be here if you want company.",
-      "zh": "看右边那束白花。花后面就是奶奶的墓碑。我在小路边，你想让我陪就来找我。",
-      "en": "See the white flowers on the right? Grandma’s headstone is just behind them. I’ll be by the path if you’d like company.",
+      "zh": "去奶奶的墓碑那儿看看吧，就在右边那束白花旁。想让我陪你，就来牵我的手。",
+      "en": "Go and see Grandma’s grave, love. It’s by the white flowers on the right. You can take my hand if you want me to come.",
       "thought": false
     },
     {
       "source": "Okay.",
-      "zh": "我想先去念念奶奶的名字。",
-      "en": "I want to read her name first.",
+      "zh": "好。",
+      "en": "Okay.",
       "thought": false
     },
     {
       "source": "Eleanor Vance. I know how to read it—Mom taught me.",
-      "zh": "埃莉诺·万斯。奶奶，我现在能把你的全名念出来了。",
-      "en": "Eleanor Vance. I can read the whole thing now, Grandma.",
+      "zh": "埃莉诺·万斯。奶奶，原来这是你的全名。",
+      "en": "Eleanor Vance. Grandma, that’s your whole name.",
       "thought": false
     },
     {
@@ -914,8 +914,8 @@
     },
     {
       "source": "Dad’s still beside her stone, love. I’ll wait for you here.",
-      "zh": "爸爸还在奶奶墓碑旁。我就在小路上等你。",
-      "en": "Dad is still beside Grandma’s headstone. I’ll wait for you on the path.",
+      "zh": "爸爸还在奶奶的墓碑旁。我就在这儿等你。",
+      "en": "Dad’s still beside Grandma’s grave. I’ll wait for you here.",
       "thought": false
     },
     {
@@ -926,14 +926,14 @@
     },
     {
       "source": "He’s looking at the white flowers. I’ll read Grandma’s stone first.",
-      "zh": "他在看那束白花。我还是先去念念奶奶的名字吧。",
-      "en": "He’s looking at the white flowers. I’ll read Grandma’s name at her headstone first.",
+      "zh": "他一直看着那束白花。我先去看看奶奶。",
+      "en": "He hasn’t taken his eyes off the flowers. I’ll go and see Grandma first.",
       "thought": true
     },
     {
       "source": "I think he’d like some company. Go say hello to Grandma at her stone first, love.",
-      "zh": "你先去墓碑那儿跟奶奶说声你好，再看看爸爸想不想有人陪。",
-      "en": "Say hello to Grandma at her headstone first. Then see if Dad wants company.",
+      "zh": "爸爸一个人在那儿站了好久。你先去看看奶奶的墓碑，再过去陪陪他，好吗？",
+      "en": "He’s been standing there a long time. Go to Grandma’s grave first, then see if Dad would like some company.",
       "thought": false
     },
     {
@@ -1016,14 +1016,14 @@
     },
     {
       "source": "Grandma wants to go out. Come over to the door with me. The steps are slippery in this rain.",
-      "zh": "奶奶想出去。Grace，待在我身边。雨把外面的台阶淋滑了。",
-      "en": "Grandma wants to go outside. Stay here with me, Grace. The rain’s made the steps slippery.",
+      "zh": "奶奶想出去。跟我来，咱们一起看看。外头的台阶淋了雨，有点滑。",
+      "en": "Grandma wants to go out. Come with me. The rain’s made those steps slippery.",
       "thought": false
     },
     {
       "source": "My mother waits in her coat if I'm late. I'll show her the pictures when I get there.",
-      "zh": "我回去晚了，我妈会穿着外套等我。我还想把这些照片拿给她看呢。",
-      "en": "My mother waits in her coat if I'm late. I'll show her the pictures when I get there.",
+      "zh": "我一回去晚了，妈妈就披着外套在门口等。我到家就把照片给她看。",
+      "en": "My mother puts her coat on and waits by the door if I’m late. I’ll show her the photographs when I get home.",
       "thought": false
     },
     {
@@ -1046,8 +1046,8 @@
     },
     {
       "source": "Mum, look at the steps. You'll slip.",
-      "zh": "妈，等等。我刚看见水顺着台阶往下流。",
-      "en": "Mum, wait. I just saw water running down that step.",
+      "zh": "妈，先等一下，台阶滑！",
+      "en": "Mum, wait. Those steps are slippery.",
       "thought": false
     },
     {
@@ -1238,7 +1238,7 @@
     },
     {
       "source": "The little key is beside Grandma’s star stamp.",
-      "zh": "小铜钥匙就放在星星模子旁边。",
+      "zh": "小钥匙就在奶奶的星星印模旁。",
       "en": "The little key is beside Grandma’s star stamp.",
       "thought": false
     },
@@ -1250,14 +1250,14 @@
     },
     {
       "source": "Grandma? …Grandma! It’s you. You’re right there.",
-      "zh": "奶奶？……奶奶！真的是你。你就在这儿。",
-      "en": "Grandma? …Grandma! It’s you. You’re right there.",
+      "zh": "……奶奶？真的是你！",
+      "en": "…Grandma? It’s really you!",
       "thought": false
     },
     {
       "source": "I went all the way to your door last night. I had something to tell you, and now I can’t remember a word of it.",
-      "zh": "昨晚我一直走到你门口。我本来有话想跟你说，现在一个字都想不起来了。",
-      "en": "I went all the way to your door last night. I had something to tell you, and now I can’t remember a word of it.",
+      "zh": "我昨晚跑到你房门口。我想了好多话要跟你说，可一见到你，我全忘了。",
+      "en": "I went to your room last night. I had so much to tell you, and now I can’t remember any of it.",
       "thought": false
     },
     {
@@ -1886,20 +1886,20 @@
     },
     {
       "source": "The doctor said the shaking was a separate thing. Would you steady the bowl for me?",
-      "zh": "医生说，手抖是另一回事。你能帮我扶一下碗吗？",
-      "en": "The doctor said the shaking was a separate thing. Would you steady the bowl for me?",
+      "zh": "医生说手抖是另一回事。格蕾丝，帮我扶一下碗好吗？",
+      "en": "The doctor said the shaking was something else. Would you hold the bowl steady for me, Gracie?",
       "thought": false
     },
     {
       "source": "I’ve got it. Want one more turn together? I liked standing here with you.",
-      "zh": "我扶着呢。我们再一起搅一下？我喜欢挨着你站在这儿。",
-      "en": "I’ve got it. Want one more turn together? I liked standing here with you.",
+      "zh": "扶住啦。我们再搅一会儿吧？我喜欢跟你挨在一起做点心。",
+      "en": "I’ve got it. Shall we do one more together? I like baking next to you.",
       "thought": false
     },
     {
       "source": "So did I. Next time I make biscuits, will you stand by me again?",
-      "zh": "我也是。下次烤饼干，你还站我旁边好不好？",
-      "en": "So did I. Next time I make biscuits, will you stand by me again?",
+      "zh": "我也喜欢。下次咱们还站在这儿，一人一边。",
+      "en": "So do I. Next time we’ll take a side each, just like this.",
       "thought": false
     },
     {
@@ -1958,13 +1958,13 @@
     },
     {
       "source": "There’s a voice by the marked door.",
-      "zh": "有标记的门后面，有人在说话。",
+      "zh": "有声音从那扇做了记号的门传来。",
       "en": "There’s a voice by the marked door.",
       "thought": false
     },
     {
       "source": "The tune moved. Follow it to the next marked door.",
-      "zh": "声音换地方了。循着旋律去下一扇有标记的门。",
+      "zh": "声音换了个方向。听着八音盒去找下一扇有记号的门。",
       "en": "The tune moved. Follow it to the next marked door.",
       "thought": false
     },
@@ -2030,19 +2030,19 @@
     },
     {
       "source": "R  ·  Follow the tune",
-      "zh": "R · 听八音盒",
+      "zh": "R · 听八音盒找路",
       "en": "R  ·  Follow the tune",
       "thought": false
     },
     {
       "source": "M  Map",
-      "zh": "M · 地图",
+      "zh": "M  地图",
       "en": "M  Map",
       "thought": false
     },
     {
       "source": "Paths Grace remembers",
-      "zh": "Grace 走过的路",
+      "zh": "走过的迷宫",
       "en": "Paths Grace remembers",
       "thought": false
     },
@@ -2228,13 +2228,13 @@
     },
     {
       "source": "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
-      "zh": "妈让我负责扶碗。我一让碗晃，她就笑。",
+      "zh": "你奶奶让我扶着碗。碗一晃，她就笑得停不下来。",
       "en": "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
       "thought": false
     },
     {
       "source": "I did it on purpose the last time. Then she made me wipe the whole table. Fair enough.",
-      "zh": "最后我就故意又晃了一次。然后她让我把整张桌子擦干净。我认了。",
+      "zh": "后来我故意晃给她看。结果她让我把整张桌子擦了一遍。也是我活该。",
       "en": "I did it on purpose the last time. Then she made me wipe the whole table. Fair enough.",
       "thought": false
     },
@@ -2282,7 +2282,7 @@
     },
     {
       "source": "One night I heard her say she couldn’t see the step. I put the glasshouse lamp on and waited beside it. She came over and showed me where the latch stuck.",
-      "zh": "有天晚上我终于听清她在说「我看不见台阶」。我打开花房的灯，站在旁边等。她走过来，指给我看门闩卡在哪儿。",
+      "zh": "后来有一晚，我总算听清她在说看不见台阶。我点亮花房的灯，在旁边等她。她走过来，指给我看门闩卡在了哪儿。",
       "en": "One night I heard her say she couldn’t see the step. I put the glasshouse lamp on and waited beside it. She came over and showed me where the latch stuck.",
       "thought": false
     },
@@ -2312,13 +2312,13 @@
     },
     {
       "source": "After that, I looked forward to our Thursdays. Come sit beside her. Give her time to reach for you.",
-      "zh": "后来我开始盼星期四。坐到她身边，等她自己决定要不要伸手。",
+      "zh": "后来我都盼着星期四，能去陪她坐一会儿。你也可以在她身边坐下，等她自己把手伸过来。",
       "en": "After that, I looked forward to our Thursdays. Come sit beside her. Give her time to reach for you.",
       "thought": false
     },
     {
       "source": "Her fingers are warm. I can stay a little while.",
-      "zh": "她把两根手指放到我手心里了。我陪她坐到她想动为止。",
+      "zh": "奶奶的手指暖暖的。我可以在这儿多陪她一会儿。",
       "en": "She put two fingers in my hand. I can stay until she wants to move.",
       "thought": true
     },
@@ -2366,7 +2366,7 @@
     },
     {
       "source": "It’s right where she can see it. The tune is coming from the glasshouse door.",
-      "zh": "她自己够得着了。我在这儿陪着，万一她想说说话呢。花房那边传来一整句旋律。",
+      "zh": "水杯就在她手边了。歌声是从花房门口传来的。",
       "en": "She can reach it herself. I’ll stay in case she’d like to talk. The tune is coming from the glasshouse.",
       "thought": true
     },
@@ -2756,8 +2756,8 @@
     },
     {
       "source": "Gracie? Did the thunder wake you?",
-      "en": "Gracie? Did the thunder wake you?",
-      "zh": "Grace？雷把你吵醒了？",
+      "en": "Gracie? That was a big one, wasn’t it? Come here.",
+      "zh": "格蕾丝，吓着了？来，爸爸在这儿。",
       "thought": false
     },
     {
@@ -2822,8 +2822,8 @@
     },
     {
       "source": "I want to read her name first.",
-      "en": "I want to read her name first.",
-      "zh": "我想先去念念奶奶的名字。",
+      "en": "I want to go and see Grandma first.",
+      "zh": "我想先自己去看看奶奶。",
       "thought": false
     },
     {
@@ -5373,55 +5373,55 @@
     {
       "source": "It smells like the leaves Grandma rubbed between her fingers.",
       "en": "It smells like the leaves Grandma rubbed between her fingers.",
-      "zh": "这个味道像奶奶在手指间揉过、递到我鼻子前的叶子。",
+      "zh": "闻起来像奶奶以前拈在手里揉的叶子。",
       "thought": true
     },
     {
       "source": "Three stones in a row. One’s just a little crooked.",
       "en": "Three stones in a row. One’s just a little crooked.",
-      "zh": "三颗小石子排成一排。有人把中间那颗摆得有点歪。",
+      "zh": "三块墓碑排在一起，有一块歪了一点。",
       "thought": true
     },
     {
       "source": "The stone birdbath is full to the brim. No birds today.",
       "en": "The stone birdbath is full to the brim. No birds today.",
-      "zh": "水都满到边上了。下雨的时候，小鸟都去哪儿呢？",
+      "zh": "石头鸟浴盆都快盛不下雨水了。今天一只鸟也没来。",
       "thought": true
     },
     {
       "source": "My sleeve’s wet where I touched the gate. Grandma brought me through here in the spring.",
       "en": "My sleeve’s wet where I touched the gate. Grandma brought me through here in the spring.",
-      "zh": "春天奶奶带我走过这扇门。她走一步，我得走两步。",
+      "zh": "袖口蹭到铁门，湿了一块。春天的时候，奶奶带我从这儿走过。",
       "thought": true
     },
     {
       "source": "Pages full of grown-up names. A raindrop smudged the corner of one.",
       "en": "Pages full of grown-up names. A raindrop smudged the corner of one.",
-      "zh": "有个人的名字，最后一个字母被雨晕开了。希望还能认出来。",
+      "zh": "几页纸密密麻麻都是大人的名字。有个名字被雨点洇开了。",
       "thought": true
     },
     {
       "source": "The rain took most of the words. I can still read ‘Still here.’",
       "en": "The rain took most of the words. I can still read ‘Still here.’",
-      "zh": "字大多被雨冲掉了。还认得出「还在这里」。",
+      "zh": "好多字都被雨淋糊了，还看得清「我还在这儿」。",
       "thought": true
     },
     {
       "source": "The stone looks very old, but those flowers are fresh.",
       "en": "The stone looks very old, but those flowers are fresh.",
-      "zh": "石头都掉角了。有人还送来了新鲜的花。",
+      "zh": "墓碑旧得都掉色了，花倒是刚放上去的。",
       "thought": true
     },
     {
       "source": "I can’t make out the name. Someone still comes to leave flowers.",
       "en": "I can’t make out the name. Someone still comes to leave flowers.",
-      "zh": "名字看不清了。还有人记得送花来。",
+      "zh": "名字已经看不清了，还有人来看望，放一束花。",
       "thought": true
     },
     {
       "source": "They have the same last name, like me and Dad.",
       "en": "They have the same last name, like me and Dad.",
-      "zh": "他们的姓都一样，就像我和爸爸的姓一样。",
+      "zh": "这几个人都姓一样的姓，就像我和爸爸。",
       "thought": true
     },
     {
@@ -5504,14 +5504,14 @@
     },
     {
       "source": "Dad’s beside her stone. I could just stand next to him.",
-      "en": "Dad’s beside Grandma’s headstone. I could stand with him.",
-      "zh": "爸爸在奶奶墓碑旁。我过去陪他站会儿吧。",
+      "en": "Dad’s still at Grandma’s grave. I could go and stand with him.",
+      "zh": "爸爸还在奶奶墓碑旁。我过去陪他站一会儿吧。",
       "thought": true
     },
     {
       "source": "Objective",
       "en": "Objective",
-      "zh": "目标",
+      "zh": "任务",
       "thought": false
     },
     {
@@ -5523,7 +5523,7 @@
     {
       "source": "Run",
       "en": "Run",
-      "zh": "奔跑",
+      "zh": "跑步",
       "thought": false
     },
     {
@@ -5535,7 +5535,7 @@
     {
       "source": "Interact",
       "en": "Interact",
-      "zh": "交互",
+      "zh": "互动",
       "thought": false
     },
     {
@@ -5578,6 +5578,1500 @@
       "source": "Lamplight",
       "en": "Lamplight",
       "zh": "夜里灯火",
+      "thought": false
+    },
+    {
+      "source": "Mom pointed out the white flowers on the right. I want to read Grandma’s name.",
+      "zh": "妈妈说奶奶的墓碑就在右边那束白花旁。我想过去看看她。",
+      "en": "Mum said Grandma’s grave is by the white flowers on the right. I want to go and see her.",
+      "thought": false
+    },
+    {
+      "source": "I’d better get home. My other shoe was here a minute ago.",
+      "zh": "我得回家了。奇怪，另一只鞋刚才还在这儿。",
+      "en": "I’d better get home. My other shoe was here a minute ago.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Apple pie. You always took the corner with the most crust when you were little.",
+      "zh": "奶奶：苹果派呀。你小时候总挑酥皮最多的那一块。",
+      "en": "Grandma: Apple pie! You always wanted the corner with the most crust.",
+      "thought": false
+    },
+    {
+      "source": "Grace: He asked for a blueberry scone. You said he used to pick the apples out…",
+      "zh": "格蕾丝：爸爸点的是蓝莓司康。你刚才还说他小时候会把苹果挑出来……",
+      "en": "Grace: Dad ordered a blueberry scone. You said he used to pick the apples out…",
+      "thought": false
+    },
+    {
+      "source": "Dad: Thanks for thinking of me, Mum. You always saved me a good bit of crust. Will you share this with me?",
+      "zh": "爸爸：谢谢你还记得，妈。你总把最脆的那一块留给我。这个咱俩一人一半，好吗？",
+      "en": "Dad: You always saved me the good bit, Mum. Thanks for remembering. Shall we share this one?",
+      "thought": false
+    },
+    {
+      "source": "Grandma: The doctor said I could talk to someone about the worrying. He reckons keeping busy might help me sleep, too. Come on, race me.",
+      "zh": "奶奶：医生说我白天多动一动，晚上兴许能睡踏实点。他说得倒轻巧。来，咱俩比一局！",
+      "en": "Grandma: The doctor reckons moving about more in the daytime might help me sleep. Easy for him to say. Come on, race me.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Drat, my hand again. The doctor said the shake was a separate thing.\nGrace: I’ll hold the bowl.",
+      "zh": "奶奶：哎呀，手又抖了。医生说手抖是另一回事。\n格蕾丝：我来扶碗。",
+      "en": "Grandma: Oh, that’s my hand again. The doctor said the shaking was something else.\nGrace: I’ll hold the bowl.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Still quick as ever, see? That doctor went on about somebody being there day and night. Set it back up, love. I bet you’ll have me this time.",
+      "zh": "奶奶：瞧，我手还快着呢！医生说以后得有人白天黑夜都陪着我。来，再把碗摆好，这回说不定你就赢啦。",
+      "en": "Grandma: Still quick, see? The doctor talked about someone having to stay with me day and night, eventually. Set the bowls up again, love. I bet you’ll get me this time.",
+      "thought": false
+    },
+    {
+      "source": "Sound effects",
+      "zh": "音效",
+      "en": "Sound effects",
+      "thought": false
+    },
+    {
+      "source": "Skip film",
+      "zh": "跳过动画",
+      "en": "Skip film",
+      "thought": false
+    },
+    {
+      "source": "No items collected yet.",
+      "zh": "还没有收集到物品。",
+      "en": "No items collected yet.",
+      "thought": false
+    },
+    {
+      "source": "Go to Grandma’s bedroom",
+      "zh": "去奶奶的卧室",
+      "en": "Go to Grandma’s bedroom",
+      "thought": false
+    },
+    {
+      "source": "Come on, sweetheart. Let’s tuck you back in.",
+      "zh": "来，宝贝，我们陪你回床上。",
+      "en": "Come on, sweetheart. Let’s tuck you back in.",
+      "thought": false
+    },
+    {
+      "source": "Through the right-hand door, then straight to Grandma’s bedroom.",
+      "zh": "从右边的门过去，直走就是奶奶的卧室。",
+      "en": "Through the right-hand door, then straight to Grandma’s bedroom.",
+      "thought": false
+    },
+    {
+      "source": "I thought I heard her for a second.",
+      "zh": "刚才那一下，我还以为真听见奶奶了。",
+      "en": "I thought I heard her for a second.",
+      "thought": false
+    },
+    {
+      "source": "Of course. We’re both here.",
+      "zh": "当然。我和爸爸都在这儿。",
+      "en": "Of course. We’re both here.",
+      "thought": false
+    },
+    {
+      "source": "One...",
+      "zh": "一……",
+      "en": "One...",
+      "thought": false
+    },
+    {
+      "source": "Two. I’ve got your hand, Gracie.",
+      "zh": "二。爸爸牵着你的手呢。",
+      "en": "Two. I’ve got your hand, Gracie.",
+      "thought": false
+    },
+    {
+      "source": "Okay. I want to go by myself.",
+      "zh": "嗯，我想先自己过去。",
+      "en": "Okay. I want to go by myself.",
+      "thought": false
+    },
+    {
+      "source": "Stand beside Dad",
+      "zh": "走到爸爸身边",
+      "en": "Stand beside Dad",
+      "thought": false
+    },
+    {
+      "source": "Stand quietly by Dad",
+      "zh": "安静地陪在爸爸身边",
+      "en": "Stand quietly by Dad",
+      "thought": false
+    },
+    {
+      "source": "Leave the memory",
+      "zh": "离开回忆",
+      "en": "Leave the memory",
+      "thought": false
+    },
+    {
+      "source": "Mom  ·  By the path",
+      "zh": "妈妈",
+      "en": "Mom  ·  By the path",
+      "thought": false
+    },
+    {
+      "source": "Mom  ·  From the path",
+      "zh": "妈妈",
+      "en": "Mom  ·  From the path",
+      "thought": false
+    },
+    {
+      "source": "I want to go back to my bed.",
+      "zh": "我想回床上去。",
+      "en": "I want to go back to my bed.",
+      "thought": false
+    },
+    {
+      "source": "Dad’s hands are full. I’ll get the front door.",
+      "zh": "爸爸腾不出手，我去开大门。",
+      "en": "Dad’s hands are full. I’ll get the front door.",
+      "thought": false
+    },
+    {
+      "source": "The door to the hall is just past my rug.",
+      "zh": "走过地毯就是卧室门。",
+      "en": "The door to the hall is just past my rug.",
+      "thought": false
+    },
+    {
+      "source": "Her room is through the right-hand door, past the clock.",
+      "zh": "过右边那扇门，再直走就到奶奶房间。",
+      "en": "Her room is through the right-hand door, past the clock.",
+      "thought": false
+    },
+    {
+      "source": "That’s Dad’s voice. I can push her door open now.",
+      "zh": "是爸爸的声音。我可以推门进去。",
+      "en": "That’s Dad’s voice. I can push her door open now.",
+      "thought": false
+    },
+    {
+      "source": "I’ll stand close to Grandma’s door on the right and listen.",
+      "zh": "我到奶奶的卧室门口听一听。",
+      "en": "I’ll stand close to Grandma’s door on the right and listen.",
+      "thought": false
+    },
+    {
+      "source": "I came through the dining room. I can get back to the hall that way.",
+      "zh": "我从餐厅过来的，可以原路回走廊。",
+      "en": "I came through the dining room. I can get back to the hall that way.",
+      "thought": false
+    },
+    {
+      "source": "Through the sitting room, then back to the clock.",
+      "zh": "穿过客厅，回到走廊。",
+      "en": "Through the sitting room, then back to the clock.",
+      "thought": false
+    },
+    {
+      "source": "I’ll go back through the sitting room. I need the hall with the clock.",
+      "zh": "从客厅原路回走廊。",
+      "en": "I’ll go back through the sitting room. I need the hall with the clock.",
+      "thought": false
+    },
+    {
+      "source": "I need the clock hall. I can find her door from there.",
+      "zh": "先回走廊，我就能找到奶奶房间。",
+      "en": "I need the clock hall. I can find her door from there.",
+      "thought": false
+    },
+    {
+      "source": "Dad’s keeping something dry under his coat. I’ll go to him.",
+      "zh": "爸爸怀里护着什么东西。我过去看看。",
+      "en": "Dad’s keeping something dry under his coat. I’ll go to him.",
+      "thought": false
+    },
+    {
+      "source": "I remember the view from that window.",
+      "zh": "我还记得从那扇窗看出去的样子。",
+      "en": "I remember the view from that window.",
+      "thought": false
+    },
+    {
+      "source": "Ready, Gracie? Get that box inside your coat.",
+      "zh": "准备好了吗，格蕾丝？把盒子护在外套里，别淋湿了。",
+      "en": "Ready, Gracie? Get that box inside your coat.",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s parcel",
+      "zh": "奶奶留下的木盒",
+      "en": "Grandma’s parcel",
+      "thought": false
+    },
+    {
+      "source": "Music box & key",
+      "zh": "八音盒和钥匙",
+      "en": "Music box & key",
+      "thought": false
+    },
+    {
+      "source": "Biscuit stamp in the blue cloth",
+      "zh": "蓝布里的饼干印模",
+      "en": "Biscuit stamp in the blue cloth",
+      "thought": false
+    },
+    {
+      "source": "Blue storybook",
+      "zh": "蓝色故事书",
+      "en": "Blue storybook",
+      "thought": false
+    },
+    {
+      "source": "Blue ribbon",
+      "zh": "蓝丝带",
+      "en": "Blue ribbon",
+      "thought": false
+    },
+    {
+      "source": "Your place and keepsakes were saved.",
+      "zh": "已保存当前位置和物品。",
+      "en": "Your place and keepsakes were saved.",
+      "thought": false
+    },
+    {
+      "source": "Couldn’t write the save file.",
+      "zh": "存档写入失败。",
+      "en": "Couldn’t write the save file.",
+      "thought": false
+    },
+    {
+      "source": "There is no readable save.",
+      "zh": "没有可读取的存档。",
+      "en": "There is no readable save.",
+      "thought": false
+    },
+    {
+      "source": "Prologue · The storm",
+      "zh": "序章 · 雷雨夜",
+      "en": "Prologue · The storm",
+      "thought": false
+    },
+    {
+      "source": "Act I · Cemetery",
+      "zh": "第一幕 · 墓园",
+      "en": "Act I · Cemetery",
+      "thought": false
+    },
+    {
+      "source": "Act I · The house",
+      "zh": "第一幕 · 老屋",
+      "en": "Act I · The house",
+      "thought": false
+    },
+    {
+      "source": "Talk to Mom",
+      "zh": "和妈妈说话",
+      "en": "Talk to Mom",
+      "thought": false
+    },
+    {
+      "source": "Look into the puddle",
+      "zh": "看看水洼",
+      "en": "Look into the puddle",
+      "thought": false
+    },
+    {
+      "source": "This is the blanket she’d put over my knees. It’s scratchy on this side.",
+      "zh": "奶奶总把这条毯子盖在我膝盖上。这一面有点扎。",
+      "en": "This is the blanket she’d put over my knees. It’s scratchy on this side.",
+      "thought": false
+    },
+    {
+      "source": "It’s the same blue as the ribbon. She kept little bits of thread for when things tore.",
+      "zh": "和那条蓝丝带一个颜色。奶奶留着这些线，衣服破了好补。",
+      "en": "It’s the same blue as the ribbon. She kept little bits of thread for when things tore.",
+      "thought": false
+    },
+    {
+      "source": "That one’s for Dad. She wrote, ‘The kettle’s on.’",
+      "zh": "这是给爸爸的，上面写着：「水烧上了。」",
+      "en": "That one’s for Dad. She wrote, ‘The kettle’s on.’",
+      "thought": false
+    },
+    {
+      "source": "That little cup’s mine. She used to fill it with milk.",
+      "zh": "小杯子是我的。奶奶以前给我倒牛奶就用这个。",
+      "en": "That little cup’s mine. She used to fill it with milk.",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s cup. I wasn’t allowed to carry it when it was full.",
+      "zh": "奶奶的杯子。装满的时候，她怕我端洒，不让我碰。",
+      "en": "Grandma’s cup. I wasn’t allowed to carry it when it was full.",
+      "thought": false
+    },
+    {
+      "source": "I remember this.",
+      "zh": "这个我记得。",
+      "en": "I remember this.",
+      "thought": false
+    },
+    {
+      "source": "Is that Dad?",
+      "zh": "那是爸爸吗？",
+      "en": "Is that Dad?",
+      "thought": false
+    },
+    {
+      "source": "His boot got stuck. Came right off his foot. He tried to hop home.",
+      "zh": "他的靴子陷在泥里，一抬脚就掉了。他还想单脚蹦回家呢。",
+      "en": "His boot got stuck. Came right off his foot. He tried to hop home.",
+      "thought": false
+    },
+    {
+      "source": "The mud's on her skirt, too. She's laughing harder than he is.",
+      "zh": "她裙子上也溅了泥。她笑得比爸爸还厉害。",
+      "en": "The mud's on her skirt, too. She's laughing harder than he is.",
+      "thought": false
+    },
+    {
+      "source": "There's a button missing. Grandpa paid for a cup of tea with one just like it.",
+      "zh": "少了一颗扣子。爷爷以前拿一模一样的扣子跟我买过一杯茶。",
+      "en": "There's a button missing. Grandpa paid for a cup of tea with one just like it.",
+      "thought": false
+    },
+    {
+      "source": "I'm putting the washing down. I'll stay with you. We can see the steps from here.",
+      "zh": "我先把衣服放下。来，我陪着你。从这里也能看到台阶。",
+      "en": "I'm putting the washing down. I'll stay with you. We can see the steps from here.",
+      "thought": false
+    },
+    {
+      "source": "There’s a flower in here. I think this goes on the shelf in the back room.",
+      "zh": "书里夹着一朵花。这本书好像该放回里屋的书架。",
+      "en": "There’s a flower in here. I think this goes on the shelf in the back room.",
+      "thought": false
+    },
+    {
+      "source": "Something fell out when I put the book back. ‘One more story, if there’s time.’",
+      "zh": "把书放回去的时候掉出一张纸。「有空的话，再讲一个故事。」",
+      "en": "Something fell out when I put the book back. ‘One more story, if there’s time.’",
+      "thought": false
+    },
+    {
+      "source": "The blue book fits right there.",
+      "zh": "蓝色那本正好能放进去。",
+      "en": "The blue book fits right there.",
+      "thought": false
+    },
+    {
+      "source": "There’s a space between the books.",
+      "zh": "书架上还空着一本书的位置。",
+      "en": "There’s a space between the books.",
+      "thought": false
+    },
+    {
+      "source": "Look through the back room for Grandma",
+      "zh": "去里屋找奶奶",
+      "en": "Look through the back room for Grandma",
+      "thought": false
+    },
+    {
+      "source": "Return to the back room",
+      "zh": "回里屋",
+      "en": "Return to the back room",
+      "thought": false
+    },
+    {
+      "source": "Look through the bay window",
+      "zh": "从凸窗往外看",
+      "en": "Look through the bay window",
+      "thought": false
+    },
+    {
+      "source": "Lift {0} and {1}, love. I think I put a pair there.",
+      "zh": "宝贝，掀开 {0} 和 {1} 看看。我记得这两个是一对。",
+      "en": "Lift {0} and {1}, love. I think I put a pair there.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: These are all ready for our bakery.",
+      "zh": "奶奶：全配好了。咱们的店这下可不缺食材了！",
+      "en": "Grandma: These are all ready for our bakery.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: That’s sugar. I did the same thing at the market. I paid for the flour, then gave the shopkeeper the money all over again.",
+      "zh": "奶奶：这个是糖。前两天我在集市也是这么糊涂，买面粉明明付了钱，又给了人家一遍。",
+      "en": "Grandma: That’s sugar. I did the same thing at the market. I paid for the flour, then gave the shopkeeper the money all over again.",
+      "thought": false
+    },
+    {
+      "source": "Grace: Let’s leave the flour tin open so we can see it.",
+      "zh": "格蕾丝：面粉在这儿。咱们先别盖上，一眼就能看见。",
+      "en": "Grace: Let’s leave the flour tin open so we can see it.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Flour and… what’s the word? I get so flustered when this happens. The doctor said I could talk to someone about it.",
+      "zh": "奶奶：面粉和……那个词怎么说来着？我一着急就更想不起来。医生说，心里烦的时候可以找人聊聊。",
+      "en": "Grandma: Flour and… what’s the word? I get so flustered when this happens. The doctor said I could talk to someone about it.",
+      "thought": false
+    },
+    {
+      "source": "Grace: Butter. Here it is. We can leave this tin open.",
+      "zh": "格蕾丝：黄油。就在这儿，这个盖子先别盖。",
+      "en": "Grace: Butter. Here it is. We can leave this tin open.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: I’ve mixed them up. Leave the lids off a moment, love. We can look together.",
+      "zh": "奶奶：哎呀，我记混了。盖子先别盖，咱们一起看看。",
+      "en": "Grandma: I’ve mixed them up. Leave the lids off a moment, love. We can look together.",
+      "thought": false
+    },
+    {
+      "source": "Mom: You remembered the strawberries, love.",
+      "zh": "妈妈：你还记得加草莓呀。",
+      "en": "Mom: You remembered the strawberries, love.",
+      "thought": false
+    },
+    {
+      "source": "Dad: That smells just like Sunday mornings.",
+      "zh": "爸爸：这个香味，跟以前礼拜天早上一样。",
+      "en": "Dad: That smells just like Sunday mornings.",
+      "thought": false
+    },
+    {
+      "source": "Grandpa: I’d pay an extra button for that!",
+      "zh": "爷爷：这个我愿意多付一颗扣子！",
+      "en": "Grandpa: I’d pay an extra button for that!",
+      "thought": false
+    },
+    {
+      "source": "Aunt: Save me the little corner with all the fruit.",
+      "zh": "姑姑：果子最多的那一角留给我呀。",
+      "en": "Aunt: Save me the little corner with all the fruit.",
+      "thought": false
+    },
+    {
+      "source": "James: That’s the best thing I’ve had with a cup of tea.",
+      "zh": "詹姆斯：这个配茶最香了。",
+      "en": "James: That’s the best thing I’ve had with a cup of tea.",
+      "thought": false
+    },
+    {
+      "source": "Choose the ingredients",
+      "zh": "选食材",
+      "en": "Choose the ingredients",
+      "thought": false
+    },
+    {
+      "source": "A plate for {0}",
+      "zh": "{0}的那一份",
+      "en": "A plate for {0}",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s card for {0}",
+      "zh": "奶奶给{0}画的图卡",
+      "en": "Grandma’s card for {0}",
+      "thought": false
+    },
+    {
+      "source": "Grandma: What did James ask for? I had it a moment ago.",
+      "zh": "奶奶：詹姆斯刚点的是什么来着？明明刚才还记得。",
+      "en": "Grandma: What did James ask for? I had it a moment ago.",
+      "thought": false
+    },
+    {
+      "source": "Grace: Here’s his card. Let’s leave it by the plate.",
+      "zh": "格蕾丝：他的图卡在这儿。放盘子旁边，想看就能看。",
+      "en": "Grace: Here’s his card. Let’s leave it by the plate.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Flour, then… I’ve lost my place.",
+      "zh": "奶奶：放了面粉就该……我怎么又接不上了？",
+      "en": "Grandma: Flour, then… I’ve lost my place.",
+      "thought": false
+    },
+    {
+      "source": "Grace: Flour first. Then we’ll look at the next card.",
+      "zh": "格蕾丝：咱们先放面粉。放好再一起看下一张。",
+      "en": "Grace: Flour first. Then we’ll look at the next card.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: That’s the right card. We can look together.",
+      "zh": "奶奶：对，就是这张。咱们一起看。",
+      "en": "Grandma: That’s the right card. We can look together.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: These are the pictures I remember. Find each one in the pantry.",
+      "zh": "奶奶：我记得的是这几样。你去架子上找找看。",
+      "en": "Grandma: These are the pictures I remember. Find each one in the pantry.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Oh, I forgot what {0} asked for. I should have checked my card. Here’s the right one.",
+      "zh": "奶奶：我把{0}点的忘了。该先看看图卡的。来，这张才对。",
+      "en": "Grandma: Oh, I forgot what {0} asked for. I should have checked my card. Here’s the right one.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: We missed a picture. I’m sorry, love. I should have laid them out so we could see them together.",
+      "zh": "奶奶：漏了一样。怪我，宝贝。我应该把图卡摊开，咱俩一起看。",
+      "en": "Grandma: We missed a picture. I’m sorry, love. I should have laid them out so we could see them together.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: I’m sorry I rushed us. I’ll put the clock aside while we finish this order.",
+      "zh": "奶奶：是我太着急了。先把钟放一边，咱们慢慢把这一份做完。",
+      "en": "Grandma: I’m sorry I rushed us. I’ll put the clock aside while we finish this order.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: That one’s mine. Shall we go again?",
+      "zh": "奶奶：这局我赢啦。再来一回？",
+      "en": "Grandma: That one’s mine. Shall we go again?",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Round and round, love.",
+      "zh": "奶奶：顺着碗沿，一圈一圈来。",
+      "en": "Grandma: Round and round, love.",
+      "thought": false
+    },
+    {
+      "source": "Grace: That round’s mine. Ready for another?",
+      "zh": "格蕾丝：这局我赢了！奶奶，再来吗？",
+      "en": "Grace: That round’s mine. Ready for another?",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Ready when you are, Gracie.",
+      "zh": "奶奶：我准备好了，就等你啦。",
+      "en": "Grandma: Ready when you are, Gracie.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Wait till it comes round to the green.",
+      "zh": "奶奶：等它转到绿色那里再搅。",
+      "en": "Grandma: Wait till it comes round to the green.",
+      "thought": false
+    },
+    {
+      "source": "Grace: I’m done. I’ll wait for Grandma.",
+      "zh": "格蕾丝：我好啦。我等奶奶。",
+      "en": "Grace: I’m done. I’ll wait for Grandma.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Oh, the spoon slipped again.",
+      "zh": "奶奶：哎，勺子又滑了。",
+      "en": "Grandma: Oh, the spoon slipped again.",
+      "thought": false
+    },
+    {
+      "source": "Grandma: You take the orders. I’ll leave the picture cards by the plates. Slide one back where I can see it if I lose my place.",
+      "zh": "奶奶：你来接单。我把图卡放在盘子旁边。我要是做到一半忘了，你就把卡推近点，让我看看。",
+      "en": "Grandma: You take the orders. I’ll leave the picture cards by the plates. Slide one back where I can see it if I lose my place.",
+      "thought": false
+    },
+    {
+      "source": "Let the dough rest. I’m going through the dining room to get the star tin. Wait here for me, love.",
+      "zh": "让面团歇一歇。我从餐厅过去拿星星罐，你在这儿等我一会儿。",
+      "en": "Let the dough rest. I’m going through the dining room to get the star tin. Wait here for me, love.",
+      "thought": false
+    },
+    {
+      "source": "Listen to the music box",
+      "zh": "听八音盒",
+      "en": "Listen to the music box",
+      "thought": false
+    },
+    {
+      "source": "Next turn",
+      "zh": "下一个转弯",
+      "en": "Next turn",
+      "thought": false
+    },
+    {
+      "source": "Explored passages",
+      "zh": "走过的通道",
+      "en": "Explored passages",
+      "thought": false
+    },
+    {
+      "source": "Gold: Grace  ·  Blue: waypoints  ·  M: close",
+      "zh": "金色：格蕾丝　蓝色：路标　M：关闭",
+      "en": "Gold: Grace  ·  Blue: waypoints  ·  M: close",
+      "thought": false
+    },
+    {
+      "source": "You’re at the {0}.",
+      "zh": "你走到了{0}旁边。",
+      "en": "You’re at the {0}.",
+      "thought": false
+    },
+    {
+      "source": "Here",
+      "zh": "就在这里",
+      "en": "Here",
+      "thought": false
+    },
+    {
+      "source": "Go",
+      "zh": "向",
+      "en": "Go",
+      "thought": false
+    },
+    {
+      "source": "Grandma had Alzheimer’s. Sometimes she looked around this house and thought she was somewhere she’d never been. That night she wanted to go back to the house she grew up in.",
+      "zh": "奶奶得了阿尔茨海默病。有时候她看着自己住了好多年的房子，却觉得从没来过。那天晚上，她想回的是小时候的家。",
+      "en": "Grandma had Alzheimer’s. Sometimes she looked around this house and thought she was somewhere she’d never been. That night she wanted to go back to the house she grew up in.",
+      "thought": false
+    },
+    {
+      "source": "I saw the wet steps and thought she’d fall. I slammed the door and scared both of you. Gracie, that was my fault.",
+      "zh": "我一看台阶全湿了，怕她摔倒，就把门砰地关上了。吓着了你，也吓着了奶奶。格蕾丝，那是爸爸做得不好。",
+      "en": "I saw the wet steps and thought she’d fall. I slammed the door and scared both of you. Gracie, that was my fault.",
+      "thought": false
+    },
+    {
+      "source": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
+      "zh": "后来我问奶奶怎么了。她指给我看，原来有一级台阶太暗了。我开了灯，在那儿等着。过了一会儿，她自己挽住了我的胳膊。",
+      "en": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
+      "thought": false
+    },
+    {
+      "source": "Hum Grandma’s tune softly",
+      "zh": "轻轻哼起奶奶的歌",
+      "en": "Hum Grandma’s tune softly",
+      "thought": false
+    },
+    {
+      "source": "Esc  ·  Skip ending",
+      "zh": "Esc · 跳过片尾",
+      "en": "Esc  ·  Skip ending",
+      "thought": false
+    },
+    {
+      "source": "After the credits",
+      "zh": "片尾之后",
+      "en": "After the credits",
+      "thought": false
+    },
+    {
+      "source": "Remember Me  ·  The End",
+      "zh": "Remember Me · 剧终",
+      "en": "Remember Me  ·  The End",
+      "thought": false
+    },
+    {
+      "source": "Cream butter & sugar",
+      "zh": "搅打黄油和糖",
+      "en": "Cream butter & sugar",
+      "thought": false
+    },
+    {
+      "source": "Bake",
+      "zh": "烘烤",
+      "en": "Bake",
+      "thought": false
+    },
+    {
+      "source": "Step {0}",
+      "zh": "第 {0} 步",
+      "en": "Step {0}",
+      "thought": false
+    },
+    {
+      "source": "{0} / {1} trays",
+      "zh": "第 {0}／{1} 盘",
+      "en": "{0} / {1} trays",
+      "thought": false
+    },
+    {
+      "source": "{0} tray  ·  {1} / {2} pairs",
+      "zh": "{0} 托盘 · 配对 {1}／{2}",
+      "en": "{0} tray  ·  {1} / {2} pairs",
+      "thought": false
+    },
+    {
+      "source": "Order {0} / {1}",
+      "zh": "第 {0}／{1} 单",
+      "en": "Order {0} / {1}",
+      "thought": false
+    },
+    {
+      "source": "Round {0} of {1}",
+      "zh": "第 {0}／{1} 局",
+      "en": "Round {0} of {1}",
+      "thought": false
+    },
+    {
+      "source": "Tin {0}",
+      "zh": "{0} 号罐",
+      "en": "Tin {0}",
+      "thought": false
+    },
+    {
+      "source": "No timer  ·  {0}",
+      "zh": "不限时 · {0}",
+      "en": "No timer  ·  {0}",
+      "thought": false
+    },
+    {
+      "source": "Stir  ·  E",
+      "zh": "搅拌 · E",
+      "en": "Stir  ·  E",
+      "thought": false
+    },
+    {
+      "source": "E / Enter",
+      "zh": "E／回车",
+      "en": "E / Enter",
+      "thought": false
+    },
+    {
+      "source": "{0} ingredients",
+      "zh": "{0} 种食材",
+      "en": "{0} ingredients",
+      "thought": false
+    },
+    {
+      "source": "{0} · Here",
+      "zh": "{0} · 已到达",
+      "en": "{0} · Here",
+      "thought": false
+    },
+    {
+      "source": "{0} · Go {1}",
+      "zh": "{0} · 向{1}走",
+      "en": "{0} · Go {1}",
+      "thought": false
+    },
+    {
+      "source": "Music box: go {0} here for the {1}.",
+      "zh": "八音盒：从这里向{0}走，去找{1}。",
+      "en": "Music box: go {0} here for the {1}.",
+      "thought": false
+    },
+    {
+      "source": "Oh, I forgot what {0} asked for. I should have checked my card. Here’s the right one.",
+      "zh": "哎，我把{0}点的忘了。该先看看图卡的。来，这张才对。",
+      "en": "Oh, I forgot what {0} asked for. I should have checked my card. Here’s the right one.",
+      "thought": false
+    },
+    {
+      "source": "Look at the slate and rosemary",
+      "zh": "看看石板上的迷迭香",
+      "en": "Look at the slate and rosemary",
+      "thought": false
+    },
+    {
+      "source": "Look at the three pebbles",
+      "zh": "看看那三颗小石子",
+      "en": "Look at the three pebbles",
+      "thought": false
+    },
+    {
+      "source": "Read two names side by side",
+      "zh": "读一读并排的两个名字",
+      "en": "Read two names side by side",
+      "thought": false
+    },
+    {
+      "source": "Read the old headstone",
+      "zh": "读一读旧墓碑",
+      "en": "Read the old headstone",
+      "thought": false
+    },
+    {
+      "source": "Read the weathered inscription",
+      "zh": "辨认模糊的碑文",
+      "en": "Read the weathered inscription",
+      "thought": false
+    },
+    {
+      "source": "Look at Grandma’s white flowers",
+      "zh": "看看奶奶墓前的白花",
+      "en": "Look at Grandma’s white flowers",
+      "thought": false
+    },
+    {
+      "source": "Talk to Dad",
+      "zh": "和爸爸说话",
+      "en": "Talk to Dad",
+      "thought": false
+    },
+    {
+      "source": "Talk to Grandpa",
+      "zh": "和爷爷说话",
+      "en": "Talk to Grandpa",
+      "thought": false
+    },
+    {
+      "source": "Talk to Uncle James",
+      "zh": "和詹姆斯叔叔说话",
+      "en": "Talk to Uncle James",
+      "thought": false
+    },
+    {
+      "source": "Talk to Aunt",
+      "zh": "和姑姑说话",
+      "en": "Talk to Aunt",
+      "thought": false
+    },
+    {
+      "source": "Tell Mom you’re ready",
+      "zh": "告诉妈妈你准备好了",
+      "en": "Tell Mom you’re ready",
+      "thought": false
+    },
+    {
+      "source": "Inspect the parcel",
+      "zh": "看看遗物盒",
+      "en": "Inspect the parcel",
+      "thought": false
+    },
+    {
+      "source": "Inner hall",
+      "zh": "里走廊",
+      "en": "Inner hall",
+      "thought": false
+    },
+    {
+      "source": "Grace’s room",
+      "zh": "格蕾丝的卧室",
+      "en": "Grace’s room",
+      "thought": false
+    },
+    {
+      "source": "Parents’ room",
+      "zh": "爸妈的卧室",
+      "en": "Parents’ room",
+      "thought": false
+    },
+    {
+      "source": "Front hall",
+      "zh": "门厅",
+      "en": "Front hall",
+      "thought": false
+    },
+    {
+      "source": "Light well",
+      "zh": "天井",
+      "en": "Light well",
+      "thought": false
+    },
+    {
+      "source": "Front porch",
+      "zh": "前门廊",
+      "en": "Front porch",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s room",
+      "zh": "奶奶的卧室",
+      "en": "Grandma’s room",
+      "thought": false
+    },
+    {
+      "source": "Inner room · Glasshouse",
+      "zh": "里屋 · 花房",
+      "en": "Inner room · Glasshouse",
+      "thought": false
+    },
+    {
+      "source": "M  Close",
+      "zh": "M  关闭",
+      "en": "M  Close",
+      "thought": false
+    },
+    {
+      "source": "M  Open",
+      "zh": "M  展开",
+      "en": "M  Open",
+      "thought": false
+    },
+    {
+      "source": "Current room",
+      "zh": "目前所在",
+      "en": "Current room",
+      "thought": false
+    },
+    {
+      "source": "Porch exit",
+      "zh": "门廊出口",
+      "en": "Porch exit",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s inner room",
+      "zh": "奶奶所在的里屋",
+      "en": "Grandma’s inner room",
+      "thought": false
+    },
+    {
+      "source": "House plan",
+      "zh": "老屋地图",
+      "en": "House plan",
+      "thought": false
+    },
+    {
+      "source": "Marked doorway",
+      "zh": "标记的门",
+      "en": "Marked doorway",
+      "thought": false
+    },
+    {
+      "source": "Box with Grace’s name",
+      "zh": "写着格蕾丝名字的木盒",
+      "en": "Box with Grace’s name",
+      "thought": false
+    },
+    {
+      "source": "Keepsake box",
+      "zh": "纪念盒",
+      "en": "Keepsake box",
+      "thought": false
+    },
+    {
+      "source": "Blue cloth from the parcel",
+      "zh": "遗物盒里的蓝布",
+      "en": "Blue cloth from the parcel",
+      "thought": false
+    },
+    {
+      "source": "Dad’s note",
+      "zh": "爸爸的便条",
+      "en": "Dad’s note",
+      "thought": false
+    },
+    {
+      "source": "Cookies & blue tray",
+      "zh": "蓝托盘上的饼干",
+      "en": "Cookies & blue tray",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s star stamp",
+      "zh": "奶奶的星星印模",
+      "en": "Grandma’s star stamp",
+      "thought": false
+    },
+    {
+      "source": "Dad’s biscuit on the blue-rimmed plate",
+      "zh": "蓝边盘上留给爸爸的饼干",
+      "en": "Dad’s biscuit on the blue-rimmed plate",
+      "thought": false
+    },
+    {
+      "source": "Our tray for the tea table",
+      "zh": "茶桌用的托盘",
+      "en": "Our tray for the tea table",
+      "thought": false
+    },
+    {
+      "source": "Our baking photograph",
+      "zh": "我们一起烘焙的照片",
+      "en": "Our baking photograph",
+      "thought": false
+    },
+    {
+      "source": "Dad’s steps for the recipe",
+      "zh": "爸爸写下的食谱步骤",
+      "en": "Dad’s steps for the recipe",
+      "thought": false
+    },
+    {
+      "source": "Folded recipe card",
+      "zh": "折起的食谱卡",
+      "en": "Folded recipe card",
+      "thought": false
+    },
+    {
+      "source": "Baking Photo",
+      "zh": "烘焙合照",
+      "en": "Baking Photo",
+      "thought": false
+    },
+    {
+      "source": "Dad’s notes",
+      "zh": "爸爸的笔记",
+      "en": "Dad’s notes",
+      "thought": false
+    },
+    {
+      "source": "No saved kitchen chapter yet.",
+      "zh": "厨房还没有存档。",
+      "en": "No saved kitchen chapter yet.",
+      "thought": false
+    },
+    {
+      "source": "This save could not be read. Resume to keep playing.",
+      "zh": "这个存档读不出来。可以继续当前游戏。",
+      "en": "This save could not be read. Resume to keep playing.",
+      "thought": false
+    },
+    {
+      "source": "Your baking is finished. Continue in the house as its rooms begin to change.",
+      "zh": "烘焙结束了。到屋里看看，房间的位置好像变了。",
+      "en": "Your baking is finished. Continue in the house as its rooms begin to change.",
+      "thought": false
+    },
+    {
+      "source": "Pick a seat beside Grandma",
+      "zh": "选个位置坐到奶奶身边",
+      "en": "Pick a seat beside Grandma",
+      "thought": false
+    },
+    {
+      "source": "Grace’s thought",
+      "zh": "格蕾丝心想",
+      "en": "Grace’s thought",
+      "thought": false
+    },
+    {
+      "source": "Through the dining room to the parlor",
+      "zh": "穿过餐厅去客厅",
+      "en": "Through the dining room to the parlor",
+      "thought": false
+    },
+    {
+      "source": "Through the oak door to the clock hall",
+      "zh": "过橡木门进走廊",
+      "en": "Through the oak door to the clock hall",
+      "thought": false
+    },
+    {
+      "source": "Dad’s desk in the front bedroom",
+      "zh": "去前面卧室找爸爸的书桌",
+      "en": "Dad’s desk in the front bedroom",
+      "thought": false
+    },
+    {
+      "source": "Back to the inner hall",
+      "zh": "回里走廊",
+      "en": "Back to the inner hall",
+      "thought": false
+    },
+    {
+      "source": "Back to the kitchen",
+      "zh": "回厨房",
+      "en": "Back to the kitchen",
+      "thought": false
+    },
+    {
+      "source": "The fourth place setting",
+      "zh": "第四套餐具",
+      "en": "The fourth place setting",
+      "thought": false
+    },
+    {
+      "source": "Back to the dining table",
+      "zh": "回餐桌旁",
+      "en": "Back to the dining table",
+      "thought": false
+    },
+    {
+      "source": "Open Grandma’s bedroom door",
+      "zh": "打开奶奶的卧室门",
+      "en": "Open Grandma’s bedroom door",
+      "thought": false
+    },
+    {
+      "source": "Listen to the rain barrel",
+      "zh": "听听雨水桶的声音",
+      "en": "Listen to the rain barrel",
+      "thought": false
+    },
+    {
+      "source": "Pencil marks on the jamb",
+      "zh": "门框上的铅笔印",
+      "en": "Pencil marks on the jamb",
+      "thought": false
+    },
+    {
+      "source": "The dry end of the bench",
+      "zh": "长椅没淋湿的一头",
+      "en": "The dry end of the bench",
+      "thought": false
+    },
+    {
+      "source": "The patched rug",
+      "zh": "打过补丁的地毯",
+      "en": "The patched rug",
+      "thought": false
+    },
+    {
+      "source": "The mended armrest",
+      "zh": "修补过的扶手",
+      "en": "The mended armrest",
+      "thought": false
+    },
+    {
+      "source": "Try the music box",
+      "zh": "试试八音盒",
+      "en": "Try the music box",
+      "thought": false
+    },
+    {
+      "source": "The little blue scarf",
+      "zh": "蓝色小围巾",
+      "en": "The little blue scarf",
+      "thought": false
+    },
+    {
+      "source": "Look at Dad's pear-tree photograph",
+      "zh": "看看爸爸那张梨树照片",
+      "en": "Look at Dad's pear-tree photograph",
+      "thought": false
+    },
+    {
+      "source": "Remember the branch by the birdbath",
+      "zh": "想想鸟浴盆旁的梨树枝",
+      "en": "Remember the branch by the birdbath",
+      "thought": false
+    },
+    {
+      "source": "Garden gate",
+      "zh": "花园小门",
+      "en": "Garden gate",
+      "thought": false
+    },
+    {
+      "source": "Look back",
+      "zh": "回头看看",
+      "en": "Look back",
+      "thought": false
+    },
+    {
+      "source": "Stay a little",
+      "zh": "再待一会儿",
+      "en": "Stay a little",
+      "thought": false
+    },
+    {
+      "source": "Walk home",
+      "zh": "回家",
+      "en": "Walk home",
+      "thought": false
+    },
+    {
+      "source": "Sit on the bench",
+      "zh": "坐到长椅上",
+      "en": "Sit on the bench",
+      "thought": false
+    },
+    {
+      "source": "Continue beside Grandma",
+      "zh": "继续陪着奶奶",
+      "en": "Continue beside Grandma",
+      "thought": false
+    },
+    {
+      "source": "Look back at Grandma",
+      "zh": "回头看看奶奶",
+      "en": "Look back at Grandma",
+      "thought": false
+    },
+    {
+      "source": "Give Dad the star biscuit",
+      "zh": "把星星饼干给爸爸",
+      "en": "Give Dad the star biscuit",
+      "thought": false
+    },
+    {
+      "source": "Return to the kitchen",
+      "zh": "回厨房",
+      "en": "Return to the kitchen",
+      "thought": false
+    },
+    {
+      "source": "Unfold Dad's notes",
+      "zh": "展开爸爸的笔记",
+      "en": "Unfold Dad's notes",
+      "thought": false
+    },
+    {
+      "source": "Talk to Grandma",
+      "zh": "和奶奶说话",
+      "en": "Talk to Grandma",
+      "thought": false
+    },
+    {
+      "source": "One-step picture cards",
+      "zh": "一步一张的图卡",
+      "en": "One-step picture cards",
+      "thought": false
+    },
+    {
+      "source": "Kitchen doorway",
+      "zh": "厨房门口",
+      "en": "Kitchen doorway",
+      "thought": false
+    },
+    {
+      "source": "Grandma: Have another look at the card, love. We’ve got time.",
+      "zh": "奶奶：宝贝，再看看图卡。咱们慢慢来。",
+      "en": "Grandma: Have another look at the card, love. We’ve got time.",
+      "thought": false
+    },
+    {
+      "source": "Find the lit doorway at the end of the passage.",
+      "zh": "去走廊尽头那扇亮着灯的门。",
+      "en": "Find the lit doorway at the end of the passage.",
+      "thought": false
+    },
+    {
+      "source": "Follow Grandma’s voice into the parlor.",
+      "zh": "循着奶奶的声音去客厅。",
+      "en": "Follow Grandma’s voice into the parlor.",
+      "thought": false
+    },
+    {
+      "source": "Follow Grandma’s call.",
+      "zh": "循着奶奶的声音走。",
+      "en": "Follow Grandma’s call.",
+      "thought": false
+    },
+    {
+      "source": "Look at Dad’s desk.",
+      "zh": "看看爸爸的书桌。",
+      "en": "Look at Dad’s desk.",
+      "thought": false
+    },
+    {
+      "source": "Follow Grandma to the glasshouse.",
+      "zh": "跟着奶奶去花房。",
+      "en": "Follow Grandma to the glasshouse.",
+      "thought": false
+    },
+    {
+      "source": "Write a name for the box.",
+      "zh": "把名字写在盒子上。",
+      "en": "Write a name for the box.",
+      "thought": false
+    },
+    {
+      "source": "Walk to Grandma’s bench.",
+      "zh": "走到奶奶坐的长椅那儿。",
+      "en": "Walk to Grandma’s bench.",
+      "thought": false
+    },
+    {
+      "source": "Wind the music box.",
+      "zh": "给八音盒上发条。",
+      "en": "Wind the music box.",
+      "thought": false
+    },
+    {
+      "source": "Return to the glasshouse door.",
+      "zh": "回到花房门口。",
+      "en": "Return to the glasshouse door.",
+      "thought": false
+    },
+    {
+      "source": "Take the star biscuit to Dad.",
+      "zh": "把星星饼干送给爸爸。",
+      "en": "Take the star biscuit to Dad.",
+      "thought": false
+    },
+    {
+      "source": "Give Dad the star biscuit.",
+      "zh": "把星星饼干递给爸爸。",
+      "en": "Give Dad the star biscuit.",
+      "thought": false
+    },
+    {
+      "source": "Take Dad’s clue back to Grandma.",
+      "zh": "回厨房把爸爸说的事告诉奶奶。",
+      "en": "Take Dad’s clue back to Grandma.",
+      "thought": false
+    },
+    {
+      "source": "Take the same way back to the kitchen.",
+      "zh": "沿原路回厨房。",
+      "en": "Take the same way back to the kitchen.",
+      "thought": false
+    },
+    {
+      "source": "I brought Grandma’s box home in my coat. I want to look inside.",
+      "zh": "我用外套护着奶奶的木盒，一路带回了家。我想打开看看。",
+      "en": "I brought Grandma’s box home in my coat. I want to look inside.",
+      "thought": false
+    },
+    {
+      "source": "Grandma’s blue tray is by the fridge. I can put the dough there.",
+      "zh": "奶奶的蓝托盘在冰箱旁边。面团可以放那儿。",
+      "en": "Grandma’s blue tray is by the fridge. I can put the dough there.",
+      "thought": false
+    },
+    {
+      "source": "Dad's writing desk",
+      "zh": "爸爸的书桌",
+      "en": "Dad's writing desk",
+      "thought": false
+    },
+    {
+      "source": "Dad's pocket notebook",
+      "zh": "爸爸的随身笔记本",
+      "en": "Dad's pocket notebook",
+      "thought": false
+    },
+    {
+      "source": "Paper from the desk",
+      "zh": "书桌上的纸",
+      "en": "Paper from the desk",
+      "thought": false
+    },
+    {
+      "source": "The empty wooden box",
+      "zh": "空木盒",
+      "en": "The empty wooden box",
+      "thought": false
+    },
+    {
+      "source": "Old baking tray",
+      "zh": "旧烤盘",
+      "en": "Old baking tray",
+      "thought": false
+    },
+    {
+      "source": "Look at your palm",
+      "zh": "看看手心",
+      "en": "Look at your palm",
+      "thought": false
+    },
+    {
+      "source": "Dust the star stamp",
+      "zh": "给星星印模蘸点面粉",
+      "en": "Dust the star stamp",
+      "thought": false
+    },
+    {
+      "source": "Leave the tray",
+      "zh": "把托盘放下",
+      "en": "Leave the tray",
+      "thought": false
+    },
+    {
+      "source": "Write Grace on the paper",
+      "zh": "在纸上写下 Grace",
+      "en": "Write Grace on the paper",
+      "thought": false
+    },
+    {
+      "source": "Wooden spoon",
+      "zh": "木勺",
+      "en": "Wooden spoon",
+      "thought": false
+    },
+    {
+      "source": "Very small shovel",
+      "zh": "一把小铲子",
+      "en": "Very small shovel",
+      "thought": false
+    },
+    {
+      "source": "Put the pencil down",
+      "zh": "放下铅笔",
+      "en": "Put the pencil down",
+      "thought": false
+    },
+    {
+      "source": "Line up the bench photo",
+      "zh": "举起照片对照长椅",
+      "en": "Line up the bench photo",
+      "thought": false
+    },
+    {
+      "source": "Put the photographs back",
+      "zh": "把照片收好",
+      "en": "Put the photographs back",
+      "thought": false
+    },
+    {
+      "source": "Tuck in the blue cloth and star stamp",
+      "zh": "把蓝布和星星印模收进木盒",
+      "en": "Tuck in the blue cloth and star stamp",
+      "thought": false
+    },
+    {
+      "source": "Open the kitchen door",
+      "zh": "打开厨房门",
+      "en": "Open the kitchen door",
+      "thought": false
+    },
+    {
+      "source": "Examine the flowered plate",
+      "zh": "看看花边盘子",
+      "en": "Examine the flowered plate",
+      "thought": false
+    },
+    {
+      "source": "Examine the plain plate",
+      "zh": "看看素色盘子",
+      "en": "Examine the plain plate",
+      "thought": false
+    },
+    {
+      "source": "Look at the biscuit",
+      "zh": "看看那块饼干",
+      "en": "Look at the biscuit",
+      "thought": false
+    },
+    {
+      "source": "Retreat through the fading doorway",
+      "zh": "从快要消失的门退回去",
+      "en": "Retreat through the fading doorway",
+      "thought": false
+    },
+    {
+      "source": "Listen at the west door",
+      "zh": "在左边的门旁听一听",
+      "en": "Listen at the west door",
+      "thought": false
+    },
+    {
+      "source": "Knock on the wood",
+      "zh": "敲敲木门",
+      "en": "Knock on the wood",
+      "thought": false
+    },
+    {
+      "source": "Knock once more",
+      "zh": "再敲一下",
+      "en": "Knock once more",
+      "thought": false
+    },
+    {
+      "source": "Leave it for now",
+      "zh": "先放着吧",
+      "en": "Leave it for now",
+      "thought": false
+    },
+    {
+      "source": "Fold a corner from the recipe card",
+      "zh": "把食谱卡的一角折起来",
+      "en": "Fold a corner from the recipe card",
+      "thought": false
+    },
+    {
+      "source": "A soft wooden knock",
+      "zh": "木门上一声轻响",
+      "en": "A soft wooden knock",
+      "thought": false
+    },
+    {
+      "source": "A bright tap on the brass",
+      "zh": "黄铜门闩上一声脆响",
+      "en": "A bright tap on the brass",
       "thought": false
     }
   ]

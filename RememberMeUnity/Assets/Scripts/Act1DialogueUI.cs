@@ -97,7 +97,7 @@ namespace RememberMe
         void OpenDialogueMenu(Func<int, bool> save, Func<int, bool> load, Action relayout, int focusedChoice = 0)
         {
             dialoguePage = 2;
-            Menu("Dialogue menu", "", new[] { "Resume", "Save Game", "Load Game", StoryText.Language }, index =>
+            Menu("Dialogue menu", "", new[] { "Resume", "Save Game", "Load Game", StoryText.Language, "Return to title" }, index =>
             {
                 if (index == 0) CloseDialogueTools();
                 else if (index == 3)
@@ -107,6 +107,8 @@ namespace RememberMe
                     relayout?.Invoke();
                     OpenDialogueMenu(save, load, relayout, 3);
                 }
+                else if (index == 4)
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
                 else OpenDialogueSlots(index == 1, save, load, relayout);
             }, focusedChoice: focusedChoice);
         }

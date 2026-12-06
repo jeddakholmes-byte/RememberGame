@@ -76,7 +76,8 @@ namespace RememberMe
             bool closeup=insert || hud.HasIllustration;
             // Keepsake and directional music-box voices play above the continuing score.
             bool singing = familyVoice && familyVoice.isPlaying;
-            music.SetFocus(singing || closeup, singing ? .24f : InPassages ? .32f : .82f);
+            bool careMemory = InPassages && storyDemo.memoryMaze65 && hud.HasIllustration;
+            music.SetFocus(careMemory || singing || closeup, careMemory ? 0 : singing ? .70f : .82f);
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;
             music.SetFilter(cutoff);

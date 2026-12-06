@@ -69,7 +69,7 @@ namespace RememberMe
         Actor grandma;
         CrossfadeAudio music;
         AudioSource sound;
-        Sprite[] graceFaces, grandmaFaces;
+        Sprite[] graceFaces, grandmaFaces, momFaces;
         Expression mood;
         Texture2D photo, livingRoomPhoto;
         readonly Texture2D[] cardArt = new Texture2D[3];
@@ -144,6 +144,7 @@ namespace RememberMe
             tableShadow.sortingOrder = 1;
             graceFaces = Act1Game.LoadGraceExpressions();
             grandmaFaces = Act1Game.LoadGrandmaExpressions();
+            momFaces = Act1Game.LoadMomExpressions();
             grace = CreateActor("Grace", graceIdle, graceWalk, RoomLayout59.GraceHeight/Ppu);
             grace.View.WalkDiagonal = graceDiagonal;
             grace.View.Run = graceRun;
@@ -269,7 +270,7 @@ namespace RememberMe
             if (GameSaveSlots.IsVerification() && Application.absoluteURL.EndsWith("#reopen", StringComparison.Ordinal))
             {
                 if (storyDemo.step != Beat.End || storyDemo.cafe == null || string.IsNullOrEmpty(storyDemo.endingChoice) ||
-                    choices == null || choices[0] != "Care and resources")
+                    choices == null || choices[0] != "Return to title")
                     throw new InvalidOperationException("The saved café ending did not restore from the title screen.");
                 Debug.Log("V63_WEB_CAFE_SLOT_REOPENED: " + storyDemo.endingChoice);
                 return;
@@ -501,12 +502,13 @@ namespace RememberMe
 
         void Update()
         {
-            if (hud.TickDialogueTools(StoreChapterSlot,LoadChapterSlot,BakeryOpen,() => { if (BakeryOpen) PaintBakery(); })) return;
             TickMusicBox(Time.unscaledDeltaTime);
             TickStoryAudio57();
             float dt = Mathf.Min(Time.deltaTime, .05f);
             FitView();
             music.Tick(Time.unscaledDeltaTime);
+            if (hud.TickDialogueTools(StoreChapterSlot, LoadChapterSlot, BakeryOpen,
+                    () => { if (BakeryOpen) PaintBakery(); })) return;
             if (closeDoorAt > 0 && Time.unscaledTime >= closeDoorAt)
             {
                 closeDoorAt = 0;
@@ -998,7 +1000,7 @@ namespace RememberMe
             if (!art || dialogueReplay.Replaying)
             {
                 if (!dialogueReplay.Replaying) PlayPhrase(false);
-                StoryPainting57("GraceDream57",2.8f,StampTransition);
+                DriftIntoKitchenMemory();
                 return;
             }
             if (bedroomWinding == null)
@@ -1015,7 +1017,7 @@ namespace RememberMe
             PauseBeat(seconds,() =>
             {
                 if (verifyingRoute) Debug.Log("V72_BEDROOM_WINDING_PASS: twelve frames with crank and cylinder sound.");
-                StoryPainting57("GraceDream57",2.8f,StampTransition);
+                DriftIntoKitchenMemory();
             }, progress =>
             {
                 float elapsed = progress*seconds;
@@ -1033,6 +1035,11 @@ namespace RememberMe
                     PlayPhrase(false);
                 }
             },realTime:true);
+        }
+
+        void DriftIntoKitchenMemory()
+        {
+            StoryPainting57("GraceDream57", 3.4f, StampTransition);
         }
 
         void EnterKitchenMemory()
@@ -1622,7 +1629,14 @@ namespace RememberMe
         {
             bool thought = speaker == "Grace" && mood == Expression.Reflective;
             activeDialogue = new SpokenLine { speaker=speaker, text=lines[line], thought=thought };
-            var faces = speaker == "Grandma" ? grandmaFaces : speaker == "Grace" ? graceFaces : speaker == "Dad" ? storyDadFaces : null;
+            var faces = speaker switch
+            {
+                "Grandma" => grandmaFaces,
+                "Grace" => graceFaces,
+                "Dad" => storyDadFaces,
+                "Mom" => momFaces,
+                _ => null
+            };
             hud.Dialogue(speaker,lines[line],faces == null ? null : faces[(int)mood],thought,record:!restored);
             hud.ShowHUD(false);
         }
@@ -1735,7 +1749,7 @@ namespace RememberMe
                 familyVoice = gameObject.AddComponent<AudioSource>();
                 AudioPreferences.Register(familyVoice,false);
             }
-            familyVoice.PlayOneShot(clip,.80f);
+            familyVoice.PlayOneShot(clip, cue == "LullabyGrace" ? .18f : .36f);
             if (verifyingRoute) Debug.Log("V72_LULLABY_PLAY: " + cue + " / " + clip.length.ToString("F2"));
             return verifyingRoute ? .25f : clip.length;
         }
@@ -1747,6 +1761,7 @@ namespace RememberMe
 
         void PlayMazeMusic(bool resumed = false)
         {
+            if (!resumed && music.Current && music.Current.name is "Maze-Part1" or "Maze-Part2") return;
             var intro = Act1Game.LoadSoundtrack("Maze-Part1");
             var loop = Act1Game.LoadSoundtrack("Maze-Part2");
             music.Volume = .37f;

@@ -76,7 +76,7 @@ namespace RememberMe
             {
                 bool found = (cards & (1 << i)) != 0;
                 cardPreviews[i].color = new Color(1, 1, 1, found ? 1 : .30f);
-                cardPlaces[i].text = (found ? "✓ " : "○ ") + CardPlaces[i];
+                cardPlaces[i].text = (found ? "✓ " : "○ ") + StoryText.Display(CardPlaces[i]);
             }
             craftFolio.gameObject.SetActive(showCraft);
             waterVeil.gameObject.SetActive(waterSpace);
@@ -89,8 +89,8 @@ namespace RememberMe
                     bool filled = fixedStep || i - 1 < recipeOrder.Count;
                     recipePictures[i].gameObject.SetActive(filled);
                     if (filled) recipePictures[i].texture = cardArt[fixedStep ? (i == 0 ? 1 : 2) : recipeOrder[i - 1]];
-                    recipeCaptions[i].text = i == 0 ? "Cream butter & sugar" : i == 4 ? "Bake" :
-                        filled ? CardNames[recipeOrder[i - 1]] : "Step " + (i + 1);
+                    recipeCaptions[i].text = fixedStep || filled ? StoryText.Display(i == 0 ? "Cream butter & sugar" : i == 4 ? "Bake" :
+                        CardNames[recipeOrder[i - 1]]) : StoryText.Format("Step {0}", i + 1);
                     if (!fixedStep) placedRecipeCards[i - 1].interactable = sortingCards && filled;
                 }
             }
@@ -389,6 +389,12 @@ namespace RememberMe
             var text = KitchenRect(parent, name, bounds).gameObject.AddComponent<Text>();
             text.font = hud.StoryTypeface;
             text.fontSize = size;
+            if (StoryText.Chinese && bounds.height > 0 && size >= 18)
+            {
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = Mathf.Max(13, size - 7);
+                text.resizeTextMaxSize = size - 1;
+            }
             text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             text.color = color;
             text.alignment = align;

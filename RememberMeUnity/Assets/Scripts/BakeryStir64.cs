@@ -37,7 +37,7 @@ namespace RememberMe
         void PaintBakeryStir()
         {
             int round = Mathf.Min(Bakery.bakeryRaceWins70 + 1, BakeryRaceRounds);
-            BakeryText(bakeryPage, new Rect(575, 14, 212, 42), "Round " + round + " of " + BakeryRaceRounds,
+            BakeryText(bakeryPage, new Rect(575, 14, 212, 42), StoryText.Format("Round {0} of {1}", round, BakeryRaceRounds),
                 23, BakeryCream, TextAnchor.MiddleRight);
 
             BakeryPerson(bakeryPage, "Grace", 325, 435, 160);

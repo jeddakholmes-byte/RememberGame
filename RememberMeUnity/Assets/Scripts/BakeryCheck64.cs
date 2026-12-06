@@ -14,7 +14,8 @@ namespace RememberMe
             if (!BakeryOpen || !chapterPreview || !bakeryPreview || bakeryDeck.Length != 4)
                 throw new InvalidOperationException("The title preview did not open the first 2x2 tray.");
             yield return BakeryQaClick("Lift the first lids");
-            yield return BakeryQaClick("Watch Grandma");
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
             while (bakerySecondLid >= 0) yield return null;
             yield return BakeryQaClick("Try another pair");
             yield return BakeryQaClick("Tin A1");

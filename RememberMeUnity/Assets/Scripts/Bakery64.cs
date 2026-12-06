@@ -66,6 +66,7 @@ namespace RememberMe
             storyDemo.step = Beat.Cafe;
             storyDemo.cafe = new CafeState63 { stage = CafeStage63.CafeBake, signName = "The Button Café" };
             Travel(Room.Kitchen, 703, 375);
+            PlayBakingMusic();
             OpenBakery64();
         }
 
@@ -262,20 +263,24 @@ namespace RememberMe
             UpdateBakeryVisuals();
         }
 
-        void BakeryDialogue(string caption)
+        Image BakeryDialogue(string caption, Rect? bounds = null, bool record = true)
         {
-            if (string.IsNullOrEmpty(caption)) return;
+            if (string.IsNullOrEmpty(caption)) return null;
             if (caption != lastBakeryDialogue)
             {
                 lastBakeryDialogue = caption;
-                if (!resumingChapter) DialogueJournal.AddCaption(caption);
+                if (record && !resumingChapter) DialogueJournal.AddCaption(caption);
             }
-            var card = BakeryPanel("Bakery dialogue",new Rect(23,78,1106,81),new Color(.97f,.89f,.75f));
-            var text = KitchenText(card,"Bakery dialogue text",new Rect(18,5,823,67),caption,22,BakeryInk,TextAnchor.MiddleLeft);
+            var area = bounds ?? new Rect(23, 78, 1106, 81);
+            var card = BakeryPanel("Bakery dialogue", area, new Color(.97f,.89f,.75f));
+            float textWidth = area.width - 266;
+            var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 4, textWidth, area.height - 10),
+                caption, 22, BakeryInk, TextAnchor.MiddleLeft);
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 19;
-            text.resizeTextMaxSize = 22;
-            hud.ActivityDialogueControls(card,1104,65);
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = StoryText.Chinese ? 21 : 22;
+            hud.ActivityDialogueControls(card, area.width - 2, area.height - 16);
+            return card.GetComponent<Image>();
         }
 
         void PaintBakeryScene(string art, string title, string dialogue, string action, Rect prop, Action next)

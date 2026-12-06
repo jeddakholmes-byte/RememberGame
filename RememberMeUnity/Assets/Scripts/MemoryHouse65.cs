@@ -95,18 +95,29 @@ namespace RememberMe
                 "I’ve got it. Want one more turn together? I liked standing here with you."
             }, () => Say("Grandma", Expression.Warm, new[]{
                 "So did I. Next time I make biscuits, will you stand by me again?",
-                "Let the dough rest a bit. I’ll fetch the tin with the star on it."
-            }, () => PauseBeat(1.35f, () =>
+                "Let the dough rest. I’m going through the dining room to get the star tin. Wait here for me, love."
+            }, () =>
             {
-                PlayDisplacedMusic();
-                grandma.View.gameObject.SetActive(false);
-                grandmaShadow.enabled = false;
-                hud.Fade(0);
-                Say("Grace", Expression.Concern, new[]{
-                    "Grandma? I can hear our tune through the dining-room door.",
-                    "I’ll find you. We can go back together before the dough’s ready."
-                }, EnterDisplaced65);
-            }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true))));
+                var departure = grandma.Feet;
+                var stop = departure + new Vector2(0, 145);
+                PauseBeat(1.65f, () =>
+                {
+                    StopGrandma();
+                    PlayDoor(false, .22f);
+                    PlayDisplacedMusic();
+                    grandma.View.gameObject.SetActive(false);
+                    grandmaShadow.enabled = false;
+                    hud.Fade(0);
+                    Say("Grace", Expression.Concern, new[]{
+                        "Grandma? I can hear our tune through the dining-room door.",
+                        "I’ll find you. We can go back together before the dough’s ready."
+                    }, EnterDisplaced65);
+                }, t =>
+                {
+                    MoveGrandma(Vector2.Lerp(departure, stop, Mathf.SmoothStep(0, 1, t)));
+                    hud.Fade(Mathf.SmoothStep(0, .9f, Mathf.InverseLerp(.44f, 1, t)));
+                }, realTime: true);
+            })));
         }
 
         void EnterDisplaced65()
@@ -374,7 +385,8 @@ namespace RememberMe
             mazeListenCard66.gameObject.SetActive(true);
             int next = NextMazeMemory();
             string goal = next == MazeLandmarks.Length ? "Glasshouse door" : MazeLandmarks[next];
-            mazeDirection67.text = goal + (toward == Vector2.zero ? " · Here" : " · Go " + MazeDirection67(toward));
+            mazeDirection67.text = StoryText.Format(toward == Vector2.zero ? "{0} · Here" : "{0} · Go {1}",
+                StoryText.Display(goal), StoryText.Display(MazeDirection67(toward)));
             if (Input.GetKeyDown(KeyCode.R)) ListenInMaze66();
             if (Input.GetKeyDown(KeyCode.M)) showMazeMap65 = !showMazeMap65;
             if (!showMazeMap65) { if (mazeMapCard65) mazeMapCard65.gameObject.SetActive(false); return; }
@@ -419,8 +431,8 @@ namespace RememberMe
             string direction = MazeDirection67(mazeToward66);
             int next = NextMazeMemory();
             string goal = next == MazeLandmarks.Length ? "glasshouse door" : MazeLandmarks[next].ToLowerInvariant();
-            Notice(null, mazeToward66 == Vector2.zero ? "You’re at the " + goal + "." :
-                "Music box: go " + direction + " here for the " + goal + ".", 3.8f);
+            Notice(null, mazeToward66 == Vector2.zero ? StoryText.Format("You’re at the {0}.", StoryText.Display(goal)) :
+                StoryText.Format("Music box: go {0} here for the {1}.", StoryText.Display(direction), StoryText.Display(goal)), 3.8f);
         }
 
         void HideMazeMap65()
