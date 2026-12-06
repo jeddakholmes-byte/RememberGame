@@ -2,13 +2,13 @@
 
 # Build and publish
 
-GitHub Pages deploys the site from the `main` branch through the `Deploy Remember Me web` workflow. [Play v72](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v72.html)
+GitHub Pages deploys the site from the `main` branch through the `Deploy Remember Me web` workflow. [Play v75](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v75.html)
 
 ## Current house playtest
 
-The editable project is in `RememberMeUnity/`. The deployed entry is `house-review/game/v72.html`, with its payload in `house-review/game/Build/v72/`. The root and web copies of `release.json` record the current entry and source revision.
+The editable project is in `RememberMeUnity/`. The deployed entry is `house-review/game/v75.html`, with its payload in `house-review/game/Build/v75/`. The root and web copies of `release.json` record the current entry and source revision.
 
-The review player uses default gzip compression. After exporting WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v72`. The script splits the data file into GitHub-compatible parts and checks that they reproduce the original bytes.
+The review player uses default gzip compression. After exporting WebGL, run `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v75`. The script splits the data file into GitHub-compatible parts and checks that they reproduce the original bytes.
 
 ## Build
 

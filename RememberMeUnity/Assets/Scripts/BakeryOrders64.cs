@@ -125,7 +125,7 @@ namespace RememberMe
         {
             int guest = OrderGuest65;
             bool served = Bakery.bakeryServed65;
-            BakeryText(bakeryPage, new Rect(595, 11, 376, 49), "Order " + (Bakery.bakeryOrder65 + 1) + " / " + BakeryOrderCount,
+            BakeryText(bakeryPage, new Rect(595, 11, 376, 49), StoryText.Format("Order {0} / {1}", Bakery.bakeryOrder65 + 1, BakeryOrderCount),
                 23, BakeryCream, TextAnchor.MiddleLeft);
             DrawBakeryFamily65(210, 402, "Grace", 132);
             DrawBakeryFamily65(317, 394, bakeryApology || BakeryCardStory || BakeryDadStory && Bakery.bakeryDadLine70 == 1 ?
@@ -201,7 +201,7 @@ namespace RememberMe
             bool served = Bakery.bakeryServed65;
             string name = BakeryGuests[OrderGuest65];
             BakeryText(pane, new Rect(16, 4, 502, 37),
-                served ? "A plate for " + name : "Grandma’s card for " + name, 25, BakeryInk, bold: true);
+                StoryText.Format(served ? "A plate for {0}" : "Grandma’s card for {0}", StoryText.Display(name)), 25, BakeryInk, bold: true);
             if (served)
             {
                 bakeryServedDish = BakeryFood(pane, OrderDish65 + 6, new Rect(15, 52, 165, 124));
@@ -263,7 +263,8 @@ namespace RememberMe
             bakeryOrderClockLabel = KitchenText(pane, "Order time", new Rect(274, 192, 242, 27), "", 17, BakeryInk, TextAnchor.MiddleLeft);
             KitchenFill(pane, "Order clock rail", new Rect(274, 227, 238, 8), new Color(.59f, .43f, .30f));
             bakeryOrderClockBar = KitchenFill(pane, "Order clock fill", new Rect(274, 227, 238, 8), BakeryGreen);
-            if (!OrderTimed65) bakeryOrderClockLabel.text = Bakery.bakeryTimeRelief65 ? "Take your time" : "No timer · " + count + " ingredients";
+            if (!OrderTimed65) bakeryOrderClockLabel.text = Bakery.bakeryTimeRelief65 ? StoryText.Display("Take your time") :
+                StoryText.Format("No timer  ·  {0}", StoryText.Format("{0} ingredients", count));
         }
 
         void ToggleBakeryFood(int ingredient)
@@ -281,9 +282,10 @@ namespace RememberMe
             if (bakeryApology || Bakery.bakeryServed65 || BakeryCardStory) return;
             if (Bakery.bakerySelected65 != RecipeMask65(false))
             {
-                if (!Bakery.bakeryCorrected65 && RecipeMask65(true) != RecipeMask65(false))
-                    BakeryApology65("Grandma: Oh, I forgot what " + BakeryGuests[OrderGuest65] + " asked for. I should have checked my card. Here’s the right one.");
-                else BakeryApology65("Grandma: We missed a picture. I’m sorry, love. I should have laid them out so we could see them together.");
+                if (!Bakery.bakeryCorrected65 && Bakery.bakerySelected65 == RecipeMask65(true))
+                    BakeryApology65("Grandma: " + StoryText.Format("Oh, I forgot what {0} asked for. I should have checked my card. Here’s the right one.",
+                        StoryText.Display(BakeryGuests[OrderGuest65])));
+                else BakeryApology65("Grandma: Have another look at the card, love. We’ve got time.");
                 return;
             }
             Bakery.bakeryServed65 = true;

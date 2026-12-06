@@ -69,28 +69,37 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     document.head.append(wasmPreload);
     const loader = document.createElement('script');
     loader.src = {loader};
-""" + """    function showLoadFailure(error) {
-      loading.textContent = `加载失败：${error.message || error}`;
+""" + """    const loadingMessage = document.createElement('strong');
+    const sessionMessage = document.createElement('small');
+    loadingMessage.textContent = '正在准备在线试玩 / Preparing the browser game…';
+    sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
+    const loadingContent = document.createElement('div');
+    loadingContent.className = 'loading-copy';
+    loadingContent.append(loadingMessage, sessionMessage);
+    loading.replaceChildren(loadingContent);
+    config.cacheControl = () => 'no-store';
+    function showLoadFailure(error) {
+      loadingMessage.textContent = '游戏加载失败 / The game could not load';
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = '重试下载 / Retry';
       retry.onclick = () => location.reload();
-      loading.append(retry);
+      loadingContent.append(retry);
       console.error(error);
     }
-    loader.onerror = () => showLoadFailure(new Error('游戏启动文件下载失败'));
+    loader.onerror = () => showLoadFailure(new Error('Game loader download failed'));
     loader.onload = async () => {
       let dataObjectUrl;
       try {
         const mb = bytes => (bytes / 1048576).toFixed(1);
         const payload = await downloadPlaytestData(dataParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
-          loading.textContent = `${retrying ? '连接中断，正在重试' : '正在下载游戏'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
+          loadingMessage.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
         });
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
-          loading.textContent = `正在启动游戏 · ${Math.round(100 * progress)}%`;
+          loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
         canvas.focus({ preventScroll: true });

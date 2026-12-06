@@ -101,6 +101,10 @@ namespace RememberMe
         Text paragraph;
         Text chapterNumber;
         Text chapterTitle;
+        Text objectiveHeading;
+        readonly List<(Text Label, string Source)> controlLabels = new();
+        bool controlsChinese;
+        bool controlsLocalized;
         RectTransform controls;
         GameObject runKey,runLabel;
         public void ShowRunHint(bool available)
@@ -119,7 +123,7 @@ namespace RememberMe
         internal RectTransform OverlayRoot => (RectTransform)stageCanvas.transform;
         internal Font StoryTypeface => StoryText.Typeface(serif);
         internal bool ShowsPrompt(string key, string action) =>
-            interaction.gameObject.activeInHierarchy && cueKey.text == key && cue.text == action;
+            interaction.gameObject.activeInHierarchy && cueKey.text == StoryText.Display(key) && cue.text == StoryText.Display(action);
         internal bool ShowsPicture(Sprite image) => illustration.enabled && illustration.sprite == image;
         internal bool ShowsDialogue(string name, string phrase) =>
             dialogue.gameObject.activeInHierarchy && currentSpeaker == name && currentWords.Contains(phrase);
@@ -173,7 +177,7 @@ namespace RememberMe
             var card = Surface(hud, "Objective card", HintBackground, Vector2.up, Vector2.up,
                 new Vector2(24, -99), new Vector2(482, -24)).rectTransform;
             card.GetComponent<Image>().raycastTarget = false;
-            Copy(card, "Objective", 15, Gold, TextAnchor.MiddleLeft, new(14, 48), new(444, 69));
+            objectiveHeading = Copy(card, "Objective", 15, Gold, TextAnchor.MiddleLeft, new(14, 48), new(444, 69));
             objective = Copy(card, "", 21, Paper, TextAnchor.UpperLeft, new(14, 7), new(444, 49));
             objective.fontStyle = FontStyle.Bold;
             objective.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -191,7 +195,7 @@ namespace RememberMe
             cue = HintText(interaction, "");
             interaction.gameObject.SetActive(false);
             controls = HintBar(hud, "Controls");
-            HintControl(controls, "WASD", "Move", 52);
+            HintControl(controls, "WASD / ↑↓←→", "Move", 104);
             HintControl(controls, "Shift", "Run", 46);
             runKey=controls.GetChild(controls.childCount-2).gameObject;
             runLabel=controls.GetChild(controls.childCount-1).gameObject;
@@ -276,10 +280,23 @@ namespace RememberMe
 
         public void Guide(string goal, string key, string action)
         {
+            if (!controlsLocalized || controlsChinese != StoryText.Chinese)
+            {
+                controlsLocalized = true;
+                controlsChinese = StoryText.Chinese;
+                objectiveHeading.font = StoryTypeface;
+                objectiveHeading.text = StoryText.Display("Objective");
+                foreach (var (label, source) in controlLabels)
+                {
+                    label.font = StoryTypeface;
+                    label.text = StoryText.Display(source);
+                }
+            }
             goal = StoryText.Display(goal);
             action = StoryText.Display(action);
-            objective.font = cue.font = StoryTypeface;
+            objective.font = cue.font = cueKey.font = StoryTypeface;
             if (objective.text != goal) objective.text = goal;
+            key = StoryText.Display(key);
             if (cueKey.text != key) cueKey.text = key;
             if (cue.text != action) cue.text = action;
             bool hasAction = !string.IsNullOrEmpty(action);
@@ -369,7 +386,7 @@ namespace RememberMe
         void HintControl(RectTransform parent, string key, string label, float width)
         {
             HintKey(parent, key, width);
-            HintText(parent, label);
+            controlLabels.Add((HintText(parent, label), label));
         }
 
         static void InteractionColors(Button button)
@@ -738,10 +755,10 @@ namespace RememberMe
             if (coverMenu)
             {
                 box.GetComponent<Image>().raycastTarget = false;
-                titleHeading = Copy(box,title,83,Paper,TextAnchor.MiddleLeft,new(68,height-108),new(584,height));
+                titleHeading = Copy(box,title,96,Paper,TextAnchor.MiddleLeft,new(65,height-132),new(584,height+7));
                 titleHeading.resizeTextForBestFit = true;
                 titleHeading.resizeTextMinSize = 57;
-                titleHeading.resizeTextMaxSize = 83;
+                titleHeading.resizeTextMaxSize = 96;
                 var shade = titleHeading.gameObject.AddComponent<Shadow>();
                 shade.effectColor = new Color(.07f,.03f,.015f,.72f);
                 shade.effectDistance = new Vector2(1,-2);
@@ -998,6 +1015,12 @@ namespace RememberMe
             text.font = StoryText.Typeface(serif, value == "简体中文");
             text.text = StoryText.Display(value);
             text.fontSize = size;
+            if (StoryText.Chinese && hi.x > lo.x && hi.y > lo.y && size >= 18)
+            {
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = Mathf.Max(13, size - 8);
+                text.resizeTextMaxSize = size - 1;
+            }
             text.color = color;
             text.alignment = alignment;
             text.raycastTarget = false;

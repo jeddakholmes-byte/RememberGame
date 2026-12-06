@@ -109,7 +109,7 @@ namespace RememberMe
             HUD.Initialize();
             graceExpressions = LoadGraceExpressions();
             grandmaExpressions = LoadGrandmaExpressions();
-            momExpressions = LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
+            momExpressions = LoadMomExpressions();
             dadExpressions = LoadDadExpressions();
             music = new CrossfadeAudio(gameObject, .42f);
             rememberedSong = new CrossfadeAudio(gameObject, .085f);
@@ -232,7 +232,7 @@ namespace RememberMe
         {
             music.Tick(Time.unscaledDeltaTime);
             rememberedSong.Tick(Time.unscaledDeltaTime);
-            music.SetFocus(familyVoice.isPlaying || HUD.HasIllustration,familyVoice.isPlaying ? .26f : .82f);
+            music.SetFocus(familyVoice.isPlaying || HUD.HasIllustration,familyVoice.isPlaying ? .70f : .82f);
             music.SetFilter(22000);
             float tickLevel = dawnClock ? .033f :
                 InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
@@ -554,7 +554,7 @@ namespace RememberMe
                     yield return Fade(1, 0);
                     yield return Say("Dad", "Gracie? Did the thunder wake you up?", expression: Expression.Warm);
                     yield return Say("Grace", "I sang our song outside your door. For a second I thought Grandma would sing back.", expression: Expression.Quiet);
-                    yield return Say("Dad", "Come on. Let’s get you back to bed. I’ll sit right there until you fall asleep.", expression: Expression.Warm);
+                    yield return Say("Mom", "Come on, sweetheart. Let’s tuck you back in.", expression: Expression.Warm);
                     yield return Delay(.6f);
                     yield return Fade(0, 1);
                     yield return BedsideToMorning();
@@ -584,7 +584,7 @@ namespace RememberMe
                     yield return Fade(1, 0);
                     SceneSounds.Door(effects, false, .35f);
                     if (firstNightDoor)
-                        yield return Say("Grace", "There’s the clock. Grandma’s room is through the door on the right.", expression: Expression.Quiet);
+                        yield return Say("Grace", "Through the right-hand door, then straight to Grandma’s bedroom.", expression: Expression.Quiet);
                     break;
                 case Act1Prologue.Interaction.Inspect:
                     yield return Say("Grace", spot.Line, expression: Expression.Reflective, thought:true);
@@ -608,8 +608,7 @@ namespace RememberMe
             HUD.Picture(memory);
             yield return SingAtNight("LullabyMemory");
             HUD.Picture(null);
-            yield return Say("Grace", "Grandma usually sings the next bit.", expression:Expression.Quiet, thought:true);
-            yield return SingAtNight("LullabyGrace");
+            yield return Say("Grace", "I thought I heard her for a second.", expression:Expression.Quiet, thought:true);
             story.Prologue = PrologueStep.OpenGrandma;
             story.NightHeardParents = false;
             music.Volume = .35f;
@@ -620,7 +619,7 @@ namespace RememberMe
         {
             var clip = LoadSoundtrack(cue);
             if (!clip || dialogueReplay.Replaying) yield break;
-            familyVoice.PlayOneShot(clip, .80f);
+            familyVoice.PlayOneShot(clip, .36f);
             if (qa) Debug.Log("V72_LULLABY_PLAY: " + cue + " / " + clip.length.ToString("F2"));
             yield return new WaitForSecondsRealtime(qa ? .25f : clip.length);
             familyVoice.Stop();
@@ -632,7 +631,7 @@ namespace RememberMe
             yield return Fade(1, 0);
             yield return prologue.GetIntoBed(footsteps, qa ? frame => Capture("00a-v61-getting-into-bed-"+frame) : null);
             yield return Say("Grace", "Will you wait until I’m asleep?", expression: Expression.Quiet);
-            yield return Say("Dad", "I’m right here.", expression: Expression.Warm);
+            yield return Say("Mom", "Of course. We’re both here.", expression: Expression.Warm);
             yield return Delay(.75f);
             yield return prologue.SettleToSleep();
             yield return prologue.ApproachBedside(footsteps, qa ? name => Capture(name) : null);
@@ -641,9 +640,8 @@ namespace RememberMe
             HUD.Picture(Resources.Load<Sprite>("KitchenChapter/Art/BedsideDetail67"));
             yield return Fade(1, 0);
             if (qa) yield return Capture("v67-bedside-detail");
-            yield return Say("Grace", "Will you hold my hand while I sing?", expression:Expression.Quiet);
-            yield return Say("Dad", "Here. I’ll stay with you.", "00a-v61-dad-two-closeup", expression:Expression.Warm);
-            yield return SingAtNight("LullabyGrace");
+            yield return Say("Grace", "One...", expression:Expression.Quiet);
+            yield return Say("Dad", "Two. I’ve got your hand, Gracie.", "00a-v61-dad-two-closeup", expression:Expression.Warm);
             Story41Log.Data.prologue_count_two_dad_done=true;
             yield return Delay(.9f);
             yield return Fade(0, 1);
@@ -665,9 +663,12 @@ namespace RememberMe
             Enter(RoomId.Cemetery);
             float explorationSize = WorldCamera.orthographicSize;
             cemeteryPan = true;
-            Vector2 gravePath = TargetInRoom(TargetId.Grave).Approach + Vector2.down * 1.65f;
+            var mother = TargetInRoom(TargetId.Mom);
+            Vector2 gravePath = mother.Approach + new Vector2(-.32f, -.25f);
+            if (!Grace.CanSweep(mother.Approach, gravePath)) gravePath = mother.Approach;
             Grace.Place(gravePath);
-            Grace.View.Look(Vector2.up);
+            Grace.LookAt(mother.Speaker.transform.position);
+            mother.Speaker.Look(gravePath - (Vector2)mother.Speaker.transform.position);
             WorldCamera.orthographicSize = 1.85f;
             WorldCamera.transform.position = CameraPosition(gravePath);
             HUD.ChapterCard(true, funeral: true);
@@ -693,7 +694,7 @@ namespace RememberMe
             HUD.PresentationOpacity = 1;
             yield return Say("Grace", "The rain kept tapping on the umbrella. I heard someone say, ‘Thank you for coming.’", expression: Expression.Quiet);
             yield return Say("Mom", "See the white flowers on the right? That’s her stone. I’ll be here if you want company.", expression: Expression.Warm);
-            yield return Say("Grace", "Okay.");
+            yield return Say("Grace", "Okay. I want to go by myself.", expression: Expression.Quiet);
             for (float t = 0; t < .42f; t += Time.deltaTime)
             {
                 WorldCamera.orthographicSize = Mathf.SmoothStep(1.85f, explorationSize, t / .42f);
@@ -804,6 +805,8 @@ namespace RememberMe
         internal static Sprite[] LoadGraceExpressions() => LoadExpressions("Grace", new[] { 0, 1, 2, 3, 7, 5, 6, 7 });
 
         internal static Sprite[] LoadGrandmaExpressions() => LoadExpressions("Grandma", new[] { 0, 1, 4, 2, 3, 5, 6, 7 });
+
+        internal static Sprite[] LoadMomExpressions() => LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
 
         static Sprite[] LoadExpressions(string person, int[] cells)
         {
@@ -1233,7 +1236,7 @@ namespace RememberMe
                 if (grandma && Mathf.FloorToInt(next / .33f) != Mathf.FloorToInt(walked / .33f))
                     SceneSounds.Step(footsteps, false, ref lastGrandmaStep, .39f);
                 walked = next;
-                actor.Pose(travel, false, false, travel.magnitude / (2 * stride));
+                actor.Pose(travel, false, false, travel.magnitude / (2 * stride), facingIntent: end - start);
                 if (frameDoor)
                 {
                     WorldCamera.orthographicSize = Mathf.Lerp(viewSize, 2.16f, travelFraction);
@@ -1643,8 +1646,9 @@ namespace RememberMe
             Grace.LookAt(grandmaMark);
             yield return WalkActor(room.Grandma, grandmaMark + Vector2.up * .42f, frameDoor: true);
             yield return TouchFlashbackDoor(room.Grandma, true);
+            // The jamb and cupboard leave a narrow strip of clear floor beside the door.
             yield return WalkActor(room.Grandma, grandmaMark);
-            room.Grandma.Renderer.sprite = doorActions[0, 0];
+            room.Grandma.Look(Vector2.right);
             music.Volume = .22f;
             if (qa)
             {

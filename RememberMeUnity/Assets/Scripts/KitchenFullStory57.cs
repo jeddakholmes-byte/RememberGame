@@ -38,7 +38,7 @@ namespace RememberMe
         {
             var thunder=Resources.Load<AudioClip>("KitchenChapter/Audio/RM_Swell");
             if(thunder)sound.PlayOneShot(thunder,.12f);
-            Required("The last thunder rolls away.",new[]{"Sing the first phrase","Just sit quietly with Dad"},choice=>
+            Required("The last thunder rolls away.",new[]{"Hum Grandma’s tune softly","Just sit quietly with Dad"},choice=>
             {
                 storyDemo.endingChoice=choice==0?"sing_lullaby":"quiet_sit";
                 Action close=()=>

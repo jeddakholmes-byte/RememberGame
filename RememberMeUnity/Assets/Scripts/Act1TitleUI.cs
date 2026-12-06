@@ -50,9 +50,9 @@ namespace RememberMe
             if (!titleShadow) titleShadow = MakeTitleShadow();
             TitleLayer(picture,"Box contact shadow",titleShadow,new(.56f,.179f),new(.912f,.296f));
             TitleLayer(picture,"Stamp contact shadow",titleShadow,new(.804f,.124f),new(.908f,.188f));
-            var originalBox = Resources.Load<Texture2D>("Story/TitleMusicBox72");
-            coverBox = TitleLayer(picture,"Original music box",originalBox ? originalBox : box.texture,
-                new(.533f,.224f),new(.904f,.684f));
+            var titleBox = Resources.Load<Texture2D>("Story/TitleMusicBox72");
+            coverBox = TitleLayer(picture,"Title music box",titleBox ? titleBox : box.texture,
+                new(.525f,.221f),new(.905f,.773f));
             coverStamp = TitleLayer(picture,"Original star stamp",Story41Art.Load("StarSeal41"),
                 new(.81f,.142f),new(.892f,.253f));
             coverStamp.rectTransform.localRotation = Quaternion.Euler(0,0,-13);
@@ -135,7 +135,10 @@ namespace RememberMe
         {
             if (coverLabel) Apply(coverLabel,CoverNames[coverIndex]);
             if (!titleHeading || titleOptionLabels == null) return;
-            Apply(titleHeading,"Remember Me");
+            var script = Resources.Load<Font>("Story/GreatVibes-Regular");
+            titleHeading.font = script ? script : serif;
+            titleHeading.fontStyle = FontStyle.Normal;
+            titleHeading.text = "Remember Me";
             for (int i = 0; i < titleOptionLabels.Length; i++)
                 Apply(titleOptionLabels[i],i == 3 ? StoryText.Language : TitleChoices[i]);
 
@@ -143,6 +146,7 @@ namespace RememberMe
             {
                 label.font = StoryText.Typeface(serif, source == "简体中文");
                 label.text = StoryText.Display(source);
+                if (StoryText.Chinese) label.fontStyle = FontStyle.Normal;
             }
         }
 
@@ -151,7 +155,7 @@ namespace RememberMe
         internal void VerifyTitleCover(int expected)
         {
             if (!titleOptionLabels[0].text.Equals(StoryText.Display("New Game")) ||
-                titleHeading.text != StoryText.Display("Remember Me") || coverIndex != expected ||
+                titleHeading.text != "Remember Me" || coverIndex != expected ||
                 coverBase.texture != covers[expected] || coverRain[0].enabled != (expected == 0))
                 throw new System.InvalidOperationException("The title controls, localized labels or illustrated background were not updated.");
         }

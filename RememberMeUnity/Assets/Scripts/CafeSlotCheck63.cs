@@ -69,7 +69,7 @@ namespace RememberMe
                         throw new InvalidOperationException("Restored facts differ: " + currentRoom + " / " + storyDemo.step);
                     if (slot == 3 && (!StoreChapterSlot(slot) || original != PlayerPrefs.GetString(oldKey, "")))
                         throw new InvalidOperationException("Saving the migrated slot modified its original");
-                    if (storyDemo.step == Beat.End && (choices == null || choices[0] != "Care and resources"))
+                    if (storyDemo.step == Beat.End && (choices == null || choices[0] != "Return to title"))
                         throw new InvalidOperationException("Epilogue menu missing");
                     if (InCafe63 && (targets == null || targets.Length == 0)) throw new InvalidOperationException("No interactions after loading");
                     Debug.Log("CAFE63_STORAGE_REOPEN_PASS: title Load Game / group " + group + " slot " + slot +

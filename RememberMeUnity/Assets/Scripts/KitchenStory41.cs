@@ -702,43 +702,15 @@ namespace RememberMe
             Story41Log.Finish(storyDemo.cafe?.helperRole ?? storyDemo.firstChoice,storyDemo.cafe?.sawSugar ?? storyDemo.ribbon,storyDemo.cafe?.sawCard ?? storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
             StoreChapterSlot(GameSaveSlots.Auto);
             hud.ShowEndingBackdrop();
-            if (verifyingRoute) Debug.Log("V72_POST_CREDIT_SCREEN_PASS: opaque resources screen");
+            if (verifyingRoute) Debug.Log("V72_POST_CREDIT_SCREEN_PASS: opaque end screen");
             ShowEndingButtons();
         }
 
         void ShowEndingButtons()
         {
-            Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title","Find help","Learn about Alzheimer’s disease"},choice=>
-            {
-                if (choice==0) EndCard();
-                else if (choice==1) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-                else
-                {
-                    Application.OpenURL(choice==2 ? "https://www.alz.org/help-support" : "https://www.alz.org/alzheimers-dementia/what-is-alzheimers");
-                    ShowEndingButtons();
-                }
-            }, compact:false);
+            Required("Remember Me  ·  The End", new[] {"Return to title"}, _ =>
+                UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1"), compact: false);
         }
 
-        void EndCard()
-        {
-            hud.Picture(null);
-            Say("Remember Me",new[]{"Think of a time Eleanor helped Grace. What did Eleanor know about Grace that made the help feel right?",
-                "Pick an object from the maze. What did it tell you Eleanor wanted? What changed when Grace left time for her to answer?",
-                "If your playtest includes a questionnaire, think back to those scenes as you reflect on what you knew, expected or felt."},EndButtons);
-        }
-        [SerializeField] string posttestUrl;
-        void EndButtons()
-        {
-            bool hasSurvey=Uri.TryCreate(posttestUrl,UriKind.Absolute,out var survey) && survey.Scheme=="https";
-            string[] options=hasSurvey?new[]{"Communication guide","Export playtest activity","Return to title","Study questionnaire"}:new[]{"Communication guide","Export playtest activity","Return to title"};
-            Offer("Care and resources",options,n=>{
-                if(n==2){UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");return;}
-                if(n==0)Application.OpenURL("https://www.alz.org/help-support/caregiving/daily-care/communications");
-                else if(n==3)Application.OpenURL(survey.AbsoluteUri);
-                else {var location=Story41Log.Export();Say("Playtest activity export",new[]{"Exported activity data: "+location},EndButtons);return;}
-                EndButtons();
-            },false);
-        }
     }
 }

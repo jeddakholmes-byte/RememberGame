@@ -1,5 +1,15 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v75 collaboration handoff
+
+The browser opens in Simplified Chinese and remembers the chosen language. Switch languages on the title screen, in Pause, or from the dialogue menu. Esc opens the menu during conversations and bakery activities. Return to title is available from both menus.
+
+The night, cemetery and sofa conversations use new English and Chinese lines. Grace wakes and settles under the same blue night light, and Dad answers her count at the bedside. The cemetery begins beside Mom. The wind-up music box leads from the bedroom into Grace's dream. The end screen returns players to the title after Dad's conversation and the credits.
+
+The pantry shows Eleanor from the waist up and animates two pointers toward her suggested tins. Following either of the practice hints reveals a different story. Other incorrect pairs leave the player free to try again. The baking music continues during dialogue and pause. The v71 orders, stirring race and six care memories remain part of the route. The maze plays Part 1 through to Part 2, and the score fades to silence under the illustrated care scenes. The [v71 scale notes](#v71-collaboration-handoff) explain the original ADKS and DAS mappings. Items 9 and 19 use the scale's original scoring: talking through anxiety and distinguishing tremor from a common Alzheimer’s symptom.
+
+The title uses Great Vibes and a new transparent ImageGen illustration. The illustration is an open walnut box with a sepia family photograph, brass cylinder and left winding key, rendered for a painted 2D game with clean transparent edges. Both languages use the title *Remember Me*.
+
 # v72 collaboration handoff
 
 The game uses a lullaby in the night and farewell, places the home winding animation between the keepsake box and the bakery, and opens a dedicated resources screen after the credits. Review the [v72 gameplay and artwork changes](handoff/v72-changes.md).

@@ -472,11 +472,10 @@ namespace RememberMe
             }
             yield return CafeQaVisit("Sit beside Dad");yield return CafeQaSelect(0);
             yield return CafeQaSelect(QaReport63?1:0);
-            if(storyDemo.step!=Beat.End || choices==null || choices[0]!="Care and resources" ||
+            if(storyDemo.step!=Beat.End || choices==null || choices.Length != 1 || choices[0] != "Return to title" ||
                 storyDemo.endingChoice!=(QaReport63?"quiet_sit":"sing_lullaby"))
                 throw new InvalidOperationException("Missing reality ending: "+storyDemo.endingChoice);
-            yield return CafeQaSelect("Care and resources");
-            yield return Capture("v63-10-care");
+            yield return Capture("v75-ending");
             Debug.Log("V63_FAMILY_ROUTE_PASS: location="+seat+" report="+QaReport63+" packing="+QaPacking63+" ending="+storyDemo.endingChoice);
         }
     }

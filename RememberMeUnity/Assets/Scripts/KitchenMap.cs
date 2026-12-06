@@ -69,7 +69,8 @@ namespace RememberMe
             {
                 if (!mapRooms[room]) continue;
                 mapNames[room].enabled = mapExpanded;
-                if(room==(int)Room.DeepRoom)mapNames[room].text=InCafe63?"Glasshouse":mapLabels[room];
+                mapNames[room].font = hud.StoryTypeface;
+                mapNames[room].text = StoryText.Display(room == (int)Room.DeepRoom && InCafe63 ? "Glasshouse" : mapLabels[room]);
                 mapRooms[room].color = room == (int)currentRoom ? MapHere :
                     chasing && room == (int)Room.Porch ? MapOutside :
                     chasing && room == (int)Room.DeepRoom ? MapMemory : MapRoom;
@@ -83,12 +84,13 @@ namespace RememberMe
                 Mathf.Lerp(cell.xMin + 14, cell.xMax - 14, u) - size * .5f,
                 -Mathf.Lerp(cell.yMin + 9, cell.yMax - 9, v) + size * .5f);
             mapLocation.fontSize = mapExpanded ? 20 : 32;
-            mapLocation.text = InCafe63 && currentRoom==Room.DeepRoom ? "Inner room · Glasshouse" : houseLabels[(int)currentRoom];
+            mapLocation.font = mapShortcut.font = hud.StoryTypeface;
+            mapLocation.text = StoryText.Display(InCafe63 && currentRoom==Room.DeepRoom ? "Inner room · Glasshouse" : houseLabels[(int)currentRoom]);
             mapShortcut.fontSize = mapExpanded ? 21 : 28;
-            mapShortcut.text = mapExpanded ? "M  Close" : "M  Open";
+            mapShortcut.text = StoryText.Display(mapExpanded ? "M  Close" : "M  Open");
             mapChaseKey.gameObject.SetActive(mapExpanded && chasing);
             mapFold63.gameObject.SetActive(mapExpanded && HouseActive63);
-            if (mapExpanded && HouseActive63) mapFold63.text = FoldMapLabel63();
+            if (mapExpanded && HouseActive63) mapFold63.text = StoryText.Display(FoldMapLabel63());
         }
 
         void CreateHousePlan()
