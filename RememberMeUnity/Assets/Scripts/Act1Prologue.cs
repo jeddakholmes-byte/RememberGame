@@ -817,10 +817,15 @@ namespace RememberMe
             Vector2 end = At(403, 381);
             Vector2 approach = At(407, 425);
             bool captured = false;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.65f)
+            const float turn = .68f;
+            float pathRate = Mathf.Max(Vector2.Distance(start,approach) / turn,
+                Vector2.Distance(approach,end) / (1-turn));
+            // Do not cross a whole quarter of Dad's painted stride between rendered frames.
+            float maxProgress = .16f / Mathf.Max(pathRate,.16f);
+            for (float t = 0; t < 1; t += Mathf.Min(Time.unscaledDeltaTime / 1.65f,maxProgress))
             {
-                Vector2 feet = t < .68f ? Vector2.Lerp(start, approach, t / .68f) :
-                    Vector2.Lerp(approach, end, (t - .68f) / .32f);
+                Vector2 feet = t < turn ? Vector2.Lerp(start, approach, t / turn) :
+                    Vector2.Lerp(approach, end, (t - turn) / (1-turn));
                 dad.transform.localPosition = feet;
                 dad.Renderer.sortingOrder = ActorView.Depth(dad.transform.position.y);
                 bedsideFocus = Mathf.SmoothStep(0, 1, t);

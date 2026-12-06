@@ -910,6 +910,7 @@ namespace RememberMe
                 Destroy(item);
             }
             modal.gameObject.SetActive(false);
+            modal.GetComponent<Image>().raycastTarget = true;
         }
 
         public void SoundSettings(Action back)
