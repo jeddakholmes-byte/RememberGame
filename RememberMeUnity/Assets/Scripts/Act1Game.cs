@@ -133,6 +133,9 @@ namespace RememberMe
                 atTitle = true;
                 Grace.CanMove = false;
                 yield return OpeningWords();
+                music.Volume = .32f;
+                music.Play(TitleMusic, fade: 1.2f, repeatFade: 2f);
+                yield return TeamCredit();
             }
             Title();
             if (qa)
@@ -238,7 +241,7 @@ namespace RememberMe
                 InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
                     prologue.HallClockLevel : 0f;
             SceneSounds.TickClock(ref nightClock, gameObject, tickLevel);
-            if (atTitle) HUD.TickTitleCover();
+            if (atTitle) HUD.TickTitleCover(music.PositionSeconds);
             if (HUD.TickDialogueTools(StoreSlot, LoadSlot)) return;
             if (HUD.IsModal)
             {
@@ -427,6 +430,21 @@ namespace RememberMe
             }
             HUD.EndOpeningWords();
             HUD.Fade(0);
+        }
+
+        IEnumerator TeamCredit()
+        {
+            float elapsed = 0;
+            const float duration = 3.4f;
+            while (elapsed < duration)
+            {
+                float opacity = Mathf.SmoothStep(0, 1, elapsed / .65f) *
+                    Mathf.SmoothStep(0, 1, (duration - elapsed) / .65f);
+                HUD.TeamCredit(opacity);
+                yield return null;
+                elapsed += Mathf.Min(Time.unscaledDeltaTime, .1f);
+            }
+            HUD.EndOpeningWords();
         }
 
         void Title()
@@ -652,8 +670,7 @@ namespace RememberMe
             yield return HUD.PlayFamilyFilm("TwoCups", qa, qa ? name => Capture(name) : null);
             dawnClock = false;
             yield return Fade(1, 0);
-            yield return Say("Mom", "All buttoned up, sweetheart. Can you open the front door for Dad?", expression: Expression.Quiet);
-            yield return Say("Dad", "Gracie, can you open the front door? I’ve got the umbrella.", expression: Expression.Quiet);
+            yield return Say("Dad", "All buttoned up, sweetheart. Can you open the front door for Dad?", expression: Expression.Quiet);
             if (qa) yield return Capture("v66-foyer-family");
         }
 
@@ -1555,10 +1572,15 @@ namespace RememberMe
             }
             HUD.ChapterCard(true, illustrated: true);
             yield return Fade(1, 0);
-            if (qa) yield return Capture("05b-act-two-bridge", 200);
+            if (qa)
+            {
+                Debug.Log("V76_ACT_II_TITLE_VISIBLE: " + StoryText.Display("The Things Grandma Left Behind"));
+                yield return Capture("05b-act-two-bridge", 200);
+            }
             music.Play(null, fade: 1.6f);
             // The shared rain bed continues into the next chapter.
-            yield return Delay(1.8f);
+            for (float visible = 0; visible < 3.2f; visible += Mathf.Min(.12f, Time.unscaledDeltaTime))
+                yield return null;
             yield return Fade(0, 1);
             if (qa)
             {

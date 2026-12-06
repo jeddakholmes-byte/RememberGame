@@ -37,7 +37,8 @@ namespace RememberMe
         void PaintBakeryStir()
         {
             int round = Mathf.Min(Bakery.bakeryRaceWins70 + 1, BakeryRaceRounds);
-            BakeryText(bakeryPage, new Rect(575, 14, 212, 42), StoryText.Format("Round {0} of {1}", round, BakeryRaceRounds),
+            string roundLabel = BakeryOpeningHeat || bakeryFirstLoss ? "Practice round" : StoryText.Format("Round {0} of {1}", round, BakeryRaceRounds);
+            BakeryText(bakeryPage, new Rect(575, 14, 212, 42), roundLabel,
                 23, BakeryCream, TextAnchor.MiddleRight);
 
             BakeryPerson(bakeryPage, "Grace", 325, 435, 160);
@@ -73,7 +74,7 @@ namespace RememberMe
             KitchenFill(card, "Score rule", new Rect(23, 155, 304, 1), BakeryWood);
             bakeryStirFeedback = KitchenText(card, "At the counter", new Rect(23, 167, 304, 133),
                 BakeryRaceDone ? "Grandma: Drat, my hand again. The doctor said the shake was a separate thing.\nGrace: I’ll hold the bowl." :
-                bakeryFirstLoss ? "Grandma: Still quick as ever, see? That doctor went on about somebody being there day and night. Set it back up, love. I bet you’ll have me this time." :
+                bakeryFirstLoss ? "Grandma: See? I’m still quick. The doctor says one day I might need someone here night and day. Today I’m doing fine. Ready to go again?" :
                 bakeryRaceLost ? "Grandma: That one’s mine. Shall we go again?" :
                 bakeryStirRunning ? "Grandma: Round and round, love." :
                 Bakery.bakeryRaceWins70 > 0 ? "Grace: That round’s mine. Ready for another?" :
@@ -109,7 +110,7 @@ namespace RememberMe
             {
                 bakeryMisses++;
                 PaintBakery();
-                bakeryStirFeedback.text = "Grandma: Wait till it comes round to the green.";
+                bakeryStirFeedback.text = StoryText.Display("Grandma: Wait till it comes round to the green.");
                 return;
             }
 
@@ -123,7 +124,7 @@ namespace RememberMe
                 if (Bakery.bakeryRaceWins70 == BakeryRaceRounds - 1 && bakeryGrandmaSlips < 2)
                 {
                     PaintBakery();
-                    bakeryStirFeedback.text = "Grace: I’m done. I’ll wait for Grandma.";
+                    bakeryStirFeedback.text = StoryText.Display("Grace: I’m done. I’ll wait for Grandma.");
                     return;
                 }
                 EndBakeryRace(true);
@@ -155,8 +156,8 @@ namespace RememberMe
         void UpdateBakeryRaceScores()
         {
             if (!bakeryGraceScore) return;
-            bakeryGraceScore.text = "Grace   " + bakeryPlayerFolds + " / " + BakeryRaceTarget;
-            bakeryGrandmaScore.text = "Grandma   " + bakeryGrandmaFolds + " / " + BakeryRaceTarget;
+            bakeryGraceScore.text = StoryText.Format("{0}   {1} / {2}", StoryText.Display("Grace"), bakeryPlayerFolds, BakeryRaceTarget);
+            bakeryGrandmaScore.text = StoryText.Format("{0}   {1} / {2}", StoryText.Display("Grandma"), bakeryGrandmaFolds, BakeryRaceTarget);
         }
 
         void TickBakeryStir(float dt)
@@ -175,7 +176,7 @@ namespace RememberMe
                             bakeryGrandmaSlip = true;
                             PaintBakery();
                         }
-                        bakeryStirFeedback.text = "Grandma: Oh, the spoon slipped again.";
+                        bakeryStirFeedback.text = StoryText.Display("Grandma: Oh, the spoon slipped again.");
                         bakeryGrandmaSlips++;
                         if (bakeryGrandmaSlips == 2) bakeryGrandmaFolds = 3;
                         bakeryGrandmaNextBeat += 1.15f;

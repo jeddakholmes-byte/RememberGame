@@ -165,12 +165,11 @@ namespace RememberMe
         {
             if(handAction!=HandAction.None)return;
             handAction=HandAction.WaitForDad;handTime=0;shadowRoute.Clear();shadowDrift=Vector2.zero;
-            Say("Grace",Expression.Concern,new[]{"Dad, listen. It’s Grandma’s song."},()=>
-                PauseBeat(SingFamily("LullabyGrace"),()=>
-                {
-                    StopFamilySong();
-                    Say("Grace",Expression.Warm,new[]{"Dad, please stop. Grandma is right here."},CalmDadAtSong);
-                },realTime:true));
+            Say("Grace", Expression.Concern, new[]{"Dad, please stop. Grandma is right here."}, () =>
+            {
+                PlayPhrase(false);
+                CalmDadAtSong();
+            });
         }
 
         bool TickEncounter(float dt)

@@ -1,0 +1,229 @@
+Remember Me v76
+Source c2e96a367ee7dfa2fb8309d20000e2f9793ad1a2
+
+CHROME_PAGE_STARTED http://127.0.0.1:52388/RememberGame/house-review/game/index.html
+REMEMBER_TITLE_READY
+
+REMEMBER_SMOKE_STARTED
+
+REMEMBER_TITLE_AUDIO_PASS
+
+REMEMBER_PROLOGUE_AUDIO_PASS
+
+V72_LULLABY_PLAY: LullabyMemory / 6.40
+
+V68_BEDSIDE_WALK_PASS
+
+V71_GRANDMA_COLLISION_PASS
+
+REMEMBER_FLASHBACK_HEARTH_PASS: first flashback front and side collision verified.
+
+V72_FLASHBACK_LOCKED_PASS
+
+V67_ARGUMENT_AUDIO_PASS: Part 2 crossfades at memory entry.
+
+REMEMBER_CEMETERY_AUDIO_PASS
+
+REMEMBER_SMOKE_PASS: photos fall, Mom escorts Grace, Dad gives her the box directly.
+
+V76_ACT_II_TITLE_VISIBLE: 奶奶留下的东西
+
+V65_ACT_II_BRIDGE_PASS: illustration remains behind title; parcel leads directly home.
+
+V63_VISIT: Bedroom / Open the keepsake box / (450.00, 497.00)
+
+V63_SELECT: Wind the music box
+
+V72_BEDROOM_WINDING_PASS: twelve frames with crank and cylinder sound.
+
+V63_VISIT: Kitchen / Put up the café sign / (462.00, 370.00)
+
+V63_SELECT: The Button Café
+
+V63_VISIT: Kitchen / Blue ribbon on the sugar / (317.00, 366.00)
+
+V63_VISIT: Kitchen / Dad’s one-step picture card / (613.00, 366.00)
+
+V69_BAKERY_FIXTURES_PASS: sugar crock and picture card reached from the kitchen floor
+
+V63_VISIT: Kitchen / Open the family bakery / (703.00, 375.00)
+
+SCENE_AUDIO_PASS: v67-bakery-setup / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-01-pairing / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v70-pair-story-0 / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v72-pair-story-restored / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+V72_BAKERY_DIALOGUE_SAVE_PASS
+
+V76_PANTRY_HINT_GATE_PASS: 0
+
+SCENE_AUDIO_PASS: v70-pair-story-1 / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v70-pair-story-2 / Kitchen music=BakingPart1 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v66-bakery-interlude / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-03-first-order / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v70-dad-order-memory / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-06-served-dad / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-04-order-apology / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v71-order-paused-4 / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v71-order-paused-5 / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v71-order-paused-6 / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v71-order-paused-7 / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-05-five-ingredients / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v67-bakery-bowl-handoff / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v65-07-mixing / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v70-stir-grandma-wins / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+SCENE_AUDIO_PASS: v70-stir-finish / Kitchen music=BakingPart2 rain= level=0.000 LPF=1400
+
+V70_RACE_PASS: opening loss, three wins and two slips
+
+V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff
+
+V63_VISIT: Kitchen / Listen for Dad at the doorway / (576.00, 784.00)
+
+SCENE_AUDIO_PASS: v71-displaced-parent-0 / Kitchen music=FunnelPart2 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_VISIT: Kitchen / Follow the tune through the door / (576.00, 784.00)
+
+V65_DISPLACED_CROSS: 1 / Kitchen door for Dining => Hall
+
+V63_VISIT: Hall / Follow the tune through the door / (575.00, 795.00)
+
+V63_VISIT: Foyer / Listen for Mom at the doorway / (576.00, 835.00)
+
+SCENE_AUDIO_PASS: v71-displaced-parent-1 / Foyer music=FunnelPart2 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_VISIT: Foyer / Follow the tune through the door / (576.00, 835.00)
+
+SCENE_AUDIO_PASS: v65-08-displaced-room / Dining music=FunnelPart2 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_VISIT: Dining / Follow the tune through the door / (114.00, 342.00)
+
+V63_VISIT: Parlor / Follow the tune through the door / (214.00, 247.00)
+
+V63_VISIT: DeepRoom / Follow the tune through the door / (576.00, 806.00)
+
+V72_MAZE_SCORE_ENTRY_PASS
+
+SCENE_AUDIO_PASS: v66-maze-entrance / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+SCENE_AUDIO_PASS: v71-maze-memory-0 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+SCENE_AUDIO_PASS: v70-maze-spoon-choice / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Tap as fast as I can
+
+V63_SELECT: Tap twice and listen
+
+V70_MAZE_CARE_PASS: Spoon card
+
+V70_MAZE_CARE_PASS: Spoon card
+
+SCENE_AUDIO_PASS: v65-09-maze / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+SCENE_AUDIO_PASS: v71-maze-memory-3 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Take her hand straight away
+
+V63_SELECT: Sit beside her and offer a hand
+
+V70_MAZE_CARE_PASS: Chair-side memory
+
+SCENE_AUDIO_PASS: v71-maze-memory-1 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Follow Grandma’s ribbon
+
+V70_MAZE_CARE_PASS: Blue-ribbon tin
+
+SCENE_AUDIO_PASS: v71-maze-memory-4 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Leave the spoon drawing open
+
+V70_MAZE_CARE_PASS: Recipe sketches
+
+SCENE_AUDIO_PASS: v71-maze-memory-2 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Turn up the lamp and wait
+
+V70_MAZE_CARE_PASS: Glasshouse lamp
+
+SCENE_AUDIO_PASS: v71-maze-memory-5 / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V63_SELECT: Set the glass within reach
+
+V70_MAZE_CARE_PASS: Glass of water
+
+SCENE_AUDIO_PASS: v69-care-slippers / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+SCENE_AUDIO_PASS: v66-maze-all-notes / Compass music=Maze-Part1 rain=HouseRainIndoor level=0.100 LPF=1400
+
+V71_MAZE_SIX_MEMORIES_PASS
+
+SCENE_AUDIO_PASS: v65-10-farewell / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+
+V69_FAREWELL_PANEL: GoodbyeHands69
+
+SCENE_AUDIO_PASS: v69-GoodbyeHands69 / DeepRoom music=relax-part1 rain= level=0.000 LPF=1400
+
+V63_VISIT: Bedroom / Take the kitchen photograph / (450.00, 497.00)
+
+V63_VISIT: Bedroom / Take the photograph to the hall / (576.00, 784.00)
+
+V63_VISIT: Hall / Go to Dad’s lamp / (575.00, 795.00)
+
+V63_VISIT: Parlor / Sit beside Dad / (349.00, 609.00)
+
+SCENE_AUDIO_PASS: v69-sofa-dialogue / Parlor music=relax-part1 rain=HouseRainIndoor level=0.009 LPF=1600
+
+V63_SELECT: Say ‘one’ and wait for Dad
+
+SCENE_AUDIO_PASS: v69-ending-sofa-photo / Parlor music=Light in the Dark - Philip Glass&Paul Leonard-Morgan rain=HouseRainIndoor level=0.009 LPF=1600
+
+SCENE_AUDIO_PASS: v68-ending-keepsakes / Parlor music=Light in the Dark - Philip Glass&Paul Leonard-Morgan rain=HouseRainIndoor level=0.009 LPF=1600
+
+SCENE_AUDIO_PASS: v69-credits-opening / Parlor music=Light in the Dark - Philip Glass&Paul Leonard-Morgan rain=HouseRainIndoor level=0.009 LPF=1600
+
+SCENE_AUDIO_PASS: v69-credits-late / Parlor music=Light in the Dark - Philip Glass&Paul Leonard-Morgan rain=HouseRainIndoor level=0.009 LPF=1600
+
+V69_CREDITS_STICKERS_PASS: early and late artwork stays clear of the text
+
+V66_CREDITS_COMPLETE: 131.11 seconds
+
+V72_POST_CREDIT_SCREEN_PASS: opaque end screen
+
+SCENE_AUDIO_PASS: v66-ending-card / Parlor music=Light in the Dark - Philip Glass&Paul Leonard-Morgan rain=HouseRainIndoor level=0.009 LPF=1600
+
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending count_to_two
+
+KITCHEN_ROUTE_PASS
+
+REMEMBER_WEB_VERIFIED
+
+REMEMBER_V76_INTERFACE_PASS: rotating loading lines, title score cycle, language switch and map link removal
+
+Windows
+V76_ACT_II_TITLE_VISIBLE: The Things Grandma Left Behind
+V65_ACT_II_BRIDGE_PASS: illustration remains behind title; parcel leads directly home.
+V76_PANTRY_HINT_GATE_PASS: 0
+V76_PANTRY_HINT_GATE_PASS: 1
+V76_PANTRY_HINT_GATE_PASS: 2
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.

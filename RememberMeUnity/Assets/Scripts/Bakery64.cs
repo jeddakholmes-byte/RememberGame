@@ -50,6 +50,8 @@ namespace RememberMe
         CanvasGroup bakeryPageFade;
         bool bakeryPreview;
         string lastBakeryDialogue;
+        Image bakerySpeakingBubble;
+        float bakerySpokeAt;
         bool BakeryOpen => bakeryOverlay;
         bool BakerySetupPending => !Bakery.bakeryTinsStarted && Bakery.bakeryRound == 0;
         bool BakeryBowlPending => Bakery.bakeryOrder65 >= BakeryOrderCount &&
@@ -224,6 +226,7 @@ namespace RememberMe
             bakeryHappyArt = null;
             bakerySelectedArt = bakeryServedDish = null;
             bakeryMemoryClock = null;
+            bakerySpeakingBubble = null;
             bakeryBeatMarker = null;
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
             bool orders = !memory && !BakeryBetweenGames && Bakery.bakeryOrder65 < BakeryOrderCount;
@@ -252,7 +255,7 @@ namespace RememberMe
             else if (orders) PaintBakeryOrders();
             else if (BakeryBowlPending)
                 PaintBakeryScene("BowlHandoff67", "Grandma brings the mixing bowl",
-                    "Grandma: The doctor said I could talk to someone about the worrying. He reckons keeping busy might help me sleep, too. Come on, race me.",
+                    "Grandma: I’m not leaving you to do all the work. That doctor your dad took me to said moving about in the day might help me settle at night. I still don’t much like him. Come on, race me.",
                     "Take the spoon", new Rect(297, 309, 149, 119),
                     () => AdvanceBakeryScene(() => Bakery.bakeryMixingStarted67 = true));
             else PaintBakeryStir();
@@ -263,24 +266,27 @@ namespace RememberMe
             UpdateBakeryVisuals();
         }
 
-        Image BakeryDialogue(string caption, Rect? bounds = null, bool record = true)
+        Image BakeryDialogue(string caption, Rect? bounds = null, bool record = true, bool emphasize = false, bool stacked = false)
         {
             if (string.IsNullOrEmpty(caption)) return null;
             if (caption != lastBakeryDialogue)
             {
                 lastBakeryDialogue = caption;
+                bakerySpokeAt = Time.unscaledTime;
                 if (record && !resumingChapter) DialogueJournal.AddCaption(caption);
             }
             var area = bounds ?? new Rect(23, 78, 1106, 81);
             var card = BakeryPanel("Bakery dialogue", area, new Color(.97f,.89f,.75f));
-            float textWidth = area.width - 266;
-            var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 4, textWidth, area.height - 10),
+            float textWidth = area.width - (stacked ? 34 : 266);
+            var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 4, textWidth, area.height - (stacked ? 52 : 10)),
                 caption, 22, BakeryInk, TextAnchor.MiddleLeft);
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 16;
             text.resizeTextMaxSize = StoryText.Chinese ? 21 : 22;
-            hud.ActivityDialogueControls(card, area.width - 2, area.height - 16);
-            return card.GetComponent<Image>();
+            hud.ActivityDialogueControls(card, area.width - 2, stacked ? 51 : area.height - 16);
+            var bubble = card.GetComponent<Image>();
+            if (emphasize) bakerySpeakingBubble = bubble;
+            return bubble;
         }
 
         void PaintBakeryScene(string art, string title, string dialogue, string action, Rect prop, Action next)
@@ -337,6 +343,13 @@ namespace RememberMe
             if (cancel) { LeaveBakery64(); return true; }
             UpdateBakeryVisuals();
             float dt = Time.unscaledDeltaTime;
+            if (bakerySpeakingBubble)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - bakerySpokeAt) / .85f);
+                float pulse = (1 - t) * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2));
+                bakerySpeakingBubble.color = Color.Lerp(new Color(.97f,.89f,.75f), new Color(1f,.72f,.32f), pulse);
+                bakerySpeakingBubble.rectTransform.localScale = Vector3.one * (1 + .018f * pulse);
+            }
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
             bool orders = !memory && !BakeryBetweenGames && Bakery.bakeryOrder65 < BakeryOrderCount;
             bool stir = !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
@@ -344,7 +357,7 @@ namespace RememberMe
             else if (memory && !BakerySetupPending) TickBakeryMemory(dt);
             else if (stir) TickBakeryStir(dt);
             if (bakeryFrame == Time.frameCount) return true;
-            if (orders && !bakeryApology && !Bakery.bakeryServed65)
+            if (orders && BakeryCanChooseIngredients)
                 for (int i = 0; i < 9; i++)
                     if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
                     {

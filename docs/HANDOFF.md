@@ -1,5 +1,18 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v76 story and questionnaire design
+
+Use the original ADKS items and answer key when writing Eleanor’s lines and designing the bakery activities. Use the original DAS items to design what the parents recall and what Grace can do with a memory in the displaced house or maze. Check the team’s *Remember Me – Attitudes and Knowledge 15 Items* questionnaire alongside the v71 design mapping before revising a scene. Item numbers below refer to the original scales. [ADKS answer key](https://dornsife.usc.edu/cesr/wp-content/uploads/sites/54/2024/04/ADKS_Answer_Key.pdf) · [DAS development and items](https://pmc.ncbi.nlm.nih.gov/articles/PMC2911590/)
+
+| Scene | What the player hears and does | Original items |
+| --- | --- | --- |
+| Pantry | After two missed pairs, Eleanor talks about paying twice, searching for a word and talking to a counselor, or thinking the sugar had been taken. Grace suggests looking together. The lids stay up during the story and pointers show a pair afterward. If a player clears an early tray quickly, the first two stories can play over the completed tray. | ADKS 9, 15, 22, 23 |
+| Orders | Read each new card before touching ingredients. Dad responds to Eleanor’s memory of pie day and offers to share his scone. Grace leaves the card in sight, offers one step at a time and shares the work Eleanor asks to do. When Eleanor recalls pacing with an injured heel, Grace offers to bring her a chair. | ADKS 4, 5, 6, 15, 24, 30. Eleanor choosing how to help illustrates the agency behind item 16. |
+| Stirring | Eleanor invites Grace to race after recalling the doctor’s suggestion about daytime activity. She wins the demonstration heat. Grace wins three rounds, then helps steady the bowl after Eleanor’s two late slips. Eleanor explains what her doctor told her about her hand. | ADKS 6, 7, 17, 19 |
+| Displaced house and maze | Two spoon taps, a chair, a knot, a recipe drawing, a lamp and a cup turn the family’s memories into actions. Grace observes the result of each choice and carries the lessons home to Dad. | DAS 1–20 mapped across the recollections in the v71 handoff. New lines make Eleanor’s creativity, enjoyment and coping strategies, and the family’s changing confidence and care, visible in the actions. |
+
+Review the Chinese and English versions together when changing dialogue. Keep family names consistent in each language and retain the lettering shown on illustrated props when the player is reading it. Reuse the original paintings and compare proportions and emotional continuity whenever a new asset is needed. [Visual continuity](../RememberMeUnity/Docs/VisualContinuity.md)
+
 # v75 collaboration handoff
 
 The browser opens in Simplified Chinese and remembers the chosen language. Switch languages on the title screen, in Pause, or from the dialogue menu. Esc opens the menu during conversations and bakery activities. Return to title is available from both menus.

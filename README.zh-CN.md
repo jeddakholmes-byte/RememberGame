@@ -2,16 +2,16 @@
 
 # Remember Me
 
-**v75 网页版**。从雷雨夜与葬礼出发，Grace 沿着六段有插画的家庭回忆，从奶奶的烘焙厨房走到花房。
+**v76 网页与 Windows 版**。从雷雨夜与葬礼出发，Grace 沿着六段有插画的家庭回忆，从奶奶的烘焙厨房走到花房。
 
-[在浏览器试玩 v75](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v75.html) · [下载 v75](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v75)
+[在浏览器试玩 v76](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v76.html) · [下载 v76](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v76)
 
 ## 从这里开始
 
 | 需要 | 文件或入口 |
 | --- | --- |
-| Unity 6000.6.1f1 | [RememberMe-v75-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v75/RememberMe-v75-UnityProject.zip) |
-| 剧情改动与验证 | [v75 交接](docs/HANDOFF.zh-CN.md#v75-协作交接) |
+| Unity 6000.6.1f1 | [RememberMe-v76-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v76/RememberMe-v76-UnityProject.zip) |
+| 剧情改动与验证 | [v76 交接](docs/HANDOFF.zh-CN.md#v76-剧情与问卷对照) |
 | 美术与比例检查要求 | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.zh-CN.md) |
 
 选择 New Game 体验完整流程。WASD/方向键移动，Shift 跑步，C 蹲下，E/Enter/Space 交互，I 物品栏，Esc 暂停与存读档，M 房屋地图。
@@ -26,4 +26,4 @@
 
 [协作步骤](CONTRIBUTING.zh-CN.md) · [构建发布](docs/DEPLOY.zh-CN.md) · [交互规范](RememberMeUnity/Docs/Interaction.zh-CN.md)
 
-已分享的试玩链接会打开 v75。要回看早期版本，可查看对应 Git 标签或从 [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases) 下载。
+已分享的试玩链接会打开 v76。要回看早期版本，可查看对应 Git 标签或从 [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases) 下载。

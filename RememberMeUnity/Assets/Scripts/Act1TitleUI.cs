@@ -19,6 +19,7 @@ namespace RememberMe
         Text[] titleOptionLabels;
         int coverIndex;
         float coverBlend;
+        int coverMusicSection = -1;
 
         internal void TitleKeepsakes(Sprite box)
         {
@@ -87,13 +88,20 @@ namespace RememberMe
             return layer;
         }
 
-        internal void TickTitleCover()
+        internal void TickTitleCover(float scorePosition)
         {
             if (!titleKeepsakes || !titleKeepsakes.gameObject.activeSelf) return;
             bool onMenu = titleHeading && titleHeading.gameObject.activeInHierarchy;
             coverPicker.gameObject.SetActive(onMenu);
-            if (onMenu && Input.GetKeyDown(KeyCode.LeftArrow)) ChangeTitleCover(-1);
-            if (onMenu && Input.GetKeyDown(KeyCode.RightArrow)) ChangeTitleCover(1);
+            if (onMenu)
+            {
+                int section = Mathf.FloorToInt(scorePosition / 12f);
+                if (Input.GetKeyDown(KeyCode.LeftArrow)) ChangeTitleCover(-1);
+                else if (Input.GetKeyDown(KeyCode.RightArrow)) ChangeTitleCover(1);
+                else if (coverMusicSection >= 0 && section != coverMusicSection) ChangeTitleCover(1, remember: false);
+                coverMusicSection = section;
+            }
+            else coverMusicSection = -1;
             if (coverNext.enabled)
             {
                 coverBlend = Mathf.Min(1,coverBlend + Time.unscaledDeltaTime / .52f);
@@ -116,7 +124,7 @@ namespace RememberMe
             }
         }
 
-        void ChangeTitleCover(int step)
+        void ChangeTitleCover(int step, bool remember = true)
         {
             int next = (coverIndex + step + covers.Length) % covers.Length;
             if (!covers[next]) return;
@@ -126,8 +134,11 @@ namespace RememberMe
             coverNext.color = new Color(1,1,1,0);
             coverNext.enabled = true;
             coverBlend = 0;
-            PlayerPrefs.SetInt(TitleCoverKey,next);
-            PlayerPrefs.Save();
+            if (remember)
+            {
+                PlayerPrefs.SetInt(TitleCoverKey,next);
+                PlayerPrefs.Save();
+            }
             RefreshTitleLanguage();
         }
 

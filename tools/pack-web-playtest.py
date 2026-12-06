@@ -71,14 +71,35 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     loader.src = {loader};
 """ + """    const loadingMessage = document.createElement('strong');
     const sessionMessage = document.createElement('small');
+    const waitingNote = document.createElement('p');
+    waitingNote.className = 'waiting-note';
+    waitingNote.setAttribute('aria-hidden', 'true');
+    const waitingLines = [
+      ['一段回忆正在向你走来。', 'A memory is finding its way to you.'],
+      ['雨落在窗上，屋里还亮着一盏灯。', 'Rain touches the window. A lamp is still lit inside.'],
+      ['再等一小会儿，八音盒就要响了。', 'In a little while, the music box will play.'],
+      ['厨房里，面团还在等我们。', 'In the kitchen, the dough is waiting for us.'],
+    ];
+    let waitingIndex = 0;
+    function showWaitingLine() {
+      const [chinese, english] = waitingLines[waitingIndex++ % waitingLines.length];
+      const line = document.createElement('span');
+      line.lang = 'zh-CN';
+      line.textContent = chinese;
+      waitingNote.replaceChildren(line, document.createElement('br'), document.createTextNode(english));
+    }
+    showWaitingLine();
+    const waitingTimer = setInterval(showWaitingLine, 6500);
     loadingMessage.textContent = '正在准备在线试玩 / Preparing the browser game…';
     sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
     const loadingContent = document.createElement('div');
     loadingContent.className = 'loading-copy';
-    loadingContent.append(loadingMessage, sessionMessage);
+    loadingContent.append(loadingMessage, waitingNote, sessionMessage);
     loading.replaceChildren(loadingContent);
     config.cacheControl = () => 'no-store';
     function showLoadFailure(error) {
+      clearInterval(waitingTimer);
+      waitingNote.remove();
       loadingMessage.textContent = '游戏加载失败 / The game could not load';
       const retry = document.createElement('button');
       retry.type = 'button';
@@ -102,6 +123,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
           loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
+        clearInterval(waitingTimer);
         canvas.focus({ preventScroll: true });
       } catch (error) {
         showLoadFailure(error);
