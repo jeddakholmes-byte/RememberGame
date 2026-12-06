@@ -1,10 +1,10 @@
 {
-  "version": "v75",
+  "version": "v76",
   "webRoot": "house-review/game",
-  "webEntry": "v75.html",
-  "sourceCommit": "152cf660158d053c20d37e5339b828d10ecb66c0",
-  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v75.html",
-  "verification": "docs/handoff/v75-verification.log",
-  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v75",
-  "unityProjectUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v75/RememberMe-v75-UnityProject.zip"
+  "webEntry": "v76.html",
+  "sourceCommit": "c2e96a367ee7dfa2fb8309d20000e2f9793ad1a2",
+  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v76.html",
+  "verification": "docs/handoff/v76-verification.log",
+  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v76",
+  "unityProjectUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v76/RememberMe-v76-UnityProject.zip"
 }
