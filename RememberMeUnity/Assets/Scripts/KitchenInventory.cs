@@ -31,13 +31,14 @@ namespace RememberMe
             public int[] recipeOrder;
             public Vector2Int[] mazeVisited65;
             public bool photoSeen, sugarClueFound, looped, largestServed, flourSetOut;
+            public BakeryCheckpoint bakery;
         }
 
         void PauseChapter(string message = null)
         {
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
-            Offer(message ?? "Paused", new[] { "Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to title" }, index => {
+            Offer(message ?? "Paused", new[] { "Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to title", StoryText.Language }, index => {
                 if (index == 1) ShowInventory();
                 else if (index == 2) ChooseChapterSlot(true);
                 else if (index == 3) ChooseChapterSlot(false);
@@ -47,6 +48,7 @@ namespace RememberMe
                     hud.SoundSettings(()=>{CloseChoices();PauseChapter();});
                 }
                 else if (index == 5) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+                else if (index == 6) { StoryText.Toggle(); PauseChapter(); }
             }, false, description: ChapterThought());
         }
 
@@ -61,14 +63,7 @@ namespace RememberMe
                     ChooseChapterSlot(true, StoreChapterSlot(slot) ? "Game saved." : "Couldn’t save the game.");
                     return;
                 }
-                var entry = GameSaveSlots.Read(slot);
-                if (entry?.kitchen == true) LoadChapter(entry.data);
-                else if (entry != null && Act1Story.TryDecode(entry.data, out var saved))
-                {
-                    Act1Game.RestoreOnStart = saved;
-                    UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-                }
-                else ChooseChapterSlot(false, "This save could not be read.");
+                if (!LoadChapterSlot(slot)) ChooseChapterSlot(false, "This save could not be read.");
             }, false, slot => GameSaveSlots.CanChoose(slot, saving), message ?? (saving ?
                 "Choose a manual slot. An occupied slot will be replaced." : "Choose a saved game."));
             saveSlotMenu = true;
@@ -77,7 +72,7 @@ namespace RememberMe
         void MaybeAutosaveChapter()
         {
             var step = storyDemo.step;
-            if (chapterPreview || !CanExplore || transition > 0 || InCafe63) return;
+            if (chapterPreview || resumingChapter || dialogueReplay.Replaying || !CanExplore || transition > 0 || InCafe63) return;
             if (lastAutoBeat == step &&
                 (step != Beat.Maze || lastAutoMazePhase == storyDemo.houseMazePhase) &&
                 (step != Beat.Chase || lastAutoPhotoCount == storyDemo.photos)) return;
@@ -90,7 +85,86 @@ namespace RememberMe
             hud.AutosaveNotice(StoreChapterSlot(GameSaveSlots.Auto));
         }
 
-        bool StoreChapterSlot(int slot) => GameSaveSlots.Write(slot, true, "Act II · " + houseLabels[(int)currentRoom], CaptureChapter());
+        bool StoreChapterSlot(int slot)
+        {
+            DialogueSave dialogue = null;
+            if (activeDialogue != null && lines != null)
+            {
+                var remaining = new SpokenLine[lines.Length-line];
+                for (int i=0;i<remaining.Length;i++)
+                    remaining[i] = new SpokenLine { speaker=speaker, text=lines[line+i] };
+                dialogue = dialogueReplay.Capture(remaining);
+            }
+            return GameSaveSlots.Write(slot,true,"Act II · " + houseLabels[(int)currentRoom],CaptureChapter(),dialogue);
+        }
+
+        bool LoadChapterSlot(int slot)
+        {
+            var entry = GameSaveSlots.Read(slot);
+            if (entry == null) return false;
+            if (entry.kitchen)
+            {
+                DialogueJournal.Restore(entry.history);
+                return RestoreChapterDialogue(entry.data,entry.dialogue);
+            }
+            if (!Act1Story.TryDecode(entry.data,out var saved)) return false;
+            Act1Game.TransferSlot = entry;
+            Act1Game.RestoreOnStart = saved;
+            UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+            return true;
+        }
+
+        void MarkDialogueStart(string action)
+        {
+            if (!dialogueReplay.Replaying) dialogueReplay.Reset(action,CaptureChapter());
+        }
+
+        bool RestoreChapterDialogue(string data, DialogueSave saved)
+        {
+            dialogueReplay.Reset();
+            bool replay = !string.IsNullOrEmpty(saved?.action);
+            if (replay) dialogueReplay.Resume(saved);
+            resumingChapter = true;
+            bool loaded = LoadChapter(string.IsNullOrEmpty(saved?.state) ? data : saved.state);
+            resumingChapter = false;
+            if (!loaded) { dialogueReplay.Reset(); return false; }
+            if (!replay)
+            {
+                if (saved?.pending != null && saved.pending.Length != 0 && lines == null)
+                {
+                    speaker = saved.pending[0].speaker;
+                    mood = Act1Game.Expression.Quiet;
+                    lines = Array.ConvertAll(saved.pending,entry => entry.text);
+                    line = 0;
+                    ShowCurrentLine(true);
+                }
+                return true;
+            }
+            if (saved.action == "farewell")
+            {
+                if (lines == null) SayGlasshouse65();
+                return true;
+            }
+            if (saved.action == "bakery-handoff") { BeginBakeryHandoff66(); return true; }
+            if (saved.action.StartsWith("maze:",StringComparison.Ordinal) &&
+                int.TryParse(saved.action.Substring(5),out var memory))
+            {
+                VisitMemoryTrace65((char)('1'+memory));
+                return true;
+            }
+            if (saved.action.StartsWith("target:",StringComparison.Ordinal))
+            {
+                var label = saved.action.Substring(7);
+                var target = targets == null ? null : Array.Find(targets,t=>t.Label==label);
+                if (target != null)
+                {
+                    target.Use();
+                    return true;
+                }
+            }
+            dialogueReplay.Reset();
+            return true;
+        }
 
         Sprite InventorySprite(Texture2D texture, Rect region)
         {
@@ -138,7 +212,7 @@ namespace RememberMe
                 ingredients = ingredients, cards = cards, baking = baking, mixCount = mixCount, shapedSlots = shapedSlots,
                 anchors = anchors, inspectedDoors = inspectedDoors, wrongDoors = wrongDoors, photoSeen = photoSeen,
                 sugarClueFound = sugarClueFound, looped = looped, largestServed = largestServed,
-                flourSetOut = flourSetOut, recipeOrder = recipeOrder.ToArray() };
+                flourSetOut = flourSetOut, recipeOrder = recipeOrder.ToArray(), bakery = CaptureBakery() };
             if (InPassages && storyDemo.memoryMaze65)
             {
                 save.mazeVisited65 = new Vector2Int[mazeSeen65.Count];
@@ -231,7 +305,7 @@ namespace RememberMe
                 "You've kept your place after the funeral. Put up the sign in the kitchen to open the café.";
         }
 
-        void LoadChapter(string data)
+        bool LoadChapter(string data)
         {
             ChapterSave save;
             try { save = !string.IsNullOrEmpty(data) && data.Contains("\"chapter\"") && data.Contains("\"room\"") && data.Contains("\"feet\"") ? JsonUtility.FromJson<ChapterSave>(data) : null; }
@@ -242,7 +316,7 @@ namespace RememberMe
                 float.IsNaN(save.feet.sqrMagnitude) || float.IsInfinity(save.feet.sqrMagnitude))
             {
                 PauseChapter("This save could not be read. Resume to keep playing.");
-                return;
+                return false;
             }
             string restoredAt = UpgradeChapter63(save);
             restoredAt = UpgradeChapter65(save) ?? restoredAt;
@@ -285,6 +359,8 @@ namespace RememberMe
             waterSpace = mixing = shaping = showingFreshCookies = false;
             CloseChoices();
             lines=null;
+            activeDialogue=null;
+            StopFamilySong();
             afterDialogue=null;
             afterBeat=null;
             duringBeat=null;
@@ -296,7 +372,8 @@ namespace RememberMe
                 storyDemo.step==Beat.Glasshouse65 || storyDemo.step==Beat.Goodbye || storyDemo.songPlayed)
                 PlayRelaxMusic(resumed: true);
             else if(storyDemo.step==Beat.Chase) { if(storyDemo.dadCalmed) PlayRelaxMusic(); else PlayChaseMusic(); }
-            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Displaced65 || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
+            else if(storyDemo.step==Beat.Displaced65) PlayDisplacedMusic();
+            else if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.ReturnFromDad || storyDemo.step==Beat.Window) PlayMazeMusic(resumed: true);
             else if(storyDemo.step==Beat.Exit || storyDemo.step==Beat.Garden || storyDemo.step==Beat.Name || storyDemo.step==Beat.LastSong) PlayRelaxMusic(resumed: true);
             else if (chapter == Chapter.Baking || storyDemo.step == Beat.Lids || storyDemo.step == Beat.Cooperate ||
                 CarryingCake || (save.room == Room.Kitchen && chapter == Chapter.MeetGrandma) || storyDemo.step == Beat.Search)
@@ -307,18 +384,19 @@ namespace RememberMe
             // place a study save at the handoff so the return still has a starting point.
             if(storyDemo.step==Beat.Search){
                 storyDemo.step=Beat.GiveCake; storyDemo.cakeDelivered=false;
-                Enter(Room.Study,new Vector2(570,575)); return;
+                Enter(Room.Study,new Vector2(570,575)); return true;
             }
             if(storyDemo.step==Beat.Maze || storyDemo.step==Beat.Window || storyDemo.step==Beat.Lamp)
                 storyDemo.cakeDelivered=true;
             if(storyDemo.step==Beat.Window && save.room==Room.Compass){
-                Enter(Room.Hall,new Vector2(317,390));return;
+                Enter(Room.Hall,new Vector2(317,390));return true;
             }
-            if(storyDemo.step==Beat.Maze && save.room==Room.Compass && !storyDemo.memoryMaze65){BeginHouseMaze();return;}
-            if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return;}
+            if(storyDemo.step==Beat.Maze && save.room==Room.Compass && !storyDemo.memoryMaze65){BeginHouseMaze();return true;}
+            if(storyDemo.step==Beat.Lamp && save.room!=Room.Dining){Travel(Room.Dining,660,487);return true;}
             lanternTime=toolCooldown=houseShock=0;
             Enter(save.room, save.feet);
             if (storyDemo.step == Beat.Glasshouse65) SayGlasshouse65();
+            if (save.bakery != null && InCafe63) RestoreBakery(save.bakery);
             if (save.facing.sqrMagnitude > .1f) motor.View.Look(save.facing);
             if (restoredAt != null) Say("Your earlier save", new[] {restoredAt, "This version writes to its own slots. The original save is still available in the earlier game."});
             if((save.room==Room.Dining || save.room==Room.Hall || save.room==Room.Court ||
@@ -332,6 +410,7 @@ namespace RememberMe
                 if(string.IsNullOrEmpty(storyDemo.endingChoice)) { storyDemo.step=Beat.Sit; FinalChoice57(); }
                 else ShowEnding();
             }
+            return true;
         }
 
         static string UpgradeChapter65(ChapterSave save)

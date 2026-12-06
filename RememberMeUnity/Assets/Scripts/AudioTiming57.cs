@@ -43,7 +43,7 @@ namespace RememberMe
         // instead of cutting it off at full level.
         internal const float MusicBoxFadeIn = 1.2f;
         internal const float MusicBoxFadeOut = 2.2f;
-        internal const float MusicBoxVolume = .42f;
+        internal const float MusicBoxVolume = .17f;
         internal const float MusicBoxShortLength = 6.5f;
 
         // Bake insert: the tray starts sliding out at .664 of 8.4 seconds; the

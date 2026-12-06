@@ -38,8 +38,8 @@ namespace RememberMe
             if(!plates.TryGetValue(name,out var plate)){plate=StoryPlate(name);plates.Add(name,plate);}
             return plate;
         }
-        void Required(string title,string[] options,Action<int> after)
-        { Offer(title,options,after);requiredChoice=true; }
+        void Required(string title,string[] options,Action<int> after,bool compact = true)
+        { Offer(title,options,after,compact,description:compact ? null : "");requiredChoice=true; }
 
         void KitchenChoice()
         {
@@ -381,7 +381,10 @@ namespace RememberMe
                 foreach(var graphic in toast.GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
             }
             toastArt.gameObject.SetActive(art!=null);if(art!=null)toastArt.texture=Plate41(art).texture;
-            toastText.text=message;toastLeft=seconds;toast.gameObject.SetActive(true);
+            toastText.font=hud.StoryTypeface;
+            toastText.text=StoryText.Display(message);
+            DialogueJournal.AddCaption(message);
+            toastLeft=seconds;toast.gameObject.SetActive(true);
         }
         void AmbientTrail(float dt)
         {
@@ -698,17 +701,31 @@ namespace RememberMe
             RecordEnding57();
             Story41Log.Finish(storyDemo.cafe?.helperRole ?? storyDemo.firstChoice,storyDemo.cafe?.sawSugar ?? storyDemo.ribbon,storyDemo.cafe?.sawCard ?? storyDemo.cardsSeen,storyDemo.wrongTotal,storyDemo.assistedMaze,storyDemo.noteRead,storyDemo.touches,storyDemo.lookedBack);
             StoreChapterSlot(GameSaveSlots.Auto);
-            Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title"},choice=>{
-                if(choice==0) EndCard();
-                else UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-            });
+            hud.ShowEndingBackdrop();
+            if (verifyingRoute) Debug.Log("V72_POST_CREDIT_SCREEN_PASS: opaque resources screen");
+            ShowEndingButtons();
+        }
+
+        void ShowEndingButtons()
+        {
+            Required("Remember Me  ·  The End",new[]{"Care and resources","Return to title","Find help","Learn about Alzheimer’s disease"},choice=>
+            {
+                if (choice==0) EndCard();
+                else if (choice==1) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+                else
+                {
+                    Application.OpenURL(choice==2 ? "https://www.alz.org/help-support" : "https://www.alz.org/alzheimers-dementia/what-is-alzheimers");
+                    ShowEndingButtons();
+                }
+            }, compact:false);
         }
 
         void EndCard()
         {
             hud.Picture(null);
-            Say("Remember Me",new[]{"When did Eleanor help Grace? Think of one thing she knew how to do that Grace needed.",
-                "Was there a moment when changing jobs helped them carry on together? If this felt familiar, the communication guide has support for families."},()=>EndButtons());
+            Say("Remember Me",new[]{"Think of a time Eleanor helped Grace. What did Eleanor know about Grace that made the help feel right?",
+                "Pick an object from the maze. What did it tell you Eleanor wanted? What changed when Grace left time for her to answer?",
+                "If your playtest includes a questionnaire, think back to those scenes as you reflect on what you knew, expected or felt."},EndButtons);
         }
         [SerializeField] string posttestUrl;
         void EndButtons()

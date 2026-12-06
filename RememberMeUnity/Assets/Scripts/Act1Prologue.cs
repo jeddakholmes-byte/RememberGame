@@ -650,6 +650,9 @@ namespace RememberMe
             _ => "Find Grandma"
         };
 
+        internal static Spot FindSpot(PrologueRoom room, string action) =>
+            Spots[(int)room] == null ? null : System.Array.Find(Spots[(int)room],spot => spot.Action == action);
+
         internal Spot Nearby(Act1Story story, Vector2? screen = null)
         {
             Vector2? clicked = null;
@@ -721,6 +724,7 @@ namespace RememberMe
             var extra = Resources.Load<Texture2D>("Story65/GraceReach");
             float ppu = 820 / (grace.View.Idle[2].bounds.size.y * grace.View.transform.lossyScale.y);
             int half = extra.width / 2;
+            ppu = extra.height / wakeInbetweens[1].bounds.size.y;
             Object.Destroy(wakeInbetweens[1]);
             wakeInbetweens[1] = Sprite.Create(extra, new Rect(0, 0, half, extra.height), new Vector2(.407f,.523f), ppu);
         }

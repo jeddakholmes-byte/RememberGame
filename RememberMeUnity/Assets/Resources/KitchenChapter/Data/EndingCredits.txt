@@ -4,8 +4,9 @@ A CSS5190 project
 <color=#D9B97E>CREATED BY</color>
 The Remember Me project team
 
-<color=#D9B97E>REPOSITORY CONTRIBUTORS</color>
-Jeddak · zhaoqda · HesseLaia
+<color=#D9B97E>PROJECT CONTRIBUTORS · NO RANKED ORDER</color>
+Jingyi Xu · Boya Lai
+Qi Zhao · Chaowei Qiu
 
 <color=#D9B97E>STORY AND DESIGN</color>
 Family memories and caregiving
@@ -58,6 +59,7 @@ Mom Will Fix It · Tales from the Loop
 <color=#D9B97E>TOOLS AND TYPE</color>
 Unity
 Tinos by Steve Matteson
+Noto Sans SC
 GitHub
 
 <color=#D9B97E>WITH THANKS</color>

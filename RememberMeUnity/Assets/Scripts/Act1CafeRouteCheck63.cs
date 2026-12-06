@@ -20,7 +20,7 @@ namespace RememberMe
             yield return UseNightSpot("Push the door open a crack", PrologueRoom.InnerRoom,At(882,409));
             yield return UseNightSpot("Open the door", PrologueRoom.Foyer,At(882,409));
             yield return Capture("v65-foyer-composition");
-            yield return UseNightSpot("Open the front door", PrologueRoom.None,At(443,382));
+            yield return UseNightSpot("Open the front door", PrologueRoom.None,prologue.ObjectiveFeet(story));
             bool direct = Array.IndexOf(Environment.GetCommandLineArgs(), "-cafe-direct") >= 0;
             if (!direct)
             {
@@ -32,11 +32,6 @@ namespace RememberMe
             if (story.Stage != StoryStage.Farewell) throw new InvalidOperationException("Dad advanced the story before the headstone.");
             yield return WalkToMemoryTarget63(TargetId.Grave);
             yield return WalkToMemoryTarget63(TargetId.Dad);
-            yield return Capture("cafe63-memory-before-the-door");
-            if (!direct)
-                foreach (var id in new[]{TargetId.MemoryMom63,TargetId.MemoryGrandma63,TargetId.MemoryCoat63,TargetId.MemoryPhoto63})
-                    yield return WalkToMemoryTarget63(id);
-            yield return WalkToMemoryTarget63(TargetId.MemoryDoor63);
         }
 
         IEnumerator WalkToMemoryTarget63(TargetId id)

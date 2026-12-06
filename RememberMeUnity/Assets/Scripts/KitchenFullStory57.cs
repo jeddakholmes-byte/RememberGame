@@ -38,9 +38,9 @@ namespace RememberMe
         {
             var thunder=Resources.Load<AudioClip>("KitchenChapter/Audio/RM_Swell");
             if(thunder)sound.PlayOneShot(thunder,.12f);
-            Required("The last thunder rolls away.",new[]{"Whisper \"One...\"","Just sit quietly with Dad"},choice=>
+            Required("The last thunder rolls away.",new[]{"Sing the first phrase","Just sit quietly with Dad"},choice=>
             {
-                storyDemo.endingChoice=choice==0?"count_to_two":"quiet_sit";
+                storyDemo.endingChoice=choice==0?"sing_lullaby":"quiet_sit";
                 Action close=()=>
                 {
                     storyDemo.step=Beat.End;
@@ -50,11 +50,11 @@ namespace RememberMe
                 };
                 if(choice==0)
                 {
-                    hud.Dialogue("Grace","...One.",graceFaces[(int)Expression.Quiet]);
-                    PauseBeat(.65f,()=>{
-                        hud.HideDialogue();
-                        Say("Dad",Expression.Warm,new[]{"Two."},close);
-                    });
+                    PauseBeat(SingFamily("LullabyGrace"),() =>
+                    {
+                        StopFamilySong();
+                        close();
+                    },realTime:true);
                 }
                 else PauseBeat(2.8f,close);
             });
@@ -90,7 +90,7 @@ namespace RememberMe
             hud.ShowHUD(false);
             hud.Picture(null);
             creditsCue66 = Act1Game.LoadSoundtrack("Light in the Dark - Philip Glass&Paul Leonard-Morgan");
-            var credits = Resources.Load<TextAsset>("KitchenChapter/Data/EndingCredits");
+            var credits = Resources.Load<TextAsset>(StoryText.Chinese ? "KitchenChapter/Data/EndingCredits.zh-CN" : "KitchenChapter/Data/EndingCredits");
             creditsScreen66 = KitchenFill(hud.OverlayRoot, "End credits", new Rect(), new Color(.035f, .038f, .033f)).rectTransform;
             creditsScreen66.anchorMin = Vector2.zero;
             creditsScreen66.anchorMax = Vector2.one;

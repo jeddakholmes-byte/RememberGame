@@ -75,7 +75,8 @@ namespace RememberMe
                 garden?.035f:outside?.025f:.12f);
             bool closeup=insert || hud.HasIllustration;
             // Keepsake and directional music-box voices play above the continuing score.
-            music.SetFocus(closeup,.82f);
+            bool singing = familyVoice && familyVoice.isPlaying;
+            music.SetFocus(singing || closeup, singing ? .24f : InPassages ? .32f : .82f);
             float cutoff=storyDemo.step==Beat.Chase?Mathf.Lerp(2400,18000,storyDemo.dadCalmed?1:storyDemo.photos/3f):
                 storyDemo.step==Beat.Maze || storyDemo.step==Beat.Lamp?2400:22000;
             music.SetFilter(cutoff);
@@ -119,11 +120,11 @@ namespace RememberMe
             SceneSounds.TickClock(ref hallClock, gameObject, level);
         }
 
-        void CalmDadAtCount57()
+        void CalmDadAtSong()
         {
             storyDemo.dadCalmed=true;
             PlayRelaxMusic();
-            Notice(null,"He stops at the familiar count. His hands are shaking.",2.8f);
+            Notice(null,"He stops at the familiar song. His hands are shaking.",2.8f);
         }
     }
 }
