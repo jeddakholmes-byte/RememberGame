@@ -59,6 +59,7 @@
     </div>
   </main>
   <script src="Build/v76/web-playtest-download.js"></script>
+  <script src="loading-music.js"></script>
   <script>
     document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
     const canvas = document.querySelector('#unity-canvas');
@@ -146,8 +147,10 @@
     loadingContent.className = 'loading-copy';
     loadingContent.append(loadingMessage, waitingNote, sessionMessage);
     loading.replaceChildren(loadingContent);
+    const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
     config.cacheControl = () => 'no-store';
     function showLoadFailure(error) {
+      stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
       loadingMessage.textContent = '游戏加载失败 / The game could not load';
@@ -173,6 +176,7 @@
           loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
+        stopLoadingMusic?.();
         clearInterval(waitingTimer);
         canvas.focus({ preventScroll: true });
       } catch (error) {

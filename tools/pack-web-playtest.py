@@ -41,6 +41,9 @@ if streaming.is_dir():
     shutil.copytree(streaming, destination / "StreamingAssets", dirs_exist_ok=True)
 downloader = "web-playtest-download.js"
 shutil.copy2(Path(__file__).with_name(downloader), destination / downloader)
+web_source = Path(__file__).resolve().parent.parent / "house-review/game"
+for name in ("loading-music.js", "opening-web.mp3"):
+    shutil.copy2(web_source / name, args.output / name)
 
 page = (args.input / "index.html").read_text(encoding="utf-8")
 page, count = re.subn(r"const buildRevision = '[^']+'", f"const buildRevision = '{args.version}-hearth'", page)
@@ -53,7 +56,8 @@ page = page.replace("'Build/", f"'{build}/")
 page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUrl: '{build}/StreamingAssets'")
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
-page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n  <script>', 1)
+page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n'
+                    '  <script src="loading-music.js"></script>\n  <script>', 1)
 start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
 loader = re.search(r"loader\.src = ('[^']+');", page)[1]
@@ -96,8 +100,10 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     loadingContent.className = 'loading-copy';
     loadingContent.append(loadingMessage, waitingNote, sessionMessage);
     loading.replaceChildren(loadingContent);
+    const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
     config.cacheControl = () => 'no-store';
     function showLoadFailure(error) {
+      stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
       loadingMessage.textContent = '游戏加载失败 / The game could not load';
@@ -123,6 +129,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
           loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
+        stopLoadingMusic?.();
         clearInterval(waitingTimer);
         canvas.focus({ preventScroll: true });
       } catch (error) {
