@@ -7,7 +7,7 @@ namespace RememberMe
     {
         static readonly Vector2[] BakeryGuestFeet =
         {
-            new(435, 406), new(554, 398), new(671, 402), new(788, 393), new(901, 403)
+            new(435, 414), new(554, 414), new(671, 414), new(788, 414), new(901, 414)
         };
         static readonly int[][] OrderRecipes65 =
         {
@@ -25,17 +25,19 @@ namespace RememberMe
         int OrderDish65 => OrderGuest65 == 0 || OrderGuest65 == 3 ? 0 : OrderGuest65 == 1 ? 1 : 2;
         bool OrderTimed65 => Bakery.bakeryOrder65 >= 2 && !Bakery.bakeryTimeRelief65;
         bool BakeryDadStory => Bakery.bakeryOrder65 == 1 && Bakery.bakeryServed65 && Bakery.bakeryDadLine70 < DadBakeryLines.Length;
-        int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch { 4 => 0, 7 => 1, _ => -1 };
+        int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch { 4 => 0, 7 => 1, 5 => 2, 6 => 3, _ => -1 };
+        string BakeryStoryAction => BakeryCardStoryIndex switch { 2 => "Slide over the plate", 3 => "Bring the chair closer", _ => "Keep the card here" };
         bool BakeryCardStory => BakeryCardStoryIndex >= 0 && !Bakery.bakeryServed65 &&
             Bakery.bakerySelected65 != 0 && !BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex);
         static readonly string[] DadBakeryLines =
         {
             "Grandma: Apple pie. You always took the corner with the most crust when you were little.",
-            "Grace: He asked for a blueberry scone. You said he used to pick the apples out—",
-            "Dad: Thanks for thinking of me, Mum. You always saved me a good bit of crust. Will you share this with me?"
+            "Grace: He asked for a blueberry scone, Grandma. This is his plate.",
+            "Dad: Thanks for remembering pie day, Mum. I always went for the apples. You got the crust. Shall we split this scone?"
         };
         float bakeryOrderSeconds, bakeryServedAt65;
-        bool bakeryApology;
+        bool bakeryApology, bakeryCardRead;
+        bool BakeryCanChooseIngredients => bakeryCardRead && !Bakery.bakeryServed65 && !bakeryApology && !BakeryCardStory;
         string bakeryApologyText;
         Text bakeryOrderClockLabel;
         Image bakeryOrderClockBar;
@@ -69,6 +71,7 @@ namespace RememberMe
             }
             bakeryOrderSeconds = Bakery.bakeryOrderLimit66;
             bakeryApology = false;
+            bakeryCardRead = false;
         }
 
         void PrepareOrder65()
@@ -127,13 +130,13 @@ namespace RememberMe
             bool served = Bakery.bakeryServed65;
             BakeryText(bakeryPage, new Rect(595, 11, 376, 49), StoryText.Format("Order {0} / {1}", Bakery.bakeryOrder65 + 1, BakeryOrderCount),
                 23, BakeryCream, TextAnchor.MiddleLeft);
-            DrawBakeryFamily65(210, 402, "Grace", 132);
-            DrawBakeryFamily65(317, 394, bakeryApology || BakeryCardStory || BakeryDadStory && Bakery.bakeryDadLine70 == 1 ?
-                "GrandmaSorry67" : "Grandma", 161, "Grandma");
+            DrawBakeryFamily65(210, 414, "Grace", 122);
+            DrawBakeryFamily65(317, 414, bakeryApology || BakeryDadStory && Bakery.bakeryDadLine70 == 1 ?
+                "GrandmaSorry67" : "Grandma", 151, "Grandma");
             for (int i = 0; i < BakeryGuests.Length; i++)
             {
                 var feet = BakeryGuestFeet[i];
-                float height = BakeryGuestHeights[i] * .80f;
+                float height = BakeryGuestHeights[i] * .72f;
                 if (i == guest && served && (!BakeryDadStory || Bakery.bakeryDadLine70 == 2))
                 {
                     BakeryShadow(feet.x, feet.y, 62);
@@ -147,15 +150,11 @@ namespace RememberMe
                     BakeryNameTag(feet.x, feet.y, BakeryGuests[i]);
                 }
                 else DrawBakeryFamily65(feet.x, feet.y, BakeryGuests[i], height);
-                if (i != guest) continue;
-                float ticketBottom = feet.y - height - 13;
-                var ticket = BakeryPanel("Family request", new Rect(feet.x - 70, ticketBottom - 75, 140, 75),
-                    served ? BakeryGreen : BakeryRose);
-                BakeryFood(ticket, OrderDish65 + 6, new Rect(29, 1, 80, 52));
-                BakeryText(ticket, new Rect(3, 48, 132, 24), served ? "Thank you!" : BakeryRecipes[OrderDish65],
-                    16, BakeryCream, TextAnchor.MiddleCenter, true);
-                KitchenFill(bakeryPage, "Order bubble tail", new Rect(feet.x - 2, ticketBottom, 4, 9),
-                    served ? BakeryGreen : BakeryGold);
+                if (i == guest)
+                {
+                    var request = BakeryPanel("Current guest", new Rect(feet.x - 40, feet.y + 4, 80, 23), served ? BakeryGreen : BakeryRose);
+                    BakeryText(request, new Rect(0, 0, 78, 20), BakeryGuests[i], 15, BakeryCream, TextAnchor.MiddleCenter, true);
+                }
             }
             PaintChoiceIngredients65();
             PaintOrderCard65();
@@ -177,39 +176,41 @@ namespace RememberMe
 
         void PaintChoiceIngredients65()
         {
-            var pantry = BakeryPanel("Pantry", new Rect(20, 443, 560, 256), BakeryWood);
-            BakeryText(pantry, new Rect(14, 5, 530, 37), "Choose the ingredients", 25, BakeryCream, bold: true);
+            var pantry = BakeryPanel("Pantry", new Rect(24, 445, 1104, 254), BakeryWood);
+            BakeryText(pantry, new Rect(20, 6, 1056, 34), "Choose the ingredients", 25, BakeryCream, bold: true);
             for (int i = 0; i < BakeryFoods.Length; i++)
             {
                 int ingredient = Bakery.bakeryPantry66[i];
                 bool selected = BakeryHas(Bakery.bakerySelected65, ingredient);
-                var rect = new Rect(12 + i % 6 * 90, 48 + i / 6 * 98, 84, 88);
+                var rect = new Rect(16 + i % 6 * 180, 48 + i / 6 * 98, 168, 88);
                 var button = BakeryButton(pantry, rect, BakeryFoods[ingredient], () => ToggleBakeryFood(ingredient),
                     selected ? BakeryGreen : new Color(.37f, .25f, .18f), false);
-                button.interactable = !Bakery.bakeryServed65 && !bakeryApology && !BakeryCardStory;
+                button.interactable = BakeryCanChooseIngredients;
                 var slot = (RectTransform)button.transform;
-                var food = BakeryFood(slot, IngredientFood65(ingredient), new Rect(4, 2, 76, 59));
+                var food = BakeryFood(slot, IngredientFood65(ingredient), new Rect(40, 2, 88, 59));
                 if (selected && ingredient == bakeryLastIngredient) bakerySelectedArt = food;
-                if (selected) BakeryText(slot, new Rect(59, 1, 23, 19), "✓", 17, BakeryCream, TextAnchor.MiddleCenter, true);
-                BakeryText(slot, new Rect(1, 62, 82, 24), BakeryFoods[ingredient], 14, BakeryCream, TextAnchor.MiddleCenter);
+                if (selected) BakeryText(slot, new Rect(140, 4, 23, 19), "✓", 17, BakeryCream, TextAnchor.MiddleCenter, true);
+                BakeryText(slot, new Rect(3, 61, 162, 24), BakeryFoods[ingredient], 18, BakeryCream, TextAnchor.MiddleCenter);
             }
         }
 
         void PaintOrderCard65()
         {
-            var pane = BakeryPanel("Grandma’s picture card", new Rect(596, 443, 536, 256), BakeryPaper);
+            var pane = BakeryPanel("Grandma’s picture card", new Rect(24, 78, 610, 177), BakeryPaper);
+            var dialogueBounds = new Rect(646, 78, 482, 126);
             bool served = Bakery.bakeryServed65;
             string name = BakeryGuests[OrderGuest65];
-            BakeryText(pane, new Rect(16, 4, 502, 37),
-                StoryText.Format(served ? "A plate for {0}" : "Grandma’s card for {0}", StoryText.Display(name)), 25, BakeryInk, bold: true);
+            BakeryText(pane, new Rect(13, 4, 356, 32),
+                StoryText.Format(served ? "A plate for {0}" : "Grandma’s card for {0}", StoryText.Display(name)), 24, BakeryInk, bold: true);
+            BakeryText(pane, new Rect(356, 4, 235, 32), BakeryRecipes[OrderDish65], 20, BakeryInk, TextAnchor.MiddleRight);
             if (served)
             {
-                bakeryServedDish = BakeryFood(pane, OrderDish65 + 6, new Rect(15, 52, 165, 124));
+                bakeryServedDish = BakeryFood(pane, OrderDish65 + 6, new Rect(240, 44, 130, 125));
                 bakeryDishRest = bakeryServedDish.rectTransform.anchoredPosition;
                 if (BakeryDadStory)
                 {
-                    BakeryDialogue(DadBakeryLines[Bakery.bakeryDadLine70]);
-                    BakeryButton(pane, new Rect(20, 196, 494, 43), "Continue", () =>
+                    BakeryDialogue(DadBakeryLines[Bakery.bakeryDadLine70], dialogueBounds, emphasize: true, stacked: true);
+                    BakeryButton(bakeryPage, new Rect(646, 211, 482, 42), "Continue", () =>
                     {
                         Bakery.bakeryDadLine70++;
                         SaveKeepsake();
@@ -218,8 +219,8 @@ namespace RememberMe
                     bakeryFocus = bakeryButtons.Count - 1;
                     return;
                 }
-                BakeryDialogue(GuestReplies65[OrderGuest65]);
-                BakeryButton(pane, new Rect(20, 196, 494, 43), Bakery.bakeryOrder65 == BakeryOrderCount - 1 ?
+                BakeryDialogue(GuestReplies65[OrderGuest65], dialogueBounds, emphasize: true, stacked: true);
+                BakeryButton(bakeryPage, new Rect(646, 211, 482, 42), Bakery.bakeryOrder65 == BakeryOrderCount - 1 ?
                     "Go to the mixing bowl" : "Next order", NextBakeryOrder65, BakeryGreen);
                 bakeryFocus = bakeryButtons.Count - 1;
                 return;
@@ -230,21 +231,24 @@ namespace RememberMe
             for (int i = 0; i < BakeryFoods.Length; i++)
             {
                 if (!BakeryHas(mask, i)) continue;
-                var rect = new Rect(17 + slot++ * 99, 47, 89, 72);
+                var rect = new Rect(15 + slot++ * 116, 41, 104, 91);
                 KitchenFill(pane, "Picture card", rect, new Color(.87f, .75f, .55f));
-                BakeryFood(pane, IngredientFood65(i), new Rect(rect.x + 6, rect.y + 1, 77, 53));
-                BakeryText(pane, new Rect(rect.x, rect.y + 51, rect.width, 20), BakeryFoods[i], 14, BakeryInk, TextAnchor.MiddleCenter);
+                BakeryFood(pane, IngredientFood65(i), new Rect(rect.x + 8, rect.y + 3, 88, 59));
+                BakeryText(pane, new Rect(rect.x, rect.y + 63, rect.width, 24), BakeryFoods[i], 16, BakeryInk, TextAnchor.MiddleCenter);
             }
-            string instruction = bakeryApology ? bakeryApologyText : BakeryCardStory ?
-                (BakeryCardStoryIndex == 0 ?
-                    "Grandma: What did James ask for? I had it a moment ago.\nGrace: Here’s his card. Let’s leave it by the plate." :
-                    "Grandma: Flour, then… I’ve lost my place.\nGrace: Flour first. Then we’ll look at the next card.") : Bakery.bakeryCorrected65 ?
+            string instruction = bakeryApology ? bakeryApologyText : BakeryCardStory ? BakeryCardStoryIndex switch
+            {
+                0 => "Grandma: What did James ask for? I had it a moment ago.\nGrace: Here’s his card. Let’s leave it by the plate.",
+                1 => "Grandma: Flour, then… I’ve lost my place.\nGrace: Flour first. Then we’ll look at the next card.",
+                2 => "Grandma: Can I put the fruit on? I’d like to choose where it goes.\nGrace: Of course. I’ll slide the plate over to you.",
+                _ => "Grandma: Last week I couldn’t sit still. The doctor checked my heel and found my shoe had rubbed it raw.\nGrace: Want the chair over here so we can finish together?"
+            } : Bakery.bakeryCorrected65 ?
                 "Grandma: That’s the right card. We can look together." :
                 "Grandma: These are the pictures I remember. Find each one in the pantry.";
-            BakeryDialogue(instruction);
+            BakeryDialogue(instruction, dialogueBounds, emphasize: true, stacked: true);
             if (BakeryCardStory)
             {
-                BakeryButton(pane, new Rect(20, 195, 494, 44), "Keep the card here", () =>
+                BakeryButton(bakeryPage, new Rect(646, 211, 482, 42), BakeryStoryAction, () =>
                 {
                     Bakery.bakeryShopStories70 |= 1 << BakeryCardStoryIndex;
                     SaveKeepsake();
@@ -255,21 +259,31 @@ namespace RememberMe
             }
             if (bakeryApology)
             {
-                BakeryButton(pane, new Rect(20, 195, 494, 44), "Try the corrected card", AcknowledgeBakery65, BakeryGreen);
+                BakeryButton(bakeryPage, new Rect(646, 211, 482, 42), "Try the corrected card", AcknowledgeBakery65, BakeryGreen);
                 bakeryFocus = bakeryButtons.Count - 1;
                 return;
             }
-            BakeryButton(pane, new Rect(19, 195, 242, 44), "Check and serve", SubmitBakery65, BakeryGreen);
-            bakeryOrderClockLabel = KitchenText(pane, "Order time", new Rect(274, 192, 242, 27), "", 17, BakeryInk, TextAnchor.MiddleLeft);
-            KitchenFill(pane, "Order clock rail", new Rect(274, 227, 238, 8), new Color(.59f, .43f, .30f));
-            bakeryOrderClockBar = KitchenFill(pane, "Order clock fill", new Rect(274, 227, 238, 8), BakeryGreen);
+            BakeryButton(bakeryPage, new Rect(646, 211, 482, 42), bakeryCardRead ? "Check and serve" : "I’ve read the card",
+                bakeryCardRead ? SubmitBakery65 : ReadBakeryCard, BakeryGreen);
+            if (!bakeryCardRead) bakeryFocus = bakeryButtons.Count - 1;
+            bakeryOrderClockLabel = KitchenText(pane, "Order time", new Rect(15, 137, 290, 27), "", 17, BakeryInk, TextAnchor.MiddleLeft);
+            KitchenFill(pane, "Order clock rail", new Rect(348, 149, 238, 8), new Color(.59f, .43f, .30f));
+            bakeryOrderClockBar = KitchenFill(pane, "Order clock fill", new Rect(348, 149, 238, 8), BakeryGreen);
             if (!OrderTimed65) bakeryOrderClockLabel.text = Bakery.bakeryTimeRelief65 ? StoryText.Display("Take your time") :
                 StoryText.Format("No timer  ·  {0}", StoryText.Format("{0} ingredients", count));
+            else if (!bakeryCardRead) bakeryOrderClockLabel.text = StoryText.Display("Clock paused");
+        }
+
+        void ReadBakeryCard()
+        {
+            bakeryCardRead = true;
+            bakeryFocus = 0;
+            PaintBakery();
         }
 
         void ToggleBakeryFood(int ingredient)
         {
-            if (bakeryApology || Bakery.bakeryServed65 || BakeryCardStory) return;
+            if (!BakeryCanChooseIngredients) return;
             Bakery.bakerySelected65 ^= 1 << ingredient;
             bakeryLastIngredient = ingredient;
             bakeryIngredientAt = Time.unscaledTime;
@@ -279,7 +293,7 @@ namespace RememberMe
 
         void SubmitBakery65()
         {
-            if (bakeryApology || Bakery.bakeryServed65 || BakeryCardStory) return;
+            if (!BakeryCanChooseIngredients) return;
             if (Bakery.bakerySelected65 != RecipeMask65(false))
             {
                 if (!Bakery.bakeryCorrected65 && Bakery.bakerySelected65 == RecipeMask65(true))
@@ -298,6 +312,7 @@ namespace RememberMe
         void BakeryApology65(string text)
         {
             bakeryApology = true;
+            bakeryCardRead = false;
             Bakery.bakeryCorrected65 = true;
             bakeryApologyText = text;
             SaveKeepsake();
@@ -307,6 +322,7 @@ namespace RememberMe
         void AcknowledgeBakery65()
         {
             bakeryApology = false;
+            bakeryCardRead = true;
             bakeryOrderSeconds = Mathf.Max(bakeryOrderSeconds, 6 + BakeryCount(RecipeMask65(false) ^ Bakery.bakerySelected65));
             bakeryFocus = 0;
             PaintBakery();
@@ -355,7 +371,7 @@ namespace RememberMe
                 float time = Mathf.Clamp01((Time.unscaledTime - bakeryServedAt65) / .48f);
                 bakeryHappyArt.rectTransform.anchoredPosition = bakeryHappyRest + Vector2.up * (Mathf.Sin(time * Mathf.PI) * 5f);
             }
-            if (!OrderTimed65 || Bakery.bakeryServed65 || bakeryApology || BakeryCardStory) return;
+            if (!OrderTimed65 || !BakeryCanChooseIngredients) return;
             bakeryOrderSeconds = Mathf.Max(0, bakeryOrderSeconds - dt);
             if (bakeryOrderSeconds == 0)
             {

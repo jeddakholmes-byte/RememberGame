@@ -35,7 +35,8 @@ namespace RememberMe
         readonly Text[] mapNames = new Text[houseRooms.Length];
         RectTransform miniMap, mapPin, mapConnections, mapThresholds;
         Passage[] drawnPassages;
-        Text mapLocation, mapShortcut, mapFold63;
+        Text mapLocation, mapShortcut, mapFold63, mapHeading, mapPorchLegend, mapInnerLegend;
+        bool mapChinese;
         RectTransform mapChaseKey;
         Button mapButton;
         bool mapExpanded;
@@ -55,6 +56,14 @@ namespace RememberMe
             }
 
             if (!miniMap) CreateHousePlan();
+            if (mapChinese != StoryText.Chinese)
+            {
+                mapChinese = StoryText.Chinese;
+                mapHeading.font = mapPorchLegend.font = mapInnerLegend.font = mapFold63.font = hud.StoryTypeface;
+                mapHeading.text = StoryText.Display("House plan");
+                mapPorchLegend.text = StoryText.Display("Porch exit");
+                mapInnerLegend.text = StoryText.Display("Grandma’s inner room");
+            }
             if (CanExplore && Input.GetKeyDown(KeyCode.M)) ToggleHousePlan();
             miniMap.gameObject.SetActive(true);
             mapButton.interactable = CanExplore;
@@ -98,7 +107,8 @@ namespace RememberMe
             miniMap = KitchenFrame(hud.OverlayRoot, "House plan", new Rect(0, 0, MapWidth, MapHeight), false);
             miniMap.anchorMin = miniMap.anchorMax = miniMap.pivot = Vector2.up;
             miniMap.anchoredPosition = new Vector2(24, -105);
-            KitchenText(miniMap, "Map heading", new Rect(21, 8, 380, 37), "House plan", 29, FolioInk,
+            mapChinese = StoryText.Chinese;
+            mapHeading = KitchenText(miniMap, "Map heading", new Rect(21, 8, 380, 37), "House plan", 29, FolioInk,
                 TextAnchor.MiddleLeft, true);
             KitchenFill(miniMap, "Map heading rule", new Rect(21, 46, MapWidth - 42, 1), Brass);
 
@@ -123,9 +133,9 @@ namespace RememberMe
             mapFold63 = KitchenText(miniMap, "Marked doorway", new Rect(238, 322, 324, 36), "", 15, FolioMuted, TextAnchor.MiddleRight);
             mapChaseKey = KitchenRect(miniMap, "Pursuit destinations", new Rect(260, 322, 302, 36));
             KitchenOvalShape(mapChaseKey, "Porch color", new Rect(10, 12, 12, 12), MapWall, MapOutside, .12f);
-            KitchenText(mapChaseKey, "Porch exit", new Rect(28, 0, 81, 36), "Porch exit", 16, FolioMuted, TextAnchor.MiddleLeft);
+            mapPorchLegend = KitchenText(mapChaseKey, "Porch exit", new Rect(28, 0, 81, 36), "Porch exit", 16, FolioMuted, TextAnchor.MiddleLeft);
             KitchenOvalShape(mapChaseKey, "Reunion color", new Rect(116, 12, 12, 12), MapWall, MapMemory, .12f);
-            KitchenText(mapChaseKey, "Grandma’s room", new Rect(134, 0, 168, 36), "Grandma’s inner room", 16,
+            mapInnerLegend = KitchenText(mapChaseKey, "Grandma’s room", new Rect(134, 0, 168, 36), "Grandma’s inner room", 16,
                 FolioMuted, TextAnchor.MiddleLeft);
             KitchenFill(miniMap, "Shortcut badge", new Rect(423, 8, 139, 34), MapWall);
             mapShortcut = KitchenText(miniMap, "Map control", new Rect(425, 8, 135, 34), "", 22, FolioPaper);

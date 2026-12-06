@@ -130,7 +130,8 @@ namespace RememberMe
             var feet = grace.Feet;
             var light = new Vector4(feet.x / Width, 1 - feet.y / Height, maze ? 1 : 0, lanternTime > 0 ? 1 : 0);
             float alarm = maze ? Mathf.Max(houseShock, failing ? .65f : 0) : 0;
-            float distortion = FoldUnease63 ? .16f : failing ? 1 : anomaly ? (currentRoom == Room.Study ? 1 : .52f) : maze ? .20f : 0;
+            float distortion = storyDemo.step == Beat.Displaced65 ? Mathf.Lerp(.43f, .81f, Mathf.Clamp01(houseShock)) :
+                FoldUnease63 ? .16f : failing ? 1 : anomaly ? (currentRoom == Room.Study ? 1 : .52f) : maze ? .20f : 0;
             var mood = new Vector4((int)currentRoom, distortion, alarm, evening ? 1 : 0);
             var weather = RoomWeather();
             roomMaterial.SetVector(HouseWeather, weather);

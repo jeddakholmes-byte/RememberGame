@@ -50,9 +50,16 @@ namespace RememberMe
 
         IEnumerator BakeryQaGrandmaTins(int tray)
         {
-            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
-            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
-            while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
+            if (BakeryHintVisible) throw new InvalidOperationException("Grandma hinted before the player tried.");
+            int firstTin = Array.IndexOf(bakeryDeck, 0), otherTin = Array.IndexOf(bakeryDeck, 1);
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                yield return BakeryQaClick("Tin " + BakeryCoordinate(firstTin));
+                yield return BakeryQaClick("Tin " + BakeryCoordinate(otherTin));
+                while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
+                if (attempt == 0 && (BakeryHintVisible || bakeryMemoryApology))
+                    throw new InvalidOperationException("Grandma interrupted after the first missed pair.");
+            }
             if (!bakeryMemoryApology) throw new InvalidOperationException("Grandma’s turn missed its story.");
             if (bakeryFirstLid < 0 || bakerySecondLid < 0)
                 throw new InvalidOperationException("The reference tins closed before Grace could show Grandma their contents.");
@@ -73,6 +80,10 @@ namespace RememberMe
             }
             yield return BakeryQaClick("Try another pair");
             if (!BakeryHas(Bakery.bakeryTinStories70, tray)) throw new InvalidOperationException("The pantry story did not save.");
+            if (!BakeryHintVisible || !bakeryHintHands[0] || !bakeryHintHands[1] || bakeryFirstLid >= 0 ||
+                bakeryDeck[bakeryHintFirst] != bakeryDeck[bakeryHintSecond])
+                throw new InvalidOperationException("The pointers did not reveal a matching pair after two misses.");
+            Debug.Log("V76_PANTRY_HINT_GATE_PASS: " + tray);
         }
 
         IEnumerator VerifyBakery64()
@@ -93,19 +104,7 @@ namespace RememberMe
             for (int round = 0; round < BakeryRounds.Length; round++)
             {
                 if (round == 1) yield return BakeryQaGrandmaTins(1);
-                if (round == 3)
-                {
-                    if (bakeryDeck[bakeryHintFirst] == bakeryDeck[bakeryHintSecond])
-                        throw new InvalidOperationException("The automatic hint did not exercise the false branch.");
-                    yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
-                    yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
-                    while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
-                    if (!bakeryMemoryApology) throw new InvalidOperationException("No response to Grandma’s incorrect hint.");
-                    float frozen = bakeryMemoryTime;
-                    yield return Capture("v65-02-pairing-apology");
-                    if (bakeryMemoryTime != frozen) throw new InvalidOperationException("Pairing timer continued during the apology.");
-                    yield return BakeryQaClick("Try another pair");
-                }
+                if (round == 2) yield return BakeryQaGrandmaTins(2);
                 if (round == 4)
                 {
                     yield return BakeryQaClick("Skip this tray");
@@ -137,6 +136,14 @@ namespace RememberMe
                 if (BakeryCount(RecipeMask65(false)) != count || OrderTimed65 != (order >= 2))
                     throw new InvalidOperationException("Wrong order progression at order " + order);
                 if (order == 0) yield return Capture("v65-03-first-order");
+                float unreadTime = bakeryOrderSeconds;
+                int unreadSelection = Bakery.bakerySelected65;
+                ToggleBakeryFood(0);
+                SubmitBakery65();
+                yield return null;
+                if (bakeryCardRead || bakeryOrderSeconds != unreadTime || Bakery.bakerySelected65 != unreadSelection || Bakery.bakeryServed65)
+                    throw new InvalidOperationException("An unread order card allowed play or started the clock.");
+                yield return BakeryQaClick("I’ve read the card");
                 if (order == 2)
                 {
                     bakeryOrderSeconds = .001f;
@@ -172,7 +179,7 @@ namespace RememberMe
                             float frozen = bakeryOrderSeconds;
                             yield return Capture("v71-order-paused-" + order);
                             if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
-                            yield return BakeryQaClick("Keep the card here");
+                            yield return BakeryQaClick(BakeryStoryAction);
                             if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex))
                                 throw new InvalidOperationException("The card story did not save its acknowledgement.");
                         }
@@ -375,6 +382,7 @@ namespace RememberMe
                 throw new InvalidOperationException("The sofa dialogue did not show the shared photograph.");
             yield return Capture("v69-sofa-dialogue");
             yield return CafeQaSelect(CafeQaFlag("cafe-report") ? 1 : 0);
+            yield return CafeQaRead();
             if (storyDemo.step != Beat.End) throw new InvalidOperationException("The real-world epilogue did not end.");
             if (!creditsScreen66 || !creditsCue66 || creditsCue66.length < 125 || creditsCue66.length > 140)
                 throw new InvalidOperationException("The film credits or soundtrack did not start.");

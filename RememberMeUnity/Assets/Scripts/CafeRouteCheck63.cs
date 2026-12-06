@@ -473,7 +473,7 @@ namespace RememberMe
             yield return CafeQaVisit("Sit beside Dad");yield return CafeQaSelect(0);
             yield return CafeQaSelect(QaReport63?1:0);
             if(storyDemo.step!=Beat.End || choices==null || choices.Length != 1 || choices[0] != "Return to title" ||
-                storyDemo.endingChoice!=(QaReport63?"quiet_sit":"sing_lullaby"))
+                storyDemo.endingChoice!=(QaReport63?"quiet_sit":"count_to_two"))
                 throw new InvalidOperationException("Missing reality ending: "+storyDemo.endingChoice);
             yield return Capture("v75-ending");
             Debug.Log("V63_FAMILY_ROUTE_PASS: location="+seat+" report="+QaReport63+" packing="+QaPacking63+" ending="+storyDemo.endingChoice);

@@ -39,6 +39,8 @@ namespace RememberMe
             speaker.font = paragraph.font = historyLabel.font = menuLabel.font = continueLabel.font = StoryTypeface;
             speaker.text = StoryText.Display(currentSpeaker);
             paragraph.text = StoryText.Display(currentWords, currentThought);
+            paragraph.resizeTextMinSize = StoryText.Chinese ? 24 : 20;
+            paragraph.resizeTextMaxSize = StoryText.Chinese ? 26 : 28;
             historyLabel.text = StoryText.Display("History");
             menuLabel.text = StoryText.Display("Menu");
             continueLabel.text = StoryText.Display("E / Enter  ·  Continue");

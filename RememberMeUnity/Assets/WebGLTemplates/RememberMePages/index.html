@@ -25,6 +25,11 @@
     .loading-copy { display: grid; justify-items: center; gap: .8rem; max-width: 37rem;
       font: 1rem/1.55 system-ui, "Microsoft YaHei", sans-serif; }
     .loading-copy small { color: #e0ceb1; }
+    .waiting-note { margin: 0; color: #f2d7a1; font-family: Georgia, "Microsoft YaHei", serif; }
+    @media (max-width: 480px) {
+      #loading { padding: 12px; }
+      .loading-copy { gap: .55rem; font-size: .85rem; line-height: 1.4; }
+    }
     #stage:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     #stage:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     #fullscreen { position: absolute; z-index: 1; right: 0; bottom: calc(100% + 8px);
@@ -34,13 +39,17 @@
     #fullscreen[aria-pressed="true"] { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); bottom: auto; }
     #fullscreen-status { position: absolute; z-index: 1; right: 12px; top: 12px;
       max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; background: #18231e; }
+    body.embedded { display: block; overflow: hidden; padding: 0; }
+    body.embedded main { width: 100vw; height: 100dvh; }
+    body.embedded header { display: none; }
+    body.embedded #stage { height: 100%; aspect-ratio: auto; border: 0; }
   </style>
 </head>
 <body>
   <main>
     <header>
       <h1>Remember Me — The Biggest One</h1>
-      <nav aria-label="Playtest tools"><a href="https://jeddakholmes-byte.github.io/RememberGame/house-review/#edit=1" target="_blank" rel="noopener">查看与修改地图</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
+      <nav aria-label="Playtest feedback"><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
@@ -50,6 +59,7 @@
     </div>
   </main>
   <script>
+    document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
     const canvas = document.querySelector('#unity-canvas');
     const loading = document.querySelector('#loading');
     const stage = document.querySelector('#stage');

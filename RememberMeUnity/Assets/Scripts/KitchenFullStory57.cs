@@ -36,11 +36,9 @@ namespace RememberMe
 
         void FinalChoice57()
         {
-            var thunder=Resources.Load<AudioClip>("KitchenChapter/Audio/RM_Swell");
-            if(thunder)sound.PlayOneShot(thunder,.12f);
-            Required("The last thunder rolls away.",new[]{"Hum Grandma’s tune softly","Just sit quietly with Dad"},choice=>
+            Required("The last thunder rolls away.",new[]{"Say ‘one’ and wait for Dad","Just sit quietly with Dad"},choice=>
             {
-                storyDemo.endingChoice=choice==0?"sing_lullaby":"quiet_sit";
+                storyDemo.endingChoice=choice==0?"count_to_two":"quiet_sit";
                 Action close=()=>
                 {
                     storyDemo.step=Beat.End;
@@ -50,11 +48,8 @@ namespace RememberMe
                 };
                 if(choice==0)
                 {
-                    PauseBeat(SingFamily("LullabyGrace"),() =>
-                    {
-                        StopFamilySong();
-                        close();
-                    },realTime:true);
+                    Say("Grace", Expression.Quiet, new[]{"One."}, () =>
+                        Say("Dad", Expression.Warm, new[]{"Two."}, () => PauseBeat(1.2f, close)));
                 }
                 else PauseBeat(2.8f,close);
             });

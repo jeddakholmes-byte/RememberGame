@@ -28,32 +28,32 @@ namespace RememberMe
             new[] {
                 "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
                 "I did it on purpose the last time. Then she made me wipe the whole table. Fair enough.",
-                "Two taps meant she wanted another go. Try her rhythm, and leave a gap for her to answer."
+                "She taught me that two taps meant another round. I tapped back. After that I always knew how to join in."
             },
             new[] {
                 "Your grandma ran a market stall before she had this kitchen. She could find her tins in a whole row by the knots she tied.",
                 "At home she asked me to keep the blue one by the kettle. Your grandpa used the labels. She could spot that bit of blue from her chair.",
-                "Look for the tin she marked herself. The blue knot tells you which way she went."
+                "When I forgot which shelf to look on, she showed me the blue knot. It was her way of finding things long before she needed mine."
             },
             new[] {
                 "I used to get so frustrated at night. I’d tell Mum she was home, louder each time. She’d just keep reaching for the latch.",
                 "One night I heard her say she couldn’t see the step. I put the glasshouse lamp on and waited beside it. She came over and showed me where the latch stuck.",
-                "Turn up that familiar lamp and stay where she can see you."
+                "Once the step was lit, she took my arm. We moved the little stool that kept catching her foot."
             },
             new[] {
                 "When she was first diagnosed, I was scared to be alone with her. I knew so little. When she raised her voice, I found a reason to go to the kitchen.",
                 "One night I pulled up a chair. I left my hand open between us. She put two fingers in it, and we stayed like that through a whole cup of tea.",
-                "After that, I looked forward to our Thursdays. Come sit beside her. Give her time to reach for you."
+                "I thought I had to find the right thing to say. She just wanted somebody to stay. After that, I looked forward to our Thursdays."
             },
             new[] {
                 "I started reading out the whole recipe. By the time I got to the dough, I’d lost track myself. Mum slid the notebook over and sketched the steps.",
                 "She could see what came next and keep the bowl in front of her. I turned the page when she asked. We got flour all over those drawings.",
-                "Look at the bowl. The flour’s already in. Leave the spoon drawing open and let her take the next step."
+                "Mum put a floury finger on the spoon she’d drawn. I held the page still while she finished the batter."
             },
             new[] {
                 "One night Eleanor kept calling from her chair. I thought she wanted to go upstairs. Your dad sat down and asked if her throat felt dry.",
                 "He set the water where she pointed. She took it when she was ready. Then she asked him to tell her what you’d baked that day.",
-                "I used to think I couldn’t do a whole night on my own. We took turns. Set the glass within reach and wait with her."
+                "I used to think I couldn’t do a whole night on my own. We took turns. That night she wanted the cup with the blue flowers, the one she always used at breakfast."
             }
         };
         static readonly string[][] MazeActions =
@@ -293,7 +293,7 @@ namespace RememberMe
             {
                 if (choice != MazeCorrectActions[index])
                 {
-                    Say(MazeParents[index], Expression.Quiet, new[]{ MazeRecollections[index][2] }, () => ChooseMazeAction(index));
+                    Say("Grace", Expression.Reflective, new[]{ MazeTryAgain[index] }, () => ChooseMazeAction(index));
                     return;
                 }
                 if (index == 0)
@@ -317,6 +317,16 @@ namespace RememberMe
             });
             requiredChoice = true;
         }
+
+        static readonly string[] MazeTryAgain =
+        {
+            "The hall stays quiet. Dad said she always left a little gap after the second tap.",
+            "The largest tin has a plain lid. Grandma marked the one she could find by touch.",
+            "My voice carries, but the step is still dark. What did Dad leave on for her?",
+            "She pulls back a little. I can sit close enough for her to reach me when she’s ready.",
+            "She’s still looking at the first drawing. The flour’s already in the bowl. Which picture comes next?",
+            "She looks toward the table. The cup will be easier to find if I leave it where she’s pointing."
+        };
 
         void CompleteMazeMemory(int index)
         {
@@ -452,7 +462,6 @@ namespace RememberMe
             HideMazeMap65();
             if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(false);
             music.Play(null, fade:1.65f);
-            Play("RM_Swell", .19f);
             PauseBeat(2.15f, () =>
             {
                 storyDemo.step = Beat.Glasshouse65;
@@ -506,14 +515,8 @@ namespace RememberMe
 
         void SayAtGlasshouseDoor69()
         {
-            Say("Grace", Expression.Quiet, new[]{"Will you sing it with me once more?"}, () =>
-                Say("Grandma", Expression.Warm, new[]{"Start it for me, love. I’ll come in."}, () =>
-                    PauseBeat(SingFamily("LullabyFarewell"), () =>
-                    {
-                        StopFamilySong();
-                        Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, () =>
-                            Say("Grandma", Expression.Warm, new[]{"Goodnight, Gracie."}, LeaveGarden));
-                    }, realTime:true)));
+            Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, () =>
+                Say("Grandma", Expression.Warm, new[]{"Goodnight, Gracie."}, LeaveGarden));
         }
 
         void GlasshouseShot69(string art, Action after)

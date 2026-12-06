@@ -6,18 +6,18 @@ namespace RememberMe
     {
         [Serializable] sealed class BakeryCheckpoint
         {
-            public int first, second, matches, found, hints, retries, hintFirst, hintSecond;
+            public int first, second, matches, found, missedPairs, retries, hintFirst, hintSecond;
             public float tinTime, tinLimit, revealTime, orderTime;
-            public bool tinClock, tinPause, orderPause;
+            public bool tinClock, tinPause, orderPause, orderCardRead;
             public string pantryNote, orderNote, shown;
         }
 
         BakeryCheckpoint CaptureBakery() => !BakeryOpen ? null : new BakeryCheckpoint
         {
             first=bakeryFirstLid, second=bakerySecondLid, matches=bakeryMatches, found=bakeryFoundLids,
-            hints=bakeryHints, retries=bakeryRetries, hintFirst=bakeryHintFirst, hintSecond=bakeryHintSecond,
+            missedPairs=bakeryMissedPairs, retries=bakeryRetries, hintFirst=bakeryHintFirst, hintSecond=bakeryHintSecond,
             tinTime=bakeryMemoryTime, tinLimit=bakeryTimeLimit, revealTime=bakeryRevealTime, orderTime=bakeryOrderSeconds,
-            tinClock=bakeryClockStarted, tinPause=bakeryMemoryApology, orderPause=bakeryApology,
+            tinClock=bakeryClockStarted, tinPause=bakeryMemoryApology, orderPause=bakeryApology, orderCardRead=bakeryCardRead,
             pantryNote=bakeryMemoryNote, orderNote=bakeryApologyText, shown=lastBakeryDialogue
         };
 
@@ -31,7 +31,7 @@ namespace RememberMe
             bakerySecondLid=save.second;
             bakeryMatches=save.matches;
             bakeryFoundLids=save.found;
-            bakeryHints=save.hints;
+            bakeryMissedPairs=save.missedPairs;
             bakeryRetries=save.retries;
             bakeryHintFirst=save.hintFirst;
             bakeryHintSecond=save.hintSecond;
@@ -42,6 +42,7 @@ namespace RememberMe
             bakeryClockStarted=save.tinClock;
             bakeryMemoryApology=save.tinPause;
             bakeryApology=save.orderPause;
+            bakeryCardRead=save.orderCardRead;
             bakeryMemoryNote=save.pantryNote;
             bakeryApologyText=save.orderNote;
             lastBakeryDialogue=save.shown;

@@ -431,10 +431,12 @@ namespace RememberMe
         {
             if (visible)
             {
+                PresentationOpacity = 1;
+                chapterNumber.font = chapterTitle.font = StoryTypeface;
                 chapterCenter.anchoredPosition = new Vector2(0, funeral ? -238 : 0);
                 chapterNumber.text = StoryText.Display(funeral ? "A C T   I" : "A C T   I I");
                 chapterTitle.text = StoryText.Display(funeral ? "The Funeral" : "The Things Grandma Left Behind");
-                chapterCard.GetComponent<Image>().color = new Color(Night.r, Night.g, Night.b, illustrated ? .48f : .81f);
+                chapterCard.GetComponent<Image>().color = new Color(Night.r, Night.g, Night.b, illustrated ? .60f : .81f);
             }
             chapterCard.gameObject.SetActive(visible);
         }
@@ -543,29 +545,57 @@ namespace RememberMe
             stageCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             stageCanvas.worldCamera = null;
         }
-        Text openingLine;
-        public void OpeningWords(float opacity)
+        Text openingLine, openingCreditSubheading;
+        public void OpeningWords(float opacity) => OpeningLine("Remembering is God’s punishment for humanity.", 34, opacity);
+
+        internal void TeamCredit(float opacity)
+        {
+            bool chinese = StoryText.Chinese;
+            OpeningLine(chinese ? "Remember Me" : "Remember Me Group Presents", 72, opacity, true);
+            if (!chinese) return;
+            openingLine.rectTransform.anchorMin = new Vector2(.08f,.45f);
+            openingLine.rectTransform.anchorMax = new Vector2(.92f,.74f);
+            if (!openingCreditSubheading)
+            {
+                openingCreditSubheading = Copy(splash.transform, "团队呈现", 28, Gold,
+                    TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+                var rect = openingCreditSubheading.rectTransform;
+                rect.anchorMin = new Vector2(.08f,.34f);
+                rect.anchorMax = new Vector2(.92f,.45f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+            }
+            openingCreditSubheading.color = new Color(Gold.r, Gold.g, Gold.b, opacity);
+        }
+
+        void OpeningLine(string words, int size, float opacity, bool credit = false)
         {
             if (!openingLine)
             {
                 splash.enabled = true;
                 splash.color = Color.black;
-                openingLine = Copy(splash.transform, "Remembering is God’s punishment for humanity.",
-                    34, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+                openingLine = Copy(splash.transform, words, size, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+                if (credit)
+                {
+                    var script = Resources.Load<Font>("Story/GreatVibes-Regular");
+                    if (script) openingLine.font = script;
+                }
                 var rect = openingLine.rectTransform;
                 rect.anchorMin = new Vector2(.08f,.25f);
                 rect.anchorMax = new Vector2(.92f,.75f);
                 rect.offsetMin = rect.offsetMax = Vector2.zero;
                 openingLine.resizeTextForBestFit = true;
                 openingLine.resizeTextMinSize = 18;
-                openingLine.resizeTextMaxSize = 34;
+                openingLine.resizeTextMaxSize = size;
             }
             openingLine.color = new Color(Paper.r, Paper.g, Paper.b, opacity);
         }
 
         public void EndOpeningWords()
         {
-            if (openingLine) Destroy(openingLine.gameObject);
+            if (openingLine) { openingLine.gameObject.SetActive(false); Destroy(openingLine.gameObject); }
+            if (openingCreditSubheading) Destroy(openingCreditSubheading.gameObject);
+            openingLine = null;
+            openingCreditSubheading = null;
         }
 
         public void Fade(float amount)
