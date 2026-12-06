@@ -12,7 +12,7 @@ namespace RememberMe
         static Dictionary<string, Row> rows;
         static Font chineseFont;
 
-        internal static bool Chinese => PlayerPrefs.GetInt(Key) == 1;
+        internal static bool Chinese => PlayerPrefs.GetInt(Key, 0) == 1;
         internal static string Language => Chinese ? "English" : "简体中文";
         internal static string Countdown(int seconds) => Chinese ? "还剩 " + seconds + " 秒" : seconds + " seconds left";
 

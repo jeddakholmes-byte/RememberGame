@@ -48,7 +48,12 @@ namespace RememberMe
                     hud.SoundSettings(()=>{CloseChoices();PauseChapter();});
                 }
                 else if (index == 5) UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
-                else if (index == 6) { StoryText.Toggle(); PauseChapter(); }
+                else if (index == 6)
+                {
+                    StoryText.Toggle();
+                    PauseChapter();
+                    hud.FocusMenuChoice(6);
+                }
             }, false, description: ChapterThought());
         }
 

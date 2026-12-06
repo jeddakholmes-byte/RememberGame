@@ -12,7 +12,6 @@ namespace RememberMe
         Text historyLabel, menuLabel, continueLabel;
         ScrollRect historyScroll;
         Image endingBackdrop;
-        RectTransform titleKeepsakes;
         internal bool DialogueVisible => dialogue.gameObject.activeSelf;
         internal bool DialogueToolsOpen => dialoguePage != 0;
 
@@ -95,7 +94,7 @@ namespace RememberMe
             HideMenu();
         }
 
-        void OpenDialogueMenu(Func<int, bool> save, Func<int, bool> load, Action relayout)
+        void OpenDialogueMenu(Func<int, bool> save, Func<int, bool> load, Action relayout, int focusedChoice = 0)
         {
             dialoguePage = 2;
             Menu("Dialogue menu", "", new[] { "Resume", "Save Game", "Load Game", StoryText.Language }, index =>
@@ -106,10 +105,10 @@ namespace RememberMe
                     StoryText.Toggle();
                     RefreshDialogue();
                     relayout?.Invoke();
-                    OpenDialogueMenu(save, load, relayout);
+                    OpenDialogueMenu(save, load, relayout, 3);
                 }
                 else OpenDialogueSlots(index == 1, save, load, relayout);
-            });
+            }, focusedChoice: focusedChoice);
         }
 
         void OpenDialogueSlots(bool saving, Func<int, bool> save, Func<int, bool> load, Action relayout, string notice = null)
@@ -178,35 +177,6 @@ namespace RememberMe
                 item.rectTransform.offsetMin = new Vector2(8,-offset-height);
                 item.rectTransform.offsetMax = new Vector2(-12,-offset);
             }
-        }
-
-        internal void TitleKeepsakes(Sprite box)
-        {
-            if (titleKeepsakes)
-            {
-                titleKeepsakes.gameObject.SetActive(true);
-                return;
-            }
-            var backdrop = Surface(canvas,"Title cover",new Color(.06f,.113f,.129f),Vector2.zero,Vector2.one,
-                Vector2.zero,Vector2.zero);
-            backdrop.raycastTarget = false;
-            titleKeepsakes = backdrop.rectTransform;
-            var right = new Vector2(.69f,.5f);
-            var plate = Rect(titleKeepsakes,"Original music box artwork",right,right,new(-232,-186),new(261,211))
-                .gameObject.AddComponent<RawImage>();
-            var originalBox = Resources.Load<Texture2D>("Story/TitleMusicBox72");
-            plate.texture = originalBox ? originalBox : box.texture;
-            plate.raycastTarget = false;
-            var stamp = Rect(titleKeepsakes,"Original star stamp",right,right,new(221,-238),new(309,-155))
-                .gameObject.AddComponent<RawImage>();
-            stamp.texture = Story41Art.Load("StarSeal41");
-            stamp.raycastTarget = false;
-            stamp.rectTransform.localRotation = Quaternion.Euler(0,0,-9);
-        }
-
-        internal void HideTitleKeepsakes()
-        {
-            if (titleKeepsakes) titleKeepsakes.gameObject.SetActive(false);
         }
 
         internal void ShowEndingBackdrop()

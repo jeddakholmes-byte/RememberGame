@@ -238,6 +238,7 @@ namespace RememberMe
                 InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
                     prologue.HallClockLevel : 0f;
             SceneSounds.TickClock(ref nightClock, gameObject, tickLevel);
+            if (atTitle) HUD.TickTitleCover();
             if (HUD.TickDialogueTools(StoreSlot, LoadSlot)) return;
             if (HUD.IsModal)
             {
@@ -452,7 +453,7 @@ namespace RememberMe
                     if (choice == 0) { dialogueReplay.Reset("begin"); StartCoroutine(Begin()); }
                     if (choice == 1) SaveMenu(false);
                     if (choice == 2) HUD.SoundSettings(Title);
-                    if (choice == 3) { StoryText.Toggle(); Title(); }
+                    if (choice == 3) { StoryText.Toggle(); HUD.RefreshTitleLanguage(); }
                     if (choice == 4) Application.Quit();
                 }, coverMenu: true);
             Debug.Log("REMEMBER_TITLE_READY");
@@ -1757,7 +1758,7 @@ namespace RememberMe
             };
         }
 
-        void Pause()
+        void Pause(int focusedChoice = 0)
         {
             Grace.CanMove = false; menuSave = false;
             HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to Title", StoryText.Language},
@@ -1767,10 +1768,10 @@ namespace RememberMe
                     if (choice == 1) Inventory();
                     if (choice == 2) SaveMenu(true);
                     if (choice == 3) SaveMenu(false);
-                    if (choice == 4) HUD.SoundSettings(Pause);
+                    if (choice == 4) HUD.SoundSettings(() => Pause());
                     if (choice == 5) Title();
-                    if (choice == 6) { StoryText.Toggle(); Pause(); }
-                });
+                    if (choice == 6) { StoryText.Toggle(); Pause(6); }
+                }, focusedChoice: focusedChoice);
         }
         void Inventory(bool fromPause = true)
         {
@@ -2154,6 +2155,14 @@ namespace RememberMe
         IEnumerator Smoke()
         {
             yield return null;
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-title-check") >= 0)
+            {
+                yield return VerifyTitlePresentation();
+                Application.Quit();
+                yield break;
+            }
+#endif
             HUD.HoverForVerification(0);
             HUD.VerifyFocus(0);
             yield return Capture("00-title");
@@ -2333,6 +2342,31 @@ namespace RememberMe
                 if(HUD.SoundSettingsOpen)HUD.CloseSoundSettings();
                 HUD.ChooseForVerification(0);
             }
+        }
+
+        IEnumerator VerifyTitlePresentation()
+        {
+            int original = HUD.TitleCoverIndex;
+            bool wasChinese = StoryText.Chinese;
+            if (wasChinese) HUD.ChooseForVerification(3);
+            for (int i = 0; i < 3; i++)
+            {
+                yield return new WaitForSecondsRealtime(.72f);
+                HUD.VerifyTitleCover((i + original) % 3);
+                yield return Capture("title-" + HUD.TitleCoverIndex + "-en");
+                HUD.HoverForVerification(3);
+                HUD.SubmitForVerification();
+                HUD.VerifyFocus(3);
+                HUD.VerifyTitleCover((i + original) % 3);
+                yield return Capture("title-" + HUD.TitleCoverIndex + "-zh");
+                HUD.SubmitForVerification();
+                HUD.VerifyFocus(3);
+                HUD.NextTitleCoverForVerification();
+            }
+            yield return new WaitForSecondsRealtime(.72f);
+            HUD.VerifyTitleCover(original);
+            if (wasChinese) HUD.ChooseForVerification(3);
+            Debug.Log("V72_TITLE_GALLERY_PASS: three paintings, rain, and both languages retain focus.");
         }
 
         IEnumerator Capture(string name, int minimumLit = 1500)

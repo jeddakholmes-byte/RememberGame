@@ -699,7 +699,7 @@ namespace RememberMe
         }
 
         public void Menu(string title, string description, string[] choices, Action<int> onChoice,
-            Func<int, bool> enabled = null, bool coverMenu = false, bool photoMenu = false)
+            Func<int, bool> enabled = null, bool coverMenu = false, bool photoMenu = false, int focusedChoice = 0)
         {
             HideMenu();
             modal.SetAsLastSibling();
@@ -709,6 +709,7 @@ namespace RememberMe
             const bool horizontal = false;
             modal.GetComponent<Image>().color = photoMenu ? new Color(.10f,.12f,.10f,.24f) :
                 coverMenu ? Color.clear : new Color(.03f,.05f,.05f,.74f);
+            modal.GetComponent<Image>().raycastTarget = !coverMenu;
             float listExtra = Mathf.Max(0, description.Split('\n').Length - 3) * 25;
             float width = photoMenu ? (singleAction ? 656 : 804) : coverMenu ? 585 : 570;
             float rowHeight = singleAction ? 62 : 54;
@@ -726,8 +727,8 @@ namespace RememberMe
                 headingHeight = Mathf.Max(62, Mathf.Ceil(new TextGenerator().GetPreferredHeight(description,textSettings)) + 26);
             }
             float height = photoMenu ? rowBase + rowsHeight + headingHeight :
-                coverMenu ? 186 + choices.Length * 54 : 208 + choices.Length * 53 + listExtra;
-            var anchor = new Vector2(coverMenu ? .26f : .5f, photoMenu ? 0 : .5f);
+                coverMenu ? 428 : 208 + choices.Length * 53 + listExtra;
+            var anchor = new Vector2(coverMenu ? .269f : .5f, photoMenu ? 0 : .5f);
             float minimum = photoMenu ? 36 : -height / 2;
             if (photoMenu)
                 Surface(modal,"Paper shadow",new Color(.035f,.065f,.055f,.31f),anchor,anchor,
@@ -736,8 +737,16 @@ namespace RememberMe
                 new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
             if (coverMenu)
             {
-                Copy(box,title,71,Paper,TextAnchor.MiddleLeft,new(88,height-116),new(530,height-16));
-                Stroke(box,new Color(.72f,.53f,.34f,.85f),new(90,height-129),new(177,height-127));
+                box.GetComponent<Image>().raycastTarget = false;
+                titleHeading = Copy(box,title,83,Paper,TextAnchor.MiddleLeft,new(68,height-108),new(584,height));
+                titleHeading.resizeTextForBestFit = true;
+                titleHeading.resizeTextMinSize = 57;
+                titleHeading.resizeTextMaxSize = 83;
+                var shade = titleHeading.gameObject.AddComponent<Shadow>();
+                shade.effectColor = new Color(.07f,.03f,.015f,.72f);
+                shade.effectDistance = new Vector2(1,-2);
+                titleOptionLabels = new Text[choices.Length];
+                Stroke(box,new Color(.79f,.60f,.36f,.93f),new(73,height-119),new(165,height-117));
             }
             if (!coverMenu) Frame(box, photoMenu ? 5 : 7, Edge);
             if (photoMenu)
@@ -764,10 +773,11 @@ namespace RememberMe
             {
                 int choice = index;
                 float bottom = photoMenu ? rowBase + (choices.Length-1-index)*(rowHeight+gap) : coverMenu ? height - 196 - index * 54 : height - 225 - listExtra - index * 53;
-                float buttonWidth = photoMenu ? width-44 : coverMenu ? 307 : 410;
-                float left = coverMenu ? 90 : (width - buttonWidth) / 2;
-                float buttonHeight = photoMenu ? rowHeight : coverMenu ? 46 : 43;
-                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? new Color(.035f,.05f,.06f,.78f) : new Color(.18f,.25f,.22f);
+                float buttonWidth = photoMenu ? width-44 : coverMenu ? 288 : 410;
+                float left = coverMenu ? 73 : (width - buttonWidth) / 2;
+                float buttonHeight = photoMenu ? rowHeight : coverMenu ? 48 : 43;
+                Color coverFill = index == 0 ? new Color(.33f,.23f,.14f,.88f) : new Color(.12f,.085f,.06f,.29f);
+                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? coverFill : new Color(.18f,.25f,.22f);
                 Color normalText = photoMenu ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));
@@ -789,7 +799,12 @@ namespace RememberMe
                 var accent = Surface(image.rectTransform, "Focus rule", new Color(.44f, .29f, .12f),
                     Vector2.zero, Vector2.up, new Vector2(0, 3), new Vector2(4, -3));
                 accent.raycastTarget = false;
-                if (coverMenu) accent.color = new Color(.59f,.70f,.72f);
+                if (coverMenu)
+                {
+                    accent.color = Gold;
+                    titleOptionLabels[index] = label;
+                    Stroke(image.transform,new Color(.77f,.60f,.39f,.42f),new(0,0),new(buttonWidth,1));
+                }
                 GameObject confirmHint = null;
                 if (photoMenu)
                 {
@@ -821,7 +836,9 @@ namespace RememberMe
                 available[i].navigation = navigation;
             }
             firstMenuChoice = available.Count > 0 ? available[0] : null;
-            if (firstMenuChoice) firstMenuChoice.Select();
+            if (firstMenuChoice)
+                available[Mathf.Clamp(focusedChoice,0,available.Count-1)].Select();
+            if (coverMenu) RefreshTitleLanguage();
         }
 
         public void ChooseForVerification(int index)
@@ -830,6 +847,9 @@ namespace RememberMe
             if (!buttons[index].interactable) throw new InvalidOperationException("Verification choice is disabled.");
             buttons[index].onClick.Invoke();
         }
+
+        internal void FocusMenuChoice(int index) => modal.GetComponentsInChildren<Act1MenuChoice>()[index]
+            .GetComponent<Button>().Select();
 
         public void VerifyFocus(int index)
         {
@@ -876,6 +896,8 @@ namespace RememberMe
             if(soundBack!=null)AudioPreferences.Save();
             soundBack=null;musicSlider=effectsSlider=null;
             firstMenuChoice = lastStoryChoice = null;
+            titleHeading = null;
+            titleOptionLabels = null;
             bagBack = null;
             clickedBag = clickedInteraction = false;
             var events = EventSystem.current;

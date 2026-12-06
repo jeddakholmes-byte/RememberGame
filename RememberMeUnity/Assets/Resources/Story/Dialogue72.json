@@ -5561,6 +5561,24 @@
       "en": "Open inventory",
       "zh": "打开物品栏",
       "thought": false
+    },
+    {
+      "source": "Rain at the window",
+      "en": "Rain at the window",
+      "zh": "窗前细雨",
+      "thought": false
+    },
+    {
+      "source": "Early light",
+      "en": "Early light",
+      "zh": "初晨微光",
+      "thought": false
+    },
+    {
+      "source": "Lamplight",
+      "en": "Lamplight",
+      "zh": "夜里灯火",
+      "thought": false
     }
   ]
 }
