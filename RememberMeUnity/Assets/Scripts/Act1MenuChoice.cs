@@ -44,7 +44,7 @@ namespace RememberMe
             if (confirmHint) confirmHint.SetActive(focused && button.interactable);
             background.color = !button.interactable ? new Color(.68f, .66f, .59f) : focused ? focusedFill : normalFill;
             label.color = !button.interactable ? new Color(.27f, .26f, .22f) : focused ? focusedText : normalText;
-            label.fontStyle = focused ? FontStyle.Bold : FontStyle.Normal;
+            label.fontStyle = focused && !StoryText.Chinese ? FontStyle.Bold : FontStyle.Normal;
             arrow.gameObject.SetActive(focused);
             rail.enabled = focused;
         }

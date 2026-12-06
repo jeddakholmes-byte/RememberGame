@@ -1646,8 +1646,8 @@ namespace RememberMe
             Grace.LookAt(grandmaMark);
             yield return WalkActor(room.Grandma, grandmaMark + Vector2.up * .42f, frameDoor: true);
             yield return TouchFlashbackDoor(room.Grandma, true);
-            // She steps away to one side of the open doorway before Dad approaches it.
-            yield return WalkActor(room.Grandma, grandmaMark + Vector2.left * .24f);
+            // The jamb and cupboard leave a narrow strip of clear floor beside the door.
+            yield return WalkActor(room.Grandma, grandmaMark);
             room.Grandma.Look(Vector2.right);
             music.Volume = .22f;
             if (qa)

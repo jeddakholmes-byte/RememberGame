@@ -146,6 +146,7 @@ namespace RememberMe
             {
                 label.font = StoryText.Typeface(serif, source == "简体中文");
                 label.text = StoryText.Display(source);
+                if (StoryText.Chinese) label.fontStyle = FontStyle.Normal;
             }
         }
 
