@@ -1,0 +1,54 @@
+Remember Me v72
+Source 17dc6de5240a5ef2bfe9d6a11396b5fe2f6da2dd
+
+Windows, three title paintings in both languages
+V72_TITLE_GALLERY_PASS: three paintings, rain, and both languages retain focus.
+
+Chrome, English default, localized heading and animated cover picker
+V72_BROWSER_TITLE_GALLERY_PASS: default English, live locale switch, animation, pointer and keyboard gallery, persisted cover.
+
+Windows, prologue to singing ending
+REMEMBER_SMOKE_PASS: photos fall, Mom escorts Grace, Dad gives her the box directly.
+V68_BEDSIDE_WALK_PASS
+V72_FLASHBACK_LOCKED_PASS
+V72_LULLABY_PLAY: LullabyMemory / 6.40
+V72_LULLABY_PLAY: LullabyGrace / 3.13
+V72_BEDROOM_WINDING_PASS: twelve frames with crank and cylinder sound.
+V72_BAKERY_DIALOGUE_SAVE_PASS
+V72_MAZE_SCORE_ENTRY_PASS
+V71_MAZE_SIX_MEMORIES_PASS
+V72_LULLABY_PLAY: LullabyFarewell / 12.18
+V72_POST_CREDIT_SCREEN_PASS: opaque resources screen
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending sing_lullaby
+KITCHEN_ROUTE_PASS
+
+Windows, quiet ending and alternate bakery outcome
+V72_BAKERY_DIALOGUE_SAVE_PASS
+V72_MAZE_SCORE_ENTRY_PASS
+V71_MAZE_SIX_MEMORIES_PASS
+V72_POST_CREDIT_SCREEN_PASS: opaque resources screen
+V65_COMPLETE_PASS: six shifted doors, maze, goodbye, reality, ending quiet_sit
+KITCHEN_ROUTE_PASS
+
+Windows, room and two-way door geometry
+V62_ALL_DOOR_GEOMETRY_PASS
+V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom escape, consistent framing and delivery presence.
+
+Chrome, WebGL launch and full route
+REMEMBER_TITLE_READY
+V68_BEDSIDE_WALK_PASS
+V72_FLASHBACK_LOCKED_PASS
+V72_BEDROOM_WINDING_PASS: twelve frames with crank and cylinder sound.
+V72_BAKERY_DIALOGUE_SAVE_PASS
+V71_MAZE_SIX_MEMORIES_PASS
+V66_CREDITS_COMPLETE: 131.11 seconds
+V72_POST_CREDIT_SCREEN_PASS: opaque resources screen
+KITCHEN_ROUTE_PASS
+REMEMBER_WEB_VERIFIED
+
+Chrome, Chinese dialogue and journal round trip
+V72_BROWSER_DIALOGUE_SAVE_PASS {"ink":4286,"changed":0,"ratio":0}
+
+Links and delivery archives
+ARCHIVE_ROUTES_PASS: 49 historical/current entries preserve query and hash and reach v72.
+Windows, Web and Unity project ZIPs passed CRC and required-file checks.

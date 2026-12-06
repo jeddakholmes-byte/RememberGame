@@ -2,7 +2,7 @@
 
 # Documentation
 
-[Play v71](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html) · [Project overview](../README.md) · [Contributor workflow](../CONTRIBUTING.md)
+[Play v72](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v72.html) · [Project overview](../README.md) · [Contributor workflow](../CONTRIBUTING.md)
 
 ## Current Unity project
 

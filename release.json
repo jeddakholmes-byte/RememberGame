@@ -1,14 +1,14 @@
 {
-  "version": "v71",
+  "version": "v72",
   "webRoot": "house-review/game",
-  "webEntry": "v71.html",
-  "sourceCommit": "906e44f63cd47b939a98a586b7b8f115f873e333",
-  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v71.html",
-  "verification": "docs/handoff/v71-verification.log",
-  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v71",
+  "webEntry": "v72.html",
+  "sourceCommit": "17dc6de5240a5ef2bfe9d6a11396b5fe2f6da2dd",
+  "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v72.html",
+  "verification": "docs/handoff/v72-verification.log",
+  "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v72",
   "windows": {
     "architecture": "x64",
-    "downloadUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v71/RememberMe-v71-Windows.zip",
-    "sha256": "5be9954b51ffe25c7f4049ecd471c28ace4c99c1d670df4bfc2816f74e9918e3"
+    "downloadUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v72/RememberMe-v72-Windows.zip",
+    "sha256": "3b6743944feec90fad7deb7676a048c9ba834816560fb2f2dae6115d21064b90"
   }
 }
