@@ -1,5 +1,9 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v72 collaboration handoff
+
+The game uses a lullaby in the night and farewell, places the home winding animation between the keepsake box and the bakery, and opens a dedicated resources screen after the credits. Review the [v72 gameplay and artwork changes](handoff/v72-changes.md).
+
 # v71 collaboration handoff
 
 In the cemetery memory, walk around Eleanor’s feet to reach the latch. After Mom takes Grace away, Dad lifts the fallen print, looks down at it in a frontal close-up, presses the bent corner, and takes his hand away. The cut back to the cemetery follows the last image.

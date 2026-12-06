@@ -368,7 +368,7 @@ namespace RememberMe
 
         void SaveKeepsake(bool announce)
         {
-            if (chapterPreview) return;
+            if (chapterPreview || resumingChapter || dialogueReplay.Replaying) return;
             bool saved = StoreChapterSlot(GameSaveSlots.Auto);
             if (announce || !saved) hud.AutosaveNotice(saved);
         }
@@ -628,16 +628,18 @@ namespace RememberMe
                 "I wish I’d known what to do when she wanted to go out in the rain."
             }, () =>
             Say("Dad", Expression.Reflective, new[]{
-                "I was scared she’d fall. I shut the door too hard and I frightened you both.",
-                "Next time you’re scared, wake me. Even if you can only say ‘One’."
+                "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar. That night she was thinking of the house where she grew up.",
+                "I saw the wet step and got scared she’d fall. I shut the door too hard. I frightened you both.",
+                "Later she showed me which step she couldn’t see. I left the lamp on and waited until she took my arm."
             }, () =>
-            Say("Grace", Expression.Warm, new[]{"Can I stay here a little while?"}, () =>
+            Say("Grace", Expression.Warm, new[]{"I still remember how she sang. Can I stay here a little while?"}, () =>
+            Say("Dad", Expression.Warm, new[]{"Of course. I’ll move over. And if the thunder wakes you again, come and get me."}, () =>
             {
                 grace.Feet = new Vector2(328, 608);
                 motor.Place(World(grace.Feet));
                 hud.Picture(Plate41("SofaTogether67"));
-                PauseBeat(1.2f, FinalChoice57);
-            })))));
+                PauseBeat(2.0f, FinalChoice57);
+            }))))));
         }
 
         void AddStoryInventory(List<(string Name,Sprite Art)> items)

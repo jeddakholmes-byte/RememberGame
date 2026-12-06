@@ -88,11 +88,17 @@ namespace RememberMe
 
         void BeginBakeryHandoff66()
         {
+            MarkDialogueStart("bakery-handoff");
             Say("Grandma", Expression.Warm, new[]{
+                "The doctor said the shaking was a separate thing. Would you steady the bowl for me?"
+            }, () => Say("Grace", Expression.Warm, new[]{
+                "I’ve got it. Want one more turn together? I liked standing here with you."
+            }, () => Say("Grandma", Expression.Warm, new[]{
+                "So did I. Next time I make biscuits, will you stand by me again?",
                 "Let the dough rest a bit. I’ll fetch the tin with the star on it."
             }, () => PauseBeat(1.35f, () =>
             {
-                PlayMazeMusic();
+                PlayDisplacedMusic();
                 grandma.View.gameObject.SetActive(false);
                 grandmaShadow.enabled = false;
                 hud.Fade(0);
@@ -100,7 +106,7 @@ namespace RememberMe
                     "Grandma? I can hear our tune through the dining-room door.",
                     "I’ll find you. We can go back together before the dough’s ready."
                 }, EnterDisplaced65);
-            }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true));
+            }, t => hud.Fade(Mathf.Sin(t * Mathf.PI) * .66f), realTime: true))));
         }
 
         void EnterDisplaced65()
@@ -219,6 +225,8 @@ namespace RememberMe
             storyDemo.sealedWings = storyDemo.fadingWing = 0;
             mazeSeen65.Clear();
             Enter(Room.Compass);
+            PlayMazeMusic();
+            if (verifyingRoute && music.Current && music.Current.name == "Maze-Part1") Debug.Log("V72_MAZE_SCORE_ENTRY_PASS");
             SaveKeepsake();
             Say("Grace", Expression.Quiet, new[]{
                 "I’ll take Grandma’s hand when I find her. If the rooms change again, we can stop and listen together.",
@@ -247,6 +255,7 @@ namespace RememberMe
         {
             int index = tile - '1';
             if (index < 0 || index >= MazeLandmarks.Length || index != NextMazeMemory()) return;
+            MarkDialogueStart("maze:" + index);
             toastLeft = 0;
             if (toast) toast.gameObject.SetActive(false);
             ShowMazeLandmark(index);
@@ -430,7 +439,8 @@ namespace RememberMe
             }
             HideMazeMap65();
             if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(false);
-            Play("RM_Swell", .39f);
+            music.Play(null, fade:1.65f);
+            Play("RM_Swell", .19f);
             PauseBeat(2.15f, () =>
             {
                 storyDemo.step = Beat.Glasshouse65;
@@ -460,6 +470,7 @@ namespace RememberMe
 
         void SayGlasshouse65()
         {
+            MarkDialogueStart("farewell");
             ShowGlasshouse65();
             Say("Grandma", Expression.Warm, new[]{"I kept the music box on my lap. I thought you’d know the song."}, () =>
                 Say("Grace", Expression.Concern, new[]{
@@ -483,12 +494,14 @@ namespace RememberMe
 
         void SayAtGlasshouseDoor69()
         {
-            PlayPhrase(false);
-            PauseBeat(AudioTiming57.MusicBoxShortLength, () =>
-                GlasshouseShot69("GoodbyeDoor69", () =>
-                    Say("Grace", Expression.Quiet, new[]{"One…"}, () =>
-                        Say("Grandma", Expression.Warm, new[]{"Two. Goodnight, Gracie."}, () =>
-                            Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, LeaveGarden)))), realTime: true);
+            Say("Grace", Expression.Quiet, new[]{"Will you sing it with me once more?"}, () =>
+                Say("Grandma", Expression.Warm, new[]{"Start it for me, love. I’ll come in."}, () =>
+                    PauseBeat(SingFamily("LullabyFarewell"), () =>
+                    {
+                        StopFamilySong();
+                        Say("Grace", Expression.Quiet, new[]{"Goodnight, Grandma."}, () =>
+                            Say("Grandma", Expression.Warm, new[]{"Goodnight, Gracie."}, LeaveGarden));
+                    }, realTime:true)));
         }
 
         void GlasshouseShot69(string art, Action after)

@@ -32,7 +32,7 @@ namespace RememberMe
             arrow = marker;
             normalFill = fill;
             normalText = text;
-            focusedFill = coverMenu ? new Color(.16f,.23f,.26f,.96f) : confirm ? new Color(.13f,.25f,.22f) : SelectedFill;
+            focusedFill = coverMenu ? new Color(.45f,.29f,.15f,.94f) : confirm ? new Color(.13f,.25f,.22f) : SelectedFill;
             focusedText = coverMenu || confirm ? new Color(.99f,.97f,.90f) : SelectedText;
             confirmHint = confirm;
             remember = rememberFocus;

@@ -208,7 +208,7 @@ namespace RememberMe
                 bakeryDishRest = bakeryServedDish.rectTransform.anchoredPosition;
                 if (BakeryDadStory)
                 {
-                    BakeryText(pane, new Rect(183, 52, 330, 120), DadBakeryLines[Bakery.bakeryDadLine70], 20, BakeryInk);
+                    BakeryDialogue(DadBakeryLines[Bakery.bakeryDadLine70]);
                     BakeryButton(pane, new Rect(20, 196, 494, 43), "Continue", () =>
                     {
                         Bakery.bakeryDadLine70++;
@@ -218,7 +218,7 @@ namespace RememberMe
                     bakeryFocus = bakeryButtons.Count - 1;
                     return;
                 }
-                BakeryText(pane, new Rect(183, 52, 330, 120), GuestReplies65[OrderGuest65], 20, BakeryInk);
+                BakeryDialogue(GuestReplies65[OrderGuest65]);
                 BakeryButton(pane, new Rect(20, 196, 494, 43), Bakery.bakeryOrder65 == BakeryOrderCount - 1 ?
                     "Go to the mixing bowl" : "Next order", NextBakeryOrder65, BakeryGreen);
                 bakeryFocus = bakeryButtons.Count - 1;
@@ -241,9 +241,7 @@ namespace RememberMe
                     "Grandma: Flour, then… I’ve lost my place.\nGrace: Flour first. Then we’ll look at the next card.") : Bakery.bakeryCorrected65 ?
                 "Grandma: That’s the right card. We can look together." :
                 "Grandma: These are the pictures I remember. Find each one in the pantry.";
-            if (BakeryCardStory || bakeryApology)
-                KitchenFill(pane, "Grandma’s dialogue backing", new Rect(12, 120, 512, 68), new Color(.95f, .88f, .73f));
-            BakeryText(pane, new Rect(20, 124, 501, 64), instruction, 19, BakeryInk);
+            BakeryDialogue(instruction);
             if (BakeryCardStory)
             {
                 BakeryButton(pane, new Rect(20, 195, 494, 44), "Keep the card here", () =>
@@ -364,7 +362,7 @@ namespace RememberMe
             }
             else if (bakeryOrderClockLabel)
             {
-                bakeryOrderClockLabel.text = Mathf.CeilToInt(bakeryOrderSeconds) + " seconds left";
+                bakeryOrderClockLabel.text = StoryText.Countdown(Mathf.CeilToInt(bakeryOrderSeconds));
                 bakeryOrderClockBar.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 238 * bakeryOrderSeconds / Mathf.Max(Bakery.bakeryOrderLimit66, bakeryOrderSeconds));
             }
         }

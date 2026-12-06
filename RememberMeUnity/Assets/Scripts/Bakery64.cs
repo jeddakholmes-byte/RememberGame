@@ -49,6 +49,7 @@ namespace RememberMe
         float bakeryPhaseAt;
         CanvasGroup bakeryPageFade;
         bool bakeryPreview;
+        string lastBakeryDialogue;
         bool BakeryOpen => bakeryOverlay;
         bool BakerySetupPending => !Bakery.bakeryTinsStarted && Bakery.bakeryRound == 0;
         bool BakeryBowlPending => Bakery.bakeryOrder65 >= BakeryOrderCount &&
@@ -101,6 +102,7 @@ namespace RememberMe
             bakeryOverlay.gameObject.SetActive(false);
             Destroy(bakeryOverlay.gameObject);
             bakeryOverlay = bakeryPage = null;
+            lastBakeryDialogue = null;
         }
 
         void LeaveBakery64()
@@ -236,9 +238,9 @@ namespace RememberMe
                 bakeryPaintedPhase = phase;
                 bakeryPhaseAt = Time.unscaledTime;
             }
-            BakeryText(bakeryPage, new Rect(29, 7, 62, 55), "✦", 30, BakeryGold, TextAnchor.MiddleCenter);
-            BakeryText(bakeryPage, new Rect(102, 4, 405, 43), Bakery.signName, 32, BakeryCream, bold: true);
-            BakeryText(bakeryPage, new Rect(104, 43, 425, 21), phase, 16, BakeryGold);
+
+            BakeryText(bakeryPage, new Rect(32, 4, 495, 43), Bakery.signName, 32, BakeryCream, bold: true);
+            BakeryText(bakeryPage, new Rect(34, 43, 495, 21), phase, 16, BakeryGold);
             if (BakerySetupPending)
                 PaintBakeryScene("BakerySetup67", "Grandma sets out the tins",
                     "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",
@@ -260,14 +262,30 @@ namespace RememberMe
             UpdateBakeryVisuals();
         }
 
+        void BakeryDialogue(string caption)
+        {
+            if (string.IsNullOrEmpty(caption)) return;
+            if (caption != lastBakeryDialogue)
+            {
+                lastBakeryDialogue = caption;
+                if (!resumingChapter) DialogueJournal.AddCaption(caption);
+            }
+            var card = BakeryPanel("Bakery dialogue",new Rect(23,78,1106,81),new Color(.97f,.89f,.75f));
+            var text = KitchenText(card,"Bakery dialogue text",new Rect(18,5,823,67),caption,22,BakeryInk,TextAnchor.MiddleLeft);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 19;
+            text.resizeTextMaxSize = 22;
+            hud.ActivityDialogueControls(card,1104,65);
+        }
+
         void PaintBakeryScene(string art, string title, string dialogue, string action, Rect prop, Action next)
         {
             BakeryPicture(bakeryPage, art, new Rect(33, 116, 686, 514));
             BakeryButton(bakeryPage, prop, action, next, Color.clear, false);
-            var card = BakeryPanel(title, new Rect(740, 201, 375, 350), BakeryPaper);
+            var card = BakeryPanel(title, new Rect(740, 268, 375, 161), BakeryPaper);
             BakeryText(card, new Rect(21, 17, 331, 78), title, 28, BakeryInk, bold: true);
-            BakeryText(card, new Rect(21, 104, 331, 147), dialogue, 22, BakeryInk);
-            BakeryButton(card, new Rect(21, 263, 331, 57), action, next, BakeryGreen).name = action + " prompt";
+            BakeryDialogue(dialogue);
+            BakeryButton(card, new Rect(21, 95, 331, 51), action, next, BakeryGreen).name = action + " prompt";
             bakeryFocus = 1;
         }
 
@@ -283,11 +301,9 @@ namespace RememberMe
         {
             DrawBakeryFamily65(371, 461, "Grandma", 161);
             DrawBakeryFamily65(244, 468, "Grace", 132);
-            var card = BakeryPanel("Between activities", new Rect(748, 163, 356, 218), BakeryPaper);
+            var card = BakeryPanel("Between activities", new Rect(748, 193, 356, 75), BakeryPaper);
             BakeryText(card, new Rect(18, 16, 318, 48), "At the kitchen counter", 26, BakeryInk, bold: true);
-            BakeryText(card, new Rect(18, 72, 318, 132),
-                "Grandma: Tins away. Now we need someone to take the orders. Shall I set out the cards while you open the counter?",
-                21, BakeryInk);
+            BakeryDialogue("Grandma: You take the orders. I’ll leave the picture cards by the plates. Slide one back where I can see it if I lose my place.");
             var counter = BakeryPanel("Counter sign", new Rect(481, 499, 264, 70), BakeryPaper);
             BakeryButton(counter, new Rect(10, 9, 242, 50), "Open the family bakery", () =>
             {

@@ -52,6 +52,10 @@ namespace RememberMe
         Act1Prologue prologue;
         bool InPrologue => story.Prologue != PrologueStep.None;
         internal static Act1Story RestoreOnStart;
+        internal static GameSaveSlots.Entry TransferSlot;
+        readonly DialogueReplay dialogueReplay = new();
+        SpokenLine activeLine;
+        AudioSource familyVoice;
 
         static bool openedChapterLink;
 
@@ -108,7 +112,9 @@ namespace RememberMe
             momExpressions = LoadExpressions("MomBob", new[] { 0, 1, 5, 2, 3, 6, 7, 7 });
             dadExpressions = LoadDadExpressions();
             music = new CrossfadeAudio(gameObject, .42f);
-            rememberedSong = new CrossfadeAudio(gameObject, .18f);
+            rememberedSong = new CrossfadeAudio(gameObject, .085f);
+            familyVoice = gameObject.AddComponent<AudioSource>();
+            AudioPreferences.Register(familyVoice,false);
             ambience = AmbientBridge57.Player;
             prologueRain = AmbientBridge57.RainForRoom(LoadSoundtrack("thunder&rain"),1400);
             cemeteryRain = LoadSoundtrack("rainfall");
@@ -139,7 +145,11 @@ namespace RememberMe
             {
                 var saved = RestoreOnStart;
                 RestoreOnStart = null;
+                var transfer = TransferSlot;
+                TransferSlot = null;
+                if (transfer != null) DialogueJournal.Restore(transfer.history);
                 Restore(saved);
+                ContinueSavedDialogue(transfer?.dialogue);
                 yield break;
             }
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -184,7 +194,7 @@ namespace RememberMe
             else if (albumLink)
             {
                 openedChapterLink=true;
-                atTitle=false;busy=true;HUD.HideMenu();
+                atTitle=false;busy=true;HUD.HideTitleKeepsakes();HUD.HideMenu();
                 Story41Log.Begin();
                 story=new Act1Story {Stage=StoryStage.FindDad};
                 StartCoroutine(Flashback(true));
@@ -222,12 +232,14 @@ namespace RememberMe
         {
             music.Tick(Time.unscaledDeltaTime);
             rememberedSong.Tick(Time.unscaledDeltaTime);
-            music.SetFocus(HUD.HasIllustration,.82f);
+            music.SetFocus(familyVoice.isPlaying || HUD.HasIllustration,familyVoice.isPlaying ? .26f : .82f);
             music.SetFilter(22000);
             float tickLevel = dawnClock ? .033f :
                 InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
                     prologue.HallClockLevel : 0f;
             SceneSounds.TickClock(ref nightClock, gameObject, tickLevel);
+            if (atTitle) HUD.TickTitleCover();
+            if (HUD.TickDialogueTools(StoreSlot, LoadSlot)) return;
             if (HUD.IsModal)
             {
                 if (HUD.BagIsOpen) { HUD.HandleBagInput(); return; }
@@ -364,7 +376,7 @@ namespace RememberMe
         {
             StoryStage.Farewell => "Find Grandma’s headstone",
             StoryStage.FindDad => "Go to Dad by the headstone",
-            StoryStage.BeforeArgument => "Help Grandma by the front door. The steps are wet.",
+            StoryStage.BeforeArgument => "The memory is unfolding.",
             StoryStage.FindMom => "Return to Mom by the path",
             StoryStage.OpenParcel => "Receive Grandma’s box from Dad",
             StoryStage.FindStudy => "Look through the back room for Grandma",
@@ -424,22 +436,25 @@ namespace RememberMe
             HUD.ShowButterfly(WorldCamera, null);
             foreach (var entry in Rooms) entry.gameObject.SetActive(false);
             Grace.gameObject.SetActive(false);
-            HUD.HideDialogue(); HUD.ShowHUD(false); HUD.Picture(Cover);
+            dialogueReplay.Reset();
+            HUD.HideDialogue(); HUD.ShowHUD(false); HUD.Picture(null);
+            HUD.TitleKeepsakes(Mechanism);
             music.Volume = .32f;
             music.Play(TitleMusic, fade: 1.2f, repeatFade: 2f);
             rememberedSong.Play(null,fade:1.5f);
             AmbientBridge57.Set(null,0,22000,.08f);
             HUD.Menu("Remember Me", "A story about love, memory and goodbye.",
 #if UNITY_WEBGL && !UNITY_EDITOR
-                new[] {"New Game", "Load Game", "Settings"}, choice =>
+                new[] {"New Game", "Load Game", "Settings", StoryText.Language}, choice =>
 #else
-                new[] {"New Game", "Load Game", "Settings", "Quit"}, choice =>
+                new[] {"New Game", "Load Game", "Settings", StoryText.Language, "Quit"}, choice =>
 #endif
                 {
-                    if (choice == 0) StartCoroutine(Begin());
+                    if (choice == 0) { dialogueReplay.Reset("begin"); StartCoroutine(Begin()); }
                     if (choice == 1) SaveMenu(false);
                     if (choice == 2) HUD.SoundSettings(Title);
-                    if (choice == 3) Application.Quit();
+                    if (choice == 3) { StoryText.Toggle(); HUD.RefreshTitleLanguage(); }
+                    if (choice == 4) Application.Quit();
                 }, coverMenu: true);
             Debug.Log("REMEMBER_TITLE_READY");
         }
@@ -447,6 +462,9 @@ namespace RememberMe
         IEnumerator Begin()
         {
             atTitle = false; busy = true; HUD.HideMenu();
+            HUD.HideTitleKeepsakes();
+            HUD.ShowHUD(false);
+            if (!dialogueReplay.Replaying) DialogueJournal.Restore(null);
             Story41Log.Begin();
             story = new Act1Story { Prologue = PrologueStep.LeaveBedroom, NightRoom = PrologueRoom.Bedroom };
             lastAutosave = null;
@@ -509,6 +527,7 @@ namespace RememberMe
                 if (StoryInput.Consume(clicked != null)) selected = clicked;
             }
             if (selected == null) return;
+            MarkDialogueStart("night:" + selected.Action);
             Lock();
             StartCoroutine(UsePrologueSpot(selected));
         }
@@ -524,8 +543,8 @@ namespace RememberMe
                 case Act1Prologue.Interaction.Peek:
                     yield return prologue.OpenGrandmaDoor(fullyOpen: false);
                     yield return Delay(.55f);
-                    yield return Say("Dad", "Tomorrow... should we bring this along?", expression: Expression.Quiet);
-                    yield return Say("Mom", "She kept it right by her pillow every night. Bring it. Give it to Grace yourself tomorrow.", expression: Expression.Quiet);
+                    yield return Say("Dad", "Should I take Grandma’s wooden box to the funeral tomorrow?", expression: Expression.Quiet);
+                    yield return Say("Mom", "She kept the music box beside her pillow. She packed it in this wooden box for Grace. Keep it dry and give it to her when you’re ready.", expression: Expression.Quiet);
                     story.NightHeardParents = true;
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:
@@ -534,7 +553,7 @@ namespace RememberMe
                     prologue.EnterGrandmaRoom(story);
                     yield return Fade(1, 0);
                     yield return Say("Dad", "Gracie? Did the thunder wake you up?", expression: Expression.Warm);
-                    yield return Say("Grace", "I counted to two outside the door... and for one second, I forgot she wasn’t in there.", expression: Expression.Quiet);
+                    yield return Say("Grace", "I sang our song outside your door. For a second I thought Grandma would sing back.", expression: Expression.Quiet);
                     yield return Say("Dad", "Come on. Let’s get you back to bed. I’ll sit right there until you fall asleep.", expression: Expression.Warm);
                     yield return Delay(.6f);
                     yield return Fade(0, 1);
@@ -568,7 +587,7 @@ namespace RememberMe
                         yield return Say("Grace", "There’s the clock. Grandma’s room is through the door on the right.", expression: Expression.Quiet);
                     break;
                 case Act1Prologue.Interaction.Inspect:
-                    yield return Say("Grace", spot.Line, expression: Expression.Reflective);
+                    yield return Say("Grace", spot.Line, expression: Expression.Reflective, thought:true);
                     break;
             }
             Enable();
@@ -576,8 +595,7 @@ namespace RememberMe
 
         IEnumerator CountAtGrandmasDoor()
         {
-            rememberedSong.Play(LoadSoundtrack("musicbox"),fade:1.5f,oneShot:true);
-            ambience.Volume = .08f;
+            ambience.Volume = .07f;
             prologue.FlashAtDoor();
             yield return Delay(.20f);
             var thunder = LoadSoundtrack("DoorThunder");
@@ -588,17 +606,24 @@ namespace RememberMe
             if(qa)Debug.Log("V58_NIGHT_MUSICBOX_BGM_PASS");
             var memory = Resources.Load<Sprite>("Story/Night/CountingHands");
             HUD.Picture(memory);
-            yield return Say("Grace", "One.", expression: Expression.Quiet);
-            yield return Say("Grandma", "Two.", expression: Expression.Warm);
+            yield return SingAtNight("LullabyMemory");
             HUD.Picture(null);
-            rememberedSong.Play(null,fade:2);
-            yield return Say("Grace", "One…", expression: Expression.Quiet);
-            yield return Delay(2.6f);
-            yield return Say("Grace", "Two.", expression: Expression.Quiet);
+            yield return Say("Grace", "Grandma usually sings the next bit.", expression:Expression.Quiet, thought:true);
+            yield return SingAtNight("LullabyGrace");
             story.Prologue = PrologueStep.OpenGrandma;
             story.NightHeardParents = false;
             music.Volume = .35f;
             ambience.Volume = .11f;
+        }
+
+        IEnumerator SingAtNight(string cue)
+        {
+            var clip = LoadSoundtrack(cue);
+            if (!clip || dialogueReplay.Replaying) yield break;
+            familyVoice.PlayOneShot(clip, .80f);
+            if (qa) Debug.Log("V72_LULLABY_PLAY: " + cue + " / " + clip.length.ToString("F2"));
+            yield return new WaitForSecondsRealtime(qa ? .25f : clip.length);
+            familyVoice.Stop();
         }
 
         IEnumerator BedsideToMorning()
@@ -616,9 +641,9 @@ namespace RememberMe
             HUD.Picture(Resources.Load<Sprite>("KitchenChapter/Art/BedsideDetail67"));
             yield return Fade(1, 0);
             if (qa) yield return Capture("v67-bedside-detail");
-            yield return Say("Grace", "...One.", expression: Expression.Quiet);
-            yield return Delay(1.1f);
-            yield return Say("Dad", "...Two.", "00a-v61-dad-two-closeup", expression: Expression.Quiet);
+            yield return Say("Grace", "Will you hold my hand while I sing?", expression:Expression.Quiet);
+            yield return Say("Dad", "Here. I’ll stay with you.", "00a-v61-dad-two-closeup", expression:Expression.Warm);
+            yield return SingAtNight("LullabyGrace");
             Story41Log.Data.prologue_count_two_dad_done=true;
             yield return Delay(.9f);
             yield return Fade(0, 1);
@@ -751,6 +776,8 @@ namespace RememberMe
         void Enable()
         {
             busy = false;
+            activeLine = null;
+            dialogueReplay.Reset();
             HUD.HideDialogue(); HUD.Picture(null); HUD.ShowHUD(true);
             Grace.CanMove = true;
         }
@@ -764,6 +791,7 @@ namespace RememberMe
         void Trigger(TargetId id)
         {
             if (busy || atTitle || NeedsCrouch(id) || id == TargetId.LeaveMemory && story.Stage != StoryStage.Complete) return;
+            MarkDialogueStart("target:" + id);
             Lock();
             FaceSpeaker(TargetInRoom(id));
             StartCoroutine(Interact(id));
@@ -790,9 +818,11 @@ namespace RememberMe
         static Sprite Face(Sprite[] expressions, Expression expression, Sprite fallback) =>
             expressions != null ? expressions[(int)expression] : fallback;
 
-        IEnumerator Say(string speaker, string line, string qaPicture = null, Expression expression = Expression.Neutral, Sprite portraitOverride = null)
+        IEnumerator Say(string speaker, string line, string qaPicture = null, Expression expression = Expression.Neutral, Sprite portraitOverride = null, bool thought = false)
         {
+            if (dialogueReplay.SkipLine(out bool restored)) yield break;
             read = false;
+            activeLine = new SpokenLine { speaker=speaker, text=line, thought=thought };
             if (expression == Expression.Neutral && room && room.Id == RoomId.Cemetery)
                 expression = speaker == "Dad" && room.Dad.Crying ? Expression.Grief : Expression.Concern;
             Sprite face = speaker switch
@@ -809,12 +839,13 @@ namespace RememberMe
                 _ => null
             };
             if (portraitOverride) face=portraitOverride;
-            HUD.Dialogue(speaker, line, face);
+            HUD.Dialogue(speaker, line, face, thought, record:!restored);
             if (qa && (face == null || !HUD.HasPortrait))
                 throw new InvalidOperationException("Dialogue portrait missing for " + speaker);
             if (qa && qaPicture != null) yield return Capture(qaPicture);
             if (qa) yield return new WaitForSeconds(.10f);
             else yield return new WaitUntil(() => read);
+            activeLine = null;
             HUD.HideDialogue();
         }
 
@@ -858,7 +889,7 @@ namespace RememberMe
                 string[] descriptions = {"The petals are all curled up. Someone tied the stems together.", "I can only read half the name. The rest is under the moss.",
                     "It smells like the leaves Grandma rubbed between her fingers.", "Three stones in a row. One’s just a little crooked."};
                 int index = target - TargetId.WiltedGrave;
-                yield return Say("Grace", descriptions[index]);
+                yield return Say("Grace", descriptions[index], thought:true);
                 if (story.VisitOldGrave(index) && story.Stage == StoryStage.Farewell)
                     yield return MomHeadstoneReminder();
                 Enable(); yield break;
@@ -886,7 +917,7 @@ namespace RememberMe
                     if (story.Stage == StoryStage.Farewell)
                     {
                         yield return Say("Grace", "Eleanor Vance. I know how to read it—Mom taught me.");
-                        yield return Say("Grace", "Grandma, it thundered last night, and I went to your door and counted to two again.", expression: Expression.Quiet);
+                        yield return Say("Grace", "Grandma, it thundered last night. I sang our song by your door.", expression: Expression.Quiet);
                         yield return Delay(.85f);
                         yield return Say("Grace", "Nobody answered this time.", expression: Expression.Quiet);
                         yield return Delay(.85f);
@@ -993,6 +1024,10 @@ namespace RememberMe
                     break;
                 case TargetId.Grandfather:
                     yield return Say("Grandpa", "Your café used to take buttons. Once I came home with three biscuits and my coat wouldn't do up. Your grandma said my credit was good.");
+                    yield return Say("Grace", "You paid with the buttons off your coat?", expression:Expression.Surprise);
+                    yield return Say("Grandpa", "I was about to pull off the last one. Your grandma said, ‘Put that one on my bill. He needs his coat.’");
+                    yield return Say("Grandpa", "She’d saved the biggest star for me. We split it while the tea was still hot.");
+                    yield return Say("Grace", "I remember the tin we put the buttons in.", expression:Expression.Warm);
                     break;
                 case TargetId.Book:
                     story.Book = true;
@@ -1025,7 +1060,7 @@ namespace RememberMe
                         TargetId.Letters => "That one’s for Dad. She wrote, ‘The kettle’s on.’",
                         TargetId.Tea => room.Id == RoomId.Study ? "That little cup’s mine. She used to fill it with milk." : "Grandma’s cup. I wasn’t allowed to carry it when it was full.",
                         _ => "I remember this."
-                    });
+                    }, thought:true);
                     break;
             }
             Enable();
@@ -1569,19 +1604,21 @@ namespace RememberMe
             yield return Say("Mom","Grandma wants to go out. Come over to the door with me. The steps are slippery in this rain.",expression:Expression.Quiet);
             HUD.Picture(null);
             Destroy(first);
-            Enable();
+            yield return MemoryArgument63();
         }
 
         IEnumerator MemoryArgument63()
         {
+            if (qa && Grace.CanMove) throw new InvalidOperationException("Grace can move during the argument film.");
+            if (qa) Debug.Log("V72_FLASHBACK_LOCKED_PASS");
             yield return Say("Grandma","My mother waits in her coat if I'm late. I'll show her the pictures when I get there.",expression:Expression.Quiet);
             yield return Say("Grace","I can carry them for you.",expression:Expression.Warm);
             yield return Say("Mom","Let me take over for a bit.",expression:Expression.Quiet);
             yield return Say("Dad","I've got it.",expression:Expression.Concern);
             Vector2 threshold = room.Door.transform.position;
             // Each person steps up to the latch, then back beside it as the door swings.
-            Vector2 grandmaMark = threshold + new Vector2(-.19f, -.71f);
-            Vector2 dadMark = threshold + new Vector2(.68f, -.71f);
+            Vector2 grandmaMark = threshold + new Vector2(-.32f, -.71f);
+            Vector2 dadMark = threshold + new Vector2(.88f, -.71f);
             Vector2 dadAisle = threshold + new Vector2(.34f, -.71f);
             // Grace makes room at the latch. The same move leaves clear floor for
             // Mom to take her hand even if the player approached from the doorway.
@@ -1660,9 +1697,9 @@ namespace RememberMe
             yield return Delay(.30f);
             if(qa)Debug.Log("FAMILY_ESCORT_LEAVE");
             yield return LeaveWithMom();
-            int response = -1;
-            HUD.Menu("Beside Mom", "The doorway is still in sight.", new[]{"Why does she want to go home?", "Why was Dad so loud?", "Move closer to Mom"}, i => {response=i; HUD.HideMenu();}, photoMenu:true);
-            if (qa)
+            int response = dialogueReplay.RecordedAnswer();
+            if (response < 0) HUD.Menu("Beside Mom", "The doorway is still in sight.", new[]{"Why does she want to go home?", "Why was Dad so loud?", "Move closer to Mom"}, i => {response=i; dialogueReplay.RecordAnswer(i); HUD.HideMenu();}, photoMenu:true);
+            if (qa && response < 0)
             {
                 yield return null;
                 int answer = Array.IndexOf(Environment.GetCommandLineArgs(), "-memory-stay") >= 0 ? 2 :
@@ -1721,19 +1758,20 @@ namespace RememberMe
             };
         }
 
-        void Pause()
+        void Pause(int focusedChoice = 0)
         {
             Grace.CanMove = false; menuSave = false;
-            HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to Title"},
+            HUD.Menu("Paused", GracesThought(), new[] {"Resume", "Inventory", "Save Game", "Load Game", "Sound settings", "Return to Title", StoryText.Language},
                 choice =>
                 {
                     if (choice == 0) CloseMenu();
                     if (choice == 1) Inventory();
                     if (choice == 2) SaveMenu(true);
                     if (choice == 3) SaveMenu(false);
-                    if (choice == 4) HUD.SoundSettings(Pause);
+                    if (choice == 4) HUD.SoundSettings(() => Pause());
                     if (choice == 5) Title();
-                });
+                    if (choice == 6) { StoryText.Toggle(); Pause(6); }
+                }, focusedChoice: focusedChoice);
         }
         void Inventory(bool fromPause = true)
         {
@@ -1780,6 +1818,7 @@ namespace RememberMe
         void Restore(Act1Story saved)
         {
             prologue?.Hide();
+            HUD.HideTitleKeepsakes();
             story = saved; atTitle = false; menuSave = false;
             HUD.HideMenu();
             if (InPrologue)
@@ -1823,7 +1862,8 @@ namespace RememberMe
             story.CemeteryLayout = 2;
             string label = InPrologue ? "Prologue · The storm" :
                 room.Id == RoomId.Cemetery ? "Act I · Cemetery" : "Act I · The house";
-            return GameSaveSlots.Write(slot, false, label, JsonUtility.ToJson(story));
+            var pending = activeLine == null ? null : dialogueReplay.Capture(new[] {activeLine});
+            return GameSaveSlots.Write(slot, false, label, JsonUtility.ToJson(story), pending);
         }
 
         void SaveMenu(bool saving, string message = null)
@@ -1836,16 +1876,76 @@ namespace RememberMe
                 {
                     if (slot == GameSaveSlots.Count) { CloseMenu(); return; }
                     if (saving) { SaveMenu(true, StoreSlot(slot) ? "Game saved." : "Couldn’t save the game."); return; }
-                    var entry = GameSaveSlots.Read(slot);
-                    if (entry == null) { SaveMenu(false, "This slot is empty."); return; }
-                    if (entry.kitchen)
-                    {
-                        KitchenPrototype.RestoreOnStart = entry.data;
-                        UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");
-                    }
-                    else if (Act1Story.TryDecode(entry.data, out var saved)) Restore(saved);
-                    else SaveMenu(false, "This save could not be read.");
+                    if (!LoadSlot(slot)) SaveMenu(false, "This save could not be read.");
                 }, slot => GameSaveSlots.CanChoose(slot, saving));
+        }
+
+        bool LoadSlot(int slot)
+        {
+            var entry = GameSaveSlots.Read(slot);
+            if (entry == null) return false;
+            if (entry.kitchen)
+            {
+                TransferSlot = entry;
+                KitchenPrototype.RestoreOnStart = entry.data;
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Kitchen");
+                return true;
+            }
+            if (!Act1Story.TryDecode(entry.data, out var saved)) return false;
+            if (busy || entry.dialogue != null || saved.Room == RoomId.Flashback)
+            {
+                TransferSlot = entry;
+                RestoreOnStart = saved;
+                UnityEngine.SceneManagement.SceneManager.LoadScene("RememberMeAct1");
+            }
+            else
+            {
+                DialogueJournal.Restore(entry.history);
+                Restore(saved);
+            }
+            return true;
+        }
+
+        void MarkDialogueStart(string action)
+        {
+            story.Feet = Grace.Body.position;
+            story.CemeteryLayout = 2;
+            dialogueReplay.Reset(action,JsonUtility.ToJson(story));
+        }
+
+        void ContinueSavedDialogue(DialogueSave save)
+        {
+            if (save?.action == "begin")
+            {
+                dialogueReplay.Resume(save);
+                StartCoroutine(Begin());
+                return;
+            }
+            if (save?.action != null && Act1Story.TryDecode(save.state,out var start))
+            {
+                Restore(start);
+                dialogueReplay.Resume(save);
+                if (save.action.StartsWith("target:",StringComparison.Ordinal) &&
+                    Enum.TryParse<TargetId>(save.action.Substring(7),out var id))
+                {
+                    Lock();
+                    FaceSpeaker(TargetInRoom(id));
+                    StartCoroutine(Interact(id));
+                    return;
+                }
+                if (save.action.StartsWith("night:",StringComparison.Ordinal) &&
+                    Act1Prologue.FindSpot(story.NightRoom,save.action.Substring(6)) is Act1Prologue.Spot spot)
+                {
+                    Lock();
+                    StartCoroutine(UsePrologueSpot(spot));
+                    return;
+                }
+            }
+            if (room && room.Id == RoomId.Flashback)
+            {
+                Lock();
+                StartCoroutine(MemoryArgument63());
+            }
         }
 
         void CloseMenu()
@@ -2043,9 +2143,9 @@ namespace RememberMe
             yield return Capture("00a-grandmas-door");
             yield return VerifyNightDoor("Open the door", PrologueRoom.Foyer, new[] { At(882, 409) }, "PullDoor");
             yield return Capture("00a-funeral-departure");
-            yield return WalkPrologueTo(At(443,382));
+            yield return WalkPrologueTo(prologue.ObjectiveFeet(story));
             yield return Capture("00a-v61-front-door-rain-panes");
-            yield return VerifyNightDoor("Open the front door", PrologueRoom.None, new[] { At(443, 382) }, "DoorOpen");
+            yield return VerifyNightDoor("Open the front door", PrologueRoom.None, new[] { prologue.ObjectiveFeet(story) }, "DoorOpen");
             Debug.Log("V69_NIGHT_DOOR_FOLEY_PASS");
             if (InPrologue || room.Id != RoomId.Cemetery || story.Stage != StoryStage.Farewell)
                 throw new InvalidOperationException("The storm did not hand off to the funeral.");
@@ -2055,6 +2155,14 @@ namespace RememberMe
         IEnumerator Smoke()
         {
             yield return null;
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-title-check") >= 0)
+            {
+                yield return VerifyTitlePresentation();
+                Application.Quit();
+                yield break;
+            }
+#endif
             HUD.HoverForVerification(0);
             HUD.VerifyFocus(0);
             yield return Capture("00-title");
@@ -2189,8 +2297,6 @@ namespace RememberMe
             HUD.AutosaveNotice(true);
             Debug.Log("ACT1_SAVE_SLOTS_PASS");
             yield return TestAction(TargetId.Dad);
-            yield return TestAction(TargetId.MemoryMom63);
-            yield return TestAction(TargetId.MemoryDoor63);
         }
 
         static IEnumerator MotionFrames(int count = 12)
@@ -2236,6 +2342,31 @@ namespace RememberMe
                 if(HUD.SoundSettingsOpen)HUD.CloseSoundSettings();
                 HUD.ChooseForVerification(0);
             }
+        }
+
+        IEnumerator VerifyTitlePresentation()
+        {
+            int original = HUD.TitleCoverIndex;
+            bool wasChinese = StoryText.Chinese;
+            if (wasChinese) HUD.ChooseForVerification(3);
+            for (int i = 0; i < 3; i++)
+            {
+                yield return new WaitForSecondsRealtime(.72f);
+                HUD.VerifyTitleCover((i + original) % 3);
+                yield return Capture("title-" + HUD.TitleCoverIndex + "-en");
+                HUD.HoverForVerification(3);
+                HUD.SubmitForVerification();
+                HUD.VerifyFocus(3);
+                HUD.VerifyTitleCover((i + original) % 3);
+                yield return Capture("title-" + HUD.TitleCoverIndex + "-zh");
+                HUD.SubmitForVerification();
+                HUD.VerifyFocus(3);
+                HUD.NextTitleCoverForVerification();
+            }
+            yield return new WaitForSecondsRealtime(.72f);
+            HUD.VerifyTitleCover(original);
+            if (wasChinese) HUD.ChooseForVerification(3);
+            Debug.Log("V72_TITLE_GALLERY_PASS: three paintings, rain, and both languages retain focus.");
         }
 
         IEnumerator Capture(string name, int minimumLit = 1500)

@@ -92,6 +92,11 @@ namespace RememberMe
         Vector2 lastTrailPoint;
 
         Target[] targets;
+        readonly DialogueReplay dialogueReplay = new();
+        int replayAnswer = -1;
+        SpokenLine activeDialogue;
+        AudioSource familyVoice;
+        bool resumingChapter;
         Target nearby;
         string speaker;
         string[] lines;
@@ -215,7 +220,10 @@ namespace RememberMe
                 RestoreOnStart = null;
                 bedroomArrival = 0;
                 hud.Fade(0);
-                LoadChapter(data);
+                var transfer = Act1Game.TransferSlot;
+                Act1Game.TransferSlot = null;
+                if (transfer != null) DialogueJournal.Restore(transfer.history);
+                RestoreChapterDialogue(data,transfer?.dialogue);
             }
             else if (preview == "bakery")
             {
@@ -493,6 +501,7 @@ namespace RememberMe
 
         void Update()
         {
+            if (hud.TickDialogueTools(StoreChapterSlot,LoadChapterSlot,BakeryOpen,() => { if (BakeryOpen) PaintBakery(); })) return;
             TickMusicBox(Time.unscaledDeltaTime);
             TickStoryAudio57();
             float dt = Mathf.Min(Time.deltaTime, .05f);
@@ -571,6 +580,13 @@ namespace RememberMe
             if (!motor.CanMove) motor.SetInput(Vector2.zero, false, false);
             if (choices != null)
             {
+                if (replayAnswer >= 0)
+                {
+                    int answer = replayAnswer;
+                    replayAnswer = -1;
+                    Choose(answer);
+                    return;
+                }
                 if (sortingCards && Input.GetKeyDown(KeyCode.Backspace)) { UndoRecipeCard(); return; }
                 for (int n = 0; n < choices.Length; n++)
                     if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + n)) ||
@@ -609,6 +625,7 @@ namespace RememberMe
             else if (chapter == Chapter.Ending && currentRoom == Room.Parlor) AdvanceEnding(dt);
             else if (chapter != Chapter.Finished)
             {
+                if (!dialogueReplay.Replaying) dialogueReplay.Reset();
                 MoveGrace();
                 if (InCafe63 && !CafeOrdersActive63)
                 {
@@ -916,7 +933,9 @@ namespace RememberMe
             if (nearby == null || choiceFrame == Time.frameCount) return;
             choiceFrame = Time.frameCount;
             motor.SetInput(Vector2.zero, false, false);
-            nearby.Use();
+            var target = nearby;
+            MarkDialogueStart("target:" + target.Label);
+            target.Use();
         }
 
 
@@ -936,6 +955,7 @@ namespace RememberMe
             choices = options;
             choose = callback;
             choiceEnabled = enabled;
+            replayAnswer = dialogueReplay.RecordedAnswer();
             nearby = null;
         }
 
@@ -945,6 +965,7 @@ namespace RememberMe
                 (choiceEnabled != null && !choiceEnabled(index))) return;
             choiceFrame = Time.frameCount;
             var callback = choose;
+            if (dialogueReplay.Action != null && !saveSlotMenu && !hud.DialogueToolsOpen) dialogueReplay.RecordAnswer(index);
             CloseChoices();
             callback(index);
         }
@@ -952,6 +973,7 @@ namespace RememberMe
         void CloseChoices()
         {
             requiredChoice=false;
+            replayAnswer = -1;
             saveSlotMenu = false;
             hud.HideMenu();
             inspectJars = sortingCards = viewRecipe = false;
@@ -965,10 +987,52 @@ namespace RememberMe
         {
             hud.Picture(Plate41("Stamp41"));
             Say("Grace",Expression.Reflective,new[]{"Grandma’s star biscuit stamp... there’s still dried flour in the grooves. It almost smells like butter."},()=>
-                Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>{
+                Required("The little key is beside Grandma’s star stamp.",new[]{"Wind the music box"},_=>WindAtHome()));
+        }
+
+        Sprite[] bedroomWinding;
+        void WindAtHome()
+        {
+            const float turnTime = .85f;
+            var art = Resources.Load<Texture2D>("Story65/WindAtHome72");
+            if (!art || dialogueReplay.Replaying)
+            {
+                if (!dialogueReplay.Replaying) PlayPhrase(false);
+                StoryPainting57("GraceDream57",2.8f,StampTransition);
+                return;
+            }
+            if (bedroomWinding == null)
+            {
+                int width = art.width/4, height = art.height/3;
+                bedroomWinding = new Sprite[12];
+                for (int i=0;i<bedroomWinding.Length;i++)
+                    bedroomWinding[i]=InventorySprite(art,new Rect(i%4*width,(2-i/4)*height,width,height));
+            }
+            int last = -1, clicks = 0;
+            bool phrase = false;
+            var winding = Resources.Load<AudioClip>("MusicBox/Winding");
+            var seconds = verifyingRoute ? 1.5f : turnTime+AudioTiming57.MusicBoxShortLength;
+            PauseBeat(seconds,() =>
+            {
+                if (verifyingRoute) Debug.Log("V72_BEDROOM_WINDING_PASS: twelve frames with crank and cylinder sound.");
+                StoryPainting57("GraceDream57",2.8f,StampTransition);
+            }, progress =>
+            {
+                float elapsed = progress*seconds;
+                float travel = Mathf.Min(elapsed,turnTime)*13.8f + Mathf.Max(0,elapsed-turnTime)*8.4f;
+                int frame = Mathf.FloorToInt(travel)%bedroomWinding.Length;
+                if (frame != last) { hud.Picture(bedroomWinding[frame]); last=frame; }
+                if (clicks<3 && elapsed>=clicks*.27f)
+                {
+                    if (winding) sound.PlayOneShot(winding,.095f);
+                    clicks++;
+                }
+                if (!phrase && elapsed>=turnTime)
+                {
+                    phrase=true;
                     PlayPhrase(false);
-                    StoryPainting57("GraceDream57",2.8f,StampTransition);
-                }));
+                }
+            },realTime:true);
         }
 
         void EnterKitchenMemory()
@@ -984,8 +1048,9 @@ namespace RememberMe
         {
             grace.View.Look(World(grandma.Feet-grace.Feet));
             PauseBeat(.65f,()=>
-                Say("Grace",Expression.Surprise,new[]{"Grandma? You found the button dish! Can we open our café today?"},()=>
-                Say("Grandma",Expression.Quiet,new[]{"Only if the boss lets me lick the spoon."},ContinueReunion)));
+                Say("Grace",Expression.Surprise,new[]{"Grandma? …Grandma! It’s you. You’re right there.",
+                    "I went all the way to your door last night. I had something to tell you, and now I can’t remember a word of it."},()=>
+                Say("Grandma",Expression.Warm,new[]{"You can tell me when it comes back. Come here, love. I’ve left your side of the bowl clear."},ContinueReunion)));
         }
 
         void ContinueReunion()
@@ -1545,8 +1610,20 @@ namespace RememberMe
 
         void PresentLine()
         {
+            bool restored;
+            while (dialogueReplay.SkipLine(out restored))
+            {
+                if (++line >= lines.Length) { FinishDialogue(); return; }
+            }
+            ShowCurrentLine(restored);
+        }
+
+        void ShowCurrentLine(bool restored)
+        {
+            bool thought = speaker == "Grace" && mood == Expression.Reflective;
+            activeDialogue = new SpokenLine { speaker=speaker, text=lines[line], thought=thought };
             var faces = speaker == "Grandma" ? grandmaFaces : speaker == "Grace" ? graceFaces : speaker == "Dad" ? storyDadFaces : null;
-            hud.Dialogue(speaker,lines[line],faces == null ? null : faces[(int)mood]);
+            hud.Dialogue(speaker,lines[line],faces == null ? null : faces[(int)mood],thought,record:!restored);
             hud.ShowHUD(false);
         }
 
@@ -1581,6 +1658,12 @@ namespace RememberMe
         void Advance()
         {
             if (++line < lines.Length) { PresentLine(); return; }
+            FinishDialogue();
+        }
+
+        void FinishDialogue()
+        {
+            activeDialogue = null;
             hud.HideDialogue();
             lines = null;
             var callback = afterDialogue;
@@ -1635,6 +1718,31 @@ namespace RememberMe
             music.Volume = .46f;
             music.Play(intro, fade: 1.4f, repeatFade: AudioTiming57.BakingLoopFade, next: loop,
                 completeIntro: true, repeatFrom: AudioTiming57.BakingRepeatFrom);
+        }
+
+        void PlayDisplacedMusic()
+        {
+            music.Volume = .29f;
+            music.Play(Act1Game.LoadSoundtrack("FunnelPart2"),fade:2.0f,repeatFade:2.4f);
+        }
+
+        float SingFamily(string cue)
+        {
+            var clip = Act1Game.LoadSoundtrack(cue);
+            if (!clip || dialogueReplay.Replaying) return .1f;
+            if (!familyVoice)
+            {
+                familyVoice = gameObject.AddComponent<AudioSource>();
+                AudioPreferences.Register(familyVoice,false);
+            }
+            familyVoice.PlayOneShot(clip,.80f);
+            if (verifyingRoute) Debug.Log("V72_LULLABY_PLAY: " + cue + " / " + clip.length.ToString("F2"));
+            return verifyingRoute ? .25f : clip.length;
+        }
+
+        void StopFamilySong()
+        {
+            if (familyVoice) familyVoice.Stop();
         }
 
         void PlayMazeMusic(bool resumed = false)

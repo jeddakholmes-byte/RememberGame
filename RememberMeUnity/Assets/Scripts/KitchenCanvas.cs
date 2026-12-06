@@ -392,7 +392,7 @@ namespace RememberMe
             text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             text.color = color;
             text.alignment = align;
-            text.text = value;
+            text.text = StoryText.Display(value);
             text.raycastTarget = false;
             return text;
         }

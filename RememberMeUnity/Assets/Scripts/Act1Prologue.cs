@@ -650,6 +650,9 @@ namespace RememberMe
             _ => "Find Grandma"
         };
 
+        internal static Spot FindSpot(PrologueRoom room, string action) =>
+            Spots[(int)room] == null ? null : System.Array.Find(Spots[(int)room],spot => spot.Action == action);
+
         internal Spot Nearby(Act1Story story, Vector2? screen = null)
         {
             Vector2? clicked = null;
@@ -721,6 +724,7 @@ namespace RememberMe
             var extra = Resources.Load<Texture2D>("Story65/GraceReach");
             float ppu = 820 / (grace.View.Idle[2].bounds.size.y * grace.View.transform.lossyScale.y);
             int half = extra.width / 2;
+            ppu = extra.height / wakeInbetweens[1].bounds.size.y;
             Object.Destroy(wakeInbetweens[1]);
             wakeInbetweens[1] = Sprite.Create(extra, new Rect(0, 0, half, extra.height), new Vector2(.407f,.523f), ppu);
         }
@@ -813,10 +817,15 @@ namespace RememberMe
             Vector2 end = At(403, 381);
             Vector2 approach = At(407, 425);
             bool captured = false;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.65f)
+            const float turn = .68f;
+            float pathRate = Mathf.Max(Vector2.Distance(start,approach) / turn,
+                Vector2.Distance(approach,end) / (1-turn));
+            // Do not cross a whole quarter of Dad's painted stride between rendered frames.
+            float maxProgress = .16f / Mathf.Max(pathRate,.16f);
+            for (float t = 0; t < 1; t += Mathf.Min(Time.unscaledDeltaTime / 1.65f,maxProgress))
             {
-                Vector2 feet = t < .68f ? Vector2.Lerp(start, approach, t / .68f) :
-                    Vector2.Lerp(approach, end, (t - .68f) / .32f);
+                Vector2 feet = t < turn ? Vector2.Lerp(start, approach, t / turn) :
+                    Vector2.Lerp(approach, end, (t - turn) / (1-turn));
                 dad.transform.localPosition = feet;
                 dad.Renderer.sortingOrder = ActorView.Depth(dad.transform.position.y);
                 bedsideFocus = Mathf.SmoothStep(0, 1, t);

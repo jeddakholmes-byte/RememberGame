@@ -25,6 +25,8 @@ namespace RememberMe
         {
             public bool kitchen;
             public string label, data;
+            public SpokenLine[] history;
+            public DialogueSave dialogue;
         }
 
         internal static Entry Read(int slot)
@@ -44,18 +46,23 @@ namespace RememberMe
             try
             {
                 var entry = JsonUtility.FromJson<Entry>(value);
-                return entry != null && !string.IsNullOrEmpty(entry.data) ? entry : null;
+                if (entry == null || string.IsNullOrEmpty(entry.data)) return null;
+                if (entry.dialogue != null && string.IsNullOrEmpty(entry.dialogue.action) &&
+                    (entry.dialogue.pending == null || entry.dialogue.pending.Length == 0))
+                    entry.dialogue = null;
+                return entry;
             }
             catch (ArgumentException) { return null; }
         }
 
-        internal static bool Write(int slot, bool kitchen, string label, string data)
+        internal static bool Write(int slot, bool kitchen, string label, string data, DialogueSave dialogue = null)
         {
             string key = Prefix + slot;
             string previous = PlayerPrefs.GetString(key, "");
             try
             {
-                PlayerPrefs.SetString(key, JsonUtility.ToJson(new Entry { kitchen = kitchen, label = label, data = data }));
+                PlayerPrefs.SetString(key, JsonUtility.ToJson(new Entry { kitchen = kitchen, label = label, data = data,
+                    history = DialogueJournal.Lines.ToArray(), dialogue = dialogue }));
                 PlayerPrefs.Save();
                 return true;
             }

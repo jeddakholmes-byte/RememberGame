@@ -1,0 +1,48 @@
+<size=52>记得我</size>
+CSS5190 课程项目
+
+<color=#D9B97E>游戏制作</color>
+《Remember Me》项目小组
+
+<color=#D9B97E>项目贡献者 · 排名不分先后</color>
+Jingyi Xu · Boya Lai
+Qi Zhao · Chaowei Qiu
+
+<color=#D9B97E>故事与设计</color>
+家庭回忆与照护
+剧本与互动叙事
+烘焙小游戏、错位房间和迷宫
+
+<color=#D9B97E>美术与动画</color>
+人物立绘与表情
+手绘房间、纪念物和道具
+角色动画与过场演出
+
+<color=#D9B97E>游戏开发</color>
+Unity 2D 编程与整合
+操作、菜单、存档与读档
+灯光、声音与转场
+
+<color=#D9B97E>测试与交付</color>
+Windows 和浏览器试玩
+路线、节奏与画面连续性检查
+感谢参与试玩并提出反馈的每一位玩家
+
+<color=#D9B97E>配乐</color>
+Tales from the Loop 原声带
+Philip Glass 与 Paul Leonard-Morgan
+Hollywood Records · 2020
+
+<color=#D9B97E>片尾曲</color>
+Light in the Dark
+Philip Glass 与 Paul Leonard-Morgan
+音乐混音 Jason LaRocca
+
+<color=#D9B97E>工具与字体</color>
+Unity · GitHub
+Tinos · Steve Matteson
+Noto Sans SC
+
+<color=#D9B97E>感谢</color>
+献给愿意为彼此留出一点时间、
+一把椅子的家人和照护者。

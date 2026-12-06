@@ -38,7 +38,11 @@ namespace RememberMe
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, hits);
             if (hits.Count == 0 || ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) != button.gameObject)
-                throw new InvalidOperationException("The bakery artwork or UI covers " + label);
+            {
+                yield return Capture("failed-bakery-pointer");
+                throw new InvalidOperationException("The bakery artwork or UI covers " + label +
+                    " at " + pointer.position + ". Top raycast: " + (hits.Count == 0 ? "(none)" : hits[0].gameObject.name));
+            }
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
             yield return null;
         }
@@ -53,6 +57,18 @@ namespace RememberMe
             float frozen = bakeryMemoryTime;
             yield return Capture("v70-pair-story-" + tray);
             if (bakeryMemoryTime != frozen) throw new InvalidOperationException("Grandma’s turn used up the player clock.");
+            if (tray == 0)
+            {
+                int first = bakeryFirstLid, second = bakerySecondLid, journal = DialogueJournal.Lines.Count;
+                var oldOverlay = bakeryOverlay;
+                if (!StoreChapterSlot(2) || !LoadChapterSlot(2) || !BakeryOpen || bakeryOverlay == oldOverlay ||
+                    hud.IsModal || !bakeryMemoryApology ||
+                    bakeryFirstLid != first || bakerySecondLid != second || bakeryMemoryTime != frozen ||
+                    DialogueJournal.Lines.Count != journal)
+                    throw new InvalidOperationException("The pantry dialogue save lost the open tins, pause, or history.");
+                yield return Capture("v72-pair-story-restored");
+                Debug.Log("V72_BAKERY_DIALOGUE_SAVE_PASS");
+            }
             yield return BakeryQaClick("Try another pair");
             if (!BakeryHas(Bakery.bakeryTinStories70, tray)) throw new InvalidOperationException("The pantry story did not save.");
         }
@@ -221,7 +237,7 @@ namespace RememberMe
                 throw new InvalidOperationException("The bakery skipped the room handoff.");
             yield return CafeQaRead();
             if (storyDemo.step != Beat.Displaced65 || BakeryOpen ||
-                music.Current != Act1Game.LoadSoundtrack("Maze-Part1"))
+                music.Current != Act1Game.LoadSoundtrack("FunnelPart2"))
                 throw new InvalidOperationException("The bakery handoff did not reach the displaced house.");
             Debug.Log("V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff");
         }

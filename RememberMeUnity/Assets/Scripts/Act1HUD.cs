@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 
 namespace RememberMe
 {
-    public sealed class Act1HUD : MonoBehaviour
+    public sealed partial class Act1HUD : MonoBehaviour
     {
         bool clickedContinue;
         bool clickedInteraction, clickedBag;
@@ -117,12 +117,12 @@ namespace RememberMe
         public bool HasObjectiveArrow => objectiveArrow.gameObject.activeInHierarchy;
         public bool HasPortrait => portrait.enabled && dialogue.gameObject.activeInHierarchy;
         internal RectTransform OverlayRoot => (RectTransform)stageCanvas.transform;
-        internal Font StoryTypeface => serif;
+        internal Font StoryTypeface => StoryText.Typeface(serif);
         internal bool ShowsPrompt(string key, string action) =>
             interaction.gameObject.activeInHierarchy && cueKey.text == key && cue.text == action;
         internal bool ShowsPicture(Sprite image) => illustration.enabled && illustration.sprite == image;
         internal bool ShowsDialogue(string name, string phrase) =>
-            dialogue.gameObject.activeInHierarchy && speaker.text == name && paragraph.text.Contains(phrase);
+            dialogue.gameObject.activeInHierarchy && currentSpeaker == name && currentWords.Contains(phrase);
 
         public void Initialize()
         {
@@ -230,8 +230,12 @@ namespace RememberMe
                 new Vector2(198, 143), new Vector2(925, 182));
             speaker.fontStyle = FontStyle.Bold;
             paragraph = Copy(dialogue, "", 28, Ink, TextAnchor.UpperLeft, new Vector2(198, 46), new Vector2(925, 128));
-            Copy(dialogue, "E / Enter  ·  Continue", 17, Ink, TextAnchor.MiddleRight,
+            continueLabel = Copy(dialogue, "E / Enter  ·  Continue", 17, Ink, TextAnchor.MiddleRight,
                 new Vector2(196, 15), new Vector2(928, 39));
+            paragraph.resizeTextForBestFit = true;
+            paragraph.resizeTextMinSize = 20;
+            paragraph.resizeTextMaxSize = 28;
+            CreateDialogueControls();
             dialogue.gameObject.SetActive(false);
             var continueButton = dialogue.gameObject.AddComponent<Button>();
             continueButton.transition = Selectable.Transition.None;
@@ -272,6 +276,9 @@ namespace RememberMe
 
         public void Guide(string goal, string key, string action)
         {
+            goal = StoryText.Display(goal);
+            action = StoryText.Display(action);
+            objective.font = cue.font = StoryTypeface;
             if (objective.text != goal) objective.text = goal;
             if (cueKey.text != key) cueKey.text = key;
             if (cue.text != action) cue.text = action;
@@ -408,17 +415,20 @@ namespace RememberMe
             if (visible)
             {
                 chapterCenter.anchoredPosition = new Vector2(0, funeral ? -238 : 0);
-                chapterNumber.text = funeral ? "A C T   I" : "A C T   I I";
-                chapterTitle.text = funeral ? "The Funeral" : "The Things Grandma Left Behind";
+                chapterNumber.text = StoryText.Display(funeral ? "A C T   I" : "A C T   I I");
+                chapterTitle.text = StoryText.Display(funeral ? "The Funeral" : "The Things Grandma Left Behind");
                 chapterCard.GetComponent<Image>().color = new Color(Night.r, Night.g, Night.b, illustrated ? .48f : .81f);
             }
             chapterCard.gameObject.SetActive(visible);
         }
-        public void Dialogue(string name, string line, Sprite face)
+        public void Dialogue(string name, string line, Sprite face, bool thought = false, bool record = true)
         {
             dialogue.gameObject.SetActive(true);
-            speaker.text = name;
-            paragraph.text = line;
+            currentSpeaker = name;
+            currentWords = line;
+            currentThought = thought;
+            if (record) DialogueJournal.Add(name,line,thought);
+            RefreshDialogue();
             portrait.sprite = face;
             portrait.enabled = face != null;
             portraitFrame.gameObject.SetActive(face != null);
@@ -689,14 +699,17 @@ namespace RememberMe
         }
 
         public void Menu(string title, string description, string[] choices, Action<int> onChoice,
-            Func<int, bool> enabled = null, bool coverMenu = false, bool photoMenu = false)
+            Func<int, bool> enabled = null, bool coverMenu = false, bool photoMenu = false, int focusedChoice = 0)
         {
             HideMenu();
+            modal.SetAsLastSibling();
             modal.gameObject.SetActive(true);
+            description = StoryText.Display(description);
             bool singleAction = photoMenu && choices.Length == 1;
-            bool horizontal = coverMenu;
+            const bool horizontal = false;
             modal.GetComponent<Image>().color = photoMenu ? new Color(.10f,.12f,.10f,.24f) :
                 coverMenu ? Color.clear : new Color(.03f,.05f,.05f,.74f);
+            modal.GetComponent<Image>().raycastTarget = !coverMenu;
             float listExtra = Mathf.Max(0, description.Split('\n').Length - 3) * 25;
             float width = photoMenu ? (singleAction ? 656 : 804) : coverMenu ? 585 : 570;
             float rowHeight = singleAction ? 62 : 54;
@@ -707,21 +720,34 @@ namespace RememberMe
             if (photoMenu)
             {
                 var textSettings = new TextGenerationSettings {
-                    font = serif, fontSize = 25, fontStyle = FontStyle.Italic, scaleFactor = 1, lineSpacing = 1,
+                    font = StoryTypeface, fontSize = 25, fontStyle = FontStyle.Italic, scaleFactor = 1, lineSpacing = 1,
                     richText = false, horizontalOverflow = HorizontalWrapMode.Wrap, verticalOverflow = VerticalWrapMode.Overflow,
                     generationExtents = new Vector2(width - 78, 0)
                 };
                 headingHeight = Mathf.Max(62, Mathf.Ceil(new TextGenerator().GetPreferredHeight(description,textSettings)) + 26);
             }
             float height = photoMenu ? rowBase + rowsHeight + headingHeight :
-                coverMenu ? 74 : 208 + choices.Length * 53 + listExtra;
-            var anchor = new Vector2(.5f, coverMenu || photoMenu ? 0 : .5f);
-            float minimum = photoMenu ? 36 : coverMenu ? 22 : -height / 2;
+                coverMenu ? 428 : 208 + choices.Length * 53 + listExtra;
+            var anchor = new Vector2(coverMenu ? .269f : .5f, photoMenu ? 0 : .5f);
+            float minimum = photoMenu ? 36 : -height / 2;
             if (photoMenu)
                 Surface(modal,"Paper shadow",new Color(.035f,.065f,.055f,.31f),anchor,anchor,
                     new Vector2(-width/2+3,minimum-5),new Vector2(width/2+3,minimum+height-5)).raycastTarget = false;
             var box = Surface(modal, "Menu sheet", coverMenu ? Color.clear : Paper, anchor, anchor,
                 new Vector2(-width / 2, minimum), new Vector2(width / 2, minimum + height)).rectTransform;
+            if (coverMenu)
+            {
+                box.GetComponent<Image>().raycastTarget = false;
+                titleHeading = Copy(box,title,83,Paper,TextAnchor.MiddleLeft,new(68,height-108),new(584,height));
+                titleHeading.resizeTextForBestFit = true;
+                titleHeading.resizeTextMinSize = 57;
+                titleHeading.resizeTextMaxSize = 83;
+                var shade = titleHeading.gameObject.AddComponent<Shadow>();
+                shade.effectColor = new Color(.07f,.03f,.015f,.72f);
+                shade.effectDistance = new Vector2(1,-2);
+                titleOptionLabels = new Text[choices.Length];
+                Stroke(box,new Color(.79f,.60f,.36f,.93f),new(73,height-119),new(165,height-117));
+            }
             if (!coverMenu) Frame(box, photoMenu ? 5 : 7, Edge);
             if (photoMenu)
             {
@@ -746,11 +772,12 @@ namespace RememberMe
             for (int index = 0; index < choices.Length; index++)
             {
                 int choice = index;
-                float bottom = photoMenu ? rowBase + (choices.Length-1-index)*(rowHeight+gap) : horizontal ? 14 : height - 225 - listExtra - index * 53;
-                float buttonWidth = photoMenu ? width-44 : horizontal ? (width - 28 - (choices.Length - 1) * 9) / choices.Length : 410;
-                float left = horizontal ? 14 + index * (buttonWidth + 9) : (width - buttonWidth) / 2;
-                float buttonHeight = photoMenu ? rowHeight : coverMenu ? 46 : 43;
-                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? new Color(.035f,.05f,.06f,.78f) : new Color(.18f,.25f,.22f);
+                float bottom = photoMenu ? rowBase + (choices.Length-1-index)*(rowHeight+gap) : coverMenu ? height - 196 - index * 54 : height - 225 - listExtra - index * 53;
+                float buttonWidth = photoMenu ? width-44 : coverMenu ? 288 : 410;
+                float left = coverMenu ? 73 : (width - buttonWidth) / 2;
+                float buttonHeight = photoMenu ? rowHeight : coverMenu ? 48 : 43;
+                Color coverFill = index == 0 ? new Color(.33f,.23f,.14f,.88f) : new Color(.12f,.085f,.06f,.29f);
+                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? coverFill : new Color(.18f,.25f,.22f);
                 Color normalText = photoMenu ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));
@@ -759,9 +786,9 @@ namespace RememberMe
                 button.transition = Selectable.Transition.None;
                 button.interactable = enabled == null || enabled(index);
                 button.onClick.AddListener(() => onChoice(choice));
-                var label = Copy(image.rectTransform, choices[index], photoMenu ? 26 : 20, normalText,
-                    photoMenu ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
-                    new Vector2(photoMenu ? 46 : 24, 0), new Vector2(buttonWidth - (photoMenu ? 133 : 12), buttonHeight));
+                var label = Copy(image.rectTransform, choices[index], photoMenu ? 26 : coverMenu ? 23 : 20, normalText,
+                    photoMenu || coverMenu ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
+                    new Vector2(photoMenu ? 46 : coverMenu ? 41 : 24, 0), new Vector2(buttonWidth - (photoMenu ? 133 : 12), buttonHeight));
                 if (photoMenu) {
                     label.resizeTextForBestFit = true;
                     label.resizeTextMinSize = 20;
@@ -772,7 +799,12 @@ namespace RememberMe
                 var accent = Surface(image.rectTransform, "Focus rule", new Color(.44f, .29f, .12f),
                     Vector2.zero, Vector2.up, new Vector2(0, 3), new Vector2(4, -3));
                 accent.raycastTarget = false;
-                if (coverMenu) accent.color = new Color(.59f,.70f,.72f);
+                if (coverMenu)
+                {
+                    accent.color = Gold;
+                    titleOptionLabels[index] = label;
+                    Stroke(image.transform,new Color(.77f,.60f,.39f,.42f),new(0,0),new(buttonWidth,1));
+                }
                 GameObject confirmHint = null;
                 if (photoMenu)
                 {
@@ -804,7 +836,9 @@ namespace RememberMe
                 available[i].navigation = navigation;
             }
             firstMenuChoice = available.Count > 0 ? available[0] : null;
-            if (firstMenuChoice) firstMenuChoice.Select();
+            if (firstMenuChoice)
+                available[Mathf.Clamp(focusedChoice,0,available.Count-1)].Select();
+            if (coverMenu) RefreshTitleLanguage();
         }
 
         public void ChooseForVerification(int index)
@@ -813,6 +847,9 @@ namespace RememberMe
             if (!buttons[index].interactable) throw new InvalidOperationException("Verification choice is disabled.");
             buttons[index].onClick.Invoke();
         }
+
+        internal void FocusMenuChoice(int index) => modal.GetComponentsInChildren<Act1MenuChoice>()[index]
+            .GetComponent<Button>().Select();
 
         public void VerifyFocus(int index)
         {
@@ -859,6 +896,8 @@ namespace RememberMe
             if(soundBack!=null)AudioPreferences.Save();
             soundBack=null;musicSlider=effectsSlider=null;
             firstMenuChoice = lastStoryChoice = null;
+            titleHeading = null;
+            titleOptionLabels = null;
             bagBack = null;
             clickedBag = clickedInteraction = false;
             var events = EventSystem.current;
@@ -871,6 +910,7 @@ namespace RememberMe
                 Destroy(item);
             }
             modal.gameObject.SetActive(false);
+            modal.GetComponent<Image>().raycastTarget = true;
         }
 
         public void SoundSettings(Action back)
@@ -955,8 +995,8 @@ namespace RememberMe
         Text Copy(Transform parent, string value, int size, Color color, TextAnchor alignment, Vector2 lo, Vector2 hi)
         {
             var text = Rect(parent, "Text", Vector2.zero, Vector2.zero, lo, hi).gameObject.AddComponent<Text>();
-            text.font = serif;
-            text.text = value;
+            text.font = StoryText.Typeface(serif, value == "简体中文");
+            text.text = StoryText.Display(value);
             text.fontSize = size;
             text.color = color;
             text.alignment = alignment;
