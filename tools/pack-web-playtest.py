@@ -73,6 +73,7 @@ loading_query = args.revision or f"{args.version}-hearth"
 start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
 loader = re.search(r"loader\.src = ('[^']+');", page)[1]
+downloader_source = (destination / downloader).read_text(encoding="utf-8").rstrip()
 page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     const totalBytes = {data.stat().st_size};
     const partBytes = {part_size};
@@ -90,7 +91,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     wasmPreload.href = config.codeUrl;
     const loader = document.createElement('script');
     loader.src = {loader} + revisionQuery;
-    const importDownloader = () => import('./{build}/{downloader}?resume=2&build=' + encodeURIComponent(buildRevision));
+{downloader_source}
     const importMusic = () => import('./loading-music.js?v={loading_query}');
 """ + """    const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
@@ -156,12 +157,13 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
       if (!loading.hidden && waitingNote.isConnected)
         stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
     }).catch(error => console.warn(error));
-    loader.onerror = () => downloadFailed(new Error('Game loader download failed'));
+    loader.onerror = () => showLoadFailure(new Error('WebGL loader · ' + loader.src.split('?')[0]),
+      '启动脚本下载失败 / Game loader unavailable',
+      '浏览器无法读取启动脚本。请重新打开试玩页。 / Reopen the playtest to retry the startup script.');
     loader.onload = async () => {
       let dataObjectUrl;
       let starting = false;
       try {
-        await importDownloader();
         const mb = bytes => (bytes / 1048576).toFixed(1);
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);

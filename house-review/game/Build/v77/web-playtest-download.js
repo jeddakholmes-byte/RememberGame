@@ -11,10 +11,8 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
   try { cache = await globalThis.caches?.open('remember-me-complete-parts-v1'); }
   catch { /* Private browsing can disable storage. */ }
   let nextPart = 0;
-  let nextOutput = 0;
-  const complete = new Set();
+  const complete = new Array(parts.length);
   let lastReport = -Infinity;
-  let partError;
 
   function report(retrying = false, immediate = false) {
     const now = performance.now();
@@ -39,10 +37,9 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         if (saved) {
           const blob = await saved.blob();
           if (await verified(index, blob)) {
-            buffers[index] = [new Uint8Array(await blob.arrayBuffer())];
             received[index] = blob.size;
             report();
-            return;
+            return blob;
           }
           await cache.delete(key);
         }
@@ -98,7 +95,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
               try { await cache.put(key, new Response(blob)); }
               catch { /* The current session can continue when storage is full. */ }
             }
-            return;
+            return blob;
           }
           const size = received[index] + value.byteLength;
           if (size > sizes[index]) {
@@ -133,41 +130,31 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
     }
   }
 
-  // Hand off only complete parts, in file order. A failed range never reaches the inflater.
-  async function worker(controller) {
+  async function worker() {
     while (!download.signal.aborted && nextPart < parts.length) {
       const index = nextPart++;
-      await readPart(index);
-      complete.add(index);
-      while (complete.delete(nextOutput)) {
-        for (const chunk of buffers[nextOutput]) controller.enqueue(chunk);
-        buffers[nextOutput++] = [];
-      }
+      complete[index] = await readPart(index);
+      buffers[index] = [];
     }
   }
 
-  const source = new ReadableStream({
-    async start(controller) {
-      try {
-        report(false, true);
-        const connections = navigator.connection?.saveData ? 1 : 3;
-        await Promise.all(Array.from({length: Math.min(connections, parts.length)}, () => worker(controller)));
-        report(false, true);
-        controller.close();
-      } catch (error) {
-        partError = error;
-        download.abort(error);
-        controller.error(error);
-      }
-    },
-    cancel(reason) { download.abort(reason); }
-  });
-  const stream = gzip && typeof DecompressionStream === 'function'
-    ? source.pipeThrough(new DecompressionStream('gzip')) : source;
+  report(false, true);
+  const connections = navigator.connection?.saveData ? 1 : 3;
   try {
-    return await new Response(stream, {headers: {'Content-Type': 'application/octet-stream'}}).blob();
+    await Promise.all(Array.from({length: Math.min(connections, parts.length)}, worker));
   } catch (error) {
-    // Browsers may replace the original stream error when building the Blob.
-    throw partError || error;
+    download.abort(error);
+    throw error;
   }
+  report(false, true);
+  const packed = new Blob(complete, {type: 'application/octet-stream'});
+  if (gzip && typeof DecompressionStream === 'function') {
+    try {
+      const stream = packed.stream().pipeThrough(new DecompressionStream('gzip'));
+      return await new Response(stream).blob();
+    } catch {
+      // Unity recognizes the gzip header and can unpack the already downloaded Blob itself.
+    }
+  }
+  return packed;
 };
