@@ -9,6 +9,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
   let nextOutput = 0;
   const complete = new Set();
   let lastReport = -Infinity;
+  let partError;
 
   function report(retrying = false, immediate = false) {
     const now = performance.now();
@@ -32,10 +33,18 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         resetTimeout();
         const options = offset ? {headers: {Range: `bytes=${offset}-`}} : {};
         const response = await fetch(parts[index], {...options, cache: offset || attempt > 0 ? 'no-store' : 'force-cache', signal: request.signal});
+        if (offset && response.status === 416) {
+          buffers[index] = [];
+          received[index] = 0;
+        }
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (offset && response.status === 206) {
           const expectedRange = `bytes ${offset}-${sizes[index] - 1}/${sizes[index]}`;
-          if (response.headers.get('Content-Range') !== expectedRange) throw new Error('续传范围不匹配');
+          if (response.headers.get('Content-Range') !== expectedRange) {
+            buffers[index] = [];
+            received[index] = 0;
+            throw new Error('续传范围不匹配');
+          }
         } else if (response.status === 200) {
           // A server may ignore Range. Use its full response from byte zero in that case.
           buffers[index] = [];
@@ -103,6 +112,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         report(false, true);
         controller.close();
       } catch (error) {
+        partError = error;
         download.abort(error);
         controller.error(error);
       }
@@ -111,5 +121,10 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
   });
   const stream = gzip && typeof DecompressionStream === 'function'
     ? source.pipeThrough(new DecompressionStream('gzip')) : source;
-  return new Response(stream, {headers: {'Content-Type': 'application/octet-stream'}}).blob();
+  try {
+    return await new Response(stream, {headers: {'Content-Type': 'application/octet-stream'}}).blob();
+  } catch (error) {
+    // Browsers may replace the original stream error when building the Blob.
+    throw partError || error;
+  }
 };

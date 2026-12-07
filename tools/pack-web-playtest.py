@@ -61,6 +61,8 @@ page = page.replace("<h1>Remember Me — The Biggest One</h1>",
                     f"<h1>Remember Me — The Biggest One · {args.version}</h1>")
 page = page.replace("Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29",
                     f"{args.version}&amp;body=Remember%20Me%20{args.version}")
+page = page.replace('<nav aria-label="Playtest feedback">',
+                    '<nav aria-label="Project links"><a href="../../showcase/">项目介绍 / About</a>')
 page = page.replace("'Build/", f"'{build}/")
 page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUrl: '{build}/StreamingAssets'")
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
@@ -82,13 +84,10 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     wasmPreload.as = 'fetch';
     wasmPreload.crossOrigin = 'anonymous';
     wasmPreload.href = config.codeUrl;
-    document.head.append(wasmPreload);
     const loader = document.createElement('script');
     loader.src = {loader} + revisionQuery;
-    await Promise.all([
-      import('./{build}/{downloader}?v=2'),
-      import('./loading-music.js?v={loading_query}').catch(error => console.warn(error))
-    ]);
+    const importDownloader = () => import('./{build}/{downloader}' + revisionQuery);
+    const importMusic = () => import('./loading-music.js?v={loading_query}');
 """ + """    const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
     const sessionMessage = document.createElement('small');
@@ -120,24 +119,45 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     if (headphoneTip) loadingContent.append(headphoneTip);
     loadingContent.append(sessionMessage);
     loading.replaceChildren(loadingContent);
-    const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
+    let stopLoadingMusic;
     config.cacheControl = () => 'no-store';
-    function showLoadFailure(error) {
+    function showLoadFailure(error, message, guidance) {
       stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
-      loadingStatus.textContent = '游戏加载失败 / The game could not load';
+      loadingStatus.textContent = message;
+      sessionMessage.textContent = guidance;
+      const details = document.createElement('small');
+      details.textContent = String(error.message || error);
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.textContent = '重试下载 / Retry';
+      retry.textContent = '重新加载 / Reload';
       retry.onclick = () => location.reload();
-      loadingContent.append(retry);
+      loadingContent.append(details, retry);
       console.error(error);
     }
-    loader.onerror = () => showLoadFailure(new Error('Game loader download failed'));
+    function downloadFailed(error) {
+      showLoadFailure(error, '游戏资源下载中断 / Game download interrupted',
+        '网络恢复后可以重新加载。浏览器会尝试复用已下载的分片。 / Reload when your connection returns. Your browser can reuse completed parts.');
+    }
+    const graphics = document.createElement('canvas').getContext('webgl2');
+    if (!graphics) {
+      showLoadFailure(new Error('WebGL 2 is unavailable'), '浏览器无法启动游戏画面 / WebGL 2 is unavailable',
+        '请在电脑浏览器中开启图形加速，或换一个支持 WebGL 2 的浏览器。 / Enable graphics acceleration or try a desktop browser with WebGL 2.');
+      return;
+    }
+    graphics.getExtension('WEBGL_lose_context')?.loseContext();
+    document.head.append(wasmPreload);
+    importMusic().then(() => {
+      if (!loading.hidden && waitingNote.isConnected)
+        stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
+    }).catch(error => console.warn(error));
+    loader.onerror = () => downloadFailed(new Error('Game loader download failed'));
     loader.onload = async () => {
       let dataObjectUrl;
+      let starting = false;
       try {
+        await importDownloader();
         const mb = bytes => (bytes / 1048576).toFixed(1);
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
@@ -145,6 +165,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
         }, USE_NATIVE_GZIP);
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
+        starting = true;
         await createUnityInstance(canvas, config, (progress) => {
           loadingStatus.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
@@ -153,7 +174,12 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
         clearInterval(waitingTimer);
         canvas.focus({ preventScroll: true });
       } catch (error) {
-        showLoadFailure(error);
+        if (starting) {
+          showLoadFailure(error, '游戏启动失败 / The game could not start',
+            '请关闭占用内存的标签页并重新加载。反馈时请附上下面的错误信息。 / Close other tabs and reload. Include the error below if you send feedback.');
+        } else {
+          downloadFailed(error);
+        }
       } finally {
         if (dataObjectUrl) URL.revokeObjectURL(dataObjectUrl);
       }

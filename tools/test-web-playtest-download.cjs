@@ -45,3 +45,23 @@ test('a truncated part resumes from a validated range without caching the partia
     assert.equal(calls, 2);
   }
 });
+
+test('a rejected or mismatched range restarts the part from byte zero', async () => {
+  const data = Buffer.from('beginning and ending');
+  for (const status of [416, 206]) {
+    let calls = 0;
+    const load = downloader(async (_, options) => {
+      if (++calls === 1) return new Response(data.subarray(0, 7));
+      if (calls === 2) {
+        assert.equal(options.headers.Range, 'bytes=7-');
+        return new Response(data.subarray(8), {status, headers: {'Content-Range': 'bytes 8-19/20'}});
+      }
+      assert.equal(options.headers, undefined);
+      assert.equal(options.cache, 'no-store');
+      return new Response(data);
+    });
+    const output = await load(['test'], data.length, data.length, () => {});
+    assert.deepEqual(Buffer.from(await output.arrayBuffer()), data);
+    assert.equal(calls, 3);
+  }
+});

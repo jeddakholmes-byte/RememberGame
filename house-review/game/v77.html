@@ -64,7 +64,7 @@
   <main id="game" hidden>
     <header>
       <h1>Remember Me — The Biggest One · v77</h1>
-      <nav aria-label="Playtest feedback"><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20v77&amp;body=Remember%20Me%20v77%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
+      <nav aria-label="Project links"><a href="../../showcase/">项目介绍 / About</a><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20v77&amp;body=Remember%20Me%20v77%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
@@ -123,7 +123,7 @@
         }
       });
     }
-    const buildRevision = "v77-headphones-winding";
+    const buildRevision = "v77-story-bakery";
     const config = {
       dataUrl: 'Build/v77/WebGL-v77.data.unityweb.part01',
       frameworkUrl: 'Build/v77/WebGL-v77.framework.js.unityweb',
@@ -136,10 +136,10 @@
     };
 
     const dataParts = ["Build/v77/WebGL-v77.data.unityweb.part01", "Build/v77/WebGL-v77.data.unityweb.part02", "Build/v77/WebGL-v77.data.unityweb.part03", "Build/v77/WebGL-v77.data.unityweb.part04", "Build/v77/WebGL-v77.data.unityweb.part05", "Build/v77/WebGL-v77.data.unityweb.part06", "Build/v77/WebGL-v77.data.unityweb.part07", "Build/v77/WebGL-v77.data.unityweb.part08", "Build/v77/WebGL-v77.data.unityweb.part09", "Build/v77/WebGL-v77.data.unityweb.part10", "Build/v77/WebGL-v77.data.unityweb.part11", "Build/v77/WebGL-v77.data.unityweb.part12", "Build/v77/WebGL-v77.data.unityweb.part13", "Build/v77/WebGL-v77.data.unityweb.part14", "Build/v77/WebGL-v77.data.unityweb.part15", "Build/v77/WebGL-v77.data.unityweb.part16", "Build/v77/WebGL-v77.data.unityweb.part17", "Build/v77/WebGL-v77.data.unityweb.part18", "Build/v77/WebGL-v77.data.unityweb.part19", "Build/v77/WebGL-v77.data.unityweb.part20", "Build/v77/WebGL-v77.data.unityweb.part21", "Build/v77/WebGL-v77.data.unityweb.part22", "Build/v77/WebGL-v77.data.unityweb.part23", "Build/v77/WebGL-v77.data.unityweb.part24", "Build/v77/WebGL-v77.data.unityweb.part25", "Build/v77/WebGL-v77.data.unityweb.part26", "Build/v77/WebGL-v77.data.unityweb.part27", "Build/v77/WebGL-v77.data.unityweb.part28", "Build/v77/WebGL-v77.data.unityweb.part29", "Build/v77/WebGL-v77.data.unityweb.part30", "Build/v77/WebGL-v77.data.unityweb.part31", "Build/v77/WebGL-v77.data.unityweb.part32", "Build/v77/WebGL-v77.data.unityweb.part33", "Build/v77/WebGL-v77.data.unityweb.part34", "Build/v77/WebGL-v77.data.unityweb.part35", "Build/v77/WebGL-v77.data.unityweb.part36", "Build/v77/WebGL-v77.data.unityweb.part37", "Build/v77/WebGL-v77.data.unityweb.part38", "Build/v77/WebGL-v77.data.unityweb.part39", "Build/v77/WebGL-v77.data.unityweb.part40", "Build/v77/WebGL-v77.data.unityweb.part41", "Build/v77/WebGL-v77.data.unityweb.part42", "Build/v77/WebGL-v77.data.unityweb.part43", "Build/v77/WebGL-v77.data.unityweb.part44", "Build/v77/WebGL-v77.data.unityweb.part45", "Build/v77/WebGL-v77.data.unityweb.part46", "Build/v77/WebGL-v77.data.unityweb.part47", "Build/v77/WebGL-v77.data.unityweb.part48"];
-    const totalBytes = 395307082;
+    const totalBytes = 395308165;
     const partBytes = 8388608;
     const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
-    const downloadParts = dataParts.map(part => part + '?data=dfe785207e58e978d625326903bafa34d4d06c33746075e5505fb4cc7e7126c4');
+    const downloadParts = dataParts.map(part => part + '?data=706571dc5fbb81735291ef538e57d069c6e895aec4314580701cad7416b2ce21');
     config.frameworkUrl += revisionQuery;
     config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
@@ -148,13 +148,10 @@
     wasmPreload.as = 'fetch';
     wasmPreload.crossOrigin = 'anonymous';
     wasmPreload.href = config.codeUrl;
-    document.head.append(wasmPreload);
     const loader = document.createElement('script');
     loader.src = 'Build/v77/WebGL-v77.loader.js' + revisionQuery;
-    await Promise.all([
-      import('./Build/v77/web-playtest-download.js?v=2'),
-      import('./loading-music.js?v=v77-headphones-winding').catch(error => console.warn(error))
-    ]);
+    const importDownloader = () => import('./Build/v77/web-playtest-download.js' + revisionQuery);
+    const importMusic = () => import('./loading-music.js?v=v77-story-bakery');
     const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
     const sessionMessage = document.createElement('small');
@@ -186,24 +183,45 @@
     if (headphoneTip) loadingContent.append(headphoneTip);
     loadingContent.append(sessionMessage);
     loading.replaceChildren(loadingContent);
-    const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
+    let stopLoadingMusic;
     config.cacheControl = () => 'no-store';
-    function showLoadFailure(error) {
+    function showLoadFailure(error, message, guidance) {
       stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
-      loadingStatus.textContent = '游戏加载失败 / The game could not load';
+      loadingStatus.textContent = message;
+      sessionMessage.textContent = guidance;
+      const details = document.createElement('small');
+      details.textContent = String(error.message || error);
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.textContent = '重试下载 / Retry';
+      retry.textContent = '重新加载 / Reload';
       retry.onclick = () => location.reload();
-      loadingContent.append(retry);
+      loadingContent.append(details, retry);
       console.error(error);
     }
-    loader.onerror = () => showLoadFailure(new Error('Game loader download failed'));
+    function downloadFailed(error) {
+      showLoadFailure(error, '游戏资源下载中断 / Game download interrupted',
+        '网络恢复后可以重新加载。浏览器会尝试复用已下载的分片。 / Reload when your connection returns. Your browser can reuse completed parts.');
+    }
+    const graphics = document.createElement('canvas').getContext('webgl2');
+    if (!graphics) {
+      showLoadFailure(new Error('WebGL 2 is unavailable'), '浏览器无法启动游戏画面 / WebGL 2 is unavailable',
+        '请在电脑浏览器中开启图形加速，或换一个支持 WebGL 2 的浏览器。 / Enable graphics acceleration or try a desktop browser with WebGL 2.');
+      return;
+    }
+    graphics.getExtension('WEBGL_lose_context')?.loseContext();
+    document.head.append(wasmPreload);
+    importMusic().then(() => {
+      if (!loading.hidden && waitingNote.isConnected)
+        stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
+    }).catch(error => console.warn(error));
+    loader.onerror = () => downloadFailed(new Error('Game loader download failed'));
     loader.onload = async () => {
       let dataObjectUrl;
+      let starting = false;
       try {
+        await importDownloader();
         const mb = bytes => (bytes / 1048576).toFixed(1);
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
@@ -211,6 +229,7 @@
         }, true);
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
+        starting = true;
         await createUnityInstance(canvas, config, (progress) => {
           loadingStatus.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
@@ -219,7 +238,12 @@
         clearInterval(waitingTimer);
         canvas.focus({ preventScroll: true });
       } catch (error) {
-        showLoadFailure(error);
+        if (starting) {
+          showLoadFailure(error, '游戏启动失败 / The game could not start',
+            '请关闭占用内存的标签页并重新加载。反馈时请附上下面的错误信息。 / Close other tabs and reload. Include the error below if you send feedback.');
+        } else {
+          downloadFailed(error);
+        }
       } finally {
         if (dataObjectUrl) URL.revokeObjectURL(dataObjectUrl);
       }

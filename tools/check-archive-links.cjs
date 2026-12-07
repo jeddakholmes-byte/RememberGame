@@ -34,7 +34,7 @@ const server = http.createServer((req, res) => {
     for(const entry of entries){
       await page.goto(`http://127.0.0.1:${server.address().port}${prefix}${entry}?embedded=1#handoff`);
       await page.waitForURL(url=>url.pathname+url.search+url.hash===`${prefix}${release.webRoot}/${release.webEntry}?embedded=1#handoff`);
-      assert((await page.locator('h1').innerText()).endsWith(release.version));
+      assert((await page.locator('#game h1').innerText()).endsWith(release.version));
     }
     console.log(`ARCHIVE_ROUTES_PASS: ${entries.size} historical/current entries preserve query and hash and reach ${release.version}.`);
   } finally {await browser.close(); server.close();}
