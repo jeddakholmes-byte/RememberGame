@@ -126,3 +126,9 @@ PANTRY_TITLE_PASS: Chrome showed 食材配对 and 第 1／5 盘 in Simplified Ch
 WINDOWS_V77_ROUTE_PASS: both current sofa endings reached KITCHEN_ROUTE_PASS. The kitchen verified all five trays and orders, both order recovery paths, and restoring a paused pairing dialogue.
 WINDOWS_V77_SPATIAL_PASS: V59_SPATIAL_PASS and V62_ALL_DOOR_GEOMETRY_PASS.
 REMEMBER_WEB_VERIFIED: Chrome reached the v77 title and Load Game, then completed the night, cemetery, five trays, five orders, six maze memories and count-to-two ending through the care screen. The player emitted KITCHEN_ROUTE_PASS.
+
+v77 title save hotfix
+Source 3026eeae318e5994c7298b97746ad2ede2de6659
+WebGL build and assembly of 48 parts passed at version 77.0.
+SHA-256 d53bbd9497e0698057ee3d455e13d064ae201129e07fbabc1cb259308a708ee1, 395297986 compressed data bytes.
+BROWSER_RESUME_PASS: Chromium wrote a thunderstorm autosave, reopened the game, selected it from Load Game, and rendered the bedroom before and after movement. The same path showed a black world with active menus before the fix.

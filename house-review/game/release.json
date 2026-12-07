@@ -2,7 +2,7 @@
   "version": "v77",
   "webRoot": "house-review/game",
   "webEntry": "v77.html",
-  "sourceCommit": "da2a58d9778d140548f32b6cf1fa996076349e6a",
+  "sourceCommit": "3026eeae318e5994c7298b97746ad2ede2de6659",
   "publishedUrl": "https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html",
   "verification": "docs/handoff/v77-verification.log",
   "releaseUrl": "https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v77",
