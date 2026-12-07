@@ -148,7 +148,7 @@ details[open] .chapter-desc {animation:chapter-in .5s var(--ease) both}
 .chapter-list summary {list-style:none;display:flex;align-items:center;gap:22px;cursor:pointer;padding:20px 4px 20px 22px;min-height:72px;transition:color .25s}
 .chapter-list summary:hover {color:var(--gold)}
 summary::-webkit-details-marker {display:none}
-.chapter-list small {font-size:.78rem;letter-spacing:.12em;color:var(--muted);min-width:3.3em}
+.chapter-list small {font-size:.78rem;letter-spacing:.12em;color:var(--muted);flex:0 0 9em;white-space:nowrap}
 .chapter-list summary span {font:1.38rem var(--serif);letter-spacing:.02em}
 .chapter-list summary i {width:26px;height:26px;margin-left:auto;position:relative;border:1px solid var(--edge);border-radius:50%;flex:none;transition:border-color .25s,transform .35s var(--ease)}
 .chapter-list summary i::before,.chapter-list summary i::after {content:"";position:absolute;left:7px;top:12px;width:10px;height:1px;background:var(--gold)}
@@ -374,7 +374,7 @@ html:lang(en) .overline,html:lang(en) .overline [lang="en"] {font:600 .72rem/1.5
 html:lang(en) .overline .sec-no {font:italic 500 1.12rem/1 var(--display);letter-spacing:0;text-transform:none}
 html:lang(en) .scroll-sign {font:500 .76rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 html:lang(en) .scene-name span {font:600 .66rem/1.4 var(--ui);letter-spacing:.14em;text-transform:uppercase}
-html:lang(en) .chapter-list small {font:600 .68rem/1.4 var(--ui);letter-spacing:.12em;text-transform:uppercase;min-width:5.6em}
+html:lang(en) .chapter-list small {font:600 .68rem/1.4 var(--ui);letter-spacing:.12em;text-transform:uppercase;flex-basis:10.8em}
 html:lang(en) .chapter-desc span,html:lang(en) .keepsake figcaption,html:lang(en) .chapter-figure figcaption {font-family:var(--ui);letter-spacing:.02em}
 html:lang(en) .chapter-figure figcaption {font-size:.86rem}
 html:lang(en) .section-line>p,html:lang(en) .guide dt,html:lang(en) .guide dd,html:lang(en) .footer-inner>span,html:lang(en) .footer-inner>a:last-child,html:lang(en) #copy-status {font-family:var(--ui);letter-spacing:0}
@@ -385,7 +385,6 @@ html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
   html:lang(en) .wordmark {font-size:1.5rem}
   html:lang(en) .hero h1 {font-size:clamp(4rem,21vw,6.4rem)}
   html:lang(en) .chapter-list summary span {font-size:1.45rem}
-  html:lang(en) .chapter-list small {min-width:4.8em}
   html:lang(en) .hero-actions {flex-wrap:wrap;gap:14px 18px}
   html:lang(en) .hero .solid-btn,html:lang(en) .film-link {white-space:nowrap}
   html:lang(en) .hero .solid-btn {min-width:0;padding-inline:1.3rem}

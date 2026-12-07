@@ -8,6 +8,8 @@ Pantry pairs has five trays (rows × columns): 2 × 2, 2 × 3, 3 × 4, 3 × 4 an
 
 ## Game showcase
 
+The chapter notes label Eleanor’s kitchen as Act II · Scene 1 and The house out of place as Act II · Scene 2.
+
 The showcase link `#trailer` opens *One More Round?*, a 46-second film. Game footage carries Grace from the funeral to the kitchen. Game illustrations and an animated insert show a matching pair, then Eleanor’s mistaken hint and two different ingredients. The bilingual captions adapt the dialogue for the film. Grace introduces the tray in the figure caption. The first story card continues from the open tins. After admitting her mistake, Eleanor wonders how she forgot. The open tins fade into the centered Remember Me lettering.
 
 The approved kitchen and glasshouse paintings are stored in `art/showcase/`. The showcase uses three WebP sizes for each. Its title and animated winding key use the game artwork and Great Vibes. Its optional opening music pauses during the short film. The storm introduction follows the shared song.
