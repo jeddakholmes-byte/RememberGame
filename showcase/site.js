@@ -6,11 +6,11 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const english = document.documentElement.lang === "en";
 const scenes = english ? {
   rain: ["Walking home", "Grace and her mother share an umbrella on a rain-soaked path.", 1448],
-  kitchen: ["In the kitchen", "Eleanor steadies the bowl and guides Grace’s hand on the wooden spoon.", 1360],
+  kitchen: ["In the kitchen", "Grace stirs with a wooden spoon while Eleanor holds the bowl.", 1360],
   greenhouse: ["The glasshouse", "Eleanor sits by the long windows and an empty chair.", 1360]
 } : {
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
-  kitchen: ["厨房午后", "奶奶一手扶碗，一手握着格蕾丝握勺的小手，一起搅拌面糊", 1360],
+  kitchen: ["厨房午后", "奶奶扶着碗，格蕾丝握着木勺搅拌面糊，两人相视而笑", 1360],
   greenhouse: ["玻璃花房", "奶奶坐在有长窗的玻璃花房中，望向身边的空椅子", 1360]
 };
 
