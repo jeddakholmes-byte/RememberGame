@@ -101,6 +101,7 @@ window.addEventListener("scroll", scheduleReading, { passive: true });
 window.addEventListener("resize", scheduleReading);
 scheduleReading();
 if ("IntersectionObserver" in window) {
+  document.documentElement.classList.add("js");
   const reveal = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -108,7 +109,7 @@ if ("IntersectionObserver" in window) {
         reveal.unobserve(entry.target);
       }
     });
-  }, { threshold: .12 });
+  }, { threshold: .04, rootMargin: "0px 0px -4% 0px" });
   document.querySelectorAll(".reveal").forEach(element => reveal.observe(element));
 }
 
@@ -200,6 +201,7 @@ if (mobile) {
   navPlay.removeAttribute("target");
   gameLink.hidden = true;
   document.querySelector(".mobile-share").hidden = false;
+  document.querySelector("#share-url-text").textContent = gameUrl.replace(/^https?:\/\//, "");
 }
 const copy = document.querySelector("#copy-game");
 const copyStatus = document.querySelector("#copy-status");
@@ -207,6 +209,9 @@ copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(gameUrl);
     copyStatus.textContent = "试玩链接已复制，可发送到电脑。";
+    copy.classList.add("copied");
+    copy.textContent = "已复制 ✓";
+    setTimeout(() => { copy.classList.remove("copied"); copy.textContent = "复制试玩链接"; }, 2400);
   } catch {
     let field = document.querySelector("#game-url");
     if (!field) {

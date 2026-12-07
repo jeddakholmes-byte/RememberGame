@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111d21">
+  <meta name="theme-color" content="#0e191c">
   <meta name="description" content="跟随七岁的格蕾丝穿过雷雨夜、奶奶的厨房和一座错位的家。Remember Me 是一款关于阿尔茨海默病、家庭记忆与陪伴的叙事游戏。">
   <meta property="og:title" content="Remember Me · 记忆中的家">
   <meta property="og:description" content="雷响以后，谁来接下一声「二」？走进格蕾丝的家，探索游戏故事与玩法。">
@@ -29,12 +29,13 @@
         <img class="hero-image is-active" src="assets/rain.webp" srcset="assets/rain-small.webp 680w, assets/rain.webp 1448w" sizes="(max-width:760px) 100vw, 78vw" alt="格蕾丝和妈妈共撑一把伞，走过雨水打湿的石板路" fetchpriority="high" width="1448" height="1086">
       </div>
       <div class="hero-shade"></div>
+      <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
       <div class="hero-inner shell">
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span>叙事冒险游戏</span> <span aria-hidden="true">/</span> <span lang="en">Narrative Adventure</span></p>
           <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
           <p class="hero-intro">七岁的格蕾丝又被雷声惊醒了。<br>以往，她数「一」，奶奶总会接着数「二」。</p>
-          <div class="hero-actions"><a class="solid-btn" href="#story">走进故事</a><a class="film-link" id="open-film" href="assets/the-fold.mp4"><span class="play-icon" aria-hidden="true"></span>观看故事短片</a></div>
+          <div class="hero-actions"><a class="solid-btn" href="#story">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" id="open-film" href="assets/the-fold.mp4"><span class="play-icon" aria-hidden="true"></span>观看故事短片</a></div>
         </div>
         <div class="hero-rail">
           <a class="scroll-sign" href="#story"><span class="scroll-line"></span>向下探索</a>
@@ -52,7 +53,7 @@
 
     <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
       <div class="story-copy reveal">
-        <p class="overline"><span class="rule"></span>游戏故事 <span lang="en">The Story</span></p>
+        <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span>游戏故事 <span lang="en">The Story</span></p>
         <h2 id="story-title">雷响以后，<br>谁来说「二」？</h2>
         <p>以前打雷，格蕾丝会数「一」，等奶奶埃莉诺接一句「二」。这天夜里，她走过挂钟，来到奶奶的房门前，等了好久，只好自己把「二」说完。</p>
         <p>格蕾丝在门外听见爸妈说，阿尔茨海默病让奶奶渐渐认不出熟悉的人，她却还会哼八音盒里的曲子。葬礼过后，格蕾丝拧动奶奶留下的发条，回到两人熟悉的厨房。</p>
@@ -64,8 +65,8 @@
     </div></section>
 
     <section class="chapters ink" id="chapters" aria-labelledby="chapters-title"><div class="shell">
-      <p class="overline on-dark"><span class="rule"></span>章节手记 <span lang="en">Chapter Notes</span></p>
-      <div class="section-line"><h2 id="chapters-title">沿着记忆，走过这座家。</h2><p>选一段记忆，翻看对应的游戏原画。</p></div>
+      <p class="overline on-dark"><span class="sec-no" lang="en">02</span><span class="rule"></span>章节手记 <span lang="en">Chapter Notes</span></p>
+      <div class="section-line"><h2 id="chapters-title">沿着记忆，<br class="m-br">走过这座家。</h2><p>选一段记忆，翻看对应的游戏原画。</p></div>
       <div class="chapter-layout">
         <div class="chapter-list">
           <details name="chapters" data-chapter="night" open><summary><small>序章</small><span>雷雨夜</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>从格蕾丝的床边走到挂钟走廊。你可以推开房门，也可以在餐桌前停一会儿，看看少了谁的餐具。</p><span>自由探索 · 环境叙事</span></div></details>
@@ -78,12 +79,12 @@
     </div></section>
 
     <section class="mechanics paper" id="play" aria-labelledby="play-title"><div class="shell">
-      <p class="overline"><span class="rule"></span>交互玩法 <span lang="en">Ways to Play</span></p>
+      <p class="overline"><span class="sec-no" lang="en">03</span><span class="rule"></span>交互玩法 <span lang="en">Ways to Play</span></p>
       <div class="section-line"><h2 id="play-title">有些话，要用手来讲。</h2></div>
       <div class="gameplay-grid">
-        <article class="feature reveal"><img src="assets/ingredients.webp" alt="奶奶和格蕾丝把青花食材罐放到一起" loading="lazy" width="650" height="488"><h3>跟着奶奶翻罐盖</h3><p>从四只罐子的练习盘开始，翻开五盘罐盖，把食材两两配对。奶奶偶尔会指错，也会说起自己在集市买面粉时多付了一次钱。</p></article>
-        <article class="feature reveal"><img src="assets/recipe.webp" alt="摊开的手绘食谱上画着碗、木勺和面团" loading="lazy" width="650" height="488"><h3>把食谱留在眼前</h3><p>和奶奶一起完成五份订单。她看混图卡时，把名字转向她。她想不起做到哪一步时，把用过的图挪开。</p></article>
-        <article class="feature reveal"><img src="assets/hands.webp" alt="窗边，两个人坐在一起，其中一个摊开手掌等待" loading="lazy" width="650" height="488"><h3>等她把手伸过来</h3><p>在迷宫的一段回忆中，妈妈讲起自己当初的害怕。你可以在奶奶身旁坐下，摊开手，让她决定什么时候靠过来。</p></article>
+        <article class="feature reveal"><div class="feature-media"><img src="assets/ingredients.webp" alt="奶奶和格蕾丝把青花食材罐放到一起" loading="lazy" width="650" height="488"></div><h3>跟着奶奶翻罐盖</h3><p>从四只罐子的练习盘开始，翻开五盘罐盖，把食材两两配对。奶奶偶尔会指错，也会说起自己在集市买面粉时多付了一次钱。</p></article>
+        <article class="feature reveal"><div class="feature-media"><img src="assets/recipe.webp" alt="摊开的手绘食谱上画着碗、木勺和面团" loading="lazy" width="650" height="488"></div><h3>把食谱留在眼前</h3><p>和奶奶一起完成五份订单。她看混图卡时，把名字转向她。她想不起做到哪一步时，把用过的图挪开。</p></article>
+        <article class="feature reveal"><div class="feature-media"><img src="assets/hands.webp" alt="窗边，两个人坐在一起，其中一个摊开手掌等待" loading="lazy" width="650" height="488"></div><h3>等她把手伸过来</h3><p>在迷宫的一段回忆中，妈妈讲起自己当初的害怕。你可以在奶奶身旁坐下，摊开手，让她决定什么时候靠过来。</p></article>
       </div>
       <div class="knock-demo" id="knock-demo">
         <div class="knock-copy"><p class="overline">网页互动 <span lang="en">A Small Gesture</span></p><h3>敲两下，她就懂了。</h3><p>爸爸记得，奶奶还想再玩一轮搅拌比赛时，会用木勺敲两下。试着敲出这个暗号。</p></div>
@@ -92,14 +93,14 @@
     </div></section>
 
     <section class="visit ink" id="visit" aria-labelledby="visit-title"><div class="shell visit-layout">
-      <div><p class="overline on-dark"><span class="rule"></span>试玩指南 <span lang="en">Play the Game</span></p><h2 id="visit-title">门开着。<br><em>回家看看。</em></h2><p class="support">电脑浏览器试玩 · 简体中文 / English<br>建议戴上耳机，听听雨声和八音盒。</p>
-        <a class="solid-btn desktop-play" href="../house-review/game/v77.html" target="_blank" rel="noopener">开始电脑版试玩</a>
-        <div class="mobile-share" hidden><p>游戏需要电脑上的键盘和鼠标。把试玩链接带到电脑上继续。</p><button type="button" class="solid-btn" id="copy-game">复制试玩链接</button><p id="copy-status" role="status"></p></div>
+      <div><p class="overline on-dark"><span class="sec-no" lang="en">04</span><span class="rule"></span>试玩指南 <span lang="en">Play the Game</span></p><h2 id="visit-title">门开着。<br><em>回家看看。</em></h2><p class="support">电脑浏览器试玩 · 简体中文 / English<br>建议戴上耳机，听听雨声和八音盒。</p>
+        <a class="solid-btn desktop-play" href="../house-review/game/v77.html" target="_blank" rel="noopener">开始电脑版试玩<span class="btn-arrow" aria-hidden="true">→</span></a>
+        <div class="mobile-share" hidden><p>游戏需要电脑上的键盘和鼠标。把试玩链接带到电脑上继续。</p><p class="share-url" lang="en"><span class="link-icon" aria-hidden="true"></span><span id="share-url-text"></span></p><button type="button" class="solid-btn" id="copy-game">复制试玩链接</button><p id="copy-status" role="status"></p></div>
       </div>
       <div class="guide"><h3>开始前，记住这几个键</h3><dl><div><dt>移动</dt><dd><kbd>WASD</kbd> 或方向键</dd></div><div><dt>互动或推进对白</dt><dd><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></dd></div><div><dt>打开物品栏</dt><dd><kbd>I</kbd></dd></div><div><dt>暂停、存档与设置</dt><dd><kbd>Esc</kbd></dd></div></dl><p>首次进入需要下载约 400 MB 的游戏资源。载入后，在标题画面选择「新游戏」，从雷雨夜开始。</p></div>
     </div></section>
   </main>
-  <footer><div class="shell footer-inner"><a class="wordmark" href="#home" lang="en">Remember <em>Me</em></a><span>香港中文大学（深圳）· CSS5190 课程项目 · v77</span><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">项目仓库 · GitHub</a></div></footer>
+  <footer><div class="footer-mark" aria-hidden="true"><span></span><i></i><span></span></div><div class="shell footer-inner"><a class="wordmark" href="#home" lang="en">Remember <em>Me</em></a><span>香港中文大学（深圳）· CSS5190 课程项目 · v77</span><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">项目仓库 · GitHub</a></div></footer>
   <dialog id="film-dialog" aria-labelledby="film-title"><div class="film-head"><div><p class="overline on-dark">游戏内过场</p><h2 id="film-title">照片的折角 <i lang="en">The Fold</i></h2></div><button id="close-film" type="button" aria-label="关闭短片">关闭</button></div><video controls playsinline preload="none" poster="assets/photo.webp" aria-label="照片的折角，游戏内绘画短片"></video><p class="film-description">妈妈牵走格蕾丝以后，爸爸俯身拾起照片，低头端详，慢慢按平折角。</p></dialog>
 </body>
 </html>
