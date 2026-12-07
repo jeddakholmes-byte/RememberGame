@@ -2,16 +2,16 @@
 
 # Remember Me
 
-**v76 for browsers and Windows.** Grace follows six illustrated family memories from Eleanor’s bakery to the glasshouse. The game opens with a rainy night and a visit to the cemetery.
+**v77 for browsers and Windows.** Grace follows six illustrated family memories from Eleanor’s bakery to the glasshouse. The game opens with a rainy night and a visit to the cemetery.
 
-[Play v76 in your browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v76.html) · [Download v76](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v76)
+[Play v77 in your browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html) · [Download v77](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v77)
 
 ## Start here
 
 | Task | File or entry |
 | --- | --- |
-| Unity 6000.6.1f1 | [RememberMe-v76-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v76/RememberMe-v76-UnityProject.zip) |
-| Story changes and verification | [v76 handoff](docs/HANDOFF.md#v76-story-and-questionnaire-design) |
+| Unity 6000.6.1f1 | [RememberMe-v77-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v77/RememberMe-v77-UnityProject.zip) |
+| Story changes and verification | [v77 handoff](docs/HANDOFF.md#v77-story-and-questionnaire-design) |
 | Artwork and scene acceptance | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.md) |
 
 Choose New Game for the complete route. WASD/arrows move, Shift runs, C crouches, E/Enter/Space interacts, I opens items, Esc pauses/saves, and M opens the house plan.
@@ -26,4 +26,4 @@ The active project is RememberMeUnity/. Artwork lives in Assets/Art and Assets/R
 
 [Contributing](CONTRIBUTING.md) · [Build and deploy](docs/DEPLOY.md) · [Interaction conventions](RememberMeUnity/Docs/Interaction.md)
 
-Shared play links open v76. To revisit an earlier version, use its tag or download from [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases).
+Shared play links open v77. To revisit an earlier version, use its tag or download from [Releases](https://github.com/jeddakholmes-byte/RememberGame/releases).

@@ -136,7 +136,12 @@ namespace RememberMe
             ClearCafeOrders63();
             ClearCafeHouse63();
             if (!InNewStory) return;
-            if (storyDadFaces == null) storyDadFaces = Act1Game.LoadDadExpressions();
+            if (storyDadFaces == null)
+            {
+                storyDadFaces = Act1Game.LoadDadExpressions();
+                var smile = Resources.Load<Sprite>("ExpressionSheets/DadWarm77");
+                if (smile) storyDadFaces[(int)Expression.Warm] = smile;
+            }
             if (!dadInRoom)
             {
                 dadInRoom = FatherFigure("Dad by the chair",new Vector2(665,486),DadHeight);

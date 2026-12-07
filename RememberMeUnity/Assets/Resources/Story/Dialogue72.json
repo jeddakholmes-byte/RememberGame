@@ -1226,8 +1226,8 @@
     },
     {
       "source": "Grandma’s star biscuit stamp... there’s still dried flour in the grooves. It almost smells like butter.",
-      "zh": "奶奶的星星模子沟里还卡着面粉。我好像都闻到黄油味了。",
-      "en": "There’s flour stuck in the grooves of Grandma’s star stamp. I can almost smell the butter on it.",
+      "zh": "奶奶的星形饼干模具里还卡着些面粉。",
+      "en": "There’s still flour stuck in Grandma’s star-shaped biscuit cutter.",
       "thought": true
     },
     {
@@ -1280,14 +1280,14 @@
     },
     {
       "source": "Hiring today? I bake. You can pay me in biscuits.",
-      "zh": "店里招人吗？我特别会把面粉撒到地板上。你可以用饼干付我工钱。",
-      "en": "Are you hiring? I’m very good at getting flour on the floor. You can pay me in biscuits.",
+      "zh": "缺帮手吗？我最拿手的就是把面粉弄得满地都是。工资嘛，给我饼干就行。",
+      "en": "Need a helper? I’m really good at getting flour all over the floor. You can pay me in biscuits.",
       "thought": false
     },
     {
       "source": "You're hired. I'll put our sign up. Do we still take buttons?",
-      "zh": "你被录用了。第一块饼干给你。我去把招牌挂上。",
-      "en": "You’re hired. You can have the first biscuit. I’ll put up the sign.",
+      "zh": "好，你被录用啦！第一块饼干归你，我去把招牌挂上。",
+      "en": "All right, you’re hired! The first biscuit is yours. I’ll put up the sign.",
       "thought": false
     },
     {
@@ -1322,8 +1322,8 @@
     },
     {
       "source": "We’ll play shop for the family, then bake a real batch of stars for tea. Come help me sort the tins.",
-      "zh": "我们先给家里人过过开店的瘾，再烤一整盘真的星星饼干，当下午茶。来帮我把罐子备好。",
-      "en": "We’ll play shop for the family, then bake a real batch of stars for tea. Come help me sort the tins.",
+      "zh": "我们先给家里人过过开店的瘾，再烤一整盘真正的星星饼干当下午茶。来，帮我把罐子备好。",
+      "en": "Let’s play shop with the family, then bake a proper tray of star biscuits for tea. Come help me get the tins ready.",
       "thought": false
     },
     {
@@ -1388,7 +1388,7 @@
     },
     {
       "source": "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",
-      "zh": "奶奶：人还没到，我就把每种食材分成两罐了。掀开两个盖子看看。一样的就替我敞着。",
+      "zh": "奶奶：每种食材我都准备了两份。每次掀开两个盖子，看看里面装的是什么。要是碰到一样的，就帮我把盖子敞着吧。",
       "en": "Grandma: I put two of each ingredient out. Lift two lids and see what’s underneath. Leave the ones that match open for me.",
       "thought": false
     },
@@ -1400,7 +1400,7 @@
     },
     {
       "source": "Lift two tins with the same picture.",
-      "zh": "翻出图案一样的两罐。",
+      "zh": "翻出图案一样的两罐",
       "en": "Lift two tins with the same picture.",
       "thought": false
     },
@@ -1904,8 +1904,8 @@
     },
     {
       "source": "Let the dough rest a bit. I’ll fetch the tin with the star on it.",
-      "zh": "面团先放一会儿。我去拿盖上画着星星的罐子。",
-      "en": "Let the dough rest a bit. I’ll fetch the tin with the star on it.",
+      "zh": "让面团醒一会，我去拿星星模具。",
+      "en": "Let the dough rest a bit. I’ll fetch the star-shaped cutter.",
       "thought": false
     },
     {
@@ -1970,8 +1970,8 @@
     },
     {
       "source": "I could hear you laughing all the way from my study. I sat down for one race and stayed until the last tray came out.",
-      "zh": "我在书房都听见你们笑了。我本来只想下楼比一轮，结果待到最后一盘出炉。",
-      "en": "I could hear you laughing all the way from my study. I sat down for one race and stayed until the last tray came out.",
+      "zh": "我在书房都听见你们笑了。本来只打算坐下来看一场比赛，结果一直待到最后一盘饼干出炉。",
+      "en": "I could hear you laughing from my study. I meant to watch one race and ended up staying until the last tray came out.",
       "thought": false
     },
     {
@@ -1982,13 +1982,13 @@
     },
     {
       "source": "She left that little bell by the stairs, but at the bowl she always called me with two taps of her spoon.",
-      "zh": "小铃铛是她放在楼梯边的。在搅拌碗跟前，她想叫我回来，就拿勺子敲两下。",
-      "en": "She left that little bell by the stairs, but at the bowl she always called me with two taps of her spoon.",
+      "zh": "小铃铛是她放在楼梯边的。做饼干的时候，她总是拿勺子敲两下碗，招呼我过去。",
+      "en": "She kept the little bell on the stairs. When we baked, she’d tap the bowl twice with her spoon to call me over.",
       "thought": false
     },
     {
       "source": "Tap, tap. I can hear it through this door.",
-      "zh": "嗒，嗒。又听见了，就在这道门那边。",
+      "zh": "嗒，嗒……就在这道门后面",
       "en": "Tap, tap. I can hear it through this door.",
       "thought": false
     },
@@ -2228,7 +2228,7 @@
     },
     {
       "source": "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
-      "zh": "你奶奶让我扶着碗。碗一晃，她就笑得停不下来。",
+      "zh": "你奶奶让我扶着碗。每次我没扶稳，她就笑个不停。",
       "en": "Mum put me in charge of holding the bowl. She laughed every time I let it wobble.",
       "thought": false
     },
@@ -2276,7 +2276,7 @@
     },
     {
       "source": "I used to get so frustrated at night. I’d tell Mum she was home, louder each time. She’d just keep reaching for the latch.",
-      "zh": "以前晚上，我常听见妈在拨门闩。我告诉她这是家。她还在拨，我就说得更大声。",
+      "zh": "以前一到晚上，我就特别烦躁。我一遍遍地告诉妈妈，她已经在家了，声音也一次比一次大。可她还是不停地伸手去够门闩。",
       "en": "I used to get so frustrated at night. I’d tell Mum she was home, louder each time. She’d just keep reaching for the latch.",
       "thought": false
     },
@@ -2306,8 +2306,8 @@
     },
     {
       "source": "One night I pulled up a chair. I left my hand open between us. She put two fingers in it, and we stayed like that through a whole cup of tea.",
-      "zh": "下一个星期四，我拉了把椅子过来，把手摊开。她把两根手指搁在我手心里。我们就这么坐到茶都凉了。",
-      "en": "One night I pulled up a chair. I left my hand open between us. She put two fingers in it, and we stayed like that through a whole cup of tea.",
+      "zh": "有天晚上，我拉了把椅子过来，把手摊开。她把两根手指搭在我掌心里。我们就这么待到茶都凉了。",
+      "en": "One night I pulled up a chair and opened my hand. She rested two fingers in my palm. We stayed like that until the tea went cold.",
       "thought": false
     },
     {
@@ -2324,13 +2324,13 @@
     },
     {
       "source": "I started reading out the whole recipe. By the time I got to the dough, I’d lost track myself. Mum slid the notebook over and sketched the steps.",
-      "zh": "妈还在量面粉，我已经把食谱念了一遍。念到面团，连我自己都乱了。妈拉过本子，把步骤画了下来。",
+      "zh": "我一开始照着食谱念，念到做面团那一步，连我自己都绕晕了。妈拿过本子，三两笔就把步骤画了出来。",
       "en": "I started reading out the whole recipe. By the time I got to the dough, I’d lost track myself. Mum slid the notebook over and sketched the steps.",
       "thought": false
     },
     {
       "source": "She could see what came next and keep the bowl in front of her. I turned the page when she asked. We got flour all over those drawings.",
-      "zh": "她能一边看图，一边扶着碗。她让我翻页，我再翻。最后图上全是面粉。",
+      "zh": "这样，她既能看清下一步该做什么，又不用挪动面前的碗。她让我翻页，我就帮她翻。最后，我们把那些图画弄得满是面粉。",
       "en": "She could see what came next and keep the bowl in front of her. I turned the page when she asked. We got flour all over those drawings.",
       "thought": false
     },
@@ -2354,7 +2354,7 @@
     },
     {
       "source": "He set the water where she pointed. She took it when she was ready. Then she asked him to tell her what you’d baked that day.",
-      "zh": "她指了指桌上一块干的地方。他把水杯放过去，等她自己拿。后来她问他，你今天烤了什么。",
+      "zh": "他顺着她手指的方向把水放好，让她想喝的时候自己拿。后来，她又让你爸爸讲讲你那天烤了些什么。",
       "en": "He set the water where she pointed. She took it when she was ready. Then she asked him to tell her what you’d baked that day.",
       "thought": false
     },
@@ -2546,7 +2546,7 @@
     },
     {
       "source": "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar. That night she was thinking of the house where she grew up.",
-      "zh": "奶奶得了阿尔茨海默病。有时候，一个她熟悉了好多年的地方，也会突然变得陌生。那天晚上，她想的是自己小时候的家。",
+      "zh": "奶奶得了阿尔茨海默症。有时候，一个她熟悉了好多年的地方，也会突然变得陌生。那天晚上，她想的是自己小时候的家。",
       "en": "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar. That night she was thinking of the house where she grew up.",
       "thought": false
     },
@@ -2558,8 +2558,8 @@
     },
     {
       "source": "Later she showed me which step she couldn’t see. I left the lamp on and waited until she took my arm.",
-      "zh": "后来，她指给我看哪一级台阶太暗。我把灯留着，等她准备好了，自己来挽我的胳膊。",
-      "en": "Later she showed me which step she couldn’t see. I left the lamp on and waited until she took my arm.",
+      "zh": "后来，我问她需要什么帮助。她指了指自己看不清的那级台阶。我打开灯，在一旁等着。过了一会儿，她挽住了我的胳膊。",
+      "en": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
       "thought": false
     },
     {
@@ -3338,8 +3338,8 @@
     },
     {
       "source": "There’s flour stuck in the grooves of Grandma’s star stamp. I can almost smell the butter on it.",
-      "en": "There’s flour stuck in the grooves of Grandma’s star stamp. I can almost smell the butter on it.",
-      "zh": "奶奶的星星模子沟里还卡着面粉。我好像都闻到黄油味了。",
+      "en": "There’s still flour stuck in Grandma’s star-shaped biscuit cutter.",
+      "zh": "奶奶的星形饼干模具里还卡着些面粉。",
       "thought": false
     },
     {
@@ -3351,37 +3351,37 @@
     {
       "source": "The butter smells just the same. …Do you still have our button dish?",
       "en": "The butter smells just the same. …Do you still have our button dish?",
-      "zh": "黄油还是那个味道。……我们装纽扣的小碟子还在吗？",
+      "zh": "黄油还是那个味道……我们装纽扣的小碟子还在吗？",
       "thought": false
     },
     {
       "source": "Right next to your elbow. I polished it this morning. Are you hiring? I’m very good at getting flour on the floor.",
-      "en": "Right next to your elbow. I polished it this morning. Are you hiring? I’m very good at getting flour on the floor.",
-      "zh": "就在你胳膊肘旁边。我早上还擦过呢。店里招人吗？我特别会把面粉撒到地板上。",
+      "en": "By your elbow. I polished it this morning. Need a helper? I’m really good at getting flour all over the floor. You can pay me in biscuits.",
+      "zh": "就在你胳膊肘边，我早上刚擦过。缺帮手吗？我最拿手的就是把面粉弄得满地都是。工资嘛，给我饼干就行。",
       "thought": false
     },
     {
       "source": "You’re hired. You can have the first biscuit.",
-      "en": "You’re hired. You can have the first biscuit.",
-      "zh": "你被录用了。第一块饼干给你。",
+      "en": "All right, you’re hired! The first biscuit is yours. I’ll put up the sign.",
+      "zh": "好，你被录用啦！第一块饼干归你，我去把招牌挂上。",
       "thought": false
     },
     {
       "source": "Deal. You hold your side of the bowl, boss.",
       "en": "Deal. You hold your side of the bowl, boss.",
-      "zh": "说好了。老板，扶好你那边的碗。",
+      "zh": "说定了，老板。来，扶住你那边的碗",
       "thought": false
     },
     {
       "source": "We can play shop for the family, then make a real batch of star biscuits for tea. Come help me get the tins ready.",
-      "en": "We can play shop for the family, then make a real batch of star biscuits for tea. Come help me get the tins ready.",
-      "zh": "我们先给家里人过过开店的瘾，再烤一整盘真的星星饼干，当下午茶。来帮我把罐子备好。",
+      "en": "Let’s play shop with the family, then bake a proper tray of star biscuits for tea. Come help me get the tins ready.",
+      "zh": "我们先给家里人过过开店的瘾，再烤一整盘真正的星星饼干当下午茶。来，帮我把罐子备好。",
       "thought": false
     },
     {
       "source": "I put two of each ingredient out before anyone came in. Lift two lids and see what’s underneath. Leave the ones that match open for me.",
       "en": "I put two of each ingredient out before anyone came in. Lift two lids and see what’s underneath. Leave the ones that match open for me.",
-      "zh": "人还没到，我就把每种食材分成两罐了。掀开两个盖子看看。一样的就替我敞着。",
+      "zh": "每种食材我都准备了两份。每次掀开两个盖子，看看里面装的是什么。要是碰到一样的，就帮我把盖子敞着吧。",
       "thought": false
     },
     {
@@ -3764,8 +3764,8 @@
     },
     {
       "source": "Let the dough rest. I’ll fetch the tin with the star on the lid. Stay here a minute, love.",
-      "en": "Let the dough rest. I’ll fetch the tin with the star on the lid. Stay here a minute, love.",
-      "zh": "面团先放一会儿。我去拿盖上画着星星的罐子。宝贝，你在这儿等我一下。",
+      "en": "Let the dough rest a bit. I’ll fetch the star-shaped cutter. Wait here for me, love.",
+      "zh": "让面团醒一会，我去拿星星模具。乖，在这儿等我回来。",
       "thought": false
     },
     {
@@ -3800,8 +3800,8 @@
     },
     {
       "source": "I heard you laughing all the way from my study. I came down for one round and stayed until the last tray came out.",
-      "en": "I heard you laughing all the way from my study. I came down for one round and stayed until the last tray came out.",
-      "zh": "我在书房都听见你们笑了。我本来只想下楼比一轮，结果待到最后一盘出炉。",
+      "en": "I could hear you laughing from my study. I meant to watch one race and ended up staying until the last tray came out.",
+      "zh": "我在书房都听见你们笑了。本来只打算坐下来看一场比赛，结果一直待到最后一盘饼干出炉。",
       "thought": false
     },
     {
@@ -3812,8 +3812,8 @@
     },
     {
       "source": "She kept the little bell on the stairs. At the mixing bowl she’d tap her spoon twice when she wanted me back.",
-      "en": "She kept the little bell on the stairs. At the mixing bowl she’d tap her spoon twice when she wanted me back.",
-      "zh": "小铃铛是她放在楼梯边的。在搅拌碗跟前，她想叫我回来，就拿勺子敲两下。",
+      "en": "She kept the little bell on the stairs. When we baked, she’d tap the bowl twice with her spoon to call me over.",
+      "zh": "小铃铛是她放在楼梯边的。做饼干的时候，她总是拿勺子敲两下碗，招呼我过去。",
       "thought": false
     },
     {
@@ -3968,8 +3968,8 @@
     },
     {
       "source": "The next Thursday I pulled up a chair and left my hand open. She rested two fingers in it. We stayed like that until the tea went cold.",
-      "en": "The next Thursday I pulled up a chair and left my hand open. She rested two fingers in it. We stayed like that until the tea went cold.",
-      "zh": "下一个星期四，我拉了把椅子过来，把手摊开。她把两根手指搁在我掌心。我们就这么坐到茶都凉了。",
+      "en": "One night I pulled up a chair and opened my hand. She rested two fingers in my palm. We stayed like that until the tea went cold.",
+      "zh": "有天晚上，我拉了把椅子过来，把手摊开。她把两根手指搭在我掌心里。我们就这么待到茶都凉了。",
       "thought": false
     },
     {
@@ -4052,14 +4052,14 @@
     },
     {
       "source": "I read out the whole recipe while Mum was still measuring flour. By the time I got to the dough, even I’d lost my place.",
-      "en": "I read out the whole recipe while Mum was still measuring flour. By the time I got to the dough, even I’d lost my place.",
-      "zh": "妈还在量面粉，我已经把整份食谱念了一遍。念到面团那步，我自己都不知道念到哪儿了。",
+      "en": "I started reading out the recipe. By the time I got to the dough, I’d lost my place too.",
+      "zh": "我一开始照着食谱念，念到做面团那一步，连我自己都绕晕了。",
       "thought": false
     },
     {
       "source": "She took the notebook and drew three little pictures. The flour had its own page. So did the spoon. I turned a page when she asked.",
-      "en": "She took the notebook and drew three little pictures. The flour had its own page. So did the spoon. I turned a page when she asked.",
-      "zh": "她拿过本子，画了三幅小图。面粉单占一页，木勺也占一页。她叫我翻页，我再翻。",
+      "en": "Mum took the notebook and sketched the steps. The flour had its own page, and so did the spoon. When she asked, I turned the page.",
+      "zh": "妈拿过本子，三两笔就把步骤画了出来。面粉和木勺各占一页。她让我翻页，我就帮她翻。",
       "thought": false
     },
     {
@@ -4094,8 +4094,8 @@
     },
     {
       "source": "I used to hear Mum trying the latch at night. I’d tell her she was home and say it louder when she kept trying.",
-      "en": "I used to hear Mum trying the latch at night. I’d tell her she was home and say it louder when she kept trying.",
-      "zh": "以前晚上，我常听见妈在拨门闩。我就告诉她这是家。她还在拨，我就说得更大声。",
+      "en": "I used to get so frustrated at night. I’d tell Mum she was home, louder each time. She’d just keep reaching for the latch.",
+      "zh": "以前一到晚上，我就特别烦躁。我一遍遍地告诉妈妈，她已经在家了，声音也一次比一次大。可她还是不停地伸手去够门闩。",
       "thought": false
     },
     {
@@ -4125,7 +4125,7 @@
     {
       "source": "Turn up the familiar lamp and wait beside it",
       "en": "Turn up the familiar lamp and wait beside it",
-      "zh": " 调亮那盏熟悉的灯，在旁边等",
+      "zh": "调亮那盏熟悉的灯，在旁边等",
       "thought": false
     },
     {
@@ -4143,7 +4143,7 @@
     {
       "source": "She pointed to a dry spot on the table. He set the glass there, and she picked it up when she was ready. Then she asked him what you’d baked that day.",
       "en": "She pointed to a dry spot on the table. He set the glass there, and she picked it up when she was ready. Then she asked him what you’d baked that day.",
-      "zh": "她往桌上干的那一块指了指。他把杯子放过去，等她自己拿起来。后来她问他，你今天烤了什么。",
+      "zh": "她指了指桌上没沾水的地方。他顺着她手指的方向把水放好，让她想喝的时候自己拿。后来，她又让你爸爸讲讲你那天烤了些什么。",
       "thought": false
     },
     {
@@ -4280,8 +4280,8 @@
     },
     {
       "source": "The music’s stopped. That’s the rain on my own window.",
-      "en": "The music’s stopped. That’s the rain on my own window.",
-      "zh": "八音盒停了。是我自己窗户上的雨声。",
+      "en": "The music box has stopped. All I can hear now is rain outside my window.",
+      "zh": "八音盒停了。耳边只剩下窗外的雨声。",
       "thought": true
     },
     {
@@ -4305,7 +4305,7 @@
     {
       "source": "First look · There’s the fork in the pear branch over her shoulder. Dad wrote the date in pencil along the white edge.",
       "en": "First look · There’s the fork in the pear branch over her shoulder. Dad wrote the date in pencil along the white edge.",
-      "zh": "初次查看 · 奶奶肩膀上方是梨树的分叉。爸爸用铅笔把日期写在照片的白边上了。",
+      "zh": "初次查看 · 照片里，梨树的枝条刚好在她肩膀上方分了个杈。爸爸还在照片的白边上用铅笔写了日期。",
       "thought": true
     },
     {
@@ -4353,7 +4353,7 @@
     {
       "source": "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar to her. That night she was thinking of the house where she grew up.",
       "en": "Grandma had Alzheimer’s disease. Sometimes a place she’d known for years could feel unfamiliar to her. That night she was thinking of the house where she grew up.",
-      "zh": "奶奶得了阿尔茨海默病。有时候，一个她熟悉了好多年的地方，也会突然变得陌生。那天晚上，她想的是自己小时候的家。",
+      "zh": "奶奶得了阿尔茨海默症。有时候，一个她熟悉了好多年的地方，也会突然变得陌生。那天晚上，她想的是自己小时候的家。",
       "thought": false
     },
     {
@@ -4370,8 +4370,8 @@
     },
     {
       "source": "Later she showed me which step she couldn’t see. I left the lamp on, and she took my arm when she was ready.",
-      "en": "Later she showed me which step she couldn’t see. I left the lamp on, and she took my arm when she was ready.",
-      "zh": "后来，她指给我看哪一级台阶太暗。我把灯留着，等她准备好了，自己来挽我的胳膊。",
+      "en": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
+      "zh": "后来，我问她需要什么帮助。她指了指自己看不清的那级台阶。我打开灯，在一旁等着。过了一会儿，她挽住了我的胳膊。",
       "thought": false
     },
     {
@@ -6182,8 +6182,8 @@
     },
     {
       "source": "Let the dough rest. I’m going through the dining room to get the star tin. Wait here for me, love.",
-      "zh": "让面团歇一歇。我从餐厅过去拿星星罐，你在这儿等我一会儿。",
-      "en": "Let the dough rest. I’m going through the dining room to get the star tin. Wait here for me, love.",
+      "zh": "让面团醒一会，我去餐厅拿星星模具。乖，在这儿等我回来。",
+      "en": "Let the dough rest. I’ll fetch the star-shaped cutter from the dining room. Wait here for me, love.",
       "thought": false
     },
     {
@@ -6230,7 +6230,7 @@
     },
     {
       "source": "Grandma had Alzheimer’s. Sometimes she looked around this house and thought she was somewhere she’d never been. That night she wanted to go back to the house she grew up in.",
-      "zh": "奶奶得了阿尔茨海默病。有时候她看着自己住了好多年的房子，却觉得从没来过。那天晚上，她想回的是小时候的家。",
+      "zh": "奶奶得了阿尔茨海默症。有时候她看着自己住了好多年的房子，却觉得从没来过。那天晚上，她想回的是小时候的家。",
       "en": "Grandma had Alzheimer’s. Sometimes she looked around this house and thought she was somewhere she’d never been. That night she wanted to go back to the house she grew up in.",
       "thought": false
     },
@@ -6242,7 +6242,7 @@
     },
     {
       "source": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
-      "zh": "后来我问奶奶怎么了。她指给我看，原来有一级台阶太暗了。我开了灯，在那儿等着。过了一会儿，她自己挽住了我的胳膊。",
+      "zh": "后来，我问她需要什么帮助。她指了指自己看不清的那级台阶。我打开灯，在一旁等着。过了一会儿，她挽住了我的胳膊。",
       "en": "Later I asked what she needed. She showed me the step she couldn’t see. I turned on the lamp and waited. After a while, she took my arm.",
       "thought": false
     },
@@ -6728,13 +6728,13 @@
     },
     {
       "source": "Look at Dad's pear-tree photograph",
-      "zh": "看看爸爸那张梨树照片",
+      "zh": "看看爸爸的梨树照片",
       "en": "Look at Dad's pear-tree photograph",
       "thought": false
     },
     {
       "source": "Remember the branch by the birdbath",
-      "zh": "想想鸟浴盆旁的梨树枝",
+      "zh": "想起鸟浴盆旁的那根树枝",
       "en": "Remember the branch by the birdbath",
       "thought": false
     },
@@ -7172,13 +7172,13 @@
     },
     {
       "source": "I’m not leaving you to do all the work. That doctor your dad took me to said moving about in the day might help me settle at night. I still don’t much like him. Come on, race me.",
-      "zh": "可不能让你一个人忙活。你爸带我去见的医生说，白天多动动，夜里兴许能睡踏实些。那医生我还是不太喜欢。来，跟奶奶比一局。",
+      "zh": "可不能让你一个人忙活。你爸爸带我去见的那个医生说，我白天多动动，晚上兴许能睡踏实些。那医生我可不怎么喜欢。来，跟奶奶比一局。",
       "en": "I’m not leaving you to do all the work. That doctor your dad took me to said moving about in the day might help me settle at night. I still don’t much like him. Come on, race me.",
       "thought": false
     },
     {
       "source": "See? I’m still quick. The doctor says one day I might need someone here night and day. Today I’m doing fine. Ready to go again?",
-      "zh": "看，奶奶手还快着呢。医生说，也许哪天我得有人白天黑夜都陪着。今天我还好着呢。再来一局？",
+      "zh": "瞧，奶奶手还快着呢！医生还说我以后得有人一天到晚陪着。你看我今天做得好好的。再来一局？",
       "en": "See? I’m still quick. The doctor says one day I might need someone here night and day. Today I’m doing fine. Ready to go again?",
       "thought": false
     },
@@ -7208,7 +7208,7 @@
     },
     {
       "source": "Mum put a floury finger on the spoon she’d drawn. I held the page still while she finished the batter.",
-      "zh": "妈妈用沾了面粉的手指按住她画的勺子。我帮她按着纸，她把面糊搅完了。",
+      "zh": "妈用沾着面粉的手指着自己画的勺子。我帮她按住那一页，直到她把面糊拌好。",
       "en": "Mum put a floury finger on the spoon she’d drawn. I held the page still while she finished the batter.",
       "thought": false
     },
@@ -7294,6 +7294,150 @@
       "source": "Practice round",
       "zh": "热身局",
       "en": "Practice round",
+      "thought": false
+    },
+    {
+      "source": "Help Grandma set out the tins",
+      "en": "Help Grandma set out the tins",
+      "zh": "帮奶奶摆好食材罐",
+      "thought": false
+    },
+    {
+      "source": "Try the tins at {0} and {1}. I think they go together.",
+      "en": "Try the tins at {0} and {1}. I think they go together.",
+      "zh": "试试 {0} 和 {1} 那两罐，我记得它们是一对",
+      "thought": false
+    },
+    {
+      "source": "The yellow one, the… oh. When the words won’t come, I get all tangled up. The doctor said I could talk it through with a counselor. I think I’ll go back.",
+      "en": "The yellow one, the… oh. When the words won’t come, I get all tangled up. The doctor said I could talk it through with a counselor. I think I’ll go back.",
+      "zh": "黄色的那个，那个……唉，话卡在嘴边，我就越想越急。医生说可以找心理咨询师聊聊。我想再去一次。",
+      "thought": false
+    },
+    {
+      "source": "But, Grandma, Dad ordered a blueberry scone. You—",
+      "en": "But, Grandma, Dad ordered a blueberry scone. You—",
+      "zh": "可是奶奶，爸爸点的是蓝莓司康。你……",
+      "thought": false
+    },
+    {
+      "source": "You remember pie day, Mum. Thank you. You always saved me a corner. Come on, let’s split this scone.",
+      "en": "You remember pie day, Mum. Thank you. You always saved me a corner. Come on, let’s split this scone.",
+      "zh": "妈，你还记得我们烤派的那天。谢谢你。你总给我留一角。来，咱俩分这个司康。",
+      "thought": false
+    },
+    {
+      "source": "Turn the card around",
+      "en": "Turn the card around",
+      "zh": "把图卡转给奶奶看",
+      "thought": false
+    },
+    {
+      "source": "Move the finished picture aside",
+      "en": "Move the finished picture aside",
+      "zh": "把做完的那张图挪到一边",
+      "thought": false
+    },
+    {
+      "source": "Is this your auntie’s card? It was hers a minute ago, wasn’t it?",
+      "en": "Is this your auntie’s card? It was hers a minute ago, wasn’t it?",
+      "zh": "这张是你姑姑的吗？刚才好像是她点的……",
+      "thought": false
+    },
+    {
+      "source": "Look at the name with me. Want to turn it so you can read it from there?",
+      "en": "Look at the name with me. Want to turn it so you can read it from there?",
+      "zh": "咱们一起看看名字。我把卡转过去，你在那边也能看清，好吗？",
+      "thought": false
+    },
+    {
+      "source": "Have we put that in already? I can’t tell which picture we’re on.",
+      "en": "Have we put that in already? I can’t tell which picture we’re on.",
+      "zh": "刚才已经放进去了吗？我有点分不清做到哪张了。",
+      "thought": false
+    },
+    {
+      "source": "Let’s set that picture aside. Which one would you like to do next?",
+      "en": "Let’s set that picture aside. Which one would you like to do next?",
+      "zh": "我们把做完的那张放到一边。下一张你想做哪个？",
+      "thought": false
+    },
+    {
+      "source": "Oh! There goes my spoon.",
+      "en": "Oh! There goes my spoon.",
+      "zh": "哎呀，勺子滑了",
+      "thought": false
+    },
+    {
+      "source": "There's a fork in the pear branch, just above her shoulder. Dad's pencilled the date along the white edge.",
+      "en": "A pear-tree branch forks just above her shoulder. Dad pencilled the date on the white border of the photo.",
+      "zh": "照片里，梨树的枝条刚好在她肩膀上方分了个杈。爸爸还在照片的白边上用铅笔写了日期。",
+      "thought": false
+    },
+    {
+      "source": "There's the bend just over her shoulder. Dad still keeps it here.",
+      "en": "There's the bend just over her shoulder. Dad still keeps it here.",
+      "zh": "树枝在奶奶肩膀上方拐了个弯。爸爸还把照片留在这儿。",
+      "thought": false
+    },
+    {
+      "source": "I'll leave it here, where he can see it from his chair.",
+      "en": "I'll leave it here, where he can see it from his chair.",
+      "zh": "我就把照片放这儿吧，这样他坐在椅子上也能看见。",
+      "thought": false
+    },
+    {
+      "source": "Put the button by Mom’s card",
+      "en": "Put the button by Mum’s card",
+      "zh": "把纽扣放在妈妈的图卡旁",
+      "thought": false
+    },
+    {
+      "source": "Bring the bowl within reach",
+      "en": "Bring the bowl within reach",
+      "zh": "把碗放到奶奶够得着的地方",
+      "thought": false
+    },
+    {
+      "source": "Stay beside Grandma",
+      "en": "Stay beside Grandma",
+      "zh": "在奶奶身边陪她",
+      "thought": false
+    },
+    {
+      "source": "A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.",
+      "en": "A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.",
+      "zh": "草莓单配红纽扣。我在集市就这么给果酱做记号。瞧，这颗还带着线呢。",
+      "thought": false
+    },
+    {
+      "source": "I’ll put it by Mum’s card. Next order can have its own button.",
+      "en": "I’ll put it by Mum’s card. Next order can have its own button.",
+      "zh": "我把它搁在妈妈的图卡旁。下一单再挑一颗。",
+      "thought": false
+    },
+    {
+      "source": "I nearly went over reaching for that bowl yesterday. Could you bring it down here? I can still measure from my chair.",
+      "en": "I nearly fell reaching for that bowl yesterday. Could you bring it down? I can measure from my chair.",
+      "zh": "昨天我伸手拿那个碗，差点摔了。帮我拿下来好吗？我坐着也能量。",
+      "thought": false
+    },
+    {
+      "source": "Here you go. You measure, and I’ll hold the bowl.",
+      "en": "Here you go. You measure, and I’ll hold the bowl.",
+      "zh": "给，奶奶。你来量，我来扶碗",
+      "thought": false
+    },
+    {
+      "source": "I used to sing along with the radio while I baked. Lately, some days I don’t even feel like turning it on. Could you stay with me for this order?",
+      "en": "I used to sing with the radio while I baked. Some days now I can’t even bring myself to turn it on. Will you stay for this order?",
+      "zh": "以前烤饼干，我总跟着收音机哼歌。这阵子有时连开收音机都提不起劲。你能陪我做完这单吗？",
+      "thought": false
+    },
+    {
+      "source": "I’m right here. Which bit do you feel like doing?",
+      "en": "I’m right here. Which bit do you feel like doing?",
+      "zh": "我就在这儿。你想做哪一步？",
       "thought": false
     }
   ]

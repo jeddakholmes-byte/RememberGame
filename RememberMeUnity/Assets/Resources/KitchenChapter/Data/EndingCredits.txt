@@ -1,4 +1,3 @@
-<size=52>REMEMBER ME</size>
 A CSS5190 project
 
 <color=#D9B97E>CREATED BY</color>

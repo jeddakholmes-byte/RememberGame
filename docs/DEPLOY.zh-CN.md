@@ -2,13 +2,13 @@
 
 # 构建和发布
 
-GitHub Pages 通过 `Deploy Remember Me web` 工作流部署 `main` 分支的站点。[在线试玩 v76](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v76.html)
+GitHub Pages 通过 `Deploy Remember Me web` 工作流部署 `main` 分支的站点。[在线试玩 v77](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html)
 
 ## 当前家庭场景试玩
 
-可编辑工程位于 `RememberMeUnity/`。试玩入口是 `house-review/game/v76.html`，网页资源位于 `house-review/game/Build/v76/`。根目录和网页目录中的两份 `release.json` 记录当前入口和源码提交。
+可编辑工程位于 `RememberMeUnity/`。试玩入口是 `house-review/game/v77.html`，网页资源位于 `house-review/game/Build/v77/`。根目录和网页目录中的两份 `release.json` 记录当前入口和源码提交。
 
-审阅版使用默认 gzip 压缩。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v76`。脚本会按 GitHub 文件大小限制切分数据，并核对拼接后与原始文件一致。
+审阅版使用默认 gzip 压缩。Unity 导出 WebGL 后，运行 `python tools/pack-web-playtest.py <Unity-output> <Pages-staging> v77`。脚本会按 GitHub 文件大小限制切分数据，并核对拼接后与原始文件一致。
 
 ## 构建
 

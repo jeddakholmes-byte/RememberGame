@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12201c">
+  <title>Remember Me — The Biggest One</title>
+  <style>
+    :root { color-scheme: dark; background: #111a17; color: #f4ead6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-content: center; font-family: Georgia, serif; padding: 12px; }
+    main { width: min(1280px, calc(100vw - 24px), max(320px, (100dvh - 72px) * 1.6)); }
+    header { display: flex; align-items: center; min-height: 36px; margin-bottom: 8px; }
+    header { gap: 14px; flex-wrap: wrap; padding-right: 96px; }
+    header nav { display: flex; gap: 12px; margin-left: auto; flex-wrap: wrap; font: .85rem/1.5 system-ui, sans-serif; }
+    header nav a { color: #ebcf94; text-underline-offset: 3px; }
+    @media (max-width: 630px) { header { gap: 3px 10px; } header nav { flex-basis: 100%; } }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 400; }
+    canvas:focus-visible { outline: 2px solid #ebcf94; outline-offset: 2px; }
+    #stage { position: relative; aspect-ratio: 8 / 5; background: #18231e; border: 1px solid #78664e; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #loading { position: absolute; inset: 0; display: grid; place-items: center; background: #18231e; padding: 16px; text-align: center; }
+    #loading[hidden] { display: none; }
+    .loading-copy { display: grid; justify-items: center; gap: .8rem; max-width: 37rem;
+      font: 1rem/1.55 system-ui, "Microsoft YaHei", sans-serif; }
+    .loading-copy small { color: #e0ceb1; }
+    .waiting-note { margin: 0; color: #f2d7a1; font-family: Georgia, "Microsoft YaHei", serif; }
+    @media (max-width: 480px) {
+      #loading { padding: 12px; }
+      .loading-copy { gap: .55rem; font-size: .85rem; line-height: 1.4; }
+    }
+    #stage:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
+    #stage:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
+    #fullscreen { position: absolute; z-index: 1; right: 0; bottom: calc(100% + 8px);
+      min-height: 36px; padding: 4px 12px; border: 1px solid #78664e; border-radius: 4px;
+      color: #f4ead6; background: #18231e; font: .8rem system-ui, sans-serif; cursor: pointer; }
+    #fullscreen:hover, #fullscreen:focus-visible { border-color: #ebcf94; }
+    #fullscreen[aria-pressed="true"] { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+    #fullscreen-status { position: absolute; z-index: 1; right: 12px; top: 12px;
+      max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; background: #18231e; }
+    body.embedded { display: block; overflow: hidden; padding: 0; }
+    body.embedded main { width: 100vw; height: 100dvh; }
+    body.embedded header { display: none; }
+    body.embedded #stage { height: 100%; aspect-ratio: auto; border: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Remember Me — The Biggest One · v77</h1>
+      <nav aria-label="Playtest feedback"><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20v77&amp;body=Remember%20Me%20v77%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
+    </header>
+    <div id="stage">
+      <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
+      <div id="loading" role="status" aria-live="polite">正在加载 Remember Me / Loading Remember Me…</div>
+      <button id="fullscreen" type="button" aria-controls="stage" aria-pressed="false" hidden>Fullscreen</button>
+      <p id="fullscreen-status" role="status" hidden></p>
+    </div>
+  </main>
+  <script src="Build/v77/web-playtest-download.js"></script>
+  <script src="loading-music.js"></script>
+  <script>
+    document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
+    const canvas = document.querySelector('#unity-canvas');
+    const loading = document.querySelector('#loading');
+    const stage = document.querySelector('#stage');
+    const fullscreen = document.querySelector('#fullscreen');
+    const fullscreenStatus = document.querySelector('#fullscreen-status');
+    const enterFullscreen = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+    const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const refreshFullscreen = () => {
+      const active = fullscreenElement() === stage;
+      fullscreen.setAttribute('aria-pressed', String(active));
+      fullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+      fullscreenStatus.hidden = true;
+      if (loading.hidden) canvas.focus({ preventScroll: true });
+    };
+    const reportFullscreenError = () => {
+      fullscreenStatus.textContent = 'This window could not open fullscreen.';
+      fullscreenStatus.hidden = false;
+    };
+    fullscreen.hidden = !(enterFullscreen && exitFullscreen);
+    if (!fullscreen.hidden) {
+      document.addEventListener('fullscreenchange', refreshFullscreen);
+      document.addEventListener('webkitfullscreenchange', refreshFullscreen);
+      document.addEventListener('fullscreenerror', reportFullscreenError);
+      fullscreen.addEventListener('click', async () => {
+        fullscreenStatus.hidden = true;
+        try {
+          if (fullscreenElement() === stage) await exitFullscreen.call(document);
+          else await enterFullscreen.call(stage);
+        } catch {
+          reportFullscreenError();
+        }
+      });
+    }
+    const buildRevision = 'v77-hearth';
+    const config = {
+      dataUrl: 'Build/v77/WebGL-v77.data.unityweb.part01',
+      frameworkUrl: 'Build/v77/WebGL-v77.framework.js.unityweb',
+      codeUrl: 'Build/v77/WebGL-v77.wasm.unityweb',
+      streamingAssetsUrl: 'Build/v77/StreamingAssets',
+      companyName: "Remember Me Team",
+      productName: "Remember Me",
+      productVersion: "77.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+
+    const dataParts = ["Build/v77/WebGL-v77.data.unityweb.part01", "Build/v77/WebGL-v77.data.unityweb.part02", "Build/v77/WebGL-v77.data.unityweb.part03", "Build/v77/WebGL-v77.data.unityweb.part04", "Build/v77/WebGL-v77.data.unityweb.part05", "Build/v77/WebGL-v77.data.unityweb.part06", "Build/v77/WebGL-v77.data.unityweb.part07", "Build/v77/WebGL-v77.data.unityweb.part08", "Build/v77/WebGL-v77.data.unityweb.part09", "Build/v77/WebGL-v77.data.unityweb.part10", "Build/v77/WebGL-v77.data.unityweb.part11", "Build/v77/WebGL-v77.data.unityweb.part12", "Build/v77/WebGL-v77.data.unityweb.part13", "Build/v77/WebGL-v77.data.unityweb.part14", "Build/v77/WebGL-v77.data.unityweb.part15", "Build/v77/WebGL-v77.data.unityweb.part16", "Build/v77/WebGL-v77.data.unityweb.part17", "Build/v77/WebGL-v77.data.unityweb.part18", "Build/v77/WebGL-v77.data.unityweb.part19", "Build/v77/WebGL-v77.data.unityweb.part20", "Build/v77/WebGL-v77.data.unityweb.part21", "Build/v77/WebGL-v77.data.unityweb.part22", "Build/v77/WebGL-v77.data.unityweb.part23", "Build/v77/WebGL-v77.data.unityweb.part24", "Build/v77/WebGL-v77.data.unityweb.part25", "Build/v77/WebGL-v77.data.unityweb.part26", "Build/v77/WebGL-v77.data.unityweb.part27", "Build/v77/WebGL-v77.data.unityweb.part28", "Build/v77/WebGL-v77.data.unityweb.part29", "Build/v77/WebGL-v77.data.unityweb.part30", "Build/v77/WebGL-v77.data.unityweb.part31", "Build/v77/WebGL-v77.data.unityweb.part32", "Build/v77/WebGL-v77.data.unityweb.part33", "Build/v77/WebGL-v77.data.unityweb.part34", "Build/v77/WebGL-v77.data.unityweb.part35", "Build/v77/WebGL-v77.data.unityweb.part36", "Build/v77/WebGL-v77.data.unityweb.part37", "Build/v77/WebGL-v77.data.unityweb.part38", "Build/v77/WebGL-v77.data.unityweb.part39", "Build/v77/WebGL-v77.data.unityweb.part40", "Build/v77/WebGL-v77.data.unityweb.part41", "Build/v77/WebGL-v77.data.unityweb.part42", "Build/v77/WebGL-v77.data.unityweb.part43", "Build/v77/WebGL-v77.data.unityweb.part44", "Build/v77/WebGL-v77.data.unityweb.part45", "Build/v77/WebGL-v77.data.unityweb.part46", "Build/v77/WebGL-v77.data.unityweb.part47", "Build/v77/WebGL-v77.data.unityweb.part48"];
+    const totalBytes = 394318220;
+    const partBytes = 8388608;
+    // Unity requests its WASM after the data is assembled. Warm that request during the download.
+    const wasmPreload = document.createElement('link');
+    wasmPreload.rel = 'preload';
+    wasmPreload.as = 'fetch';
+    wasmPreload.crossOrigin = 'anonymous';
+    wasmPreload.href = config.codeUrl;
+    document.head.append(wasmPreload);
+    const loader = document.createElement('script');
+    loader.src = 'Build/v77/WebGL-v77.loader.js';
+    const loadingMessage = document.createElement('strong');
+    const sessionMessage = document.createElement('small');
+    const waitingNote = document.createElement('p');
+    waitingNote.className = 'waiting-note';
+    waitingNote.setAttribute('aria-hidden', 'true');
+    const waitingLines = [
+      ['一段回忆正在向你走来。', 'A memory is finding its way to you.'],
+      ['雨落在窗上，屋里还亮着一盏灯。', 'Rain touches the window. A lamp is still lit inside.'],
+      ['再等一小会儿，八音盒就要响了。', 'In a little while, the music box will play.'],
+      ['厨房里，面团还在等我们。', 'In the kitchen, the dough is waiting for us.'],
+    ];
+    let waitingIndex = 0;
+    function showWaitingLine() {
+      const [chinese, english] = waitingLines[waitingIndex++ % waitingLines.length];
+      const line = document.createElement('span');
+      line.lang = 'zh-CN';
+      line.textContent = chinese;
+      waitingNote.replaceChildren(line, document.createElement('br'), document.createTextNode(english));
+    }
+    showWaitingLine();
+    const waitingTimer = setInterval(showWaitingLine, 6500);
+    loadingMessage.textContent = '正在准备在线试玩 / Preparing the browser game…';
+    sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
+    const loadingContent = document.createElement('div');
+    loadingContent.className = 'loading-copy';
+    loadingContent.append(loadingMessage, waitingNote, sessionMessage);
+    loading.replaceChildren(loadingContent);
+    const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
+    config.cacheControl = () => 'no-store';
+    function showLoadFailure(error) {
+      stopLoadingMusic?.();
+      clearInterval(waitingTimer);
+      waitingNote.remove();
+      loadingMessage.textContent = '游戏加载失败 / The game could not load';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '重试下载 / Retry';
+      retry.onclick = () => location.reload();
+      loadingContent.append(retry);
+      console.error(error);
+    }
+    loader.onerror = () => showLoadFailure(new Error('Game loader download failed'));
+    loader.onload = async () => {
+      let dataObjectUrl;
+      try {
+        const mb = bytes => (bytes / 1048576).toFixed(1);
+        const payload = await downloadPlaytestData(dataParts, partBytes, totalBytes, (bytes, retrying) => {
+          const percentage = Math.floor(100 * bytes / totalBytes);
+          loadingMessage.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
+        });
+        dataObjectUrl = URL.createObjectURL(payload);
+        config.dataUrl = dataObjectUrl;
+        await createUnityInstance(canvas, config, (progress) => {
+          loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
+        });
+        loading.hidden = true;
+        stopLoadingMusic?.();
+        clearInterval(waitingTimer);
+        canvas.focus({ preventScroll: true });
+      } catch (error) {
+        showLoadFailure(error);
+      } finally {
+        if (dataObjectUrl) URL.revokeObjectURL(dataObjectUrl);
+      }
+    };
+    canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
+    document.body.append(loader);
+  </script>
+</body>
+</html>

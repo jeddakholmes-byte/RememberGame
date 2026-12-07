@@ -27,14 +27,17 @@ namespace RememberMe
         readonly RawImage[] bakeryHintHands = new RawImage[2];
         readonly Vector2[] bakeryHintDestinations = new Vector2[2];
         static readonly Vector2 BakeryHintOrigin = new(768, -406);
+        const float BakeryHintAccuracy = .10f;
         float bakeryHintAt;
         bool BakeryMemoryWon => bakeryMatches == bakeryDeck.Length / 2;
-        bool BakeryGrandmaTurn => Bakery.bakeryRound < 2 && !BakeryHas(Bakery.bakeryTinStories70, Bakery.bakeryRound);
         bool BakeryHintVisible => bakeryMissedPairs >= 2 && bakeryHintFirst >= 0 && bakeryHintSecond >= 0;
+        bool PantryStoryPending => Bakery.bakeryRound < PantryMemories.Length &&
+            !BakeryHas(Bakery.bakeryTinStories70, Bakery.bakeryRound);
         static readonly string[] PantryMemories =
         {
             "Grandma: Which tin was the flour in again? I paid for it twice at the market. The shopkeeper had to give me my money back.\nGrace: Let’s look for the flour together. We’ll leave its lid off when we find it.",
-            "Grandma: The yellow one, the… oh. When the words won’t come, I get all tangled up. The counselor helped me talk it through.\nGrace: Butter. We’ll leave it where we can both see it."
+            "Grandma: The yellow one, the… oh. When the words won’t come, I get all tangled up. The doctor said I could talk it through with a counselor. I think I’ll go back.\nGrace: Butter. We’ll leave it where we can both see it.",
+            "Grandma: I thought someone took my sugar. I’d moved it to the shelf myself.\nGrace: Shall we look together? You can tell me where you usually keep it."
         };
         int bakeryFoundLids;
         int bakeryNewPair;
@@ -71,16 +74,22 @@ namespace RememberMe
             return ((char)('A' + index % width)).ToString() + (1 + index / width);
         }
 
-        void AssignBakeryHint65()
+        void AssignBakeryHint65(float roll)
         {
             bakeryHintFirst = bakeryHintSecond = -1;
             if (bakeryMissedPairs < 2 || BakeryMemoryWon) return;
+            var covered = new List<int>();
             for (int i = 0; i < bakeryDeck.Length; i++)
+                if (!BakeryLidMatched(i)) covered.Add(i);
+            if (covered.Count < 4) return; // The last two tins are the only possible pair.
+
+            bakeryHintFirst = covered[UnityEngine.Random.Range(0, covered.Count)];
+            if (roll < BakeryHintAccuracy)
+                bakeryHintSecond = covered.Find(i => i != bakeryHintFirst && bakeryDeck[i] == bakeryDeck[bakeryHintFirst]);
+            else
             {
-                if (BakeryLidMatched(i)) continue;
-                bakeryHintFirst = i;
-                bakeryHintSecond = Array.LastIndexOf(bakeryDeck, bakeryDeck[i]);
-                break;
+                covered.RemoveAll(i => bakeryDeck[i] == bakeryDeck[bakeryHintFirst]);
+                bakeryHintSecond = covered[UnityEngine.Random.Range(0, covered.Count)];
             }
             bakeryHintAt = Time.unscaledTime;
         }
@@ -137,8 +146,9 @@ namespace RememberMe
                 bakeryLidArt.Add(lifting);
             }
 
-            string portrait = bakeryMemoryApology ? "GrandmaSorryBust" : "GrandmaBust";
-            BakeryPerson(notes, portrait, 187, 182, 149);
+            var portrait = KitchenFill(notes, "Grandma portrait", new Rect(109, 26, 156, 156), Color.white);
+            portrait.sprite = grandmaFaces[(int)(bakeryMemoryApology ? Act1Game.Expression.Concern : Act1Game.Expression.Warm)];
+            portrait.preserveAspect = true;
             BakeryText(notes, new Rect(20, 187, 333, 31), "Match the ingredients", 23, BakeryInk, TextAnchor.MiddleCenter, true);
             BakeryText(notes, new Rect(20, 215, 333, 23), "Lift two tins with the same picture.", 17, BakeryInk, TextAnchor.MiddleCenter);
             bakeryMemoryClock = KitchenText(notes, "Countdown", new Rect(20, 405, 333, 23), "", 17,
@@ -148,7 +158,7 @@ namespace RememberMe
             string caption = bakeryMemoryApology ? bakeryMemoryNote : BakeryMemoryWon ? "Grandma: These are all ready for our bakery." :
                 bakeryMemoryTime <= 0 ? "Try the same tray again with more time, or go on to the next tray." :
                 guiding ? StoryText.Display("Grandma") + (StoryText.Chinese ? "：" : ": ") +
-                    StoryText.Format("Try the tins at {0} and {1}. Let’s look at them together.",
+                    StoryText.Format("Try the tins at {0} and {1}. I think they go together.",
                         BakeryCoordinate(bakeryHintFirst), BakeryCoordinate(bakeryHintSecond)) : null;
             if (guiding || bakeryMemoryApology)
             {
@@ -178,8 +188,7 @@ namespace RememberMe
                     bakeryMemoryApology = false;
                     bakeryFirstLid = bakerySecondLid = -1;
                     if (BakeryMemoryWon) bakeryMissedPairs = 0;
-                    bakeryMemoryTime = Mathf.Max(bakeryMemoryTime, 5f);
-                    AssignBakeryHint65();
+                    bakeryHintAt = Time.unscaledTime;
                     PaintBakery();
                 }, BakeryGreen);
             else if (BakeryMemoryWon)
@@ -192,7 +201,7 @@ namespace RememberMe
                     bakeryFocus = 0;
                     PaintBakery();
                 }, BakeryRose);
-            if (!BakeryMemoryWon && !BakeryGrandmaTurn && !bakeryMemoryApology)
+            if (!BakeryMemoryWon && Bakery.bakeryRound >= 2 && !bakeryMemoryApology)
                 BakeryButton(notes, new Rect(20, 487, 333, 31), "Skip this tray", AdvanceBakeryMemory, BakeryWood);
             else if (!bakeryMemoryApology && !BakeryMemoryWon)
                 BakeryText(notes, new Rect(20, 479, 333, 45), "Click a tin, or choose it with arrows and E.", 17, BakeryInk);
@@ -239,6 +248,9 @@ namespace RememberMe
                 bakeryRevealTime -= dt;
                 if (bakeryRevealTime <= 0)
                 {
+                    bool followedHint = BakeryHintVisible &&
+                        (bakeryFirstLid == bakeryHintFirst && bakerySecondLid == bakeryHintSecond ||
+                         bakeryFirstLid == bakeryHintSecond && bakerySecondLid == bakeryHintFirst);
                     if (bakeryDeck[bakeryFirstLid] == bakeryDeck[bakerySecondLid])
                     {
                         bakeryNewPair = (1 << bakeryFirstLid) | (1 << bakerySecondLid);
@@ -248,18 +260,16 @@ namespace RememberMe
                         bakeryMissedPairs = 0;
                         Play("RM_Chime", .22f);
                     }
-                    else bakeryMissedPairs++;
-                    if (BakeryGrandmaTurn && (bakeryMissedPairs == 2 || BakeryMemoryWon))
+                    else
                     {
-                        bakeryMemoryApology = true;
-                        bakeryMemoryNote = PantryMemories[Bakery.bakeryRound];
+                        bakeryMissedPairs++;
+                        if (followedHint && PantryStoryPending)
+                        {
+                            bakeryMemoryApology = true;
+                            bakeryMemoryNote = PantryMemories[Bakery.bakeryRound];
+                        }
                     }
-                    else if (bakeryMissedPairs == 2 && Bakery.bakeryRound == 2 && !BakeryHas(Bakery.bakeryTinStories70, 2))
-                    {
-                        bakeryMemoryApology = true;
-                        bakeryMemoryNote = "Grandma: I thought someone took my sugar. I’d moved it to the shelf myself.\nGrace: Shall we look together? You can tell me where you usually keep it.";
-                    }
-                    AssignBakeryHint65();
+                    AssignBakeryHint65(UnityEngine.Random.value);
                     if (!bakeryMemoryApology) bakeryFirstLid = bakerySecondLid = -1;
                     PaintBakery();
                 }

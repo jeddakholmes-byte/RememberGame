@@ -22,16 +22,18 @@ namespace RememberMe.Editor
 
     public static class BakeryBuild64
     {
+        const string Version = "77.0";
+
         public static void Web()
         {
-            PlayerSettings.bundleVersion = "76.0";
+            PlayerSettings.bundleVersion = Version;
             KitchenFlowCheck.Verify();
             WebBuild.Build();
         }
 
         public static void Windows()
         {
-            PlayerSettings.bundleVersion = "76.0";
+            PlayerSettings.bundleVersion = Version;
             KitchenFlowCheck.Verify();
             Act1Builder.Build();
         }

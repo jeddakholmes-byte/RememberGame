@@ -17,7 +17,7 @@ $expected = [ordered]@{
     RelaxLoopFade = '2.4f'
     MusicBoxFadeIn = '1.2f'
     MusicBoxFadeOut = '2.2f'
-    MusicBoxVolume = '.42f'
+    MusicBoxVolume = '.17f'
     OvenCueAt = '.26f'
 }
 foreach ($item in $expected.GetEnumerator()) {

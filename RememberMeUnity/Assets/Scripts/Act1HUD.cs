@@ -447,13 +447,13 @@ namespace RememberMe
             currentWords = line;
             currentThought = thought;
             if (record) DialogueJournal.Add(name,line,thought);
-            RefreshDialogue();
             portrait.sprite = face;
             portrait.enabled = face != null;
             portraitFrame.gameObject.SetActive(face != null);
             var textInset = face ? 198 : 40;
             speaker.rectTransform.offsetMin = new(textInset, 143);
             paragraph.rectTransform.offsetMin = new(textInset, 46);
+            RefreshDialogue();
         }
         public void HideDialogue() => dialogue.gameObject.SetActive(false);
         internal bool HasIllustration => illustration && illustration.enabled;

@@ -1,5 +1,12 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+# v77 bakery and localization
+
+- Eleanor’s tin suggestions have a 10% chance of naming a pair whenever multiple pairs remain. Following a mismatched hint on the first three trays keeps the lids open and pauses the clock for short exchanges about paying twice, getting help with anxiety and misplacing sugar.
+- The shop keeps Dad’s pie-day recollection, visible order cards and one-step cues. New exchanges show Eleanor putting her old market system to work, measuring from a chair after a near fall, and asking for company on a day when she struggles to enjoy baking. Players can also turn a card toward her and set the completed pictures aside. The clock pauses and ingredients stay selected. The kitchen covers the short questionnaire’s six knowledge items (ADKS 5, 6, 15, 22, 24 and 30). The near fall and the radio scene also draw on ADKS 14 and 1.
+- Eleanor wins the practice heat, then Grace wins three scored rounds. Eleanor’s two slips in the last round lead into steadying the bowl together. Item 9 concerns psychotherapy for anxiety or depression, and item 19 scores common tremor as false. [ADKS answer key](https://dornsife.usc.edu/cesr/wp-content/uploads/sites/54/2024/04/ADKS_Answer_Key.pdf)
+- The tin game uses Eleanor’s story expression sheet. Dad’s warm Act II portrait was generated in ImageGen from the existing Dad expression sheet, matching his hair, clothes and crop with a closed-mouth smile. The title box turns as the illustration changes every seven seconds. The credits opening uses the title’s Great Vibes face.
+
 # v76 story and questionnaire design
 
 Use the original ADKS items and answer key when writing Eleanor’s lines and designing the bakery activities. Use the original DAS items to design what the parents recall and what Grace can do with a memory in the displaced house or maze. Check the team’s *Remember Me – Attitudes and Knowledge 15 Items* questionnaire alongside the v71 design mapping before revising a scene. Item numbers below refer to the original scales. [ADKS answer key](https://dornsife.usc.edu/cesr/wp-content/uploads/sites/54/2024/04/ADKS_Answer_Key.pdf) · [DAS development and items](https://pmc.ncbi.nlm.nih.gov/articles/PMC2911590/)

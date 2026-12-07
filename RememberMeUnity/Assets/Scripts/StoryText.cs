@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace RememberMe
 {
@@ -11,6 +13,9 @@ namespace RememberMe
         [Serializable] sealed class Row { public string source, en, zh; public bool thought; }
         static Dictionary<string, Row> rows;
         static Font chineseFont;
+        static readonly TextGenerator dialogueLayout = new();
+        const string NoLineStart = "、。，．！？：；％…—～·）】〕〉》」』”’";
+        const string NoLineEnd = "（【〔〈《「『“‘";
 
         internal static bool Chinese => PlayerPrefs.GetInt(Key, 1) == 1;
         internal static string Language => Chinese ? "English" : "简体中文";
@@ -28,6 +33,59 @@ namespace RememberMe
             if (!Chinese && !forceChinese) return english;
             if (!chineseFont) chineseFont = Resources.Load<Font>("Story/NotoSansSC");
             return chineseFont ? chineseFont : english;
+        }
+
+        internal static void LayoutDialogue(Text label, string text, int min, int max)
+        {
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = min;
+            label.resizeTextMaxSize = max;
+            var size = label.rectTransform.rect.size;
+            if (!Chinese || size.x <= 0 || size.y <= 0)
+            {
+                label.text = text;
+                return;
+            }
+
+            label.resizeTextForBestFit = false;
+            var settings = label.GetGenerationSettings(size);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            string wrapped = text;
+            for (int fontSize = max; fontSize >= min; fontSize--)
+            {
+                settings.fontSize = fontSize;
+                settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+                var output = new StringBuilder(text.Length + 8);
+                foreach (var paragraph in text.Split('\n'))
+                {
+                    if (output.Length > 0) output.Append('\n');
+                    int start = 0;
+                    while (start < paragraph.Length)
+                    {
+                        dialogueLayout.Populate(paragraph.Substring(start), settings);
+                        int end = dialogueLayout.lineCount > 1
+                            ? start + dialogueLayout.lines[1].startCharIdx : paragraph.Length;
+                        int naturalEnd = end;
+                        while (end > start + 1 && end < paragraph.Length &&
+                            (NoLineStart.IndexOf(paragraph[end]) >= 0 || NoLineEnd.IndexOf(paragraph[end - 1]) >= 0))
+                            end--;
+                        if (end <= start) end = Mathf.Max(start + 1, naturalEnd);
+                        output.Append(paragraph, start, end - start);
+                        start = end;
+                        if (start < paragraph.Length) output.Append('\n');
+                    }
+                }
+                wrapped = output.ToString();
+                settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                if (dialogueLayout.GetPreferredHeight(wrapped, settings) <= size.y * label.pixelsPerUnit || fontSize == min)
+                {
+                    label.fontSize = fontSize;
+                    break;
+                }
+            }
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.text = wrapped;
         }
 
         static Row Find(string value)
@@ -48,11 +106,17 @@ namespace RememberMe
             if (string.IsNullOrEmpty(value)) return value ?? "";
             var row = Find(value);
             string text = row == null ? value : Chinese ? row.zh : row.en;
-            if (text == value && Chinese && value.Contains("\n"))
+            if (row == null && value.Contains("\n"))
             {
                 var lines = value.Split('\n');
                 for (int i = 0; i < lines.Length; i++) lines[i] = Display(lines[i]);
                 text = string.Join("\n", lines);
+            }
+            if (row == null && !Chinese && text == value)
+            {
+                int speakerEnd = value.IndexOf(": ", StringComparison.Ordinal);
+                if (speakerEnd > 0 && Find(value.Substring(speakerEnd + 2)) is Row speech)
+                    text = value.Substring(0, speakerEnd + 2) + speech.en;
             }
             if (text == value && Chinese)
             {

@@ -19,7 +19,8 @@ namespace RememberMe
         Text[] titleOptionLabels;
         int coverIndex;
         float coverBlend;
-        int coverMusicSection = -1;
+        float coverNextAt;
+        const float CoverCycleSeconds = 7f, CoverBlendSeconds = .8f;
 
         internal void TitleKeepsakes(Sprite box)
         {
@@ -88,29 +89,31 @@ namespace RememberMe
             return layer;
         }
 
-        internal void TickTitleCover(float scorePosition)
+        internal void TickTitleCover()
         {
             if (!titleKeepsakes || !titleKeepsakes.gameObject.activeSelf) return;
             bool onMenu = titleHeading && titleHeading.gameObject.activeInHierarchy;
             coverPicker.gameObject.SetActive(onMenu);
             if (onMenu)
             {
-                int section = Mathf.FloorToInt(scorePosition / 12f);
+                if (coverNextAt <= 0) coverNextAt = Time.unscaledTime + CoverCycleSeconds;
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) ChangeTitleCover(-1);
                 else if (Input.GetKeyDown(KeyCode.RightArrow)) ChangeTitleCover(1);
-                else if (coverMusicSection >= 0 && section != coverMusicSection) ChangeTitleCover(1, remember: false);
-                coverMusicSection = section;
+                else if (Time.unscaledTime >= coverNextAt) ChangeTitleCover(1, remember: false);
             }
-            else coverMusicSection = -1;
+            else coverNextAt = 0;
             if (coverNext.enabled)
             {
-                coverBlend = Mathf.Min(1,coverBlend + Time.unscaledDeltaTime / .52f);
+                coverBlend = Mathf.Min(1,coverBlend + Time.unscaledDeltaTime / CoverBlendSeconds);
                 coverNext.color = new Color(1,1,1,Mathf.SmoothStep(0,1,coverBlend));
                 coverBox.color = coverStamp.color = Color.Lerp(coverBox.color,CoverLight[coverIndex],coverBlend);
+                float turn = Mathf.Sin(Mathf.PI * coverBlend);
+                coverBox.rectTransform.localRotation = Quaternion.Euler(0, 25f * turn, -3f * turn);
                 if (coverBlend >= 1)
                 {
                     coverBase.texture = coverNext.texture;
                     coverNext.enabled = false;
+                    coverBox.rectTransform.localRotation = Quaternion.identity;
                 }
             }
             bool raining = coverIndex == 0;
@@ -134,6 +137,7 @@ namespace RememberMe
             coverNext.color = new Color(1,1,1,0);
             coverNext.enabled = true;
             coverBlend = 0;
+            coverNextAt = Time.unscaledTime + CoverCycleSeconds;
             if (remember)
             {
                 PlayerPrefs.SetInt(TitleCoverKey,next);
@@ -176,6 +180,7 @@ namespace RememberMe
         internal void HideTitleKeepsakes()
         {
             if (titleKeepsakes) titleKeepsakes.gameObject.SetActive(false);
+            coverNextAt = 0;
         }
 
         static Texture2D MakeTitleShadow()

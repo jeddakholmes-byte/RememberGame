@@ -246,7 +246,7 @@ namespace RememberMe
             BakeryText(bakeryPage, new Rect(32, 4, 495, 43), Bakery.signName, 32, BakeryCream, bold: true);
             BakeryText(bakeryPage, new Rect(34, 43, 495, 21), phase, 16, BakeryGold);
             if (BakerySetupPending)
-                PaintBakeryScene("BakerySetup67", "Grandma sets out the tins",
+                PaintBakeryScene("BakerySetup67", "Help Grandma set out the tins",
                     "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",
                     "Lift the first lids", new Rect(193, 250, 376, 189),
                     () => AdvanceBakeryScene(() => Bakery.bakeryTinsStarted = true));
@@ -280,9 +280,7 @@ namespace RememberMe
             float textWidth = area.width - (stacked ? 34 : 266);
             var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 4, textWidth, area.height - (stacked ? 52 : 10)),
                 caption, 22, BakeryInk, TextAnchor.MiddleLeft);
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
-            text.resizeTextMaxSize = StoryText.Chinese ? 21 : 22;
+            StoryText.LayoutDialogue(text, text.text, 16, StoryText.Chinese ? 21 : 22);
             hud.ActivityDialogueControls(card, area.width - 2, stacked ? 51 : area.height - 16);
             var bubble = card.GetComponent<Image>();
             if (emphasize) bakerySpeakingBubble = bubble;

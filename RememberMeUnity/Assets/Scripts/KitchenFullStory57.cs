@@ -111,12 +111,20 @@ namespace RememberMe
                 (creditMemoryOrder69[i], creditMemoryOrder69[other]) = (creditMemoryOrder69[other], creditMemoryOrder69[i]);
             }
             creditStickers69 = new[] { CreateCreditSticker69(), CreateCreditSticker69() };
-            var roll = KitchenText(creditsScreen66, "Credits roll", new Rect(0, 0, 620, 1), credits.text, 28,
-                new Color(.96f, .91f, .80f), TextAnchor.UpperCenter);
-            creditsText66 = roll.rectTransform;
+            const float headingHeight = 82;
+            var ink = new Color(.96f, .91f, .80f);
+            creditsText66 = KitchenRect(creditsScreen66, "Credits roll", new Rect(0, 0, 620, 1));
+            var heading = KitchenText(creditsText66, "Credits heading", new Rect(0, 0, 620, headingHeight), "Remember Me", 64, ink);
+            var script = Resources.Load<Font>("Story/GreatVibes-Regular");
+            if (script) heading.font = script;
+            heading.resizeTextForBestFit = false;
+            var roll = KitchenText(creditsText66, "Credits copy", new Rect(0, headingHeight, 620, 1), credits.text, 28,
+                ink, TextAnchor.UpperCenter);
+            roll.resizeTextForBestFit = false;
+            roll.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(roll.preferredHeight) + 2);
             creditsText66.anchorMin = creditsText66.anchorMax = new Vector2(.5f, 0);
             creditsText66.pivot = new Vector2(.5f, 1);
-            creditsTextHeight66 = Mathf.Ceil(roll.preferredHeight);
+            creditsTextHeight66 = headingHeight + roll.rectTransform.rect.height;
             creditsText66.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, creditsTextHeight66 + 2);
             creditsText66.gameObject.SetActive(false);
             var skip = KitchenButton(creditsScreen66, "Skip ending", new Rect(0, 0, 170, 42), () => FinishCredits68(true));
