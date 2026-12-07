@@ -75,8 +75,8 @@ async function main() {
     await start();
     await page.screenshot({path: path.join(captures, 'Web-Title.png')});
     const slots = notice(/REMEMBER_TITLE_LOAD_SLOTS/);
-    await page.keyboard.press('d');
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown', {delay: 160});
+    await page.keyboard.press('Enter', {delay: 160});
     await slots;
     await page.screenshot({path: path.join(captures, 'Web-Load-Game.png')});
     if (process.env.REMEMBER_WEB_QUICK === '1') {

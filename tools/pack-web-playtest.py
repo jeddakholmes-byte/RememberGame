@@ -59,7 +59,7 @@ page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUr
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
 loading_query = args.revision or f"{args.version}-hearth"
-page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n'
+page = page.replace("  <script>", f'  <script src="{build}/{downloader}?v=2"></script>\n'
                     f'  <script src="loading-music.js?v={loading_query}"></script>\n  <script>', 1)
 start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
@@ -68,7 +68,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     const totalBytes = {data.stat().st_size};
     const partBytes = {part_size};
     const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
-    const downloadParts = dataParts.map(part => part + revisionQuery);
+    const downloadParts = dataParts.map(part => part + '?data={digest.hexdigest()}');
     config.frameworkUrl += revisionQuery;
     config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
@@ -103,7 +103,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     showWaitingLine();
     const waitingTimer = setInterval(showWaitingLine, 6500);
     loadingStatus.textContent = '正在准备在线试玩 / Preparing the browser game…';
-    sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
+    sessionMessage.textContent = '已下载的资源可由浏览器复用。 / Your browser can reuse downloaded game files on later visits.';
     const loadingContent = document.createElement('div');
     loadingContent.className = 'loading-copy';
     const headphoneTip = loading.querySelector('.headphone-tip');
@@ -133,7 +133,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
           loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
-        });
+        }, USE_NATIVE_GZIP);
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
@@ -150,6 +150,8 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
       }
     };
 """ + page[end:]
+with data.open("rb") as payload:
+    page = page.replace("USE_NATIVE_GZIP", "true" if payload.read(2) == b"\x1f\x8b" else "false")
 (args.output / "index.html").write_bytes(page.encode("utf-8"))
 for file in destination.iterdir():
     assert file.stat().st_size < 50 * 1024 * 1024, file

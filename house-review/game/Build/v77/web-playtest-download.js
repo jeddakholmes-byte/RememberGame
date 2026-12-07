@@ -1,13 +1,21 @@
-/* Keep the downloaded game parts in this tab for the current session. */
-globalThis.downloadPlaytestData = async function (parts, partSize, total, progress) {
+/* Only complete, versioned parts are eligible for browser cache reuse. */
+globalThis.downloadPlaytestData = async function (parts, partSize, total, progress, gzip = false) {
   const sizes = parts.map((_, i) => Math.min(partSize, total - i * partSize));
   const received = parts.map(() => 0);
   const buffers = parts.map(() => []);
   const download = new AbortController();
   const attempts = 4;
   let nextPart = 0;
+  let nextOutput = 0;
+  const complete = new Set();
+  let lastReport = -Infinity;
 
-  const report = (retrying = false) => progress(received.reduce((sum, bytes) => sum + bytes, 0), retrying);
+  function report(retrying = false, immediate = false) {
+    const now = performance.now();
+    if (!retrying && !immediate && now - lastReport < 100) return;
+    lastReport = now;
+    progress(received.reduce((sum, bytes) => sum + bytes, 0), retrying);
+  }
 
   async function readPart(index) {
     for (let attempt = 0; attempt < attempts; attempt++) {
@@ -23,7 +31,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
         const offset = received[index];
         resetTimeout();
         const options = offset ? {headers: {Range: `bytes=${offset}-`}} : {};
-        const response = await fetch(parts[index], {...options, cache: "no-store", signal: request.signal});
+        const response = await fetch(parts[index], {...options, cache: offset || attempt > 0 ? 'no-store' : 'force-cache', signal: request.signal});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (offset && response.status === 206) {
           const expectedRange = `bytes ${offset}-${sizes[index] - 1}/${sizes[index]}`;
@@ -73,16 +81,35 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
     }
   }
 
-  async function worker() {
-    while (nextPart < parts.length) await readPart(nextPart++);
+  // Hand off only complete parts, in file order. A failed range never reaches the inflater.
+  async function worker(controller) {
+    while (!download.signal.aborted && nextPart < parts.length) {
+      const index = nextPart++;
+      await readPart(index);
+      complete.add(index);
+      while (complete.delete(nextOutput)) {
+        for (const chunk of buffers[nextOutput]) controller.enqueue(chunk);
+        buffers[nextOutput++] = [];
+      }
+    }
   }
 
-  try {
-    report();
-    await Promise.all(Array.from({length: Math.min(3, parts.length)}, worker));
-    return new Blob(buffers.flat(), {type: 'application/octet-stream'});
-  } catch (error) {
-    download.abort(error);
-    throw error;
-  }
+  const source = new ReadableStream({
+    async start(controller) {
+      try {
+        report(false, true);
+        const connections = navigator.connection?.saveData ? 3 : 6;
+        await Promise.all(Array.from({length: Math.min(connections, parts.length)}, () => worker(controller)));
+        report(false, true);
+        controller.close();
+      } catch (error) {
+        download.abort(error);
+        controller.error(error);
+      }
+    },
+    cancel(reason) { download.abort(reason); }
+  });
+  const stream = gzip && typeof DecompressionStream === 'function'
+    ? source.pipeThrough(new DecompressionStream('gzip')) : source;
+  return new Response(stream, {headers: {'Content-Type': 'application/octet-stream'}}).blob();
 };

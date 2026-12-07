@@ -77,7 +77,7 @@
       <p id="fullscreen-status" role="status" hidden></p>
     </div>
   </main>
-  <script src="Build/v77/web-playtest-download.js"></script>
+  <script src="Build/v77/web-playtest-download.js?v=2"></script>
   <script src="loading-music.js?v=v77-headphones-winding"></script>
   <script>
     document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
@@ -132,7 +132,7 @@
     const totalBytes = 395307082;
     const partBytes = 8388608;
     const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
-    const downloadParts = dataParts.map(part => part + revisionQuery);
+    const downloadParts = dataParts.map(part => part + '?data=dfe785207e58e978d625326903bafa34d4d06c33746075e5505fb4cc7e7126c4');
     config.frameworkUrl += revisionQuery;
     config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
@@ -167,7 +167,7 @@
     showWaitingLine();
     const waitingTimer = setInterval(showWaitingLine, 6500);
     loadingStatus.textContent = '正在准备在线试玩 / Preparing the browser game…';
-    sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
+    sessionMessage.textContent = '已下载的资源可由浏览器复用。 / Your browser can reuse downloaded game files on later visits.';
     const loadingContent = document.createElement('div');
     loadingContent.className = 'loading-copy';
     const headphoneTip = loading.querySelector('.headphone-tip');
@@ -197,7 +197,7 @@
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
           loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
-        });
+        }, true);
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
