@@ -2377,7 +2377,7 @@ namespace RememberMe
             if (wasChinese) HUD.ChooseForVerification(3);
             for (int i = 0; i < 3; i++)
             {
-                yield return new WaitForSecondsRealtime(.72f);
+                yield return new WaitUntil(() => HUD.TitleCoverSettled);
                 HUD.VerifyTitleCover((i + original) % 3);
                 yield return Capture("title-" + HUD.TitleCoverIndex + "-en");
                 HUD.HoverForVerification(3);
@@ -2389,10 +2389,27 @@ namespace RememberMe
                 HUD.VerifyFocus(3);
                 HUD.NextTitleCoverForVerification();
             }
-            yield return new WaitForSecondsRealtime(.72f);
+            yield return new WaitUntil(() => HUD.TitleCoverSettled);
             HUD.VerifyTitleCover(original);
             if (wasChinese) HUD.ChooseForVerification(3);
             Debug.Log("V72_TITLE_GALLERY_PASS: three paintings, rain, and both languages retain focus.");
+            float deadline = Time.unscaledTime + 8;
+            yield return new WaitUntil(() => HUD.TitleWindingActive || Time.unscaledTime >= deadline);
+            if (!HUD.TitleWindingActive || HUD.TitleCoverIndex != original)
+                throw new InvalidOperationException("The title did not wind the music box before changing the painting.");
+            var frames = new System.Collections.Generic.HashSet<Rect>();
+            while (HUD.TitleWindingActive)
+            {
+                frames.Add(HUD.TitleKeyUv);
+                if (HUD.TitleCoverIndex != original || music.Current != TitleMusic)
+                    throw new InvalidOperationException("Winding replaced the painting or the score too early.");
+                yield return null;
+            }
+            if (frames.Count < 4 || music.Current != TitleMusic)
+                throw new InvalidOperationException("The title winding animation did not preserve its frames or score.");
+            yield return new WaitUntil(() => HUD.TitleCoverSettled);
+            HUD.VerifyTitleCover((original + 1) % 3);
+            Debug.Log("V77_TITLE_WINDING_PASS: frame sequence precedes the automatic cover change.");
         }
 
         IEnumerator Capture(string name, int minimumLit = 1500)

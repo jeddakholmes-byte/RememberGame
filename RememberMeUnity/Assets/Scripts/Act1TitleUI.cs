@@ -12,15 +12,23 @@ namespace RememberMe
         static readonly Color[] CoverLight = {new(1f,.97f,.90f), new(1f,.99f,.94f), new(1f,.86f,.72f)};
         static Texture2D titleShadow, titleRainTexture;
         RectTransform titleKeepsakes, coverPicker;
-        RawImage coverBase, coverNext, coverBox, coverStamp;
+        RawImage coverBase, coverNext, coverBox, coverKey, coverStamp;
         RawImage[] coverRain;
         Texture2D[] covers;
+        Texture2D titleBoxArt, titleKeyFrames;
         Text titleHeading, coverLabel;
         Text[] titleOptionLabels;
         int coverIndex;
         float coverBlend;
         float coverNextAt;
-        const float CoverCycleSeconds = 7f, CoverBlendSeconds = .8f;
+        float coverWindingStart = -1;
+        const float CoverCycleSeconds = 7f, CoverWindingSeconds = .96f, CoverBlendSeconds = .8f;
+        const float KeySeam = 245f / 1312f;
+        const int TitleKeyFrameCount = 8;
+        static readonly Vector2 BoxMin = new(.525f, .221f), BoxMax = new(.905f, .773f);
+        // Position the eight painted key poses over the shaft in the original 1312 × 1199 cutout.
+        static readonly Vector2 WindingKeyMin = new(70f / 1312f, 208f / 1199f);
+        static readonly Vector2 WindingKeyMax = new(265f / 1312f, 518f / 1199f);
 
         internal void TitleKeepsakes(Sprite box)
         {
@@ -52,13 +60,20 @@ namespace RememberMe
             if (!titleShadow) titleShadow = MakeTitleShadow();
             TitleLayer(picture,"Box contact shadow",titleShadow,new(.56f,.179f),new(.912f,.296f));
             TitleLayer(picture,"Stamp contact shadow",titleShadow,new(.804f,.124f),new(.908f,.188f));
-            var titleBox = Resources.Load<Texture2D>("Story/TitleMusicBox72");
-            coverBox = TitleLayer(picture,"Title music box",titleBox ? titleBox : box.texture,
-                new(.525f,.221f),new(.905f,.773f));
+            titleBoxArt = Resources.Load<Texture2D>("Story/TitleMusicBox72");
+            titleKeyFrames = Resources.Load<Texture2D>("Story/TitleWindingKey77");
+            coverBox = TitleLayer(picture,"Title music box",titleBoxArt ? titleBoxArt : box.texture,BoxMin,BoxMax);
+            if (titleBoxArt && titleKeyFrames)
+            {
+                coverBox.rectTransform.anchorMin = BoxPoint(new Vector2(KeySeam, 0));
+                coverBox.uvRect = new Rect(KeySeam, 0, 1 - KeySeam, 1);
+                coverKey = TitleLayer(picture,"Title winding key",titleBoxArt, BoxMin, BoxMax);
+                SetTitleKeyFrame(-1);
+            }
             coverStamp = TitleLayer(picture,"Original star stamp",Story41Art.Load("StarSeal41"),
                 new(.81f,.142f),new(.892f,.253f));
             coverStamp.rectTransform.localRotation = Quaternion.Euler(0,0,-13);
-            coverBox.color = coverStamp.color = CoverLight[coverIndex];
+            SetCoverLight(CoverLight[coverIndex]);
 
             coverPicker = Rect(titleKeepsakes,"Title illustration selector",new(.739f,.075f),new(.739f,.075f),
                 new(-143,-20),new(143,20));
@@ -99,25 +114,43 @@ namespace RememberMe
                 if (coverNextAt <= 0) coverNextAt = Time.unscaledTime + CoverCycleSeconds;
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) ChangeTitleCover(-1);
                 else if (Input.GetKeyDown(KeyCode.RightArrow)) ChangeTitleCover(1);
-                else if (Time.unscaledTime >= coverNextAt) ChangeTitleCover(1, remember: false);
+                else if (coverWindingStart >= 0)
+                {
+                    float progress = (Time.unscaledTime - coverWindingStart) / CoverWindingSeconds;
+                    if (progress >= 1) ChangeTitleCover(1, remember: false);
+                    else SetTitleKeyFrame(Mathf.FloorToInt(progress * TitleKeyFrameCount));
+                }
+                else if (Time.unscaledTime >= coverNextAt)
+                {
+                    coverNextAt = Time.unscaledTime + CoverCycleSeconds;
+                    if (coverKey)
+                    {
+                        coverWindingStart = Time.unscaledTime;
+                        SetTitleKeyFrame(0);
+                    }
+                    else ChangeTitleCover(1, remember: false);
+                }
             }
-            else coverNextAt = 0;
+            else
+            {
+                coverNextAt = 0;
+                StopTitleWinding();
+            }
             if (coverNext.enabled)
             {
                 coverBlend = Mathf.Min(1,coverBlend + Time.unscaledDeltaTime / CoverBlendSeconds);
                 coverNext.color = new Color(1,1,1,Mathf.SmoothStep(0,1,coverBlend));
-                coverBox.color = coverStamp.color = Color.Lerp(coverBox.color,CoverLight[coverIndex],coverBlend);
-                float turn = Mathf.Sin(Mathf.PI * coverBlend);
-                coverBox.rectTransform.localRotation = Quaternion.Euler(0, 25f * turn, -3f * turn);
+                SetCoverLight(Color.Lerp(coverBox.color,CoverLight[coverIndex],coverBlend));
                 if (coverBlend >= 1)
                 {
                     coverBase.texture = coverNext.texture;
                     coverNext.enabled = false;
-                    coverBox.rectTransform.localRotation = Quaternion.identity;
                 }
             }
             bool raining = coverIndex == 0;
-            float rainOpacity = coverNext.enabled ? (raining ? coverBlend : 1-coverBlend) : raining ? 1 : 0;
+            float rainOpacity = coverNext.enabled
+                ? Mathf.Lerp(coverBase.texture == covers[0] ? 1 : 0, raining ? 1 : 0, coverNext.color.a)
+                : raining ? 1 : 0;
             for (int i = 0; i < coverRain.Length; i++)
             {
                 coverRain[i].enabled = rainOpacity > 0;
@@ -127,8 +160,34 @@ namespace RememberMe
             }
         }
 
+        static Vector2 BoxPoint(Vector2 point) => BoxMin + Vector2.Scale(BoxMax - BoxMin, point);
+
+        void SetTitleKeyFrame(int frame)
+        {
+            bool winding = frame >= 0;
+            coverKey.texture = winding ? titleKeyFrames : titleBoxArt;
+            coverKey.uvRect = winding ? new Rect(frame % 4 * .25f, frame < 4 ? .5f : 0, .25f, .5f)
+                : new Rect(0, 0, KeySeam, 1);
+            coverKey.rectTransform.anchorMin = winding ? BoxPoint(WindingKeyMin) : BoxMin;
+            coverKey.rectTransform.anchorMax = BoxPoint(winding ? WindingKeyMax : new Vector2(KeySeam, 1));
+        }
+
+        void StopTitleWinding()
+        {
+            if (coverWindingStart < 0) return;
+            coverWindingStart = -1;
+            SetTitleKeyFrame(-1);
+        }
+
+        void SetCoverLight(Color light)
+        {
+            coverBox.color = coverStamp.color = light;
+            if (coverKey) coverKey.color = light;
+        }
+
         void ChangeTitleCover(int step, bool remember = true)
         {
+            StopTitleWinding();
             int next = (coverIndex + step + covers.Length) % covers.Length;
             if (!covers[next]) return;
             if (coverNext.enabled && coverBlend >= .5f) coverBase.texture = coverNext.texture;
@@ -137,9 +196,9 @@ namespace RememberMe
             coverNext.color = new Color(1,1,1,0);
             coverNext.enabled = true;
             coverBlend = 0;
-            coverNextAt = Time.unscaledTime + CoverCycleSeconds;
             if (remember)
             {
+                coverNextAt = Time.unscaledTime + CoverCycleSeconds;
                 PlayerPrefs.SetInt(TitleCoverKey,next);
                 PlayerPrefs.Save();
             }
@@ -166,6 +225,9 @@ namespace RememberMe
         }
 
         internal int TitleCoverIndex => coverIndex;
+        internal bool TitleCoverSettled => !coverNext.enabled;
+        internal bool TitleWindingActive => coverWindingStart >= 0;
+        internal Rect TitleKeyUv => coverKey ? coverKey.uvRect : default;
 
         internal void VerifyTitleCover(int expected)
         {
@@ -181,6 +243,7 @@ namespace RememberMe
         {
             if (titleKeepsakes) titleKeepsakes.gameObject.SetActive(false);
             coverNextAt = 0;
+            StopTitleWinding();
         }
 
         static Texture2D MakeTitleShadow()

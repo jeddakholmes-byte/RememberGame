@@ -9,6 +9,7 @@ parser = argparse.ArgumentParser(description="Prepare a Unity WebGL playtest for
 parser.add_argument("input", type=Path, help="Unity WebBuild output directory")
 parser.add_argument("output", type=Path, help="Directory for the prepared playtest")
 parser.add_argument("version", help="Release version such as v55.1")
+parser.add_argument("--revision", help="Cache identifier for a rebuild at the same public version")
 args = parser.parse_args()
 assert re.fullmatch(r"v\d+(?:\.\d+)*", args.version), args.version
 build = f"Build/{args.version.replace('.', '-')}"
@@ -46,7 +47,8 @@ for name in ("loading-music.js", "opening-web.mp3"):
     shutil.copy2(web_source / name, args.output / name)
 
 page = (args.input / "index.html").read_text(encoding="utf-8")
-page, count = re.subn(r"const buildRevision = '[^']+'", f"const buildRevision = '{args.version}-hearth'", page)
+revision = json.dumps(args.revision or f"{args.version}-hearth")
+page, count = re.subn(r"const buildRevision = '[^']+'", lambda _: f"const buildRevision = {revision}", page)
 assert count == 1
 page = page.replace("<h1>Remember Me — The Biggest One</h1>",
                     f"<h1>Remember Me — The Biggest One · {args.version}</h1>")
@@ -64,6 +66,10 @@ loader = re.search(r"loader\.src = ('[^']+');", page)[1]
 page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     const totalBytes = {data.stat().st_size};
     const partBytes = {part_size};
+    const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
+    const downloadParts = dataParts.map(part => part + revisionQuery);
+    config.frameworkUrl += revisionQuery;
+    config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
     const wasmPreload = document.createElement('link');
     wasmPreload.rel = 'preload';
@@ -72,8 +78,9 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     wasmPreload.href = config.codeUrl;
     document.head.append(wasmPreload);
     const loader = document.createElement('script');
-    loader.src = {loader};
-""" + """    const loadingMessage = document.createElement('strong');
+    loader.src = {loader} + revisionQuery;
+""" + """    const loadingStatus = document.createElement('strong');
+    loadingStatus.id = 'loading-message';
     const sessionMessage = document.createElement('small');
     const waitingNote = document.createElement('p');
     waitingNote.className = 'waiting-note';
@@ -94,11 +101,14 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     }
     showWaitingLine();
     const waitingTimer = setInterval(showWaitingLine, 6500);
-    loadingMessage.textContent = '正在准备在线试玩 / Preparing the browser game…';
+    loadingStatus.textContent = '正在准备在线试玩 / Preparing the browser game…';
     sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
     const loadingContent = document.createElement('div');
     loadingContent.className = 'loading-copy';
-    loadingContent.append(loadingMessage, waitingNote, sessionMessage);
+    const headphoneTip = loading.querySelector('.headphone-tip');
+    loadingContent.append(loadingStatus, waitingNote);
+    if (headphoneTip) loadingContent.append(headphoneTip);
+    loadingContent.append(sessionMessage);
     loading.replaceChildren(loadingContent);
     const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
     config.cacheControl = () => 'no-store';
@@ -106,7 +116,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
       stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
-      loadingMessage.textContent = '游戏加载失败 / The game could not load';
+      loadingStatus.textContent = '游戏加载失败 / The game could not load';
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = '重试下载 / Retry';
@@ -119,14 +129,14 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
       let dataObjectUrl;
       try {
         const mb = bytes => (bytes / 1048576).toFixed(1);
-        const payload = await downloadPlaytestData(dataParts, partBytes, totalBytes, (bytes, retrying) => {
+        const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
-          loadingMessage.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
+          loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
         });
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
-          loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
+          loadingStatus.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
         stopLoadingMusic?.();

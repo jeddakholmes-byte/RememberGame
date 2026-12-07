@@ -26,9 +26,16 @@
       font: 1rem/1.55 system-ui, "Microsoft YaHei", sans-serif; }
     .loading-copy small { color: #e0ceb1; }
     .waiting-note { margin: 0; color: #f2d7a1; font-family: Georgia, "Microsoft YaHei", serif; }
+    body:not(.embedded) #stage:has(#loading:not([hidden])) { width: 100%; min-height: 16rem; }
+    .headphone-tip { display: flex; align-items: center; gap: .55rem; margin: 0;
+      color: #f2d7a1; text-align: left; font-size: .9em; }
+    .headphone-tip svg { width: 1.5rem; height: 1.5rem; flex: none; }
     @media (max-width: 480px) {
       #loading { padding: 12px; }
       .loading-copy { gap: .55rem; font-size: .85rem; line-height: 1.4; }
+    }
+    @media (max-width: 360px) {
+      body:not(.embedded) #stage:has(#loading:not([hidden])) { min-height: 18rem; }
     }
     #stage:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     #stage:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
@@ -53,7 +60,19 @@
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
-      <div id="loading" role="status" aria-live="polite">正在加载 Remember Me / Loading Remember Me…</div>
+      <div id="loading" role="status" aria-live="polite">
+        <div class="loading-copy">
+          <strong id="loading-message">正在加载 Remember Me / Loading Remember Me…</strong>
+          <p class="headphone-tip">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 16v-4a9 9 0 1 1 18 0v4"/>
+              <rect x="3" y="13" width="4" height="7" rx="1.5"/>
+              <rect x="17" y="13" width="4" height="7" rx="1.5"/>
+            </svg>
+            <span><span lang="zh-CN">建议戴上耳机，获得最佳体验</span><br><span lang="en">Wear headphones for the best experience.</span></span>
+          </p>
+        </div>
+      </div>
       <button id="fullscreen" type="button" aria-controls="stage" aria-pressed="false" hidden>Fullscreen</button>
       <p id="fullscreen-status" role="status" hidden></p>
     </div>
@@ -62,6 +81,7 @@
     document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
     const canvas = document.querySelector('#unity-canvas');
     const loading = document.querySelector('#loading');
+    const loadingMessage = document.querySelector('#loading-message');
     const stage = document.querySelector('#stage');
     const fullscreen = document.querySelector('#fullscreen');
     const fullscreenStatus = document.querySelector('#fullscreen-status');
@@ -111,16 +131,16 @@
     const loader = document.createElement('script');
     loader.src = 'Build/{{{ LOADER_FILENAME }}}';
     loader.src += `?build=${encodeURIComponent(buildRevision)}`;
-    loader.onerror = () => { loading.textContent = 'The game could not load. Refresh this page to try again.'; };
+    loader.onerror = () => { loadingMessage.textContent = 'The game could not load. Refresh this page to try again.'; };
     loader.onload = () => {
       createUnityInstance(canvas, config, (progress) => {
-        loading.textContent = `Loading Remember Me… ${Math.round(100 * progress)}%`;
+        loadingMessage.textContent = `Loading Remember Me… ${Math.round(100 * progress)}%`;
       }).then(() => {
         loading.hidden = true;
         canvas.focus({ preventScroll: true });
       }).catch((error) => {
         loading.style.whiteSpace = 'pre-wrap';
-        loading.textContent = `The game could not start.\n${String(error)}\nBuild: ${buildRevision}`;
+        loadingMessage.textContent = `The game could not start.\n${String(error)}\nBuild: ${buildRevision}`;
         console.error(error);
       });
     };
