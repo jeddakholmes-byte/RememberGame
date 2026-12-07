@@ -1,5 +1,9 @@
 [English](HANDOFF.md) · 简体中文
 
+## 游戏展示网站
+
+[展示网站](https://jeddakholmes-byte.github.io/RememberGame/showcase/) 源文件位于 `showcase/`，收录 v77 原画、四段章节、游戏过场《照片的折角》和敲两下木勺的网页互动。展示页独立于 Unity 下载。手机可浏览全部介绍并复制电脑试玩链接。
+
 ## v77 网页启动
 
 游戏数据分成 48 份，压缩后共 395,307,082 字节。分片网址带有整个数据包的 SHA-256，浏览器可在下次启动时复用完整响应。普通连接最多并行下载六片，省流量模式下最多三片。中断后仍可续传，每片通过长度检查后按顺序交给浏览器解压。缺少原生 gzip 流式解压的浏览器使用 Unity 的解压器。运行 `node --test tools/test-web-playtest-download.cjs` 可复核两种解压路径和断点续传。

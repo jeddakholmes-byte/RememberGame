@@ -4,7 +4,7 @@
 
 **v77 for browsers and Windows.** Grace follows six illustrated family memories from Eleanor’s bakery to the glasshouse. The game opens with a rainy night and a visit to the cemetery.
 
-[Play v77 in your browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html) · [Download v77](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v77)
+[Explore the game showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) · [Play v77 in your browser](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html) · [Download v77](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v77)
 
 ## Start here
 

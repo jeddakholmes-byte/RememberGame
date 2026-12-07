@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'showcase/**'
       - 'house-review/game/**'
       - 'house-review/index.html'
       - 'house-review/house-map.png'
@@ -37,6 +38,7 @@ jobs:
         run: |
           mkdir -p _site/house-review/game
           cp -a house-review/game/. _site/house-review/game/
+          cp -a showcase _site/showcase
           entry=$(jq -er '.webEntry' release.json)
           version=$(jq -er '.version' release.json)
           test -f "_site/house-review/game/$entry"

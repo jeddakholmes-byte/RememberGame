@@ -1,5 +1,9 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+## Game showcase
+
+The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) at `showcase/` presents the v77 artwork, four chapter selections, the in-game film *The Fold*, and a two-tap web interaction. Pages serves it independently from the Unity download. Phones can browse the showcase and copy the computer play link.
+
 ## v77 browser startup
 
 The 48 data parts total 395,307,082 compressed bytes. Their URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver), retries interrupted ranges and feeds verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. The underlying build is unchanged. Run `node --test tools/test-web-playtest-download.cjs` to check both decoding paths and range recovery.
