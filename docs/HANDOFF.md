@@ -8,6 +8,8 @@ Pantry pairs has five trays (rows × columns): 2 × 2, 2 × 3, 3 × 4, 3 × 4 an
 
 ## Game showcase
 
+The approved kitchen and glasshouse paintings are stored in `art/showcase/`. The showcase uses three WebP sizes for each. Its title and animated winding key use the game artwork and Great Vibes. Its optional opening music pauses during the short film. The storm introduction follows the shared song.
+
 The [English edition](https://jeddakholmes-byte.github.io/RememberGame/showcase/en.html) and [Chinese edition](https://jeddakholmes-byte.github.io/RememberGame/showcase/) include the three-step playtest. The first and last steps open the same 15-question Chinese Wenjuanxing form. The middle step opens the desktop v77 game. Share either edition with `#visit` to go directly to the instructions.
 
 The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) presents the v77 artwork, four chapter selections, the in-game film *The Fold*, and a two-tap web interaction. It introduces the story and the five-round activities and links directly to the existing desktop v77 entry. Phones can browse the showcase and copy that link.

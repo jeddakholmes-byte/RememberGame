@@ -29,13 +29,13 @@ img {display:block;max-width:100%}
 .nav-shell {min-height:70px;display:flex;align-items:center;gap:clamp(18px,3.3vw,55px)}
 .wordmark {display:inline-flex;align-items:center;gap:.65rem;font:1.55rem/1 var(--latin);letter-spacing:-.05em;white-space:nowrap}
 .wordmark em {font-weight:400;color:var(--gold)}
-.key-icon {display:block;width:31px;height:23px;position:relative;transform:rotate(-23deg);color:var(--gold);transition:transform .5s var(--ease)}
-.wordmark:hover .key-icon {transform:rotate(-8deg)}
-.key-icon::before,.key-icon::after {content:"";position:absolute;border:1.5px solid currentColor;width:9px;height:8px;left:1px;border-radius:48%}
-.key-icon::before {top:2px}.key-icon::after {top:10px}
-.key-icon i {position:absolute;left:10px;top:10px;width:19px;height:1.5px;background:currentColor}
-.key-icon i::before,.key-icon i::after {content:"";position:absolute;right:1px;width:1.5px;height:6px;background:currentColor}
-.key-icon i::after {right:5px;height:4px}
+@font-face {font-family:"Great Vibes";src:url("assets/GreatVibes-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+.nav-shell .wordmark {font:400 2rem/1.2 "Great Vibes",cursive;letter-spacing:0}
+.nav-shell .wordmark em {font-style:normal}
+.key-icon {--frame:34px;display:block;width:var(--frame);height:var(--frame);background:url("assets/winding-key.png") no-repeat left center / 800% 100%;transform:rotate(-14deg);animation:wind-key 1.45s steps(8,end) 2}
+.wordmark:is(:hover,:focus-visible) .key-icon {animation:rewind-key 1.45s steps(8,end) infinite}
+@keyframes wind-key {to{background-position-x:calc(-8 * var(--frame))}}
+@keyframes rewind-key {to{background-position-x:calc(-8 * var(--frame))}}
 .nav-links {margin-left:auto;display:flex;align-items:center;gap:clamp(15px,2.2vw,36px)}
 .nav-links a,.nav-play {font-size:.9rem;letter-spacing:.08em}
 .nav-links a {position:relative;color:#cfd4c9;line-height:2;transition:color .25s}
@@ -402,3 +402,15 @@ html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
   .nav-shell{gap:7px}.nav-shell .key-icon{display:none}.nav-shell .wordmark{font-size:1.22rem}
   .menu-toggle{width:32px}.nav-play{padding-inline:.6rem}
 }
+
+.music-toggle {display:inline-flex;align-items:center;gap:.45rem;margin-top:15px;padding:6px 14px;background:#111e22bd;color:var(--cream);border:1px solid #899387;border-radius:999px;font:.9rem/1.6 var(--sans)}
+.music-toggle[aria-pressed="true"] {background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.music-toggle:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+#music-error {font-size:.85rem;color:var(--cream)}
+
+.hero #game-title {font:400 clamp(5rem,10.2vw,9.4rem)/.92 "Great Vibes",cursive;letter-spacing:0;margin:.32em 0 .19em}
+.hero #game-title em {font:inherit;letter-spacing:0;margin-left:.24em;padding-right:.18em}
+@media(max-width:760px){.hero #game-title{font-size:clamp(4.3rem,17vw,6.5rem)}}
+@media(max-width:400px){.nav-shell .key-icon{display:block;--frame:21px}.nav-shell .wordmark{gap:.2rem;font-size:1.35rem}}
+@media(max-width:360px){.nav-shell{width:calc(100% - 16px);gap:4px}.nav-shell .wordmark{font-size:1.15rem}.nav-shell .nav-play{padding-inline:.42rem}.nav-shell .key-icon{--frame:18px}}
+@media(max-width:360px){.story{overflow-x:clip}}

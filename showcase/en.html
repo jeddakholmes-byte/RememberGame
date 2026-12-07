@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e191c">
   <meta name="description" content="Play as seven-year-old Grace in Remember Me, a narrative adventure about Alzheimer’s disease, a family’s memories and the small rituals of care.">
   <meta property="og:title" content="Remember Me | Grace’s Story">
-  <meta property="og:description" content="When Grace counts to one, who will say two? Explore the game and take part in the before-and-after playtest.">
+  <meta property="og:description" content="Outside her grandmother’s door, Grace starts to sing. Explore the game and take part in the before-and-after playtest.">
   <title>Remember Me | Grace’s Story</title>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
@@ -20,7 +20,7 @@
   <a class="skip" href="#story">Skip to the story</a>
   <header class="site-head">
     <div class="nav-shell shell">
-      <a class="wordmark" href="#home" aria-label="Remember Me home"><span class="key-icon" aria-hidden="true"><i></i></span><span lang="en">Remember <em>Me</em></span></a>
+      <a class="wordmark" href="#home" aria-label="Remember Me home"><span class="key-icon" aria-hidden="true"></span><span lang="en">Remember <em>Me</em></span></a>
       <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#story">Story</a><a href="#chapters">Chapters</a><a href="#play">How to play</a></nav>
       <a class="language-link" href="./" lang="zh-CN" hreflang="zh-CN">简体中文</a>
       <a class="nav-play" href="#visit">Take part</a>
@@ -39,8 +39,11 @@
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">An illustrated narrative adventure</span></p>
           <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
-          <p class="hero-intro">Thunder wakes seven-year-old Grace.<br><i>She used to count “one.” Grandma always answered “two.”</i></p>
+          <p class="hero-intro">Thunder wakes seven-year-old Grace.<br><i>Outside Grandma’s door, she starts to sing the song they used to share.</i></p>
           <div class="hero-actions"><a class="solid-btn" href="#story">Read the story<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" id="open-film" href="assets/the-fold.mp4"><span class="play-icon" aria-hidden="true"></span>Watch the short film</a></div>
+          <button class="music-toggle" id="music-toggle" aria-label="Game music" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="music-label">Play game music</span></button>
+          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
+          <span id="music-error" role="status"></span>
         </div>
         <div class="hero-rail">
           <a class="scroll-sign" href="#story"><span class="scroll-line"></span>Explore</a>
@@ -59,8 +62,8 @@
     <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
       <div class="story-copy reveal">
         <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span><span lang="en">About the Game</span></p>
-        <h2 id="story-title">When Grace says “one,”<br>who says “two”?</h2>
-        <p>Whenever thunder shook the house, Grace would count “one,” and her grandmother Eleanor would answer “two.” Tonight, Grace walks past the hall clock and waits outside Eleanor’s door. In the end, she says “two” herself.</p>
+        <h2 id="story-title">Do you remember<br>the next line?</h2>
+        <p>When thunder shook the house, Eleanor would sing the first line of their song and leave the next to Grace. Tonight, seven-year-old Grace walks past the hall clock and sings outside her grandmother’s door. She pauses for breath, expecting Eleanor to come in on the next line.</p>
         <p>Remember Me is a CSS5190 course project at The Chinese University of Hong Kong, Shenzhen. You play as Grace. After Eleanor’s funeral, you wind her music box and find yourself back in the kitchen where you used to bake together. Eleanor has Alzheimer’s disease. Some days she struggles to name an ingredient. She can still hum the tune in the box, and she still wants to beat you at stirring the batter.</p>
         <p>We built the family home as a memory palace. Familiar doors open onto unexpected rooms, and different accounts of the same day begin to fit together. Turn a recipe card so Eleanor can see it, slide a glass within reach, or pull up a chair and give her time to speak.</p>
         <div class="end-mark" aria-hidden="true"><span></span><i></i><span></span></div>

@@ -6,11 +6,11 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const english = document.documentElement.lang === "en";
 const scenes = english ? {
   rain: ["Walking home", "Grace and her mother share an umbrella on a rain-soaked path.", 1448],
-  kitchen: ["In the kitchen", "Eleanor smiles as she passes Grace the wooden spoon.", 1360],
+  kitchen: ["In the kitchen", "Eleanor steadies the bowl and guides Grace’s hand on the wooden spoon.", 1360],
   greenhouse: ["The glasshouse", "Eleanor sits by the long windows and an empty chair.", 1360]
 } : {
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
-  kitchen: ["厨房午后", "奶奶坐在格蕾丝身边，笑着递给她搅拌用的木勺", 1360],
+  kitchen: ["厨房午后", "奶奶一手扶碗，一手握着格蕾丝握勺的小手，一起搅拌面糊", 1360],
   greenhouse: ["玻璃花房", "奶奶坐在有长窗的玻璃花房中，望向身边的空椅子", 1360]
 };
 
@@ -136,11 +136,42 @@ if ("IntersectionObserver" in window) {
 const film = document.querySelector("#film-dialog");
 const video = film.querySelector("video");
 const filmLink = document.querySelector("#open-film");
+const score = document.querySelector("#game-score");
+const musicToggle = document.querySelector("#music-toggle");
+const musicError = document.querySelector("#music-error");
+let musicEnabled = false;
+score.volume = 0.32;
+function updateMusicButton() {
+  musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+  document.querySelector("#music-label").textContent = musicEnabled
+    ? (english ? "Pause game music" : "暂停游戏原声")
+    : (english ? "Play game music" : "播放游戏原声");
+}
+function syncMusic() {
+  if (!musicEnabled || film.open || document.hidden) {
+    score.pause();
+    return;
+  }
+  score.play().catch(error => {
+    if (error.name === "AbortError") return;
+    musicEnabled = false;
+    updateMusicButton();
+    musicError.textContent = english ? "Couldn’t play the music. Tap to try again." : "音乐暂时无法播放，点一下可以重试。";
+  });
+}
+musicToggle.addEventListener("click", () => {
+  musicEnabled = !musicEnabled;
+  musicError.textContent = "";
+  updateMusicButton();
+  syncMusic();
+});
+document.addEventListener("visibilitychange", syncMusic);
 filmLink.addEventListener("click", event => {
   if (!film.showModal) return;
   event.preventDefault();
   if (!video.getAttribute("src")) video.src = filmLink.href;
   film.showModal();
+  syncMusic();
   document.body.classList.add("show-film");
   video.currentTime = 0;
   video.play().catch(() => { /* Native controls remain available. */ });
@@ -153,6 +184,7 @@ film.addEventListener("click", event => {
 });
 film.addEventListener("close", () => {
   video.pause();
+  syncMusic();
   document.body.classList.remove("show-film");
   filmLink.focus({ preventScroll: true });
 });

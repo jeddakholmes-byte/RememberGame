@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e191c">
   <meta name="description" content="跟随七岁的格蕾丝穿过雷雨夜、奶奶的厨房和一座错位的家。Remember Me 是一款关于阿尔茨海默病、家庭记忆与陪伴的叙事游戏。">
   <meta property="og:title" content="Remember Me · 记忆中的家">
-  <meta property="og:description" content="雷响以后，谁来接下一声「二」？走进格蕾丝的家，探索游戏故事与玩法。">
+  <meta property="og:description" content="格蕾丝在奶奶门外轻轻唱起了歌。走进格蕾丝的家，探索游戏故事与玩法。">
   <title>Remember Me · 记忆中的家</title>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
@@ -18,7 +18,7 @@
   <a class="skip" href="#story">跳到故事介绍</a>
   <header class="site-head">
     <div class="nav-shell shell">
-      <a class="wordmark" href="#home" aria-label="Remember Me 首页"><span class="key-icon" aria-hidden="true"><i></i></span><span lang="en">Remember <em>Me</em></span></a>
+      <a class="wordmark" href="#home" aria-label="Remember Me 首页"><span class="key-icon" aria-hidden="true"></span><span lang="en">Remember <em>Me</em></span></a>
       <nav class="nav-links" id="nav-links" aria-label="主导航"><a href="#story">游戏故事</a><a href="#chapters">章节手记</a><a href="#play">交互玩法</a></nav>
       <a class="language-link" href="en.html" lang="en" hreflang="en">English</a>
       <a class="nav-play" href="#visit">参与试玩</a>
@@ -37,8 +37,11 @@
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span>叙事冒险游戏</span> <span aria-hidden="true">/</span> <span lang="en">Narrative Adventure</span></p>
           <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
-          <p class="hero-intro">七岁的格蕾丝又被雷声惊醒了。<br>以往，她数「一」，奶奶总会接着数「二」。</p>
+          <p class="hero-intro">七岁的格蕾丝又被雷声惊醒了。<br>她在奶奶门外，轻轻唱起了两个人都熟悉的歌。</p>
           <div class="hero-actions"><a class="solid-btn" href="#story">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" id="open-film" href="assets/the-fold.mp4"><span class="play-icon" aria-hidden="true"></span>观看故事短片</a></div>
+          <button class="music-toggle" id="music-toggle" aria-label="游戏原声" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="music-label">播放游戏原声</span></button>
+          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
+          <span id="music-error" role="status"></span>
         </div>
         <div class="hero-rail">
           <a class="scroll-sign" href="#story"><span class="scroll-line"></span>向下探索</a>
@@ -57,8 +60,8 @@
     <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
       <div class="story-copy reveal">
         <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span>项目介绍 <span lang="en">About the Game</span></p>
-        <h2 id="story-title">雷响以后，<br>谁来说「二」？</h2>
-        <p>每逢打雷，格蕾丝数「一」，奶奶埃莉诺就接「二」。这天夜里，七岁的格蕾丝穿过挂钟走廊，在奶奶门口等了很久。最后，那个「二」是她自己说的。</p>
+        <h2 id="story-title">还记得<br>下一句怎么唱吗？</h2>
+        <p>从前打雷的时候，奶奶埃莉诺会先唱一句，留给格蕾丝接下去。这个雨夜，七岁的格蕾丝穿过挂钟走廊，在奶奶门外唱起那首歌。唱到该换气的地方，她停下来，以为门里会有人接着唱。</p>
         <p>《Remember Me》是香港中文大学（深圳）CSS5190 的课程项目。你扮演格蕾丝，在奶奶的葬礼后拧响她留下的八音盒，回到两人一起烤饼干的厨房。埃莉诺患有阿尔茨海默病。她有时叫不出配料的名字，却还记得八音盒的曲子，也还想在搅拌比赛里赢你。</p>
         <p>我们把家做成了一座记忆宫殿。熟悉的门开始通往别处，家人各自记得的那一天也渐渐拼在一起。你可以把食谱转到奶奶看得见的一侧，把水杯放到她伸手可及的地方，或者坐下来，等她先开口。</p>
         <div class="end-mark" aria-hidden="true"><span></span><i></i><span></span></div>
