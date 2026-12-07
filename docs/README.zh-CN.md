@@ -2,7 +2,7 @@
 
 # 文档目录
 
-[在线试玩 v76](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v76.html) · [仓库首页](../README.zh-CN.md) · [English overview](../README.md)
+[在线试玩 v77](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html) · [仓库首页](../README.zh-CN.md) · [English overview](../README.md)
 
 ## 当前 Unity 工程
 

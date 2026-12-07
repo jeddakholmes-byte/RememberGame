@@ -1,0 +1,52 @@
+{
+  "films": [
+    {
+      "title": "TwoCups",
+      "shots": [
+        {
+          "source": "SleeplessDawn68.jpg",
+          "panel": "full",
+          "frames": 139,
+          "x": 0.5,
+          "y": 0.45,
+          "capture": "v68-sleepless-dawn"
+        }
+      ]
+    },
+    {
+      "title": "TheFold",
+      "shots": [
+        {
+          "source": "PhotoPickup68.jpg",
+          "panel": "full",
+          "frames": 74,
+          "x": 0.55,
+          "y": 0.55,
+          "capture": "v68-dad-picks-up-photo"
+        },
+        {
+          "source": "DadWithPhoto71.jpg",
+          "panel": "full",
+          "frames": 59,
+          "x": 0.50,
+          "y": 0.42,
+          "capture": "v71-dad-looks-at-photo"
+        },
+        {
+          "source": "TheFold.jpg",
+          "panel": "top",
+          "frames": 52,
+          "x": 0.62,
+          "y": 0.26
+        },
+        {
+          "source": "TheFold.jpg",
+          "panel": "bottom",
+          "frames": 56,
+          "x": 0.62,
+          "y": 0.26
+        }
+      ]
+    }
+  ]
+}
