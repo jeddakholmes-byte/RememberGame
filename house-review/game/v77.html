@@ -140,6 +140,8 @@
     const partBytes = 8388608;
     const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
     const downloadParts = dataParts.map(part => part + '?data=d53bbd9497e0698057ee3d455e13d064ae201129e07fbabc1cb259308a708ee1');
+    const partHashes = ["333040fc654269c812a2aa122b14e3c7fa9f441b5977ed6c22addfa45ea1aa48", "5085982269e3288f98e712d182cd0b297409616f696a8527a8951a3bb7b88163", "43b2d623dd0af129cb78c75dd5ce751fe4b5700ff740569a5ff67ccbf345df52", "0dfb63d00e3c2e403b594c7e3c143cf7f5ef0b18836598ed77e0027d6a2c1c71", "3f626597cce3ef6d39a05cbf243de1120fb441ed314e9a0e8194a3aed5dcdf88", "af586f9562841b1fd434a27b92f73c229c023eb3d3b2454850af894eb947ed2c", "bc2cc9954c1db6093826e3c5afd162313e49b1dcba58eb92ed81d8fbb2292435", "f15fb71104fba296c822de25d3722593b705dfa95dbc52bdc4bbc1a04bdebea6", "7af62e70ac18f513fb44b4d0d9051b53d6c57fac5c26feb2b0c6881efdfed584", "fa07de6640255d6ddc0c2c045acd0c275404e4474e6c480a299722790dd17ea0", "f38b2323dafbe08bcab22a56531ae47c0dd6fa3f107e9e399993bf3b8d6250eb", "1cc99ca2312cc8e6ef4d44fb5c8892e30e9563fd177f4383bd104751590cfe4e", "025f5f90b429f026faa02bd83a8f7ef03f5bd063b638f847036ea768fa325a2d", "03a0b73c3ed62b4cd3d3f4dce09d6933ccf9380f9897cf35543a8ec931b47693", "3a86108b82069d98950858487e097c0f828036b8497953404183c4432cff61e3", "daf679a38516aea903b3981e25cc3da5fb5b8a6c18b3a612502dd07ac76a2458", "b59b91652548adc4ed2bb3af826da5b118b74c5cb328ae138a66faabac01c278", "d7eba1a00afe0a37ccd33f11c18fb58640fb8a691eeb7450b133215d1b9d0e4e", "11fd725cb85dbfc0985095aa6579c5b64680dff9e7369af8102174c673485063", "543a47cdaed5e7514cdbea6977305b840e06b5cd947159ee5b06af6c0b073912", "1f2a1f26900a814c45c1756c198ae0135330eac396cb405713b7dc4c6f66d975", "a38c83651a9b399f9bfc1564de0ba9f6ee5788695d2afab045ff6e6ad96cd23b", "373a031e95b152a5e727b0063465e68e374ebf3bddc0fedc73e835e212815eec", "54fabb7f6b66d4ae36571bce180df063b38cfc2ff48850f561e238ce8446df10", "368811df2672e1eaa95bf083e1b47170503fea5fce52ecac1f853c06e321da09", "cd977dd985572d7af06e0e96f575bc2931440daab0d63f6c133f68017d54fb38", "f232db2842b2118b8d4b92480d6c180e1fec173f45cedbcbc9f1a34a9d72a7ed", "5124285531ddbead46973346253197b60a6696c95364ba8e73c1130679ccb485", "e9b3111e70cc2552788c210edd83d9eadf0b47e57371bfccba982108c9b70f9f", "31ac183eab02d2fb946f9bdf715775ed648b60107827e1092ce0cb593781baa5", "c4ebc39658f6c3674ec99d4db0235cbd35bb8df3b3e5510404f002573215c3e7", "e579d1e767c9c386c92fe8ca23506c71bc57bd86efa4809114c6277244bba972", "3749d9b627a3e7ac75dad514f5e935e3dbd7446e8fb6ca66f23289faea694ead", "9e275d441b7bde780707344a49d76aa7405feef6eb2c07a6fc59f555d8cf1cfe", "96e6a94f5253ea85bb371d2ba0f602862cd3060b791ed72c5ff97301ff1bd10e", "f430b1bae54c13fc5feeaa9626725fef1ae4c5d584b31b87df8be08ed8f3b94b", "f73cb3140867a97b593caf259e9c885144ff7d5b6947cde4c40d1f29ed9dd1e2", "136d0bf60c26ec7b15ea513f20fdc69d3e53e8393f4a1860a499502eea86c3d3", "e5f14b620c0de835fcfa52f23670b5c2516dea067684c2577d19895dd8110e17", "335e779cdf654288918a2442d79f592467887c66e05dbee0567430cb8a3ecc2e", "5c3cbaaa1049132fbdefff2265cce53c098b50c2b42e9254dae53fc8c8896767", "9074c7d125906df9b68aff933f60903176b38c4aca33dc48535b677734598c25", "bae5f5a14d0ebabb887e6d4a98e94b60cd54bc32daff3016fd1e222aa7804a5a", "d0519427f2df7906965ac778c6968e1a1f23357c85d87558f82ce832f8230c96", "c381ef600aab41cc21eec3d8791c62c1c7eb349d2a95eb423345725626c077c3", "6370edaa992004078eb1b1c1e6fe3803b8c8ce80c5cd62f614d4e748fddf2cbf", "5e4b87ca99ef2fdeaf6bfc44d89f2fbb2dfee4588f38668b69b18a638a64f8b6", "5ae0949b307c9b5cb048593dcc2bc415f16a84a003ee2dee221e5e0fbf2f6912"];
+    const mirror = "https://cdn.jsdelivr.net/gh/jeddakholmes-byte/RememberGame@52926e4529ee22ac54bb1a39f611de44a2e1cc83/house-review/game/";
     config.frameworkUrl += revisionQuery;
     config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
@@ -150,7 +152,7 @@
     wasmPreload.href = config.codeUrl;
     const loader = document.createElement('script');
     loader.src = 'Build/v77/WebGL-v77.loader.js' + revisionQuery;
-    const importDownloader = () => import('./Build/v77/web-playtest-download.js' + revisionQuery);
+    const importDownloader = () => import('./Build/v77/web-playtest-download.js?resume=2&build=' + encodeURIComponent(buildRevision));
     const importMusic = () => import('./loading-music.js?v=v77-story-bakery-save');
     const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
@@ -226,7 +228,7 @@
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
           loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
-        }, true);
+        }, true, {hashes: partHashes, mirror});
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         starting = true;

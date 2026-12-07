@@ -65,3 +65,28 @@ test('a rejected or mismatched range restarts the part from byte zero', async ()
     assert.equal(calls, 3);
   }
 });
+
+test('stalled primary switches to mirror, rejects damaged bytes and reuses completed parts after reload', async () => {
+  const payload = Buffer.from('full part');
+  const hashes = [require('node:crypto').createHash('sha256').update(payload).digest('hex')];
+  const files = new Map();
+  const storage = {open: async () => ({
+    match: async key => files.get(key)?.clone(),
+    put: async (key, response) => files.set(key, response),
+    delete: async key => files.delete(key)
+  })};
+  const paths = [];
+  const makeLoad = () => {
+    const scope = {fetch: async (url, options) => {
+      paths.push(url);
+      if (paths.length === 1) return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason)));
+      if (paths.length === 2) return new Response('bad bytes');
+      return new Response(payload);
+    }, crypto: require('node:crypto').webcrypto, caches: storage, Blob, Response, ReadableStream,
+    performance, navigator: {}, AbortController, setTimeout: fn => setTimeout(fn, 5), clearTimeout};
+    runInNewContext(source, scope);
+    return () => scope.downloadPlaytestData(['part?data=hash'], payload.length, payload.length, () => {}, false, {hashes, mirror: 'https://mirror/'});
+  };
+  for (let visit = 0; visit < 2; visit++) assert.deepEqual(Buffer.from(await (await makeLoad()()).arrayBuffer()), payload);
+  assert.deepEqual(paths, ['part?data=hash', 'https://mirror/part', 'part?data=hash']);
+});

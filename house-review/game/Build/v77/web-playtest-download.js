@@ -1,10 +1,15 @@
 /* Only complete, versioned parts are eligible for browser cache reuse. */
-globalThis.downloadPlaytestData = async function (parts, partSize, total, progress, gzip = false) {
+globalThis.downloadPlaytestData = async function (parts, partSize, total, progress, gzip = false, delivery = {}) {
   const sizes = parts.map((_, i) => Math.min(partSize, total - i * partSize));
   const received = parts.map(() => 0);
   const buffers = parts.map(() => []);
   const download = new AbortController();
-  const attempts = 4;
+  const attempts = 5;
+  const fingerprint = delivery.hashes && globalThis.crypto?.subtle;
+  let preferMirror = false;
+  let cache;
+  try { cache = await globalThis.caches?.open('remember-me-complete-parts-v1'); }
+  catch { /* Private browsing can disable storage. */ }
   let nextPart = 0;
   let nextOutput = 0;
   const complete = new Set();
@@ -18,7 +23,32 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
     progress(received.reduce((sum, bytes) => sum + bytes, 0), retrying);
   }
 
+  async function verified(index, blob) {
+    if (blob.size !== sizes[index]) return false;
+    if (!fingerprint) return true;
+    const bytes = await fingerprint.digest('SHA-256', await blob.arrayBuffer());
+    const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+    return hash === delivery.hashes[index];
+  }
+
   async function readPart(index) {
+    const key = parts[index];
+    if (cache) {
+      try {
+        const saved = await cache.match(key);
+        if (saved) {
+          const blob = await saved.blob();
+          if (await verified(index, blob)) {
+            buffers[index] = [new Uint8Array(await blob.arrayBuffer())];
+            received[index] = blob.size;
+            report();
+            return;
+          }
+          await cache.delete(key);
+        }
+      } catch { /* Continue over the network if a stored part is unreadable. */ }
+    }
+    let useMirror = preferMirror;
     for (let attempt = 0; attempt < attempts; attempt++) {
       const request = new AbortController();
       const abort = () => request.abort(download.signal.reason);
@@ -26,13 +56,15 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
       let timeout;
       const resetTimeout = () => {
         clearTimeout(timeout);
-        timeout = setTimeout(() => request.abort(new Error('连接长时间没有收到数据')), 25000);
+        timeout = setTimeout(() => request.abort(new Error('连接长时间没有收到数据')), 45000);
       };
       try {
         const offset = received[index];
         resetTimeout();
-        const options = offset ? {headers: {Range: `bytes=${offset}-`}} : {};
-        const response = await fetch(parts[index], {...options, cache: offset || attempt > 0 ? 'no-store' : 'force-cache', signal: request.signal});
+        const url = useMirror ? delivery.mirror + key.split('?')[0] : key;
+        // The mirror may not expose Content-Range to the browser. Request a full part there.
+        const options = offset && !useMirror ? {headers: {Range: `bytes=${offset}-`}} : {};
+        const response = await fetch(url, {...options, cache: offset || attempt > 0 ? 'no-store' : 'force-cache', signal: request.signal});
         if (offset && response.status === 416) {
           buffers[index] = [];
           received[index] = 0;
@@ -58,8 +90,15 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
           resetTimeout();
           const {done, value} = await reader.read();
           if (done) {
-            if (received[index] === sizes[index]) return;
-            throw new Error('分片提前结束');
+            if (received[index] !== sizes[index]) throw new Error('分片提前结束');
+            clearTimeout(timeout);
+            const blob = new Blob(buffers[index]);
+            if (!await verified(index, blob)) throw new Error('分片校验失败');
+            if (cache) {
+              try { await cache.put(key, new Response(blob)); }
+              catch { /* The current session can continue when storage is full. */ }
+            }
+            return;
           }
           const size = received[index] + value.byteLength;
           if (size > sizes[index]) {
@@ -80,6 +119,10 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
           received[index] = 0;
         }
         if (attempt + 1 === attempts) throw new Error(`分片 ${index + 1}/${parts.length} 下载失败（${error.message}）`);
+        if (delivery.mirror && fingerprint) {
+          useMirror = !useMirror;
+          preferMirror = useMirror;
+        }
         report(true);
       } finally {
         clearTimeout(timeout);
@@ -107,7 +150,7 @@ globalThis.downloadPlaytestData = async function (parts, partSize, total, progre
     async start(controller) {
       try {
         report(false, true);
-        const connections = navigator.connection?.saveData ? 3 : 6;
+        const connections = navigator.connection?.saveData ? 1 : 3;
         await Promise.all(Array.from({length: Math.min(connections, parts.length)}, () => worker(controller)));
         report(false, true);
         controller.close();
