@@ -3,7 +3,12 @@
 const gameLink = document.querySelector(".visit .desktop-play");
 const gameUrl = gameLink.href;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const scenes = {
+const english = document.documentElement.lang === "en";
+const scenes = english ? {
+  rain: ["Walking home", "Grace and her mother share an umbrella on a rain-soaked path.", 1448],
+  kitchen: ["In the kitchen", "Eleanor smiles as she passes Grace the wooden spoon.", 1360],
+  greenhouse: ["The glasshouse", "Eleanor sits by the long windows and an empty chair.", 1360]
+} : {
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
   kitchen: ["厨房午后", "奶奶坐在格蕾丝身边，笑着递给她搅拌用的木勺", 1360],
   greenhouse: ["玻璃花房", "奶奶坐在有长窗的玻璃花房中，望向身边的空椅子", 1360]
@@ -36,7 +41,12 @@ sceneButtons.forEach(button => button.addEventListener("click", async () => {
   document.querySelector("#scene-name").textContent = title;
 }));
 
-const chapterFrames = {
+const chapterFrames = english ? {
+  night: ["The clock hall · The storm", "Blue light falls across the floor of the clock hall."],
+  photo: ["Dad’s photograph · After the funeral", "Dad looks down at a family photograph."],
+  kitchen: ["The stirring race · Eleanor’s kitchen", scenes.kitchen[1]],
+  lamplight: ["A lamp left on · The house out of place", "A lamp lights the corner of a table beside the dark hall."]
+} : {
   night: ["挂钟走廊 · 雷雨夜", "蓝色夜光落在挂钟走廊的地板上"],
   photo: ["爸爸手中的照片 · 葬礼之后", "爸爸低着头注视手中的家庭合照"],
   kitchen: ["搅拌比赛 · 奶奶的厨房", scenes.kitchen[1]],
@@ -59,10 +69,12 @@ document.querySelectorAll("[data-chapter]").forEach(chapter => {
 
 const menu = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#nav-links");
+const openMenuLabel = menu.getAttribute("aria-label");
+const closeMenuLabel = english ? "Close menu" : "关闭导航";
 function setMenu(open) {
   nav.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
-  menu.setAttribute("aria-label", open ? "关闭导航" : "打开导航");
+  menu.setAttribute("aria-label", open ? closeMenuLabel : openMenuLabel);
 }
 menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
 nav.addEventListener("click", () => setMenu(false));
@@ -75,7 +87,15 @@ document.addEventListener("keydown", event => {
 document.addEventListener("click", event => {
   if (!event.target.closest(".site-head")) setMenu(false);
 });
+const languageLink = document.querySelector(".language-link");
+const alternatePage = languageLink.href;
+function updateLanguageLink() {
+  languageLink.href = alternatePage + location.hash;
+}
+window.addEventListener("hashchange", updateLanguageLink);
+updateLanguageLink();
 const navItems = [...nav.querySelectorAll("a")];
+navItems.push(document.querySelector(".nav-play"));
 const sections = navItems.map(link => document.querySelector(link.hash));
 const progress = document.querySelector("#read-progress");
 let scheduled = false;
@@ -140,6 +160,8 @@ film.addEventListener("close", () => {
 const knock = document.querySelector("#knock");
 const feedback = document.querySelector("#knock-feedback");
 const knockLabel = document.querySelector("#knock-label");
+const initialKnockLabel = knockLabel.textContent;
+const initialKnockHint = feedback.textContent;
 let taps = 0;
 let answering = false;
 let audio;
@@ -172,20 +194,22 @@ knock.addEventListener("click", () => {
   if (answering) return;
   if (taps === 2) {
     taps = 0;
-    knockLabel.textContent = "轻敲木勺";
-    feedback.textContent = "点击两次，或用键盘确认。";
+    knockLabel.textContent = initialKnockLabel;
+    feedback.textContent = initialKnockHint;
     return;
   }
   taps++;
   showTap(580);
-  feedback.textContent = taps === 1 ? "笃。再轻敲一下。" : "笃、笃。等一等……";
+  const firstTap = english ? "Tap. Once more." : "笃。再轻敲一下。";
+  const secondTap = english ? "Tap, tap. Listen…" : "笃、笃。等一等……";
+  feedback.textContent = taps === 1 ? firstTap : secondTap;
   if (taps === 2) {
     answering = true;
     setTimeout(() => { showTap(410); }, 650);
     setTimeout(() => {
       showTap(410);
-      feedback.textContent = "另一边也敲了两下。奶奶还想再来一轮。";
-      knockLabel.textContent = "再试一次";
+      feedback.textContent = english ? "Two taps come back. Eleanor wants another round." : "另一边也敲了两下。奶奶还想再来一轮。";
+      knockLabel.textContent = english ? "Try again" : "再试一次";
       answering = false;
     }, 980);
   }
@@ -195,23 +219,20 @@ const agent = navigator.userAgent + " " + (navigator.userAgentData?.platform || 
 const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Windows Phone|Mobi|Tablet|Silk\/|Kindle|HarmonyOS/i.test(agent) ||
   (/Mac/i.test(agent) && navigator.maxTouchPoints > 1);
 if (mobile) {
-  const navPlay = document.querySelector(".nav-play");
-  navPlay.href = "#visit";
-  navPlay.textContent = "如何试玩";
-  navPlay.removeAttribute("target");
   gameLink.hidden = true;
   document.querySelector(".mobile-share").hidden = false;
   document.querySelector("#share-url-text").textContent = gameUrl.replace(/^https?:\/\//, "");
 }
 const copy = document.querySelector("#copy-game");
+const copyLabel = copy.textContent;
 const copyStatus = document.querySelector("#copy-status");
 copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(gameUrl);
-    copyStatus.textContent = "试玩链接已复制，可发送到电脑。";
+    copyStatus.textContent = english ? "Link copied. Send it to your computer to play." : "试玩链接已复制，可发送到电脑。";
     copy.classList.add("copied");
-    copy.textContent = "已复制 ✓";
-    setTimeout(() => { copy.classList.remove("copied"); copy.textContent = "复制试玩链接"; }, 2400);
+    copy.textContent = english ? "Copied ✓" : "已复制 ✓";
+    setTimeout(() => { copy.classList.remove("copied"); copy.textContent = copyLabel; }, 2400);
   } catch {
     let field = document.querySelector("#game-url");
     if (!field) {
@@ -219,11 +240,11 @@ copy.addEventListener("click", async () => {
       field.id = "game-url";
       field.readOnly = true;
       field.value = gameUrl;
-      field.setAttribute("aria-label", "电脑版试玩地址");
+      field.setAttribute("aria-label", english ? "Desktop game URL" : "电脑版试玩地址");
       copy.after(field);
     }
     field.focus();
     field.select();
-    copyStatus.textContent = "请复制或长按上方的试玩地址。";
+    copyStatus.textContent = english ? "Copy or press and hold the game link above." : "请复制或长按上方的试玩地址。";
   }
 });

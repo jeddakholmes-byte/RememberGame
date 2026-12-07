@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e191c">
+  <meta name="description" content="Play as seven-year-old Grace in Remember Me, a narrative adventure about Alzheimer’s disease, a family’s memories and the small rituals of care.">
+  <meta property="og:title" content="Remember Me | Grace’s Story">
+  <meta property="og:description" content="When Grace counts to one, who will say two? Explore the game and take part in the before-and-after playtest.">
+  <title>Remember Me | Grace’s Story</title>
+  <link rel="alternate" hreflang="zh-CN" href="./">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the story</a>
+  <header class="site-head">
+    <div class="nav-shell shell">
+      <a class="wordmark" href="#home" aria-label="Remember Me home"><span class="key-icon" aria-hidden="true"><i></i></span><span lang="en">Remember <em>Me</em></span></a>
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#story">Story</a><a href="#chapters">Chapters</a><a href="#play">How to play</a></nav>
+      <a class="language-link" href="./" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      <a class="nav-play" href="#visit">Take part</a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
+    </div>
+    <div id="read-progress" aria-hidden="true"></div>
+  </header>
+  <main>
+    <section class="hero" id="home" aria-labelledby="game-title">
+      <div class="hero-art" id="hero-art">
+        <img class="hero-image is-active" src="assets/rain.webp" srcset="assets/rain-small.webp 680w, assets/rain.webp 1448w" sizes="(max-width:760px) 100vw, 78vw" alt="Grace and her mother share an umbrella on a rain-soaked path." fetchpriority="high" width="1448" height="1086">
+      </div>
+      <div class="hero-shade"></div>
+      <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">An illustrated narrative adventure</span></p>
+          <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
+          <p class="hero-intro">Thunder wakes seven-year-old Grace.<br>She used to count “one.” Grandma always answered “two.”</p>
+          <div class="hero-actions"><a class="solid-btn" href="#story">Read the story<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" id="open-film" href="assets/the-fold.mp4"><span class="play-icon" aria-hidden="true"></span>Watch the short film</a></div>
+        </div>
+        <div class="hero-rail">
+          <a class="scroll-sign" href="#story"><span class="scroll-line"></span>Explore</a>
+          <div class="scene-chooser" role="group" aria-label="Choose a painting">
+            <div class="scene-name"><span>Scene artwork</span><strong id="scene-name" aria-live="polite">Walking home</strong></div>
+            <div class="scene-picks">
+              <button type="button" aria-label="Show the walk home" aria-pressed="true" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
+              <button type="button" aria-label="Show the afternoon in the kitchen" aria-pressed="false" data-scene="kitchen"><img src="assets/kitchen-thumb.webp" width="80" height="52" alt=""></button>
+              <button type="button" aria-label="Show the glasshouse" aria-pressed="false" data-scene="greenhouse"><img src="assets/greenhouse-thumb.webp" width="80" height="52" alt=""></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
+      <div class="story-copy reveal">
+        <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span><span lang="en">About the Game</span></p>
+        <h2 id="story-title">When Grace says “one,”<br>who says “two”?</h2>
+        <p>Whenever thunder shook the house, Grace would count “one,” and her grandmother Eleanor would answer “two.” Tonight, Grace walks past the hall clock and waits outside Eleanor’s door. In the end, she says “two” herself.</p>
+        <p>Remember Me is a CSS5190 course project at The Chinese University of Hong Kong, Shenzhen. You play as Grace. After Eleanor’s funeral, you wind her music box and find yourself back in the kitchen where you used to bake together. Eleanor has Alzheimer’s disease. Some days she struggles to name an ingredient. She can still hum the tune in the box, and she still wants to beat you at stirring the batter.</p>
+        <p>We built the family home as a memory palace. Familiar doors open onto unexpected rooms, and different accounts of the same day begin to fit together. Turn a recipe card so Eleanor can see it, slide a glass within reach, or pull up a chair and give her time to speak.</p>
+      </div>
+      <figure class="keepsake reveal"><div class="artifact-halo"></div><img loading="lazy" src="assets/music-box.webp" alt="An open walnut music box with a family photograph in the lid and a brass winding key at the side." width="820" height="750">
+        <figcaption><span>Eleanor’s music box</span></figcaption>
+      </figure>
+    </div></section>
+
+    <section class="chapters ink" id="chapters" aria-labelledby="chapters-title"><div class="shell">
+      <p class="overline on-dark"><span class="sec-no" lang="en">02</span><span class="rule"></span><span lang="en">Chapter Notes</span></p>
+      <div class="section-line"><h2 id="chapters-title">A house <br class="m-br">full of memories</h2><p>Open a chapter to see where Grace finds herself and what you can do there.</p></div>
+      <div class="chapter-layout">
+        <div class="chapter-list">
+          <details name="chapters" data-chapter="night" open><summary><small>Prologue</small><span>The storm</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>Walk from Grace’s bed to the hall clock. Open the next door, or linger at the dining table and notice whose place is empty.</p><span>Exploration · Environmental storytelling</span></div></details>
+          <details name="chapters" data-chapter="photo"><summary><small>Act I</small><span>After the funeral</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>In the rain at the cemetery, Dad is holding a creased photograph. Follow its fold back to the day of an argument, and stay with him for a moment after Mum takes Grace away.</p><span>Inspect an object · Shift perspectives</span></div></details>
+          <details name="chapters" data-chapter="kitchen"><summary><small>Act II</small><span>Eleanor’s kitchen</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>Find the ingredients, fill the orders and stir together. Eleanor still runs this kitchen. If she points to the wrong tin, leave the lids open for a moment and hear what she has to say.</p><span>Match ingredients · Bake together</span></div></details>
+          <details name="chapters" data-chapter="lamplight"><summary><small>Act II</small><span>The house out of place</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>A familiar door opens into a room you did not expect. Follow the music box, turn up a lamp and bring a glass a little closer. Grace still has things she wants to ask before she reaches the glasshouse.</p><span>Navigate the house · Make care choices</span></div></details>
+        </div>
+        <figure class="chapter-figure"><img id="chapter-image" src="assets/night.webp" alt="Blue light falls across the floor of the clock hall." loading="lazy" width="920" height="690"><figcaption><span class="frame-symbol" aria-hidden="true"></span><span id="chapter-caption">The clock hall · The storm</span></figcaption></figure>
+      </div>
+    </div></section>
+
+    <section class="mechanics paper" id="play" aria-labelledby="play-title"><div class="shell">
+      <p class="overline"><span class="sec-no" lang="en">03</span><span class="rule"></span><span lang="en">Ways to Play</span></p>
+      <div class="section-line"><h2 id="play-title">What can a pair of hands say?</h2></div>
+      <div class="gameplay-grid">
+        <article class="feature reveal"><div class="feature-media"><img src="assets/ingredients.webp" alt="Eleanor and Grace set blue-and-white ingredient jars on a tray." loading="lazy" width="650" height="488"></div><h3>Lift the lids together</h3><p>Start with four tins and match the ingredients in pairs. As the trays grow over five rounds, following a mistaken hint might lead Eleanor to tell you about the day she paid twice for flour.</p></article>
+        <article class="feature reveal"><div class="feature-media"><img src="assets/recipe.webp" alt="An open recipe book with drawings of a bowl, a spoon and dough." loading="lazy" width="650" height="488"></div><h3>Keep the recipe in sight</h3><p>Fill five orders together. When Eleanor mixes up two customers, turn the name card towards her. When she loses her place, slide the pictures for the finished steps aside.</p></article>
+        <article class="feature reveal"><div class="feature-media"><img src="assets/hands.webp" alt="Two people sit by a window. One holds out an open hand and waits." loading="lazy" width="650" height="488"></div><h3>Let her reach for you</h3><p>In one of the house’s memories, Mum recalls how frightened she was at first. You can sit beside Eleanor with your palm open and let her choose when to take your hand.</p></article>
+      </div>
+      <div class="knock-demo" id="knock-demo">
+        <div class="knock-copy"><p class="overline"><span lang="en">A Small Gesture</span></p><h3>Two taps for another round</h3><p>Dad remembers the signal Eleanor used when she wanted another stirring race. She would tap her wooden spoon twice. Try it here and listen for an answer.</p></div>
+        <div class="knock-controls"><button type="button" class="knock" id="knock"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="knock-label">Tap the spoon</span></button><p id="knock-feedback" role="status">Tap twice, or use Enter or Space.</p></div>
+      </div>
+    </div></section>
+
+    <section class="visit ink" id="visit" aria-labelledby="visit-title"><div class="shell">
+      <p class="overline on-dark"><span class="sec-no" lang="en">04</span><span class="rule"></span><span lang="en">Take Part</span></p>
+      <h2 id="visit-title">Walk home with Grace</h2>
+      <p class="study-intro">Once you’re inside, linger by the hall clock or join Eleanor in the kitchen to stir a bowl of batter. We’d love to hear from you twice, once before you set out and once when the story is over.</p>
+      <ol class="study-steps">
+        <li><h3>Before you set out</h3><p>This 15-question survey is in Chinese. It asks what you know about Alzheimer’s disease and how you feel about spending time with people living with dementia. Answer as you feel today.</p><a class="study-action" href="https://v.wjx.cn/vm/YtyBQO3.aspx#" target="_blank" rel="noopener">Open the pre-game survey</a></li>
+        <li><h3>Step inside</h3><p>Open the game on a computer, put on your headphones and choose New Game. You’ll begin in Grace’s bedroom with thunder outside her window.</p><a class="study-action desktop-play" href="https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html" target="_blank" rel="noopener">Play the desktop game</a>
+          <div class="mobile-share" hidden><p>The game uses a keyboard and mouse. Send the link to a computer to play.</p><p class="share-url" lang="en"><span class="link-icon" aria-hidden="true"></span><span id="share-url-text"></span></p><button type="button" class="solid-btn" id="copy-game">Copy game link</button><p id="copy-status" role="status"></p></div>
+        </li>
+        <li><h3>When the story ends</h3><p>The game opens in a new tab. When you’re ready, come back here and fill in the same survey once more. Your answers can change or stay just as they were.</p><a class="study-action" href="https://v.wjx.cn/vm/YtyBQO3.aspx#" target="_blank" rel="noopener">Open the post-game survey</a></li>
+      </ol>
+      <p class="survey-note"><strong>When you open the survey again</strong>Both links open the same Wenjuanxing questionnaire. If you see a “duplicate submission” notice on your second visit, you can ignore it.</p>
+      <div class="guide study-guide"><div><h3>Desktop play guide</h3><p>The first visit downloads about 400 MB. You can switch between Simplified Chinese and English from the title menu.</p></div>
+        <dl><div><dt>Move</dt><dd><kbd>WASD</kbd> or arrow keys</dd></div><div><dt>Interact or advance dialogue</dt><dd><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></dd></div><div><dt>Open the inventory</dt><dd><kbd>I</kbd></dd></div><div><dt>Pause, save and settings</dt><dd><kbd>Esc</kbd></dd></div></dl>
+      </div>
+    </div></section>
+  </main>
+  <footer><div class="footer-mark" aria-hidden="true"><span></span><i></i><span></span></div><div class="shell footer-inner"><a class="wordmark" href="#home" lang="en">Remember <em>Me</em></a><span>The Chinese University of Hong Kong, Shenzhen · CSS5190 course project · v77</span><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">Project on GitHub</a></div></footer>
+  <dialog id="film-dialog" aria-labelledby="film-title"><div class="film-head"><div><p class="overline on-dark">In-game short film</p><h2 id="film-title"><i lang="en">The Fold</i></h2></div><button id="close-film" type="button" aria-label="Close film">Close</button></div><video controls playsinline preload="none" poster="assets/photo.webp" aria-label="The Fold, a painted sequence from the game"></video><p class="film-description">After Mum leads Grace away, Dad picks up the photograph. He looks down at it and gently smooths the folded corner.</p></dialog>
+</body>
+</html>
