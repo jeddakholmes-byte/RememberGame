@@ -168,7 +168,11 @@ namespace RememberMe
                     int wrong = RecipeMask65(true);
                     if (wrong == RecipeMask65(false)) throw new InvalidOperationException("No incorrect order card.");
                     for (int i = 0; i < BakeryFoods.Length; i++)
-                        if (BakeryHas(wrong, i)) yield return BakeryQaClick(BakeryFoods[i]);
+                        if (BakeryHas(wrong, i))
+                        {
+                            yield return BakeryQaClick(BakeryFoods[i]);
+                            if (BakeryCardStory) yield return VerifyBakeryCardStory(order);
+                        }
                     yield return BakeryQaClick("Check and serve");
                     if (!bakeryApology || Bakery.bakeryServed65 || RecipeMask65(true) != RecipeMask65(false))
                         throw new InvalidOperationException("Incorrect card did not reveal the correct pictures.");
@@ -182,16 +186,7 @@ namespace RememberMe
                     if (BakeryHas(recipe, i) != BakeryHas(Bakery.bakerySelected65, i))
                     {
                         yield return BakeryQaClick(BakeryFoods[i]);
-                        if (BakeryCardStory)
-                        {
-                            float frozen = bakeryOrderSeconds;
-                            int selection = Bakery.bakerySelected65;
-                            yield return Capture("v71-order-paused-" + order);
-                            if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
-                            yield return BakeryQaClick(BakeryStoryAction);
-                            if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex) || Bakery.bakerySelected65 != selection)
-                                throw new InvalidOperationException("The card story failed to save its acknowledgement or preserve the order.");
-                        }
+                        if (BakeryCardStory) yield return VerifyBakeryCardStory(order);
                     }
                 if (order == 7) yield return Capture("v65-05-five-ingredients");
                 yield return BakeryQaClick("Check and serve");
@@ -258,6 +253,18 @@ namespace RememberMe
                 music.Current != Act1Game.LoadSoundtrack("FunnelPart2"))
                 throw new InvalidOperationException("The bakery handoff did not reach the displaced house.");
             Debug.Log("V66_BAKERY_PASS: spoken hints, interlude, shuffled pantry, order recovery and room handoff");
+        }
+
+        IEnumerator VerifyBakeryCardStory(int order)
+        {
+            float frozen = bakeryOrderSeconds;
+            int selection = Bakery.bakerySelected65;
+            yield return Capture("v77-order-paused-" + order);
+            if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
+            yield return BakeryQaClick(BakeryStoryAction);
+            if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex) || Bakery.bakerySelected65 != selection)
+                throw new InvalidOperationException("The card story failed to save its acknowledgement or preserve the order.");
+            Debug.Log("V77_BAKERY_STORY_PASS: " + order);
         }
 
         IEnumerator VerifyGame65()

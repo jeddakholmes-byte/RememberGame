@@ -106,11 +106,17 @@ namespace RememberMe
             if (string.IsNullOrEmpty(value)) return value ?? "";
             var row = Find(value);
             string text = row == null ? value : Chinese ? row.zh : row.en;
-            if (text == value && Chinese && value.Contains("\n"))
+            if (row == null && value.Contains("\n"))
             {
                 var lines = value.Split('\n');
                 for (int i = 0; i < lines.Length; i++) lines[i] = Display(lines[i]);
                 text = string.Join("\n", lines);
+            }
+            if (row == null && !Chinese && text == value)
+            {
+                int speakerEnd = value.IndexOf(": ", StringComparison.Ordinal);
+                if (speakerEnd > 0 && Find(value.Substring(speakerEnd + 2)) is Row speech)
+                    text = value.Substring(0, speakerEnd + 2) + speech.en;
             }
             if (text == value && Chinese)
             {

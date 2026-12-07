@@ -7385,6 +7385,60 @@
       "en": "I'll leave it here, where he can see it from his chair.",
       "zh": "我就把照片放这儿吧，这样他坐在椅子上也能看见。",
       "thought": false
+    },
+    {
+      "source": "Put the button by Mom’s card",
+      "en": "Put the button by Mum’s card",
+      "zh": "把纽扣放在妈妈的图卡旁",
+      "thought": false
+    },
+    {
+      "source": "Bring the bowl within reach",
+      "en": "Bring the bowl within reach",
+      "zh": "把碗放到奶奶够得着的地方",
+      "thought": false
+    },
+    {
+      "source": "Stay beside Grandma",
+      "en": "Stay beside Grandma",
+      "zh": "在奶奶身边陪她",
+      "thought": false
+    },
+    {
+      "source": "A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.",
+      "en": "A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.",
+      "zh": "草莓单配红纽扣。我在集市就这么给果酱做记号。瞧，这颗还带着线呢。",
+      "thought": false
+    },
+    {
+      "source": "I’ll put it by Mum’s card. Next order can have its own button.",
+      "en": "I’ll put it by Mum’s card. Next order can have its own button.",
+      "zh": "我把它搁在妈妈的图卡旁。下一单再挑一颗。",
+      "thought": false
+    },
+    {
+      "source": "I nearly went over reaching for that bowl yesterday. Could you bring it down here? I can still measure from my chair.",
+      "en": "I nearly fell reaching for that bowl yesterday. Could you bring it down? I can measure from my chair.",
+      "zh": "昨天我伸手拿那个碗，差点摔了。帮我拿下来好吗？我坐着也能量。",
+      "thought": false
+    },
+    {
+      "source": "Here you go. You measure, and I’ll hold the bowl.",
+      "en": "Here you go. You measure, and I’ll hold the bowl.",
+      "zh": "给，奶奶。你来量，我来扶碗",
+      "thought": false
+    },
+    {
+      "source": "I used to sing along with the radio while I baked. Lately, some days I don’t even feel like turning it on. Could you stay with me for this order?",
+      "en": "I used to sing with the radio while I baked. Some days now I can’t even bring myself to turn it on. Will you stay for this order?",
+      "zh": "以前烤饼干，我总跟着收音机哼歌。这阵子有时连开收音机都提不起劲。你能陪我做完这单吗？",
+      "thought": false
+    },
+    {
+      "source": "I’m right here. Which bit do you feel like doing?",
+      "en": "I’m right here. Which bit do you feel like doing?",
+      "zh": "我就在这儿。你想做哪一步？",
+      "thought": false
     }
   ]
 }

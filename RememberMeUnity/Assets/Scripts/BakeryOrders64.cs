@@ -25,9 +25,13 @@ namespace RememberMe
         int OrderDish65 => OrderGuest65 == 0 || OrderGuest65 == 3 ? 0 : OrderGuest65 == 1 ? 1 : 2;
         bool OrderTimed65 => Bakery.bakeryOrder65 >= 2 && !Bakery.bakeryTimeRelief65;
         bool BakeryDadStory => Bakery.bakeryOrder65 == 1 && Bakery.bakeryServed65 && Bakery.bakeryDadLine70 < DadBakeryLines.Length;
-        int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch { 4 => 0, 7 => 1, 5 => 2, 6 => 3, 8 => 4, 9 => 5, _ => -1 };
+        int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch
+        {
+            4 => 0, 7 => 1, 5 => 2, 6 => 3, 8 => 4, 9 => 5, 0 => 6, 2 => 7, 3 => 8, _ => -1
+        };
         string BakeryStoryAction => BakeryCardStoryIndex switch { 2 => "Slide over the plate", 3 => "Bring the chair closer", 4 => "Turn the card around",
-            5 => "Move the finished picture aside", _ => "Keep the card here" };
+            5 => "Move the finished picture aside", 6 => "Put the button by Mom’s card",
+            7 => "Bring the bowl within reach", 8 => "Stay beside Grandma", _ => "Keep the card here" };
         bool BakeryCardStory => BakeryCardStoryIndex >= 0 && !Bakery.bakeryServed65 &&
             Bakery.bakerySelected65 != 0 && !BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex);
         static readonly string[] DadBakeryLines =
@@ -207,6 +211,8 @@ namespace RememberMe
                 StoryText.Format(served ? "A plate for {0}" : "Grandma’s card for {0}", StoryText.Display(name)),
                 24, nameFacingGrandma ? BakeryGreen : BakeryInk, bold: true);
             BakeryText(pane, new Rect(356, 4, 235, 32), BakeryRecipes[OrderDish65], 20, BakeryInk, TextAnchor.MiddleRight);
+            if (BakeryCardStoryIndex == 6 && BakeryHas(Bakery.bakeryShopStories70, 6))
+                KitchenOvalShape(pane, "Eleanor’s red order button", new Rect(564, 120, 24, 24), BakeryWood, BakeryRose, .2f);
             if (served)
             {
                 bakeryServedDish = BakeryFood(pane, OrderDish65 + 6, new Rect(240, 44, 130, 125));
@@ -249,7 +255,10 @@ namespace RememberMe
                 2 => "Grandma: Can I put the fruit on? I’d like to choose where it goes.\nGrace: Of course. I’ll slide the plate over to you.",
                 3 => "Grandma: Last week I couldn’t sit still. The doctor checked my heel and found my shoe had rubbed it raw.\nGrace: Want the chair over here so we can finish together?",
                 4 => "Grandma: Is this your auntie’s card? It was hers a minute ago, wasn’t it?\nGrace: Look at the name with me. Want to turn it so you can read it from there?",
-                _ => "Grandma: Have we put that in already? I can’t tell which picture we’re on.\nGrace: Let’s set that picture aside. Which one would you like to do next?"
+                5 => "Grandma: Have we put that in already? I can’t tell which picture we’re on.\nGrace: Let’s set that picture aside. Which one would you like to do next?",
+                6 => "Grandma: A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.\nGrace: I’ll put it by Mum’s card. Next order can have its own button.",
+                7 => "Grandma: I nearly went over reaching for that bowl yesterday. Could you bring it down here? I can still measure from my chair.\nGrace: Here you go. You measure, and I’ll hold the bowl.",
+                _ => "Grandma: I used to sing along with the radio while I baked. Lately, some days I don’t even feel like turning it on. Could you stay with me for this order?\nGrace: I’m right here. Which bit do you feel like doing?"
             } : Bakery.bakeryCorrected65 ?
                 "Grandma: That’s the right card. We can look together." :
                 "Grandma: These are the pictures I remember. Find each one in the pantry.";
