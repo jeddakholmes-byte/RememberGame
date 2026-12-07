@@ -176,10 +176,11 @@ namespace RememberMe
                             bakeryGrandmaSlip = true;
                             PaintBakery();
                         }
-                        bakeryStirFeedback.text = StoryText.Display("Grandma: Oh, the spoon slipped again.");
                         bakeryGrandmaSlips++;
+                        bakeryStirFeedback.text = StoryText.Display(bakeryGrandmaSlips == 1 ?
+                            "Grandma: Oh! There goes my spoon." : "Grandma: Oh, the spoon slipped again.");
                         if (bakeryGrandmaSlips == 2) bakeryGrandmaFolds = 3;
-                        bakeryGrandmaNextBeat += 1.15f;
+                        bakeryGrandmaNextBeat = bakeryGrandmaSlips == 2 ? float.PositiveInfinity : bakeryGrandmaNextBeat + 1.15f;
                         if (bakeryPlayerFolds >= BakeryRaceTarget && bakeryGrandmaSlips >= 2) EndBakeryRace(true);
                     }
                     else

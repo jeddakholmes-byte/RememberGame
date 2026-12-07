@@ -14,8 +14,8 @@ namespace RememberMe
             if (!BakeryOpen || !chapterPreview || !bakeryPreview || bakeryDeck.Length != 4)
                 throw new InvalidOperationException("The title preview did not open the first 2x2 tray.");
             yield return BakeryQaClick("Lift the first lids");
-            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
-            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(Array.IndexOf(bakeryDeck, 0)));
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(Array.IndexOf(bakeryDeck, 1)));
             while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
             yield return BakeryQaClick("Try another pair");
             yield return BakeryQaClick("Tin A1");
@@ -80,10 +80,18 @@ namespace RememberMe
             }
             yield return BakeryQaClick("Try another pair");
             if (!BakeryHas(Bakery.bakeryTinStories70, tray)) throw new InvalidOperationException("The pantry story did not save.");
-            if (!BakeryHintVisible || !bakeryHintHands[0] || !bakeryHintHands[1] || bakeryFirstLid >= 0 ||
-                bakeryDeck[bakeryHintFirst] != bakeryDeck[bakeryHintSecond])
-                throw new InvalidOperationException("The pointers did not reveal a matching pair after two misses.");
-            Debug.Log("V76_PANTRY_HINT_GATE_PASS: " + tray);
+            if (!BakeryHintVisible || !bakeryHintHands[0] || !bakeryHintHands[1] || bakeryFirstLid >= 0)
+                throw new InvalidOperationException("The pointers did not appear after two misses.");
+            if (bakeryMemoryTime > frozen) throw new InvalidOperationException("Resuming the tray reset its clock.");
+            int correct = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                AssignBakeryHint65((i + .5f) / 100f);
+                if (bakeryDeck[bakeryHintFirst] == bakeryDeck[bakeryHintSecond]) correct++;
+            }
+            if (correct != 10) throw new InvalidOperationException("Exactly ten of 100 hint rolls should point to a match.");
+            PaintBakery();
+            Debug.Log("V77_PANTRY_HINT_ACCURACY_PASS: " + tray);
         }
 
         IEnumerator VerifyBakery64()
@@ -177,11 +185,12 @@ namespace RememberMe
                         if (BakeryCardStory)
                         {
                             float frozen = bakeryOrderSeconds;
+                            int selection = Bakery.bakerySelected65;
                             yield return Capture("v71-order-paused-" + order);
                             if (bakeryOrderSeconds != frozen) throw new InvalidOperationException("The shop timer ran during dialogue.");
                             yield return BakeryQaClick(BakeryStoryAction);
-                            if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex))
-                                throw new InvalidOperationException("The card story did not save its acknowledgement.");
+                            if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex) || Bakery.bakerySelected65 != selection)
+                                throw new InvalidOperationException("The card story failed to save its acknowledgement or preserve the order.");
                         }
                     }
                 if (order == 7) yield return Capture("v65-05-five-ingredients");

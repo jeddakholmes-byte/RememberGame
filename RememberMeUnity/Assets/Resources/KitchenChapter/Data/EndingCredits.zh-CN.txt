@@ -1,4 +1,3 @@
-<size=52>Remember Me</size>
 CSS5190 课程项目
 
 <color=#D9B97E>游戏制作</color>

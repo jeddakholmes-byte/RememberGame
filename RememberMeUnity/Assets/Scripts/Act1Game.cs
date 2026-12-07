@@ -241,7 +241,7 @@ namespace RememberMe
                 InPrologue && !atTitle && !HUD.IsModal && story.NightRoom == PrologueRoom.Hall ?
                     prologue.HallClockLevel : 0f;
             SceneSounds.TickClock(ref nightClock, gameObject, tickLevel);
-            if (atTitle) HUD.TickTitleCover(music.PositionSeconds);
+            if (atTitle) HUD.TickTitleCover();
             if (HUD.TickDialogueTools(StoreSlot, LoadSlot)) return;
             if (HUD.IsModal)
             {
