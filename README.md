@@ -11,7 +11,7 @@
 | Task | File or entry |
 | --- | --- |
 | Unity 6000.6.1f1 | [RememberMe-v77-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v77/RememberMe-v77-UnityProject.zip) |
-| Story changes and verification | [v77 handoff](docs/HANDOFF.md#v77-story-and-questionnaire-design) |
+| Story changes and verification | [v77 handoff](docs/HANDOFF.md#v77-bakery-and-localization) |
 | Artwork and scene acceptance | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.md) |
 
 Choose New Game for the complete route. WASD/arrows move, Shift runs, C crouches, E/Enter/Space interacts, I opens items, Esc pauses/saves, and M opens the house plan.
