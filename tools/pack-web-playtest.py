@@ -20,11 +20,13 @@ data, = (args.input / "Build").glob("*.data.unityweb")
 part_size = 8 * 1024 * 1024
 digest = hashlib.sha256()
 parts = []
+part_hashes = []
 with data.open("rb") as source:
     while block := source.read(part_size):
         part = f"{build}/{data.name}.part{len(parts) + 1:02d}"
         (args.output / part).write_bytes(block)
         parts.append(part)
+        part_hashes.append(hashlib.sha256(block).hexdigest())
         digest.update(block)
 
 rebuilt = hashlib.sha256()
@@ -76,6 +78,8 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     const partBytes = {part_size};
     const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
     const downloadParts = dataParts.map(part => part + '?data={digest.hexdigest()}');
+    const partHashes = {json.dumps(part_hashes)};
+    const mirror = "https://cdn.jsdelivr.net/gh/jeddakholmes-byte/RememberGame@main/house-review/game/";
     config.frameworkUrl += revisionQuery;
     config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
@@ -86,7 +90,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     wasmPreload.href = config.codeUrl;
     const loader = document.createElement('script');
     loader.src = {loader} + revisionQuery;
-    const importDownloader = () => import('./{build}/{downloader}' + revisionQuery);
+    const importDownloader = () => import('./{build}/{downloader}?resume=2&build=' + encodeURIComponent(buildRevision));
     const importMusic = () => import('./loading-music.js?v={loading_query}');
 """ + """    const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
@@ -162,7 +166,7 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
         const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
           loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
-        }, USE_NATIVE_GZIP);
+        }, USE_NATIVE_GZIP, {hashes: partHashes, mirror});
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         starting = true;
