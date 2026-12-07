@@ -8,6 +8,8 @@
 
 ## 游戏展示网站
 
+展示页的 `#trailer` 直达 26 秒开发版实机预告，节选墓园与厨房。中英文页面均提供双语字幕和三张可翻阅的故事卡片。食材罐有两种选择，视频在点播时加载。
+
 厨房和花房的定稿原画位于 `art/showcase/`，展示站每张使用三种尺寸的 WebP。标题使用游戏花体和发条逐帧动画。原声由玩家手动开启，播放短片时暂停。雷雨夜介绍已同步为奶奶与格蕾丝接唱的情节。
 
 展示页提供[中文](https://jeddakholmes-byte.github.io/RememberGame/showcase/)和[英文](https://jeddakholmes-byte.github.io/RememberGame/showcase/en.html)两个版本。两版均说明前测、电脑试玩、后测的顺序，以及同一份 15 题中文问卷第二次填写时的重复提交提示。分享时在展示页地址末尾加上 `#visit` 可直接打开参与说明。

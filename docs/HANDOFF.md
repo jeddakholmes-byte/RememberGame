@@ -8,6 +8,8 @@ Pantry pairs has five trays (rows × columns): 2 × 2, 2 × 3, 3 × 4, 3 × 4 an
 
 ## Game showcase
 
+Share the showcase with `#trailer` for a 26-second edit of development gameplay from the cemetery and kitchen. Both languages offer caption tracks, three explorable story cards and two responses to Eleanor’s pantry hint. The player requests the video on play.
+
 The approved kitchen and glasshouse paintings are stored in `art/showcase/`. The showcase uses three WebP sizes for each. Its title and animated winding key use the game artwork and Great Vibes. Its optional opening music pauses during the short film. The storm introduction follows the shared song.
 
 The [English edition](https://jeddakholmes-byte.github.io/RememberGame/showcase/en.html) and [Chinese edition](https://jeddakholmes-byte.github.io/RememberGame/showcase/) include the three-step playtest. The first and last steps open the same 15-question Chinese Wenjuanxing form. The middle step opens the desktop v77 game. Share either edition with `#visit` to go directly to the instructions.

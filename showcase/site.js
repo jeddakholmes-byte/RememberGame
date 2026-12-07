@@ -133,6 +133,14 @@ if ("IntersectionObserver" in window) {
   document.querySelectorAll(".reveal").forEach(element => reveal.observe(element));
 }
 
+const teaser = document.querySelector("#opening-teaser");
+document.querySelectorAll("[data-tin-note]").forEach(button => {
+  button.addEventListener("click", () => {
+    const card = button.closest(".card-back");
+    card.querySelectorAll("button").forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+    card.querySelector(".tin-reply").textContent = button.dataset.tinNote;
+  });
+});
 const film = document.querySelector("#film-dialog");
 const video = film.querySelector("video");
 const filmLink = document.querySelector("#open-film");
@@ -148,7 +156,7 @@ function updateMusicButton() {
     : (english ? "Play game music" : "播放游戏原声");
 }
 function syncMusic() {
-  if (!musicEnabled || film.open || document.hidden) {
+  if (!musicEnabled || film.open || !teaser.paused || document.hidden) {
     score.pause();
     return;
   }
@@ -166,11 +174,14 @@ musicToggle.addEventListener("click", () => {
   syncMusic();
 });
 document.addEventListener("visibilitychange", syncMusic);
+teaser.addEventListener("play", syncMusic);
+teaser.addEventListener("pause", syncMusic);
 filmLink.addEventListener("click", event => {
   if (!film.showModal) return;
   event.preventDefault();
   if (!video.getAttribute("src")) video.src = filmLink.href;
   film.showModal();
+  teaser.pause();
   syncMusic();
   document.body.classList.add("show-film");
   video.currentTime = 0;
