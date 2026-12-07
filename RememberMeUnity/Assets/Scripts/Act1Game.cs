@@ -445,6 +445,7 @@ namespace RememberMe
                 elapsed += Mathf.Min(Time.unscaledDeltaTime, .1f);
             }
             HUD.EndOpeningWords();
+            HUD.Fade(0);
         }
 
         void Title()
