@@ -90,3 +90,15 @@ test('stalled primary switches to mirror, rejects damaged bytes and reuses compl
   for (let visit = 0; visit < 2; visit++) assert.deepEqual(Buffer.from(await (await makeLoad()()).arrayBuffer()), payload);
   assert.deepEqual(paths, ['part?data=hash', 'https://mirror/part', 'part?data=hash']);
 });
+
+test('Unity receives intact gzip bytes if the browser refuses a stream-backed Blob', async () => {
+  const packed = gzipSync('Grandma opens the kitchen door.');
+  class StreamBlobFailure extends Response {
+    blob() { return Promise.reject(new TypeError('Failed to fetch')); }
+  }
+  const scope = {fetch: async () => new Response(packed), Blob, Response: StreamBlobFailure,
+    AbortController, DecompressionStream, performance, setTimeout, clearTimeout, navigator: {}};
+  runInNewContext(source, scope);
+  const result = await scope.downloadPlaytestData(['part'], packed.length, packed.length, () => {}, true);
+  assert.deepEqual(Buffer.from(await result.arrayBuffer()), packed);
+});

@@ -20,6 +20,8 @@ The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) prese
 
 ## v77 browser startup
 
+The page includes the part downloader. Verified parts are assembled before native decompression. If the browser rejects stream-to-Blob conversion, Unity receives the original gzip payload.
+
 v77 downloads 48 compressed parts (395,297,986 bytes) with up to three connections, or one with Data Saver. After a stall it retries on a separate CDN pinned to the same build. On HTTPS, each part is checked against its SHA-256 before saving or decoding. Where browser storage permits, reloading reuses the verified parts. Run `node --test tools/test-web-playtest-download.cjs` for outage, integrity, cache and range regressions.
 
 The play link supports desktop browsers. Phones and tablets see a bilingual notice before the browser requests any game files. The same rule applies to the embedded entry and to iPads requesting a desktop site. Run `node tools/check-web-desktop-entry.cjs <play-url>` with Playwright and Chromium to verify mobile and touch-laptop access.
