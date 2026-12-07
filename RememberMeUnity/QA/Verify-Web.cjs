@@ -92,6 +92,7 @@ async function main() {
     await Promise.all([firstAct, ending]);
     await page.screenshot({path: path.join(captures, 'Web-Care-Card.png')});
     const reopened = notice(/V63_WEB_CAFE_SLOT_REOPENED: count_to_two/);
+    await page.goto('about:blank');
     await start('?remember-smoke=1#reopen');
     await reopened;
     assert.deepEqual(errors, [], 'Browser runtime errors');
