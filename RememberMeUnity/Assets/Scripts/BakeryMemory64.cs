@@ -9,9 +9,9 @@ namespace RememberMe
     {
         static readonly Vector2Int[] BakeryRounds =
         {
-            new(2, 2), new(3, 2), new(4, 3), new(4, 3), new(4, 4), new(4, 4)
+            new(2, 2), new(3, 2), new(4, 3), new(4, 3), new(4, 4)
         };
-        static readonly float[] BakeryPairSeconds = { 9, 15, 34, 39, 52, 58 };
+        static readonly float[] BakeryPairSeconds = { 9, 15, 39, 34, 52 };
         static readonly int[] PairIngredients65 = { 0, 1, 2, 3, 5, 6, 7, 9 };
         int[] bakeryDeck = Array.Empty<int>();
         Text bakeryMemoryClock;
@@ -103,7 +103,7 @@ namespace RememberMe
             var tray = BakeryPanel("Covered pantry tray", new Rect(23, 166, 711, 538), new Color(.23f,.26f,.19f));
             var notes = BakeryPanel("Grandma’s pantry card", new Rect(753, 166, 375, 538), BakeryPaper);
             BakeryText(tray, new Rect(20, 9, 668, 45), "Grandma’s covered tins", 30, BakeryCream, bold: true);
-            string dimensions = Bakery.bakeryRound == 1 ? "2 × 3" : size.x + " × " + size.y;
+            string dimensions = size.y + " × " + size.x;
             BakeryText(tray, new Rect(20, 58, 668, 26),
                 StoryText.Format("{0} tray  ·  {1} / {2} pairs", dimensions, bakeryMatches, bakeryDeck.Length / 2), 20, BakeryGold);
             float pitchX = Mathf.Min(165, 650f / size.x), pitchY = Mathf.Min(139, 409f / size.y);

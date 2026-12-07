@@ -562,7 +562,10 @@ namespace RememberMe
                     yield return prologue.OpenGrandmaDoor(fullyOpen: false);
                     yield return Delay(.55f);
                     yield return Say("Dad", "Should I take Grandma’s wooden box to the funeral tomorrow?", expression: Expression.Quiet);
-                    yield return Say("Mom", "She kept the music box beside her pillow. She packed it in this wooden box for Grace. Keep it dry and give it to her when you’re ready.", expression: Expression.Quiet);
+                    yield return Say("Dad", "Near the end, Mum would ask if Grace had been by, even while Grace was sitting beside her.", expression: Expression.Quiet);
+                    yield return Say("Mom", "The doctor said Alzheimer’s was making it harder for her to recognize people and remember what had just happened.", expression: Expression.Quiet);
+                    yield return Say("Dad", "And yet she held on to this box. Even before she opened it, she’d hum the tune inside.", expression: Expression.Quiet);
+                    yield return Say("Mom", "She put the music box in there for Grace. Keep it dry tomorrow. Give it to her yourself when you’re ready.", expression: Expression.Quiet);
                     story.NightHeardParents = true;
                     break;
                 case Act1Prologue.Interaction.EnterGrandma:

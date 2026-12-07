@@ -11,10 +11,9 @@ namespace RememberMe
         };
         static readonly int[][] OrderRecipes65 =
         {
-            new[]{0,1,2}, new[]{0,1,3}, new[]{0,1,5}, new[]{0,1,2}, new[]{0,1,5,9},
-            new[]{0,1,2,4}, new[]{0,3,6,10}, new[]{0,1,5,8,11}, new[]{0,1,2,6,7}, new[]{0,1,5,9,10}
+            new[]{0,1,2}, new[]{0,1,3}, new[]{0,1,5}, new[]{0,1,2,4}, new[]{0,1,5,9,10}
         };
-        const int BakeryOrderCount = 10;
+        static readonly int BakeryOrderCount = OrderRecipes65.Length;
         static readonly string[] GuestReplies65 =
         {
             "Mom: You remembered the strawberries, love.", "Dad: That smells just like Sunday mornings.",
@@ -27,7 +26,7 @@ namespace RememberMe
         bool BakeryDadStory => Bakery.bakeryOrder65 == 1 && Bakery.bakeryServed65 && Bakery.bakeryDadLine70 < DadBakeryLines.Length;
         int BakeryCardStoryIndex => Bakery.bakeryOrder65 switch
         {
-            4 => 0, 7 => 1, 5 => 2, 6 => 3, 8 => 4, 9 => 5, 0 => 6, 2 => 7, 3 => 8, _ => -1
+            0 => 6, 1 => 8, 2 => 7, 3 => 4, 4 => 5, _ => -1
         };
         string BakeryStoryAction => BakeryCardStoryIndex switch { 2 => "Slide over the plate", 3 => "Bring the chair closer", 4 => "Turn the card around",
             5 => "Move the finished picture aside", 6 => "Put the button by Mom’s card",
@@ -50,6 +49,25 @@ namespace RememberMe
         Vector2 bakeryHappyRest, bakeryDishRest;
         float bakeryIngredientAt;
         int bakeryLastIngredient = -1;
+
+        void RestoreBakeryProgress()
+        {
+            if (Bakery.bakeryFiveOrders) return;
+            Bakery.bakeryFiveOrders = true;
+            Bakery.bakeryRound = Mathf.Min(Bakery.bakeryRound, BakeryRounds.Length);
+            int oldOrder = Bakery.bakeryOrder65;
+            if (oldOrder < 3) return;
+            if (oldOrder >= 9)
+            {
+                // The final order keeps its original recipe and guest.
+                Bakery.bakeryOrder65 = Mathf.Min(oldOrder - 5, BakeryOrderCount);
+                return;
+            }
+            Bakery.bakeryOrder65 = oldOrder == 8 ? 4 : 3;
+            Bakery.bakerySelected65 = Bakery.bakeryWrongCard66 = 0;
+            Bakery.bakeryOrderLimit66 = 0;
+            Bakery.bakeryCorrected65 = Bakery.bakeryServed65 = Bakery.bakeryTimeRelief65 = false;
+        }
 
         int IngredientFood65(int ingredient) => ingredient < 6 ? ingredient : ingredient + 3;
 
@@ -254,7 +272,7 @@ namespace RememberMe
                 1 => "Grandma: Flour, then… I’ve lost my place.\nGrace: Flour first. Then we’ll look at the next card.",
                 2 => "Grandma: Can I put the fruit on? I’d like to choose where it goes.\nGrace: Of course. I’ll slide the plate over to you.",
                 3 => "Grandma: Last week I couldn’t sit still. The doctor checked my heel and found my shoe had rubbed it raw.\nGrace: Want the chair over here so we can finish together?",
-                4 => "Grandma: Is this your auntie’s card? It was hers a minute ago, wasn’t it?\nGrace: Look at the name with me. Want to turn it so you can read it from there?",
+                4 => "Grandma: Is this your mum’s card? I thought I’d just put hers down.\nGrace: This one’s Auntie’s. Want to turn it so you can see her name?",
                 5 => "Grandma: Have we put that in already? I can’t tell which picture we’re on.\nGrace: Let’s set that picture aside. Which one would you like to do next?",
                 6 => "Grandma: A red button for the strawberry order. That’s how I marked the jam jars at the market. Here, this one still has thread on it.\nGrace: I’ll put it by Mum’s card. Next order can have its own button.",
                 7 => "Grandma: I nearly went over reaching for that bowl yesterday. Could you bring it down here? I can still measure from my chair.\nGrace: Here you go. You measure, and I’ll hold the bowl.",
