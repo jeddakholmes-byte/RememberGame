@@ -131,6 +131,11 @@ h2 {font:500 clamp(2.1rem,3.85vw,3.75rem)/1.22 var(--serif);letter-spacing:-.04e
 .keepsake figcaption i {font:italic .94rem var(--latin);color:#7a6a55}
 .section-line {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px}
 .section-line>p {font-size:.92rem;color:#aeb8b0}
+.end-mark {display:flex;align-items:center;justify-content:center;gap:10px;margin:44px 0 8px}
+.end-mark span {width:30px;height:1px;background:rgba(139,90,46,.4)}
+.end-mark i {width:6px;height:6px;border:1px solid var(--gold-deep);transform:rotate(45deg)}
+details[open] .chapter-desc {animation:chapter-in .5s var(--ease) both}
+@keyframes chapter-in {from {opacity:0;transform:translateY(-6px)}to {opacity:1;transform:none}}
 
 /* chapters */
 .chapters {background:radial-gradient(ellipse 50% 60% at 85% 30%,rgba(60,96,110,.22),transparent 70%),var(--ink)}
@@ -314,8 +319,79 @@ dialog video {width:100%;max-height:56svh;display:block;object-fit:contain;backg
 .survey-note strong {display:block;color:var(--gold);font-weight:600}
 .study-guide {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:5%}
 .study-guide p {font-size:.96rem;line-height:1.75;color:#c8d1c7}
-html:lang(en) {--serif:var(--latin)}
-html:lang(en) .nav-links a,html:lang(en) .nav-play {letter-spacing:.02em}
+
+/* ---------- English edition typography ----------
+   Cormorant Garamond (display) and Literata (reading) are self-hosted under
+   the SIL Open Font License (assets/fonts/OFL-*.txt). Only pages with
+   lang="en" reference them, so the Chinese edition downloads nothing extra. */
+@font-face {font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;font-display:swap;src:url(assets/fonts/cormorant-garamond.woff2) format("woff2")}
+@font-face {font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(assets/fonts/cormorant-garamond-italic.woff2) format("woff2")}
+@font-face {font-family:"Literata";font-style:normal;font-weight:400 600;font-display:swap;src:url(assets/fonts/literata.woff2) format("woff2")}
+@font-face {font-family:"Literata";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/literata-italic.woff2) format("woff2")}
+html:lang(en) {
+  --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --read:"Literata","Iowan Old Style",Charter,Georgia,serif;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --latin:var(--display); --serif:var(--display); --sans:var(--ui);
+}
+html:lang(en) body {font:400 1.02rem/1.75 var(--read);font-kerning:normal;font-variant-ligatures:common-ligatures;font-optical-sizing:auto}
+html:lang(en) p,html:lang(en) dd,html:lang(en) li {text-wrap:pretty;hanging-punctuation:first}
+html:lang(en) h2,html:lang(en) h3 {text-wrap:balance}
+
+/* display: headings and wordmark */
+html:lang(en) .wordmark {font-family:var(--display);font-weight:500;font-size:1.7rem;letter-spacing:-.01em}
+html:lang(en) .wordmark em {font-style:italic}
+html:lang(en) .hero h1 {font-family:var(--display);font-weight:500;letter-spacing:-.025em;line-height:.82}
+html:lang(en) .hero h1 em {font-family:var(--display);font-style:italic;font-weight:500;letter-spacing:-.02em;font-size:1.04em}
+html:lang(en) h2 {font-family:var(--display);font-weight:500;letter-spacing:-.012em;line-height:1.08}
+html:lang(en) h3 {font-family:var(--display);font-weight:600;letter-spacing:-.005em;line-height:1.2}
+html:lang(en) .feature h3,html:lang(en) .study-steps h3 {font-size:1.7rem}
+html:lang(en) .knock-copy h3 {font-size:clamp(1.8rem,2.6vw,2.25rem)}
+html:lang(en) .guide h3 {font-size:1.6rem}
+html:lang(en) .chapter-list summary span {font-family:var(--display);font-weight:600;font-size:1.6rem;letter-spacing:0}
+html:lang(en) .scene-name strong {font-family:var(--display);font-weight:600;font-size:1.2rem;letter-spacing:0;line-height:1.3}
+html:lang(en) .story-copy h2+p::first-letter {font:600 3.9em/.82 var(--display);margin:.06em .1em 0 0;color:#8b5a2e}
+html:lang(en) .sec-no,html:lang(en) .feature h3::before,html:lang(en) .study-steps>li::before {font-family:var(--display);font-style:italic;font-weight:500;letter-spacing:0}
+html:lang(en) .sec-no {font-size:1.1rem}
+html:lang(en) .feature h3::before {font-size:1.15rem}
+html:lang(en) .study-steps>li::before {font-size:1.7rem}
+html:lang(en) .film-head h2 i,html:lang(en) .keepsake figcaption i {font-family:var(--display);font-style:italic;font-weight:500}
+
+/* reading: long-form copy in Literata, no CJK tracking */
+html:lang(en) .hero-intro {font:400 1.14rem/1.7 var(--read);letter-spacing:0;max-width:30em}
+html:lang(en) .story-copy>p:not(.overline),html:lang(en) .feature p,html:lang(en) .chapter-desc p,html:lang(en) .knock-copy>p:last-child,
+html:lang(en) .guide>p,html:lang(en) .study-intro,html:lang(en) .study-steps li>p,html:lang(en) .study-guide p,html:lang(en) .survey-note,html:lang(en) .mobile-share p,html:lang(en) .support {line-height:1.72;letter-spacing:0;font-variant-numeric:oldstyle-nums proportional-nums}
+html:lang(en) #knock-feedback,html:lang(en) .film-description {font-family:var(--read);font-style:italic;letter-spacing:0}
+html:lang(en) .hero-intro i {font-style:italic}
+html:lang(en) .chapter-desc span {text-transform:uppercase;font-size:.68rem;letter-spacing:.1em}
+
+/* interface: labels, navigation and buttons in a clean sans */
+html:lang(en) .nav-links a,html:lang(en) .nav-play,html:lang(en) .language-link {font:500 .9rem/2 var(--ui);letter-spacing:.01em}
+html:lang(en) .nav-play {line-height:1.4}
+html:lang(en) .solid-btn,html:lang(en) .study-action,html:lang(en) .knock,html:lang(en) .film-head button {font-family:var(--ui);font-weight:600;letter-spacing:.015em}
+html:lang(en) .film-link {font:500 .95rem/1.4 var(--ui);letter-spacing:.005em}
+html:lang(en) .overline,html:lang(en) .overline [lang="en"] {font:600 .72rem/1.5 var(--ui);letter-spacing:.16em;text-transform:uppercase;opacity:1}
+html:lang(en) .overline .sec-no {font:italic 500 1.12rem/1 var(--display);letter-spacing:0;text-transform:none}
+html:lang(en) .scroll-sign {font:500 .76rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+html:lang(en) .scene-name span {font:600 .66rem/1.4 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+html:lang(en) .chapter-list small {font:600 .68rem/1.4 var(--ui);letter-spacing:.12em;text-transform:uppercase;min-width:5.6em}
+html:lang(en) .chapter-desc span,html:lang(en) .keepsake figcaption,html:lang(en) .chapter-figure figcaption {font-family:var(--ui);letter-spacing:.02em}
+html:lang(en) .chapter-figure figcaption {font-size:.86rem}
+html:lang(en) .section-line>p,html:lang(en) .guide dt,html:lang(en) .guide dd,html:lang(en) .footer-inner>span,html:lang(en) .footer-inner>a:last-child,html:lang(en) #copy-status {font-family:var(--ui);letter-spacing:0}
+html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
+@media(max-width:760px){
+  html:lang(en) body {font-size:1rem}
+  html:lang(en) .hero-intro {font-size:1.06rem}
+  html:lang(en) .wordmark {font-size:1.5rem}
+  html:lang(en) .hero h1 {font-size:clamp(4rem,21vw,6.4rem)}
+  html:lang(en) .chapter-list summary span {font-size:1.45rem}
+  html:lang(en) .chapter-list small {min-width:4.8em}
+  html:lang(en) .hero-actions {flex-wrap:wrap;gap:14px 18px}
+  html:lang(en) .hero .solid-btn,html:lang(en) .film-link {white-space:nowrap}
+  html:lang(en) .hero .solid-btn {min-width:0;padding-inline:1.3rem}
+  html:lang(en) .scene-name strong {white-space:nowrap;font-size:1.02rem}
+}
+@media(max-width:400px){html:lang(en) .nav-shell .wordmark {font-size:1.34rem}}
 @media(max-width:760px){
   .nav-shell {gap:9px}.nav-play {padding-inline:.7rem}.language-link {padding:8px 0}
   .study-steps,.study-guide {grid-template-columns:1fr;gap:24px}
