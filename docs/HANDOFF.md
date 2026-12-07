@@ -12,9 +12,11 @@ The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) prese
 
 ## v77 browser startup
 
-The 48 data parts total 395,308,165 compressed bytes. A cold start can take several minutes. Part URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver) and passes verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. A rejected or mismatched range restarts that part from byte zero. The page checks WebGL 2 before downloading and displays the failing stage and error on a failed download or launch. Run `node --test tools/test-web-playtest-download.cjs` to verify decoding and resume behavior.
+The 48 data parts total 395,297,986 compressed bytes. A cold start can take several minutes. Part URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver) and passes verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. A rejected or mismatched range restarts that part from byte zero. The page checks WebGL 2 before downloading and displays the failing stage and error on a failed download or launch. Run `node --test tools/test-web-playtest-download.cjs` to verify decoding and resume behavior.
 
 The play link supports desktop browsers. Phones and tablets see a bilingual notice before the browser requests any game files. The same rule applies to the embedded entry and to iPads requesting a desktop site. Run `node tools/check-web-desktop-entry.cjs <play-url>` with Playwright and Chromium to verify mobile and touch-laptop access.
+
+The opening team credit clears its fade before the title menu can restore a save. Test this path by saving in the night bedroom, reopening the page and choosing the autosave from Load Game.
 
 # v77 bakery and localization
 
