@@ -58,8 +58,9 @@ page = page.replace("'Build/", f"'{build}/")
 page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUrl: '{build}/StreamingAssets'")
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
+loading_query = args.revision or f"{args.version}-hearth"
 page = page.replace("  <script>", f'  <script src="{build}/{downloader}"></script>\n'
-                    '  <script src="loading-music.js"></script>\n  <script>', 1)
+                    f'  <script src="loading-music.js?v={loading_query}"></script>\n  <script>', 1)
 start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
 loader = re.search(r"loader\.src = ('[^']+');", page)[1]

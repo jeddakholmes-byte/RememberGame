@@ -110,3 +110,4 @@ Source 2e00a406c16e4a6ba2552fd214933f39d797e88d
 TITLE_WINDING_WEB_PASS: 3 visible poses with fixed box before crossfade
 HEADPHONES_PASS local: both languages, icon, 1280/390/320 px, loading music toggle
 V77_TITLE_WINDING_PASS: frame sequence precedes the automatic cover change.
+LOADING_MUSIC_FADE_PASS: starts at silence, rises to .55 over 900 ms, and fades out before release.
