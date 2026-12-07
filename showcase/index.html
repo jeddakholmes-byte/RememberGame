@@ -38,7 +38,7 @@
           <p class="overline on-dark hero-genre"><span class="rule"></span><span>叙事冒险游戏</span> <span aria-hidden="true">/</span> <span lang="en">Narrative Adventure</span></p>
           <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
           <p class="hero-intro">七岁的格蕾丝又被雷声惊醒了。<br>她在奶奶门外，轻轻唱起了两个人都熟悉的歌。</p>
-          <div class="hero-actions"><a class="solid-btn" href="#story">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>看第一关实机预告</a></div>
+          <div class="hero-actions"><a class="solid-btn" href="#story">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>看短片《再玩一局，好吗？》</a></div>
           <button class="music-toggle" id="music-toggle" aria-label="游戏原声" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="music-label">播放游戏原声</span></button>
           <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
           <span id="music-error" role="status"></span>
@@ -88,12 +88,12 @@
     <section class="mechanics paper" id="play" aria-labelledby="play-title"><div class="shell">
       <p class="overline"><span class="sec-no" lang="en">03</span><span class="rule"></span>交互玩法 <span lang="en">Ways to Play</span></p>
       <div class="preview-cut" id="trailer">
-        <div class="cut-copy"><p class="cut-credit">第一关实机预告 · 0:26</p><h2 id="play-title">爸爸手里那张照片，谁拍的？</h2><p>站在墓园里，格蕾丝只看得见照片的一面。等画面转到厨房，留意一下她和奶奶鼻尖上的面粉。拍照的那个人，当时坐在哪儿？</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">看故事短片《照片的折角》</a></div>
-        <figure><video id="opening-teaser" controls playsinline preload="none" width="960" height="720" poster="assets/first-chapter.webp" aria-label="第一关实机预告"><source src="assets/first-chapter.mp4" type="video/mp4"><track kind="captions" src="assets/first-chapter-zh.vtt" srclang="zh" label="中文" default><track kind="captions" src="assets/first-chapter-en.vtt" srclang="en" label="English"><a href="assets/first-chapter.mp4">第一关实机预告</a></video><figcaption>开发版实机节选 · 墓园与厨房</figcaption></figure>
+        <div class="cut-copy"><p class="cut-credit">格蕾丝的厨房记忆 · 0:41</p><h2 id="play-title">再玩一局，好吗？</h2><p>那天我跟爸爸去给奶奶送花。可是一推开厨房门，她还站在老地方，等我过去。连桌上那几只罐子，都跟上次玩的时候一样。</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">看故事短片《照片的折角》</a></div>
+        <figure><video id="opening-teaser" controls playsinline preload="none" width="960" height="540" poster="assets/first-chapter.webp?round=2" aria-label="再玩一局，好吗？"><source src="assets/first-chapter.mp4?round=2" type="video/mp4"><track kind="captions" src="assets/first-chapter-zh.vtt?round=2" srclang="zh" label="中文" default><track kind="captions" src="assets/first-chapter-en.vtt?round=2" srclang="en" label="English"><a href="assets/first-chapter.mp4?round=2">再玩一局，好吗？</a></video><figcaption>游戏实录与原画剪辑</figcaption></figure>
       </div>
       <div class="memory-intro"><h3>从桌上挑一张卡。</h3><p>翻到背面，听听这件小事是谁记得的。</p></div>
       <div class="memory-cards">
-        <details class="memory-card"><summary><img src="assets/ingredients.webp" width="650" height="360" loading="lazy" alt=""><span>奶奶指的那只罐子</span></summary><div class="card-back"><p>「我把面粉装在这罐了吗？我才刚装好呢。」她的手还搭在盖子上。</p><div class="tin-options"><button type="button" aria-pressed="false" data-tin-note="里面是黄油。奶奶也愣了一下。她记得早上装过罐子，一时却想不起面粉放在哪儿了。旁边那只盖子还敞着。">跟着奶奶指的翻</button><button type="button" aria-pressed="false" data-tin-note="手指沾白了。奶奶笑起来，说自己这星期买了两回面粉，幸好今天来的人多。">看看敞开的那罐</button></div><p class="tin-reply" role="status"></p></div></details>
+        <details class="memory-card"><summary><img src="assets/ingredients.webp" width="650" height="360" loading="lazy" alt=""><span>留在桌上的两只罐子</span></summary><div class="card-back"><p>两只盖子搁在桌边。奶奶看了看黄油，又看了看你。这一回，你想怎么陪她玩？</p><div class="tin-options"><button type="button" aria-pressed="false" data-tin-note="奶奶用指尖碰了一下，笑了。「前两天买面粉，我付了两回钱。还是人家摊主追出来还我的。」">把面粉推近一点</button><button type="button" aria-pressed="false" data-tin-note="你松开罐盖。奶奶把袖口往上捋了捋：「轮到我了啊。这回你可别偷看。」">等奶奶挑下一只</button></div><p class="tin-reply" role="status"></p></div></details>
         <details class="memory-card"><summary><img src="assets/recipe.webp" width="650" height="360" loading="lazy" alt=""><span>食谱上单独的一页</span></summary><div class="card-back"><p>爸爸有一回念食谱念得太快，妈妈还在称面粉，他已经念到面团了。妈妈接过本子，给面粉画了一页，给木勺也画了一页。后来，她想翻页的时候才叫他。</p></div></details>
         <details class="memory-card"><summary><img src="assets/kitchen-small.webp" width="650" height="360" loading="lazy" alt=""><span>两个人鼻尖上的面粉</span></summary><div class="card-back"><p>奶奶本来想替格蕾丝擦掉鼻尖上的面粉。看看她自己的鼻子，就知道格蕾丝是怎么还手的。下次在屋里遇见这张照片，再仔细看看是谁没有入镜。</p></div></details>
       </div>

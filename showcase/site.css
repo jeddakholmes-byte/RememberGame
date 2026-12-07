@@ -421,7 +421,7 @@ html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
 .cut-copy>p:not(.cut-credit),.memory-intro p,.card-back p {line-height:1.8}
 .fold-more {display:inline-block;margin-top:1rem;color:#51412b;text-decoration:underline;text-underline-offset:.25em}
 .preview-cut figure {min-width:0;margin:0}
-.preview-cut video {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#101817;border-radius:5px}
+.preview-cut video {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#101817;border-radius:5px}
 .preview-cut figcaption {margin-top:.45rem}
 .memory-intro {margin-bottom:1.4rem}
 .memory-intro h3 {font-size:clamp(1.6rem,3vw,2.4rem);margin:0}

@@ -8,7 +8,7 @@ Pantry pairs has five trays (rows × columns): 2 × 2, 2 × 3, 3 × 4, 3 × 4 an
 
 ## Game showcase
 
-Share the showcase with `#trailer` for a 26-second edit of development gameplay from the cemetery and kitchen. Both languages offer caption tracks, three explorable story cards and two responses to Eleanor’s pantry hint. The player requests the video on play.
+The showcase link `#trailer` opens *One More Round?*, a 41-second film. Game footage carries Grace from the funeral to the kitchen. Game illustrations and an animated insert show a matching pair, then Eleanor’s mistaken hint and two different ingredients. The bilingual captions adapt the dialogue for the film. The first story card continues from the open tins.
 
 The approved kitchen and glasshouse paintings are stored in `art/showcase/`. The showcase uses three WebP sizes for each. Its title and animated winding key use the game artwork and Great Vibes. Its optional opening music pauses during the short film. The storm introduction follows the shared song.
 
