@@ -104,3 +104,9 @@ V59_SPATIAL_PASS: room edges, open floor, independent solid images, bedroom esca
 V72_TITLE_GALLERY_PASS: three paintings, rain, and both languages retain focus.
 The 77.0 release players use the same managed assembly and WebAssembly code as the full route builds.
 V65_BAKERY_REGRESSION_PASS on the Windows 77.0 player.
+
+Loading and title update
+Source 2e00a406c16e4a6ba2552fd214933f39d797e88d
+TITLE_WINDING_WEB_PASS: 3 visible poses with fixed box before crossfade
+HEADPHONES_PASS local: both languages, icon, 1280/390/320 px, loading music toggle
+V77_TITLE_WINDING_PASS: frame sequence precedes the automatic cover change.

@@ -26,9 +26,16 @@
       font: 1rem/1.55 system-ui, "Microsoft YaHei", sans-serif; }
     .loading-copy small { color: #e0ceb1; }
     .waiting-note { margin: 0; color: #f2d7a1; font-family: Georgia, "Microsoft YaHei", serif; }
+    body:not(.embedded) #stage:has(#loading:not([hidden])) { width: 100%; min-height: 16rem; }
+    .headphone-tip { display: flex; align-items: center; gap: .55rem; margin: 0;
+      color: #f2d7a1; text-align: left; font-size: .9em; }
+    .headphone-tip svg { width: 1.5rem; height: 1.5rem; flex: none; }
     @media (max-width: 480px) {
       #loading { padding: 12px; }
       .loading-copy { gap: .55rem; font-size: .85rem; line-height: 1.4; }
+    }
+    @media (max-width: 360px) {
+      body:not(.embedded) #stage:has(#loading:not([hidden])) { min-height: 18rem; }
     }
     #stage:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     #stage:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
@@ -53,7 +60,19 @@
     </header>
     <div id="stage">
       <canvas id="unity-canvas" tabindex="0" aria-label="Remember Me game"></canvas>
-      <div id="loading" role="status" aria-live="polite">正在加载 Remember Me / Loading Remember Me…</div>
+      <div id="loading" role="status" aria-live="polite">
+        <div class="loading-copy">
+          <strong id="loading-message">正在加载 Remember Me / Loading Remember Me…</strong>
+          <p class="headphone-tip">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 16v-4a9 9 0 1 1 18 0v4"/>
+              <rect x="3" y="13" width="4" height="7" rx="1.5"/>
+              <rect x="17" y="13" width="4" height="7" rx="1.5"/>
+            </svg>
+            <span><span lang="zh-CN">建议戴上耳机，获得最佳体验</span><br><span lang="en">Wear headphones for the best experience.</span></span>
+          </p>
+        </div>
+      </div>
       <button id="fullscreen" type="button" aria-controls="stage" aria-pressed="false" hidden>Fullscreen</button>
       <p id="fullscreen-status" role="status" hidden></p>
     </div>
@@ -64,6 +83,7 @@
     document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
     const canvas = document.querySelector('#unity-canvas');
     const loading = document.querySelector('#loading');
+    const loadingMessage = document.querySelector('#loading-message');
     const stage = document.querySelector('#stage');
     const fullscreen = document.querySelector('#fullscreen');
     const fullscreenStatus = document.querySelector('#fullscreen-status');
@@ -96,7 +116,7 @@
         }
       });
     }
-    const buildRevision = 'v77-hearth';
+    const buildRevision = "v77-headphones-winding";
     const config = {
       dataUrl: 'Build/v77/WebGL-v77.data.unityweb.part01',
       frameworkUrl: 'Build/v77/WebGL-v77.framework.js.unityweb',
@@ -109,8 +129,12 @@
     };
 
     const dataParts = ["Build/v77/WebGL-v77.data.unityweb.part01", "Build/v77/WebGL-v77.data.unityweb.part02", "Build/v77/WebGL-v77.data.unityweb.part03", "Build/v77/WebGL-v77.data.unityweb.part04", "Build/v77/WebGL-v77.data.unityweb.part05", "Build/v77/WebGL-v77.data.unityweb.part06", "Build/v77/WebGL-v77.data.unityweb.part07", "Build/v77/WebGL-v77.data.unityweb.part08", "Build/v77/WebGL-v77.data.unityweb.part09", "Build/v77/WebGL-v77.data.unityweb.part10", "Build/v77/WebGL-v77.data.unityweb.part11", "Build/v77/WebGL-v77.data.unityweb.part12", "Build/v77/WebGL-v77.data.unityweb.part13", "Build/v77/WebGL-v77.data.unityweb.part14", "Build/v77/WebGL-v77.data.unityweb.part15", "Build/v77/WebGL-v77.data.unityweb.part16", "Build/v77/WebGL-v77.data.unityweb.part17", "Build/v77/WebGL-v77.data.unityweb.part18", "Build/v77/WebGL-v77.data.unityweb.part19", "Build/v77/WebGL-v77.data.unityweb.part20", "Build/v77/WebGL-v77.data.unityweb.part21", "Build/v77/WebGL-v77.data.unityweb.part22", "Build/v77/WebGL-v77.data.unityweb.part23", "Build/v77/WebGL-v77.data.unityweb.part24", "Build/v77/WebGL-v77.data.unityweb.part25", "Build/v77/WebGL-v77.data.unityweb.part26", "Build/v77/WebGL-v77.data.unityweb.part27", "Build/v77/WebGL-v77.data.unityweb.part28", "Build/v77/WebGL-v77.data.unityweb.part29", "Build/v77/WebGL-v77.data.unityweb.part30", "Build/v77/WebGL-v77.data.unityweb.part31", "Build/v77/WebGL-v77.data.unityweb.part32", "Build/v77/WebGL-v77.data.unityweb.part33", "Build/v77/WebGL-v77.data.unityweb.part34", "Build/v77/WebGL-v77.data.unityweb.part35", "Build/v77/WebGL-v77.data.unityweb.part36", "Build/v77/WebGL-v77.data.unityweb.part37", "Build/v77/WebGL-v77.data.unityweb.part38", "Build/v77/WebGL-v77.data.unityweb.part39", "Build/v77/WebGL-v77.data.unityweb.part40", "Build/v77/WebGL-v77.data.unityweb.part41", "Build/v77/WebGL-v77.data.unityweb.part42", "Build/v77/WebGL-v77.data.unityweb.part43", "Build/v77/WebGL-v77.data.unityweb.part44", "Build/v77/WebGL-v77.data.unityweb.part45", "Build/v77/WebGL-v77.data.unityweb.part46", "Build/v77/WebGL-v77.data.unityweb.part47", "Build/v77/WebGL-v77.data.unityweb.part48"];
-    const totalBytes = 394318220;
+    const totalBytes = 395307082;
     const partBytes = 8388608;
+    const revisionQuery = '?build=' + encodeURIComponent(buildRevision);
+    const downloadParts = dataParts.map(part => part + revisionQuery);
+    config.frameworkUrl += revisionQuery;
+    config.codeUrl += revisionQuery;
     // Unity requests its WASM after the data is assembled. Warm that request during the download.
     const wasmPreload = document.createElement('link');
     wasmPreload.rel = 'preload';
@@ -119,8 +143,9 @@
     wasmPreload.href = config.codeUrl;
     document.head.append(wasmPreload);
     const loader = document.createElement('script');
-    loader.src = 'Build/v77/WebGL-v77.loader.js';
-    const loadingMessage = document.createElement('strong');
+    loader.src = 'Build/v77/WebGL-v77.loader.js' + revisionQuery;
+    const loadingStatus = document.createElement('strong');
+    loadingStatus.id = 'loading-message';
     const sessionMessage = document.createElement('small');
     const waitingNote = document.createElement('p');
     waitingNote.className = 'waiting-note';
@@ -141,11 +166,14 @@
     }
     showWaitingLine();
     const waitingTimer = setInterval(showWaitingLine, 6500);
-    loadingMessage.textContent = '正在准备在线试玩 / Preparing the browser game…';
+    loadingStatus.textContent = '正在准备在线试玩 / Preparing the browser game…';
     sessionMessage.textContent = '网页试玩无需安装。关闭标签页后，本次临时下载的游戏数据会自动清理。 / No app is installed. The temporary game download is released when you close this tab.';
     const loadingContent = document.createElement('div');
     loadingContent.className = 'loading-copy';
-    loadingContent.append(loadingMessage, waitingNote, sessionMessage);
+    const headphoneTip = loading.querySelector('.headphone-tip');
+    loadingContent.append(loadingStatus, waitingNote);
+    if (headphoneTip) loadingContent.append(headphoneTip);
+    loadingContent.append(sessionMessage);
     loading.replaceChildren(loadingContent);
     const stopLoadingMusic = globalThis.startLoadingMusic?.(loadingContent, sessionMessage);
     config.cacheControl = () => 'no-store';
@@ -153,7 +181,7 @@
       stopLoadingMusic?.();
       clearInterval(waitingTimer);
       waitingNote.remove();
-      loadingMessage.textContent = '游戏加载失败 / The game could not load';
+      loadingStatus.textContent = '游戏加载失败 / The game could not load';
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = '重试下载 / Retry';
@@ -166,14 +194,14 @@
       let dataObjectUrl;
       try {
         const mb = bytes => (bytes / 1048576).toFixed(1);
-        const payload = await downloadPlaytestData(dataParts, partBytes, totalBytes, (bytes, retrying) => {
+        const payload = await downloadPlaytestData(downloadParts, partBytes, totalBytes, (bytes, retrying) => {
           const percentage = Math.floor(100 * bytes / totalBytes);
-          loadingMessage.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
+          loadingStatus.textContent = `${retrying ? '正在重试 / Retrying' : '正在下载游戏 / Downloading the game'} · ${mb(bytes)} / ${mb(totalBytes)} MB (${percentage}%)`;
         });
         dataObjectUrl = URL.createObjectURL(payload);
         config.dataUrl = dataObjectUrl;
         await createUnityInstance(canvas, config, (progress) => {
-          loadingMessage.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
+          loadingStatus.textContent = `正在启动游戏 / Starting the game · ${Math.round(100 * progress)}%`;
         });
         loading.hidden = true;
         stopLoadingMusic?.();
