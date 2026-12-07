@@ -1,12 +1,18 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+## v77 playtest feedback patch
+
+Grace overhears her parents talk about Grandma’s Alzheimer’s diagnosis, her memory near the end of her life and the music box she kept close. At the grave, Grace reads Eleanor Vance’s full name. In the flashback, Eleanor identifies the person waiting at the door as her own mother.
+
+Pantry pairs has five trays (rows × columns): 2 × 2, 2 × 3, 3 × 4, 3 × 4 and 4 × 4. The five family orders start with two untimed recipes and end with three timed recipes of three, four and five ingredients. Eleanor uses her market buttons, asks for company and a bowl she can reach, mixes up a customer’s card and loses her place among the ingredient pictures. Grace can help during these scenes while the clock pauses. A save from the old order sequence resumes at the corresponding stage or at the start of the next matching recipe.
+
 ## Game showcase
 
-The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) at `showcase/` presents the v77 artwork, four chapter selections, the in-game film *The Fold*, and a two-tap web interaction. Pages serves it independently from the Unity download. Phones can browse the showcase and copy the computer play link.
+The [showcase](https://jeddakholmes-byte.github.io/RememberGame/showcase/) presents the v77 artwork, four chapter selections, the in-game film *The Fold*, and a two-tap web interaction. It introduces the story and the five-round activities and links directly to the existing desktop v77 entry. Phones can browse the showcase and copy that link.
 
 ## v77 browser startup
 
-The 48 data parts total 395,307,082 compressed bytes. Their URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver), retries interrupted ranges and feeds verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. The underlying build is unchanged. Run `node --test tools/test-web-playtest-download.cjs` to check both decoding paths and range recovery.
+The 48 data parts total 395,308,165 compressed bytes. A cold start can take several minutes. Part URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver) and passes verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. A rejected or mismatched range restarts that part from byte zero. The page checks WebGL 2 before downloading and displays the failing stage and error on a failed download or launch. Run `node --test tools/test-web-playtest-download.cjs` to verify decoding and resume behavior.
 
 The play link supports desktop browsers. Phones and tablets see a bilingual notice before the browser requests any game files. The same rule applies to the embedded entry and to iPads requesting a desktop site. Run `node tools/check-web-desktop-entry.cjs <play-url>` with Playwright and Chromium to verify mobile and touch-laptop access.
 

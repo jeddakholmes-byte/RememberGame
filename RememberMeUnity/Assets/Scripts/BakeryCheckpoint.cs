@@ -24,9 +24,16 @@ namespace RememberMe
         void RestoreBakery(BakeryCheckpoint save)
         {
             if (Bakery == null || Bakery.bakeryComplete) return;
+            bool changedOrder = !Bakery.bakeryFiveOrders && Bakery.bakeryOrder65 >= 3 && Bakery.bakeryOrder65 <= 8;
             bool wasResuming=resumingChapter;
             resumingChapter=true;
             OpenBakery64();
+            if (changedOrder)
+            {
+                bakeryOverlay.SetAsLastSibling();
+                resumingChapter = wasResuming;
+                return;
+            }
             bakeryFirstLid=save.first;
             bakerySecondLid=save.second;
             bakeryMatches=save.matches;

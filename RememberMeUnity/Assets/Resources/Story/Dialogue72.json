@@ -577,6 +577,30 @@
       "thought": false
     },
     {
+      "source": "Near the end, Mum would ask if Grace had been by, even while Grace was sitting beside her.",
+      "en": "Near the end, Mum would ask if Grace had been by, even while Grace was sitting beside her.",
+      "zh": "到最后那阵子，格蕾丝明明就坐在妈身边，她还会问，格蕾丝今天来过吗？",
+      "thought": false
+    },
+    {
+      "source": "The doctor said Alzheimer’s was making it harder for her to recognize people and remember what had just happened.",
+      "en": "The doctor said Alzheimer’s was making it harder for her to recognize people and remember what had just happened.",
+      "zh": "医生说，阿尔茨海默病会让她越来越难认出熟悉的人，也越来越难记住刚发生的事。",
+      "thought": false
+    },
+    {
+      "source": "And yet she held on to this box. Even before she opened it, she’d hum the tune inside.",
+      "en": "And yet she held on to this box. Even before she opened it, she’d hum the tune inside.",
+      "zh": "可她一直攥着这个木盒。盖子还没掀开呢，她就能哼出里头那支曲子。",
+      "thought": false
+    },
+    {
+      "source": "She put the music box in there for Grace. Keep it dry tomorrow. Give it to her yourself when you’re ready.",
+      "en": "She put the music box in there for Grace. Keep it dry tomorrow. Give it to her yourself when you’re ready.",
+      "zh": "她特意把八音盒装进去，要留给格蕾丝。明天别淋湿了，等你准备好了，再亲手交给她。",
+      "thought": false
+    },
+    {
       "source": "She kept the music box beside her pillow. She packed it in this wooden box for Grace. Keep it dry and give it to her when you’re ready.",
       "zh": "带上吧。她以前总把八音盒放在枕头边，后来特意装进这个木盒，要留给格蕾丝。明天别淋湿了，你找个时候交给她。",
       "en": "Yes. She used to keep the music box beside her pillow. She put it in here for Grace. Keep it out of the rain and give it to her when you’re ready.",
@@ -866,7 +890,7 @@
     },
     {
       "source": "Eleanor Vance. I know how to read it—Mom taught me.",
-      "zh": "埃莉诺·万斯。奶奶，原来这是你的全名。",
+      "zh": "Eleanor Vance……埃莉诺·万斯。奶奶，这就是你的全名啊。",
       "en": "Eleanor Vance. Grandma, that’s your whole name.",
       "thought": false
     },
@@ -1022,7 +1046,7 @@
     },
     {
       "source": "My mother waits in her coat if I'm late. I'll show her the pictures when I get there.",
-      "zh": "我一回去晚了，妈妈就披着外套在门口等。我到家就把照片给她看。",
+      "zh": "我得回我小时候住的那个家。我妈还披着外套在门口等我呢。我回去就把照片给她看。",
       "en": "My mother puts her coat on and waits by the door if I’m late. I’ll show her the photographs when I get home.",
       "thought": false
     },
@@ -1064,8 +1088,8 @@
     },
     {
       "source": "She waits with her coat on when I’m late.",
-      "zh": "她肯定还穿着外套站在那儿。我说好要回去的。",
-      "en": "She waits with her coat on when I’m late.",
+      "zh": "我妈肯定还穿着外套在门口等我。我说好要回去的。",
+      "en": "My mother must still be by the door with her coat on. I told her I’d come back.",
       "thought": false
     },
     {
@@ -1202,7 +1226,7 @@
     },
     {
       "source": "I nearly rang Eleanor to tell her what James said. I had my hand in my pocket for the phone.",
-      "zh": "我差点就给埃莉诺打电话，告诉她詹姆斯说了什么。手都伸进口袋里准备掏手机了。",
+      "zh": "我差点就给你奶奶打电话了。我还想着，得把詹姆斯说的话告诉埃莉诺。手都伸进口袋里摸手机了。",
       "en": "I nearly called Eleanor to tell her what James said. My hand was already in my pocket, reaching for my phone.",
       "thought": false
     },
@@ -7339,15 +7363,15 @@
       "thought": false
     },
     {
-      "source": "Is this your auntie’s card? It was hers a minute ago, wasn’t it?",
-      "en": "Is this your auntie’s card? It was hers a minute ago, wasn’t it?",
-      "zh": "这张是你姑姑的吗？刚才好像是她点的……",
+      "source": "Is this your mum’s card? I thought I’d just put hers down.",
+      "en": "Is this your mum’s card? I thought I’d just put hers down.",
+      "zh": "这是你妈妈的点单卡吗？我怎么记得刚刚放下的就是她那张。",
       "thought": false
     },
     {
-      "source": "Look at the name with me. Want to turn it so you can read it from there?",
-      "en": "Look at the name with me. Want to turn it so you can read it from there?",
-      "zh": "咱们一起看看名字。我把卡转过去，你在那边也能看清，好吗？",
+      "source": "This one’s Auntie’s. Want to turn it so you can see her name?",
+      "en": "This one’s Auntie’s. Want to turn it so you can see her name?",
+      "zh": "这张是姑姑的。把卡朝你那边转一下，你就能看清她的名字了，好吗？",
       "thought": false
     },
     {

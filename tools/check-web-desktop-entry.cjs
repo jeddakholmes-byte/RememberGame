@@ -5,6 +5,7 @@ async function main() {
   const url = new URL(process.argv[2]);
   const browser = await chromium.launch({
     executablePath: process.env.REMEMBER_BROWSER,
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     proxy: process.env.REMEMBER_PROXY ? { server: process.env.REMEMBER_PROXY } : undefined
   });
   const cases = [

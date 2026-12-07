@@ -18,7 +18,7 @@ namespace RememberMe
         public int bakeryWrongCard66;
         public float bakeryOrderLimit66;
         public int bakeryTinStories70, bakeryShopStories70, bakeryDadLine70, bakeryRaceWins70;
-        public bool bakeryGrandmaWon70;
+        public bool bakeryGrandmaWon70, bakeryFiveOrders;
     }
 
     public sealed partial class KitchenPrototype
@@ -75,6 +75,7 @@ namespace RememberMe
         void OpenBakery64()
         {
             if (BakeryOpen || Bakery.bakeryComplete) return;
+            RestoreBakeryProgress();
             if (!kitchenCanvas) CreateKitchenCanvas();
             var go = new GameObject("Family bakery", typeof(RectTransform), typeof(Image));
             bakeryOverlay = (RectTransform)go.transform;
@@ -243,8 +244,9 @@ namespace RememberMe
                 bakeryPhaseAt = Time.unscaledTime;
             }
 
-            BakeryText(bakeryPage, new Rect(32, 4, 495, 43), Bakery.signName, 32, BakeryCream, bold: true);
-            BakeryText(bakeryPage, new Rect(34, 43, 495, 21), phase, 16, BakeryGold);
+            bool pairing = memory && !BakerySetupPending;
+            BakeryText(bakeryPage, new Rect(32, 4, 495, 43), pairing ? phase : Bakery.signName, 32, BakeryCream, bold: true);
+            BakeryText(bakeryPage, new Rect(34, 43, 495, 21), pairing ? Bakery.signName : phase, 16, BakeryGold);
             if (BakerySetupPending)
                 PaintBakeryScene("BakerySetup67", "Help Grandma set out the tins",
                     "Grandma: Help me pair these up before the family comes. I’ve put the same thing in two tins.",

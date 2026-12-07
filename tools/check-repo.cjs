@@ -51,7 +51,7 @@ else {
     const names = new Set(assets.map(([, name]) => name));
     const parts = html.match(/const dataParts = (\[[^\n]+\]);/);
     if (parts) for (const part of JSON.parse(parts[1])) names.add(part);
-    for (const [, helper] of html.matchAll(/import\('\.\/([^'?]+\.js)(?:\?[^']*)?'\)/g)) names.add(helper);
+    for (const [, helper] of html.matchAll(/import\('\.\/([^'?]+\.js)(?:\?[^']*)?'(?:\s*\+\s*revisionQuery)?\)/g)) names.add(helper);
     const expectedBytes = html.match(/const totalBytes = (\d+);/);
     if (parts && expectedBytes) {
       const files = JSON.parse(parts[1]).map(name => path.join(webRoot, name));

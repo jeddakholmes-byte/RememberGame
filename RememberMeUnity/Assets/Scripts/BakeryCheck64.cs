@@ -118,12 +118,6 @@ namespace RememberMe
             {
                 if (round == 1) yield return BakeryQaGrandmaTins(1);
                 if (round == 2) yield return BakeryQaGrandmaTins(2);
-                if (round == 4)
-                {
-                    yield return BakeryQaClick("Skip this tray");
-                    if (Bakery.bakeryRound != round + 1) throw new InvalidOperationException("Skip did not advance the tray.");
-                    continue;
-                }
                 for (int token = 0; token < bakeryDeck.Length / 2; token++)
                 {
                     yield return BakeryQaClick("Tin " + BakeryCoordinate(Array.IndexOf(bakeryDeck, token)));
@@ -145,7 +139,7 @@ namespace RememberMe
             }
             for (int order = Bakery.bakeryOrder65; order < BakeryOrderCount; order++)
             {
-                int count = order < 4 ? 3 : order < 7 ? 4 : 5;
+                int count = order < 3 ? 3 : order + 1;
                 if (BakeryCount(RecipeMask65(false)) != count || OrderTimed65 != (order >= 2))
                     throw new InvalidOperationException("Wrong order progression at order " + order);
                 if (order == 0) yield return Capture("v65-03-first-order");
@@ -193,7 +187,7 @@ namespace RememberMe
                         yield return BakeryQaClick(BakeryFoods[i]);
                         if (BakeryCardStory) yield return VerifyBakeryCardStory(order);
                     }
-                if (order == 7) yield return Capture("v65-05-five-ingredients");
+                if (order == 4) yield return Capture("v65-05-five-ingredients");
                 yield return BakeryQaClick("Check and serve");
                 if (order == 1)
                 {

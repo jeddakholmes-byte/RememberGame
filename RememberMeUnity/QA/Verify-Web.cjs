@@ -56,13 +56,15 @@ async function main() {
       void dialog.dismiss();
     });
     page.on('console', message => {
-      if (/REMEMBER_|KITCHEN_|V63_/.test(message.text())) console.log(message.text());
+      if (/REMEMBER_|KITCHEN_|V63_|V65_COMPLETE_PASS|V77_/.test(message.text())) console.log(message.text());
       if (/^(?:RuntimeError|Uncaught|InvalidOperationException|NullReferenceException)/.test(message.text())) errors.push(message.text());
     });
 
-    const notice = (pattern, timeout = 120000) => page.waitForEvent('console', {
-      predicate: message => pattern.test(message.text()), timeout,
-    });
+    function notice(pattern, timeout = 120000) {
+      const event = page.waitForEvent('console', {predicate: message => pattern.test(message.text()), timeout});
+      event.catch(() => {});
+      return event;
+    }
     const start = async (suffix = '') => {
       const title = notice(/REMEMBER_TITLE_READY/);
       await page.goto(url + suffix, { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -84,8 +86,8 @@ async function main() {
       console.log('V63_WEB_STARTUP_PASS: ordinary title, keyboard focus and Load Game');
       return;
     }
-    const firstAct = notice(/REMEMBER_ACT_II_BRIDGE_PASS/, 600000);
-    const ending = notice(/V63_FAMILY_ROUTE_PASS:.*ending=count_to_two/, 1200000);
+    const firstAct = notice(/REMEMBER_SMOKE_PASS/, 600000);
+    const ending = notice(/V65_COMPLETE_PASS:.*ending count_to_two/, 1200000);
     await start('?remember-smoke=1');
     await Promise.all([firstAct, ending]);
     await page.screenshot({path: path.join(captures, 'Web-Care-Card.png')});

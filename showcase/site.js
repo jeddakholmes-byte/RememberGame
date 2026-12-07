@@ -1,6 +1,7 @@
 "use strict";
 
-const gameUrl = "https://jeddakholmes-byte.github.io/RememberGame/";
+const gameLink = document.querySelector(".visit .desktop-play");
+const gameUrl = gameLink.href;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const scenes = {
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
@@ -197,7 +198,7 @@ if (mobile) {
   navPlay.href = "#visit";
   navPlay.textContent = "如何试玩";
   navPlay.removeAttribute("target");
-  document.querySelector(".visit .desktop-play").hidden = true;
+  gameLink.hidden = true;
   document.querySelector(".mobile-share").hidden = false;
 }
 const copy = document.querySelector("#copy-game");
