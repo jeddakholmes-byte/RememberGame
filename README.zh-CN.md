@@ -11,7 +11,7 @@
 | 需要 | 文件或入口 |
 | --- | --- |
 | Unity 6000.6.1f1 | [RememberMe-v77-UnityProject.zip](https://github.com/jeddakholmes-byte/RememberGame/releases/download/playtest-v77/RememberMe-v77-UnityProject.zip) |
-| 剧情改动与验证 | [v77 交接](docs/HANDOFF.zh-CN.md#v77-剧情与问卷对照) |
+| 剧情改动与验证 | [v77 交接](docs/HANDOFF.zh-CN.md#v77-烘焙与双语修订) |
 | 美术与比例检查要求 | [VisualContinuity](RememberMeUnity/Docs/VisualContinuity.zh-CN.md) |
 
 选择 New Game 体验完整流程。WASD/方向键移动，Shift 跑步，C 蹲下，E/Enter/Space 交互，I 物品栏，Esc 暂停与存读档，M 房屋地图。
