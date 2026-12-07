@@ -51,8 +51,7 @@ else {
     const names = new Set(assets.map(([, name]) => name));
     const parts = html.match(/const dataParts = (\[[^\n]+\]);/);
     if (parts) for (const part of JSON.parse(parts[1])) names.add(part);
-    const downloadScript = html.match(/<script src="([^"]+web-playtest-download\.js)(?:\?[^"]*)?"/);
-    if (downloadScript) names.add(downloadScript[1]);
+    for (const [, helper] of html.matchAll(/import\('\.\/([^'?]+\.js)(?:\?[^']*)?'\)/g)) names.add(helper);
     const expectedBytes = html.match(/const totalBytes = (\d+);/);
     if (parts && expectedBytes) {
       const files = JSON.parse(parts[1]).map(name => path.join(webRoot, name));

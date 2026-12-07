@@ -42,11 +42,18 @@ if streaming.is_dir():
     shutil.copytree(streaming, destination / "StreamingAssets", dirs_exist_ok=True)
 downloader = "web-playtest-download.js"
 shutil.copy2(Path(__file__).with_name(downloader), destination / downloader)
-web_source = Path(__file__).resolve().parent.parent / "house-review/game"
+repo_root = Path(__file__).resolve().parent.parent
+web_source = repo_root / "house-review/game"
 for name in ("loading-music.js", "opening-web.mp3"):
     shutil.copy2(web_source / name, args.output / name)
 
 page = (args.input / "index.html").read_text(encoding="utf-8")
+if 'id="desktop-notice"' not in page:
+    # An existing Unity export still has valid build settings and asset names.
+    template = repo_root / "RememberMeUnity/Assets/WebGLTemplates/RememberMePages/index.html"
+    shell = template.read_text(encoding="utf-8")
+    settings, launch = "    const buildRevision =", "    document.body.append(loader);"
+    page = shell[:shell.index(settings)] + page[page.index(settings):page.index(launch)] + shell[shell.index(launch):]
 revision = json.dumps(args.revision or f"{args.version}-hearth")
 page, count = re.subn(r"const buildRevision = '[^']+'", lambda _: f"const buildRevision = {revision}", page)
 assert count == 1
@@ -59,8 +66,6 @@ page = page.replace("streamingAssetsUrl: 'StreamingAssets'", f"streamingAssetsUr
 page, count = re.subn(r"dataUrl: '[^']+'", f"dataUrl: '{parts[0]}'", page)
 assert count == 1
 loading_query = args.revision or f"{args.version}-hearth"
-page = page.replace("  <script>", f'  <script src="{build}/{downloader}?v=2"></script>\n'
-                    f'  <script src="loading-music.js?v={loading_query}"></script>\n  <script>', 1)
 start = page.index("    for (const key of ['dataUrl', 'frameworkUrl', 'codeUrl'])")
 end = page.index("    canvas.addEventListener('pointerdown'", start)
 loader = re.search(r"loader\.src = ('[^']+');", page)[1]
@@ -80,6 +85,10 @@ page = page[:start] + f"""    const dataParts = {json.dumps(parts)};
     document.head.append(wasmPreload);
     const loader = document.createElement('script');
     loader.src = {loader} + revisionQuery;
+    await Promise.all([
+      import('./{build}/{downloader}?v=2'),
+      import('./loading-music.js?v={loading_query}').catch(error => console.warn(error))
+    ]);
 """ + """    const loadingStatus = document.createElement('strong');
     loadingStatus.id = 'loading-message';
     const sessionMessage = document.createElement('small');

@@ -4,6 +4,8 @@
 
 The 48 data parts total 395,307,082 compressed bytes. Their URLs include the SHA-256 of the packed payload so browsers can reuse complete responses. The downloader uses up to six simultaneous requests (three with Data Saver), retries interrupted ranges and feeds verified-length parts to the native gzip decoder in order. Browsers without native gzip streaming use Unity’s decoder. The underlying build is unchanged. Run `node --test tools/test-web-playtest-download.cjs` to check both decoding paths and range recovery.
 
+The play link supports desktop browsers. Phones and tablets see a bilingual notice before the browser requests any game files. The same rule applies to the embedded entry and to iPads requesting a desktop site. Run `node tools/check-web-desktop-entry.cjs <play-url>` with Playwright and Chromium to verify mobile and touch-laptop access.
+
 # v77 bakery and localization
 
 The browser loading screen recommends headphones in English and Simplified Chinese. The title plays eight painted poses of the original music box's brass key before each automatic cover change. The painted box stays fixed and the title score continues. ImageGen used the title cutout and the bedroom winding sequence as references.

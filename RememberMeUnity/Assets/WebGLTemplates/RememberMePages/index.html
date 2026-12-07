@@ -11,6 +11,9 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100dvh; display: grid; place-content: center; font-family: Georgia, serif; padding: 12px; }
     main { width: min(1280px, calc(100vw - 24px), max(320px, (100dvh - 72px) * 1.6)); }
+    #desktop-notice { width: min(30rem, calc(100vw - 32px)); padding: 1rem; }
+    #desktop-notice h1 { font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.35; }
+    #desktop-notice p { margin: .75rem 0 0; font: 1rem/1.55 system-ui, sans-serif; color: #e0ceb1; }
     header { display: flex; align-items: center; min-height: 36px; margin-bottom: 8px; }
     header { gap: 14px; flex-wrap: wrap; padding-right: 96px; }
     header nav { display: flex; gap: 12px; margin-left: auto; flex-wrap: wrap; font: .85rem/1.5 system-ui, sans-serif; }
@@ -53,7 +56,12 @@
   </style>
 </head>
 <body>
-  <main>
+  <main id="desktop-notice" hidden>
+    <h1 lang="zh-CN">请用电脑打开 Remember Me</h1>
+    <p lang="zh-CN">在电脑浏览器中打开同一个链接，即可用键盘和鼠标游玩。</p>
+    <p lang="en">Open this link on a computer to play with a keyboard and mouse.</p>
+  </main>
+  <main id="game" hidden>
     <header>
       <h1>Remember Me — The Biggest One</h1>
       <nav aria-label="Playtest feedback"><a href="https://github.com/jeddakholmes-byte/RememberGame/issues/new?title=Playtest%20feedback%20-%20Story%20Demo&amp;body=Story%20demo%20%282026-11-29%29%0A%0AScene%20and%20steps%0A%0AExpected%20result%0A%0AActual%20result%0A%0ABrowser%20and%20device%0A" target="_blank" rel="noopener">反馈 / Feedback</a></nav>
@@ -78,6 +86,7 @@
     </div>
   </main>
   <script>
+  async function startPlaytest() {
     document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embedded') === '1');
     const canvas = document.querySelector('#unity-canvas');
     const loading = document.querySelector('#loading');
@@ -146,6 +155,24 @@
     };
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
     document.body.append(loader);
+  }
+
+  const ua = navigator.userAgent;
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  const mobile = navigator.userAgentData?.mobile ||
+    /Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini|Mobi|Tablet|Silk\/|Kindle|PlayBook|HarmonyOS|Mobile VR|Smart.TV|HbbTV|PlayStation|Xbox|Nintendo/i.test(ua + ' ' + platform);
+  // iPadOS can identify itself as a Mac when it requests a desktop site.
+  const desktopIPad = /Mac/i.test(platform + ' ' + ua) && navigator.maxTouchPoints > 1;
+  const computer = /Windows|Win32|Win64|Mac|Linux|CrOS|Chrome OS|X11|BSD/i.test(platform + ' ' + ua);
+  if (mobile || desktopIPad || !computer) {
+    document.querySelector('#desktop-notice').hidden = false;
+  } else {
+    document.querySelector('#game').hidden = false;
+    startPlaytest().catch(error => {
+      document.querySelector('#loading-message').textContent = '请刷新页面重试。 / Please refresh to try again.';
+      console.error(error);
+    });
+  }
   </script>
 </body>
 </html>
