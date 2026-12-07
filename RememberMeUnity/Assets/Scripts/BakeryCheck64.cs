@@ -17,7 +17,6 @@ namespace RememberMe
             yield return BakeryQaClick("Tin " + BakeryCoordinate(Array.IndexOf(bakeryDeck, 0)));
             yield return BakeryQaClick("Tin " + BakeryCoordinate(Array.IndexOf(bakeryDeck, 1)));
             while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
-            yield return BakeryQaClick("Try another pair");
             yield return BakeryQaClick("Tin A1");
             if (bakeryFirstLid != 0) throw new InvalidOperationException("The title preview was not interactive.");
             Debug.Log("V66_BAKERY_PREVIEW_PASS: diagnostic entry opens playable 2x2 pairing");
@@ -57,9 +56,15 @@ namespace RememberMe
                 yield return BakeryQaClick("Tin " + BakeryCoordinate(firstTin));
                 yield return BakeryQaClick("Tin " + BakeryCoordinate(otherTin));
                 while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
-                if (attempt == 0 && (BakeryHintVisible || bakeryMemoryApology))
-                    throw new InvalidOperationException("Grandma interrupted after the first missed pair.");
+                if (bakeryMemoryApology || attempt == 0 && BakeryHintVisible)
+                    throw new InvalidOperationException("Grandma interrupted before the player tried her suggestion.");
             }
+            if (!BakeryHintVisible) throw new InvalidOperationException("Grandma did not offer a hint after two misses.");
+            AssignBakeryHint65(.90f);
+            PaintBakery();
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintFirst));
+            yield return BakeryQaClick("Tin " + BakeryCoordinate(bakeryHintSecond));
+            while (bakerySecondLid >= 0 && !bakeryMemoryApology) yield return null;
             if (!bakeryMemoryApology) throw new InvalidOperationException("Grandma’s turn missed its story.");
             if (bakeryFirstLid < 0 || bakerySecondLid < 0)
                 throw new InvalidOperationException("The reference tins closed before Grace could show Grandma their contents.");

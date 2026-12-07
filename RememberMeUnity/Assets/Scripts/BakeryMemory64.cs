@@ -30,7 +30,6 @@ namespace RememberMe
         const float BakeryHintAccuracy = .10f;
         float bakeryHintAt;
         bool BakeryMemoryWon => bakeryMatches == bakeryDeck.Length / 2;
-        bool BakeryGrandmaTurn => Bakery.bakeryRound < 2 && !BakeryHas(Bakery.bakeryTinStories70, Bakery.bakeryRound);
         bool BakeryHintVisible => bakeryMissedPairs >= 2 && bakeryHintFirst >= 0 && bakeryHintSecond >= 0;
         bool PantryStoryPending => Bakery.bakeryRound < PantryMemories.Length &&
             !BakeryHas(Bakery.bakeryTinStories70, Bakery.bakeryRound);
@@ -202,7 +201,7 @@ namespace RememberMe
                     bakeryFocus = 0;
                     PaintBakery();
                 }, BakeryRose);
-            if (!BakeryMemoryWon && !BakeryGrandmaTurn && !bakeryMemoryApology)
+            if (!BakeryMemoryWon && Bakery.bakeryRound >= 2 && !bakeryMemoryApology)
                 BakeryButton(notes, new Rect(20, 487, 333, 31), "Skip this tray", AdvanceBakeryMemory, BakeryWood);
             else if (!bakeryMemoryApology && !BakeryMemoryWon)
                 BakeryText(notes, new Rect(20, 479, 333, 45), "Click a tin, or choose it with arrows and E.", 17, BakeryInk);
@@ -249,6 +248,9 @@ namespace RememberMe
                 bakeryRevealTime -= dt;
                 if (bakeryRevealTime <= 0)
                 {
+                    bool followedHint = BakeryHintVisible &&
+                        (bakeryFirstLid == bakeryHintFirst && bakerySecondLid == bakeryHintSecond ||
+                         bakeryFirstLid == bakeryHintSecond && bakerySecondLid == bakeryHintFirst);
                     if (bakeryDeck[bakeryFirstLid] == bakeryDeck[bakerySecondLid])
                     {
                         bakeryNewPair = (1 << bakeryFirstLid) | (1 << bakerySecondLid);
@@ -258,11 +260,14 @@ namespace RememberMe
                         bakeryMissedPairs = 0;
                         Play("RM_Chime", .22f);
                     }
-                    else bakeryMissedPairs++;
-                    if (PantryStoryPending && (bakeryMissedPairs == 2 || BakeryMemoryWon))
+                    else
                     {
-                        bakeryMemoryApology = true;
-                        bakeryMemoryNote = PantryMemories[Bakery.bakeryRound];
+                        bakeryMissedPairs++;
+                        if (followedHint && PantryStoryPending)
+                        {
+                            bakeryMemoryApology = true;
+                            bakeryMemoryNote = PantryMemories[Bakery.bakeryRound];
+                        }
                     }
                     AssignBakeryHint65(UnityEngine.Random.value);
                     if (!bakeryMemoryApology) bakeryFirstLid = bakerySecondLid = -1;
