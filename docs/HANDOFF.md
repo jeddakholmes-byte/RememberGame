@@ -1,5 +1,7 @@
 **English** · [简体中文](HANDOFF.zh-CN.md)
 
+The v77 game title uses the illustrated foldout of Grace entering the house and Eleanor in the glasshouse. Its three lighting variants share the native menu, music box and winding-key animation. The showcase opens with the rainy walk home.
+
 ## v77 playtest feedback patch
 
 Grace overhears her parents talk about Grandma’s Alzheimer’s diagnosis, her memory near the end of her life and the music box she kept close. At the grave, Grace reads Eleanor Vance’s full name. In the flashback, Eleanor identifies the person waiting at the door as her own mother.
