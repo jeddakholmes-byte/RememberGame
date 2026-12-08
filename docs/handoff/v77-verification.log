@@ -132,3 +132,8 @@ Source 3026eeae318e5994c7298b97746ad2ede2de6659
 WebGL build and assembly of 48 parts passed at version 77.0.
 SHA-256 d53bbd9497e0698057ee3d455e13d064ae201129e07fbabc1cb259308a708ee1, 395297986 compressed data bytes.
 BROWSER_RESUME_PASS: Chromium wrote a thunderstorm autosave, reopened the game, selected it from Load Game, and rendered the bedroom before and after movement. The same path showed a black world with active menus before the fix.
+
+v77 foldout title, 2026-12-08 (WebGL release c56e73e)
+REMEMBER_WEB_VERIFIED: Chrome loaded the foldout at the public v77 URL. Keyboard input switched the Chinese title menu to English and opened Load Game. All 48 local release parts matched the manifest. The public entry, first remote part and bilingual showcase matched the release.
+Local WebGL QA reached count_to_two, reloaded its title slot, and reached quiet_sit on the report/glasshouse route. The first concurrent QA run missed the opening thunder cue. An independent retry with browser audio enabled passed the cue and the route.
+GitHub Pages workflow 42 succeeded.
