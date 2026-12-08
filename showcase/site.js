@@ -5,10 +5,12 @@ const gameUrl = gameLink.href;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const english = document.documentElement.lang === "en";
 const scenes = english ? {
+  foldout: ["The cover", "Remember Me on a folded paper cover. A blue ribbon runs from Grace in the rain through the kitchen and doorways to Grandma tending flowers in the glasshouse.", 1672],
   rain: ["Walking home", "Grace and her mother share an umbrella on a rain-soaked path.", 1448],
   kitchen: ["In the kitchen", "Grace stirs with a wooden spoon while Eleanor holds the bowl.", 1360],
   greenhouse: ["The glasshouse", "Eleanor sits by the long windows and an empty chair.", 1360]
 } : {
+  foldout: ["折页封面", "折页封面《Remember Me》。蓝丝带从雨中的格蕾丝身旁穿过厨房与门廊，一直延伸到奶奶照料鲜花的花房。", 1672],
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
   kitchen: ["厨房午后", "奶奶扶着碗，格蕾丝握着木勺搅拌面糊，两人相视而笑", 1360],
   greenhouse: ["玻璃花房", "奶奶坐在有长窗的玻璃花房中，望向身边的空椅子", 1360]
@@ -25,7 +27,7 @@ sceneButtons.forEach(button => button.addEventListener("click", async () => {
   const image = new Image();
   image.alt = alt;
   image.className = "hero-image";
-  image.sizes = "(max-width:760px) 100vw, 78vw";
+  image.sizes = "100vw";
   image.srcset = "assets/" + id + "-small.webp 680w, assets/" + id + ".webp " + width + "w";
   image.src = "assets/" + id + ".webp";
   try { await image.decode(); } catch { return; }

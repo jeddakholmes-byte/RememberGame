@@ -7,14 +7,16 @@
   <meta name="description" content="Play as seven-year-old Grace in Remember Me, a narrative adventure about Alzheimer’s disease, a family’s memories and the small rituals of care.">
   <meta property="og:title" content="Remember Me | Grace’s Story">
   <meta property="og:description" content="Outside her grandmother’s door, Grace starts to sing. Explore the game and take part in the before-and-after playtest.">
+  <meta property="og:image" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/assets/foldout.jpg">
+  <meta property="og:image:alt" content="Remember Me on a folded paper cover. A blue ribbon runs from Grace in the rain through the kitchen and doorways to Grandma tending flowers in the glasshouse.">
   <title>Remember Me | Grace’s Story</title>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
   <link rel="preload" href="assets/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?cover=foldout">
+  <script defer src="site.js?cover=foldout"></script>
 </head>
 <body>
   <a class="skip" href="#story">Skip to the story</a>
@@ -31,10 +33,8 @@
   <main>
     <section class="hero" id="home" aria-labelledby="game-title">
       <div class="hero-art" id="hero-art">
-        <img class="hero-image is-active" src="assets/rain.webp" srcset="assets/rain-small.webp 680w, assets/rain.webp 1448w" sizes="(max-width:760px) 100vw, 78vw" alt="Grace and her mother share an umbrella on a rain-soaked path." fetchpriority="high" width="1448" height="1086">
+        <img class="hero-image is-active" src="assets/foldout.webp" srcset="assets/foldout-small.webp 680w, assets/foldout.webp 1672w" sizes="100vw" alt="Remember Me on a folded paper cover. A blue ribbon runs from Grace in the rain through the kitchen and doorways to Grandma tending flowers in the glasshouse." fetchpriority="high" width="1672" height="941">
       </div>
-      <div class="hero-shade"></div>
-      <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
       <div class="hero-inner shell">
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">An illustrated narrative adventure</span></p>
@@ -48,9 +48,10 @@
         <div class="hero-rail">
           <a class="scroll-sign" href="#story"><span class="scroll-line"></span>Explore</a>
           <div class="scene-chooser" role="group" aria-label="Choose a painting">
-            <div class="scene-name"><span>Scene artwork</span><strong id="scene-name" aria-live="polite">Walking home</strong></div>
+            <div class="scene-name"><span>Scene artwork</span><strong id="scene-name" aria-live="polite">The cover</strong></div>
             <div class="scene-picks">
-              <button type="button" aria-label="Show the walk home" aria-pressed="true" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
+              <button type="button" aria-label="Show the foldout cover" aria-pressed="true" data-scene="foldout"><img src="assets/foldout-thumb.webp" width="80" height="52" alt=""></button>
+              <button type="button" aria-label="Show the walk home" aria-pressed="false" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
               <button type="button" aria-label="Show the afternoon in the kitchen" aria-pressed="false" data-scene="kitchen"><img src="assets/kitchen-thumb.webp" width="80" height="52" alt=""></button>
               <button type="button" aria-label="Show the glasshouse" aria-pressed="false" data-scene="greenhouse"><img src="assets/greenhouse-thumb.webp" width="80" height="52" alt=""></button>
             </div>
