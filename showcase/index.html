@@ -7,14 +7,12 @@
   <meta name="description" content="跟随七岁的格蕾丝穿过雷雨夜、奶奶的厨房和一座错位的家。Remember Me 是一款关于阿尔茨海默病、家庭记忆与陪伴的叙事游戏。">
   <meta property="og:title" content="Remember Me · 记忆中的家">
   <meta property="og:description" content="格蕾丝在奶奶门外轻轻唱起了歌。走进格蕾丝的家，探索游戏故事与玩法。">
-  <meta property="og:image" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/assets/foldout.jpg">
-  <meta property="og:image:alt" content="折页封面《Remember Me》。蓝丝带从雨中的格蕾丝身旁穿过厨房与门廊，一直延伸到奶奶照料鲜花的花房。">
   <title>Remember Me · 记忆中的家</title>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
-  <link rel="stylesheet" href="site.css?cover=foldout">
-  <script defer src="site.js?cover=foldout"></script>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
 </head>
 <body>
   <a class="skip" href="#story">跳到故事介绍</a>
@@ -31,8 +29,10 @@
   <main>
     <section class="hero" id="home" aria-labelledby="game-title">
       <div class="hero-art" id="hero-art">
-        <img class="hero-image is-active" src="assets/foldout.webp" srcset="assets/foldout-small.webp 680w, assets/foldout.webp 1672w" sizes="100vw" alt="折页封面《Remember Me》。蓝丝带从雨中的格蕾丝身旁穿过厨房与门廊，一直延伸到奶奶照料鲜花的花房。" fetchpriority="high" width="1672" height="941">
+        <img class="hero-image is-active" src="assets/rain.webp" srcset="assets/rain-small.webp 680w, assets/rain.webp 1448w" sizes="(max-width:760px) 100vw, 78vw" alt="格蕾丝和妈妈共撑一把伞，走过雨水打湿的石板路" fetchpriority="high" width="1448" height="1086">
       </div>
+      <div class="hero-shade"></div>
+      <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
       <div class="hero-inner shell">
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span>叙事冒险游戏</span> <span aria-hidden="true">/</span> <span lang="en">Narrative Adventure</span></p>
@@ -46,10 +46,9 @@
         <div class="hero-rail">
           <a class="scroll-sign" href="#story"><span class="scroll-line"></span>向下探索</a>
           <div class="scene-chooser" role="group" aria-label="选择封面原画">
-            <div class="scene-name"><span>场景原画</span><strong id="scene-name" aria-live="polite">折页封面</strong></div>
+            <div class="scene-name"><span>场景原画</span><strong id="scene-name" aria-live="polite">雨中归途</strong></div>
             <div class="scene-picks">
-              <button type="button" aria-label="显示折页封面" aria-pressed="true" data-scene="foldout"><img src="assets/foldout-thumb.webp" width="80" height="52" alt=""></button>
-              <button type="button" aria-label="显示雨中归途" aria-pressed="false" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
+              <button type="button" aria-label="显示雨中归途" aria-pressed="true" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
               <button type="button" aria-label="显示厨房午后" aria-pressed="false" data-scene="kitchen"><img src="assets/kitchen-thumb.webp" width="80" height="52" alt=""></button>
               <button type="button" aria-label="显示玻璃花房" aria-pressed="false" data-scene="greenhouse"><img src="assets/greenhouse-thumb.webp" width="80" height="52" alt=""></button>
             </div>

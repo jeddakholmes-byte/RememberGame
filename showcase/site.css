@@ -440,33 +440,3 @@ html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
 .tin-options button[aria-pressed=true]{color:#faf4e5;background:#38493e}
 .tin-reply:not(:empty){border-inline-start:2px solid #a27c4d;padding-inline-start:.65rem;margin-top:.9rem}
 @media(max-width:760px){.preview-cut,.memory-cards{grid-template-columns:1fr}.preview-cut{margin:1.3rem 0 2.5rem}.memory-card summary{display:grid;grid-template-columns:5.5rem 1fr;align-items:center}.memory-card summary img{aspect-ratio:1.45}.memory-card summary span{padding-left:.85rem}.memory-card summary::after{bottom:auto;top:50%;transform:translateY(-50%)}}
-
-/* The title is lettered into the foldout artwork. */
-.hero #game-title {
-  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
-  overflow:hidden; clip-path:inset(50%); white-space:nowrap;
-}
-.hero .hero-art {
-  position:relative; inset:auto; z-index:auto; margin-inline:auto;
-  width:min(100%, 1440px, 118svh); height:auto; aspect-ratio:1672/941;
-  background:#101d21;
-}
-.hero .hero-image {transform:none; object-position:center}
-.hero .hero-image.is-active {animation:none}
-.hero .hero-image[src$="foldout.webp"] {object-fit:contain}
-.hero .hero-inner {
-  min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto;
-  align-items:center; gap:1.5rem; padding-block:1.5rem 2rem;
-}
-.hero .hero-copy {padding:0;margin:0}
-.hero .hero-genre,.hero .hero-intro {margin-block:0 .4rem}
-.hero .hero-actions {margin-top:.85rem;flex-wrap:wrap}
-.hero .hero-rail {margin:0;padding:0;justify-content:flex-end}
-.hero .hero-rail .scroll-sign {display:none}
-@media(max-width:900px) {
-  .hero .hero-inner {grid-template-columns:1fr;gap:1rem}
-  .hero .hero-rail {justify-content:flex-start}
-}
-@media(max-width:430px) {
-  .hero .scene-chooser {flex-wrap:wrap;max-width:100%}
-}
