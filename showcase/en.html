@@ -4,26 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e191c">
-  <meta name="description" content="Play as seven-year-old Grace in Remember Me, a narrative adventure about Alzheimer’s disease, a family’s memories and the small rituals of care.">
-  <meta property="og:title" content="Remember Me | Grace’s Story">
-  <meta property="og:description" content="Outside her grandmother’s door, Grace starts to sing. Explore the game and take part in the before-and-after playtest.">
-  <title>Remember Me | Grace’s Story</title>
+  <meta name="description" content="Play as seven-year-old Grace in a story about family and Alzheimer’s disease. Watch the trailer, match tins with Grandma and explore the house on desktop.">
+  <title>Remember Me · A House of Memories | CSS5190</title>
+  <link rel="canonical" href="https://jeddakholmes-byte.github.io/RememberGame/showcase/en.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/en.html">
+  <meta property="og:title" content="Remember Me · A House of Memories">
+  <meta property="og:description" content="Play as seven-year-old Grace in a story about family and Alzheimer’s disease. Watch the trailer, match tins with Grandma and explore the house on desktop.">
+  <meta property="og:image" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/assets/rain.webp">
+  <meta property="og:image:alt" content="Grace and her mother walk home in the rain.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/remember.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
   <link rel="preload" href="assets/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?v=1214">
+  <script defer src="site.js?v=1214"></script>
 </head>
 <body>
   <a class="skip" href="#story">Skip to the story</a>
   <header class="site-head">
     <div class="nav-shell shell">
       <a class="wordmark" href="#home" aria-label="Remember Me home"><span class="key-icon" aria-hidden="true"></span><span lang="en">Remember <em>Me</em></span></a>
-      <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#story">Story</a><a href="#chapters">Chapters</a><a href="#play">How to play</a></nav>
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#story">Story</a><a href="#chapters">Chapters</a><a href="#play">Watch &amp; play</a><a href="#team">Team</a></nav>
       <a class="language-link" href="./" lang="zh-CN" hreflang="zh-CN">简体中文</a>
-      <a class="nav-play" href="#visit">Take part</a>
+      <a class="nav-play" href="#visit">Play on PC</a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
     </div>
     <div id="read-progress" aria-hidden="true"></div>
@@ -37,16 +44,19 @@
       <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
       <div class="hero-inner shell">
         <div class="hero-copy">
-          <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">An illustrated narrative adventure</span></p>
-          <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
-          <p class="hero-intro">Thunder wakes seven-year-old Grace again.<br><i>Standing barefoot outside Grandma’s door, she begins to sing the song only the two of them know.</i></p>
-          <div class="hero-actions"><a class="solid-btn" href="#story">Read the story<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>Watch One More Round?</a></div>
-          <button class="music-toggle" id="music-toggle" aria-label="Game music" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="music-label">Play game music</span></button>
-          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
-          <span id="music-error" role="status"></span>
+          <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">Illustrated narrative adventure</span></p>
+          <h1 id="game-title" lang="en">Remember <br><em>Me</em></h1>
+          <p class="hero-intro">When it thundered, Grandma sang with me.<br><i>Tonight I sang the first line.</i></p>
+          <div class="hero-actions">
+            <a class="solid-btn" href="#story" id="try-round">Read the story<span class="btn-arrow" aria-hidden="true">↓</span></a>
+            <a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>Trailer <span class="runtime">0:46</span></a>
+          </div>
+
         </div>
         <div class="hero-rail">
-          <a class="scroll-sign" href="#story"><span class="scroll-line"></span>Explore</a>
+          <div class="soundtrack"><button class="music-toggle" id="music-toggle" aria-label="Game music" type="button" aria-pressed="false"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="music-label">Soundtrack</span></button>
+          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
+          <span id="music-error" role="status"></span></div>
           <div class="scene-chooser" role="group" aria-label="Choose a painting">
             <div class="scene-name"><span>Scene artwork</span><strong id="scene-name" aria-live="polite">Walking home</strong></div>
             <div class="scene-picks">
@@ -62,10 +72,11 @@
     <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
       <div class="story-copy reveal">
         <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span><span lang="en">About the Game</span></p>
-        <h2 id="story-title">Do you remember<br>the next line?</h2>
-        <p>Whenever thunder shook the house, Eleanor would sing the first line of their song and leave the next to Grace, making the storm outside feel a little smaller. Tonight, seven-year-old Grace walks past the ticking hall clock and sings softly outside her grandmother’s door—pausing where she used to take a breath, still waiting for the voice inside to answer.</p>
-        <p>Remember Me is a CSS5190 course project at The Chinese University of Hong Kong, Shenzhen. Playing as Grace after Eleanor’s funeral, you wind her walnut music box and step back into a kitchen warm with butter and flour. Eleanor is living with Alzheimer’s disease: she may lose the name of an ingredient, yet she still knows the tune inside the box—and she still wants to beat you in a batter-stirring race.</p>
-        <p>We built the family home as a memory palace. Familiar doors open onto another person’s recollection, and separate fragments of the same day slowly piece back together. Here, you don’t need to rush to correct her—turn a recipe card so Eleanor can read it, slide a glass within reach, or simply sit beside her and wait for her to speak.</p>
+        <h2 id="story-title">Whose turn is it<br>to sing?</h2>
+        <p>Grandma always sang first when it thundered. She’d hold the last note for so long that I had to join in before she ran out of breath.</p>
+        <p>On the night after the funeral, seven-year-old Grace stands barefoot outside Grandma’s door. She sings the first line. All she hears is the hall clock ticking.</p>
+        <p>In <em>Remember Me</em>, you play as Grace. Wind the music box and someone’s calling you back to the kitchen. Eleanor, your grandmother, lives with Alzheimer’s disease. She can lose track of where she put the flour and still sneak a head start in a stirring race.</p>
+        <p>Doors in the family home now open onto different memories of the same day. When Dad looks at that photograph, does he see what you see?</p>
         <div class="end-mark" aria-hidden="true"><span></span><i></i><span></span></div>
       </div>
       <figure class="keepsake reveal"><div class="artifact-halo"></div><img loading="lazy" src="assets/music-box.webp" alt="An open walnut music box with a family photograph in the lid and a brass winding key at the side." width="820" height="750">
@@ -75,7 +86,7 @@
 
     <section class="chapters ink" id="chapters" aria-labelledby="chapters-title"><div class="shell">
       <p class="overline on-dark"><span class="sec-no" lang="en">02</span><span class="rule"></span><span lang="en">Chapter Notes</span></p>
-      <div class="section-line"><h2 id="chapters-title">Walking home <br class="m-br">through memory</h2><p>Open a chapter to see where Grace finds herself—and the small gestures you can offer there.</p></div>
+      <div class="section-line"><h2 id="chapters-title">One house, many memories</h2><p>Open a chapter to see whose memory waits behind the door.</p></div>
       <div class="chapter-layout">
         <div class="chapter-list">
           <details name="chapters" data-chapter="night" open><summary><small>Prologue</small><span>The storm</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>Step out from Grace’s bed into the hall where the clock ticks. Push open the next door, or linger by the dining table and notice whose place setting is missing.</p><span>Exploration · Environmental storytelling</span></div></details>
@@ -90,9 +101,22 @@
     <section class="mechanics paper" id="play" aria-labelledby="play-title"><div class="shell">
       <p class="overline"><span class="sec-no" lang="en">03</span><span class="rule"></span><span lang="en">Ways to Play</span></p>
       <div class="preview-cut" id="trailer">
-        <div class="cut-copy"><p class="cut-credit">A memory from Grace’s kitchen · 0:46</p><h2 id="play-title">One More Round?</h2><p>Dad and I brought flowers to Grandma that day. Yet the moment I pushed open the kitchen door, there she stood in her apron—waiting right where she always had, with the tins set out just as we’d left them.</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">Watch the short film The Fold</a></div>
+        <div class="cut-copy"><p class="cut-credit">Grace’s kitchen · 0:46</p><h2 id="play-title">One More Round?</h2><p>That morning, Dad and I left flowers beneath Grandma’s name. Then I opened the kitchen door and there she was, asking where her little helper had been.</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">Watch the short film The Fold</a></div>
         <figure><video id="opening-teaser" controls playsinline preload="none" width="960" height="540" poster="assets/first-chapter.webp?round=2" aria-label="One More Round?"><source src="assets/first-chapter.mp4?round=4" type="video/mp4"><track kind="captions" src="assets/first-chapter-zh.vtt?round=3" srclang="zh" label="中文"><track kind="captions" src="assets/first-chapter-en.vtt?round=3" srclang="en" label="English" default><a href="assets/first-chapter.mp4?round=4">One More Round?</a></video><figcaption>Grandma smiled, slid the tray toward me, and let me pick first.</figcaption></figure>
       </div>
+      <section class="tin-game" id="tins" aria-labelledby="tin-title" tabindex="-1" hidden>
+        <div class="tin-text">
+          <p class="overline on-dark"><span class="rule"></span>Kitchen game · Web edition</p>
+          <h3 id="tin-title">Grandma, you pick.</h3>
+          <p class="tin-instructions" id="tin-rules">Open two tins at a time to find three matching pairs. Take as long as you like.</p>
+          <p id="tin-line" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="tin-next"><button type="button" id="tin-assist"></button><button type="button" id="tin-again" hidden>Play again</button><a href="#visit" hidden>Play the full story →</a></div>
+        </div>
+        <div class="tray">
+          <div id="tin-grid" role="group" aria-labelledby="tin-title" aria-describedby="tin-rules"></div>
+          <div class="tray-foot"><span id="tin-count"></span><button type="button" id="tin-reset">↻　Shuffle</button></div>
+        </div>
+      </section>
       <div class="memory-intro"><h3>Turn over a memory card</h3><p>Behind each painted moment lies a small detail only the family still remembers.</p></div>
       <div class="memory-cards">
         <details class="memory-card"><summary><img src="assets/ingredients.webp" width="650" height="360" loading="lazy" alt=""><span>The porcelain tins on the tray</span></summary><div class="card-back"><p>Flour still dusts the edge of the tray. Eleanor glances at the tins, then looks up at you. How would you like to play this round?</p><div class="tin-options"><button type="button" aria-pressed="false" data-tin-note="Eleanor touches the jar with her fingertips and smiles. “I paid for flour twice at the market the other day. The shopkeeper came running after me with my change.”">Slide the flour closer</button><button type="button" aria-pressed="false" data-tin-note="You let go and wait. Eleanor rolls up her sleeve with a quiet smile. “My turn, then. No peeking this time.”">Wait for her to pick</button></div><p class="tin-reply" role="status"></p></div></details>
@@ -109,7 +133,7 @@
     <section class="visit ink" id="visit" aria-labelledby="visit-title"><div class="shell">
       <p class="overline on-dark"><span class="sec-no" lang="en">04</span><span class="rule"></span><span lang="en">Take Part</span></p>
       <h2 id="visit-title">Walk home with Grace</h2>
-      <p class="study-intro">Once you’re inside, linger by the hall clock or join Eleanor in the kitchen to stir a bowl of batter. We’d love to hear from you twice, once before you set out and once when the story is over.</p>
+      <p class="study-intro">The full game runs on a computer. To take part in the playtest, please complete the same survey before and after playing.</p>
       <ol class="study-steps">
         <li><h3>Before you set out</h3><p>This 15-question survey is in Chinese. It asks what you know about Alzheimer’s disease and how you feel about spending time with people living with dementia. Answer as you feel today.</p><a class="study-action" href="https://v.wjx.cn/vm/YtyBQO3.aspx#" target="_blank" rel="noopener">Open the pre-game survey</a></li>
         <li><h3>Step inside</h3><p>Open the game on a computer, put on your headphones and choose New Game. You’ll begin in Grace’s bedroom with thunder outside her window.</p><a class="study-action desktop-play" href="https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html" target="_blank" rel="noopener">Play the desktop game</a>
@@ -122,8 +146,26 @@
         <dl><div><dt>Move</dt><dd><kbd>WASD</kbd> or arrow keys</dd></div><div><dt>Interact or advance dialogue</dt><dd><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></dd></div><div><dt>Open the inventory</dt><dd><kbd>I</kbd></dd></div><div><dt>Pause, save and settings</dt><dd><kbd>Esc</kbd></dd></div></dl>
       </div>
     </div></section>
+    <section class="credits paper" id="team" aria-labelledby="team-title"><div class="shell">
+      <p class="overline"><span class="sec-no" lang="en">05</span><span class="rule"></span>Team &amp; course</p>
+      <div class="credit-body">
+        <div class="project-info">
+          <h2 id="team-title" lang="en">Remember <em>Me</em></h2>
+          <p lang="en" class="course"><b>CSS5190</b> · Game Your Psychology: AI, Creativity &amp; Mental Health</p>
+          <p class="university"><span lang="en">The Chinese University of Hong Kong, Shenzhen</span></p>
+          <p>Instructor · <span lang="en">Sahba Zojaji</span></p>
+          <div class="contact"><p>Project contact · Chaowei Qiu</p><a lang="en" href="mailto:226030230@link.cuhk.edu.cn">226030230@link.cuhk.edu.cn <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <ul class="roster" aria-label="Student team and roles">
+          <li><div><strong lang="en">Boya Lai</strong><span lang="zh-CN">赖柏雅</span></div><p>Story, questionnaire design and data analysis</p></li>
+          <li><div><strong lang="en">Chaowei Qiu</strong><span lang="zh-CN">邱超伟</span></div><p>Game mechanics, music, sound and production</p></li>
+          <li><div><strong lang="en">Qi Zhao</strong><span lang="zh-CN">赵琪</span></div><p>Story concept, audiovisual effects, development and writing</p></li>
+          <li><div><strong lang="en">Jingyi Xu</strong><span lang="zh-CN">许景怡</span></div><p>Art direction, playtesting, feasibility analysis and writing</p></li>
+        </ul>
+      </div>
+    </div></section>
   </main>
-  <footer><div class="footer-mark" aria-hidden="true"><span></span><i></i><span></span></div><div class="shell footer-inner"><a class="wordmark" href="#home" lang="en">Remember <em>Me</em></a><span>The Chinese University of Hong Kong, Shenzhen · CSS5190 course project · v77</span><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">Project on GitHub</a></div></footer>
+  <footer><div class="shell footer-inner"><a href="#home" class="wordmark" lang="en">Remember <em>Me</em></a><a href="#home">Back to the storm ↑</a><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
   <dialog id="film-dialog" aria-labelledby="film-title"><div class="film-head"><div><p class="overline on-dark">In-game short film</p><h2 id="film-title"><i lang="en">The Fold</i></h2></div><button id="close-film" type="button" aria-label="Close film">Close</button></div><video controls playsinline preload="none" poster="assets/photo.webp" aria-label="The Fold, a painted sequence from the game"></video><p class="film-description">After Mum leads Grace away, Dad bends down to pick up the photograph, gazes at it quietly, and gently smooths the creased corner.</p></dialog>
 </body>
 </html>

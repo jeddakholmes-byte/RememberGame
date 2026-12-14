@@ -29,7 +29,7 @@ img {display:block;max-width:100%}
 .nav-shell {min-height:70px;display:flex;align-items:center;gap:clamp(18px,3.3vw,55px)}
 .wordmark {display:inline-flex;align-items:center;gap:.65rem;font:1.55rem/1 var(--latin);letter-spacing:-.05em;white-space:nowrap}
 .wordmark em {font-weight:400;color:var(--gold)}
-@font-face {font-family:"Great Vibes";src:url("assets/GreatVibes-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face {font-family:"Great Vibes";src:url("assets/fonts/remember.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 .nav-shell .wordmark {font:400 2rem/1.2 "Great Vibes",cursive;letter-spacing:0}
 .nav-shell .wordmark em {font-style:normal}
 .key-icon {--frame:34px;display:block;width:var(--frame);height:var(--frame);background:url("assets/winding-key.png") no-repeat left center / 800% 100%;transform:rotate(-14deg);animation:wind-key 1.45s steps(8,end) 2}
@@ -440,3 +440,181 @@ html:lang(en) .survey-note strong {font-family:var(--ui);letter-spacing:.01em}
 .tin-options button[aria-pressed=true]{color:#faf4e5;background:#38493e}
 .tin-reply:not(:empty){border-inline-start:2px solid #a27c4d;padding-inline-start:.65rem;margin-top:.9rem}
 @media(max-width:760px){.preview-cut,.memory-cards{grid-template-columns:1fr}.preview-cut{margin:1.3rem 0 2.5rem}.memory-card summary{display:grid;grid-template-columns:5.5rem 1fr;align-items:center}.memory-card summary img{aspect-ratio:1.45}.memory-card summary span{padding-left:.85rem}.memory-card summary::after{bottom:auto;top:50%;transform:translateY(-50%)}}
+
+/* The illustrated cover and its sound controls */
+.nav-links a, .hero-actions a { white-space:nowrap }
+html .site-head .nav-shell .wordmark,html .footer-inner .wordmark {font:400 2rem/1.2 "Great Vibes",cursive;letter-spacing:0}
+html .wordmark em {font-style:normal}
+.hero-rail {align-items:center; justify-content:space-between}
+.hero-copy {padding-top:clamp(30px,4vh,58px)}
+.hero .hero-intro {text-wrap:pretty;font-size:clamp(1.08rem,1.4vw,1.32rem);line-height:1.9}
+.hero .hero-actions {gap:32px}
+.hero .film-link {gap:.65rem}
+.runtime {font:500 .84rem/1.4 var(--sans);font-variant-numeric:tabular-nums;color:var(--gold)}
+.play-icon {flex:none}
+.soundtrack {position:relative}
+.music-toggle,.music-toggle[aria-pressed="true"] {background:none;padding:8px 0;color:var(--cream);border:0;border-radius:0;gap:12px;margin:0;letter-spacing:.08em}
+.music-toggle:hover,.music-toggle[aria-pressed="true"] {color:var(--gold)}
+#music-error {position:absolute;bottom:100%;left:0;min-width:210px}
+.meter {display:flex;align-items:center;gap:3px;height:21px}
+.meter i {width:2px;border-radius:3px;background:var(--gold);height:7px}
+.meter i:nth-child(2) {height:15px;animation-delay:-.4s}
+.meter i:nth-child(3) {height:21px;animation-delay:-.2s}
+.meter i:nth-child(4) {height:11px;animation-delay:-.6s}
+.meter i:nth-child(5) {animation-delay:-.25s}
+[aria-pressed=true] .meter i {animation-name:listen;animation-duration:.72s;animation-iteration-count:infinite;animation-direction:alternate}
+@keyframes listen {from{transform:scaleY(.4)}to{transform:scaleY(1.4)}}
+.hero-rain {transition:opacity .7s}
+.hero.dry .hero-rain {opacity:0}
+.hero:is(.dry,.offstage) .hero-rain i,.offstage .meter i,.offstage .play-icon:before {animation-play-state:paused}
+#trailer {scroll-margin-top:1rem}
+.preview-cut h2 {font-size:clamp(1.7rem,3.75vw,3.5rem)}
+.preview-cut video {box-shadow:0 20px 35px -23px #36220d77}
+.study-action.desktop-play {background:var(--gold);color:var(--ink-deep);font-weight:600}
+.study-action.desktop-play:hover {background:var(--cream)}
+/* A miniature version of Eleanor’s game */
+.tin-game {display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:6%;margin:clamp(32px,5vw,72px) 0;padding:clamp(26px,4.2vw,65px);position:relative;isolation:isolate;overflow:hidden;background:#122328;color:var(--cream);border-radius:8px;box-shadow:0 22px 42px -26px #38261280;scroll-margin-top:16px}
+.tin-game::before {content:"";position:absolute;inset:0;background:linear-gradient(100deg,#102126 4%,#14282bd9 46%,#2d21184d),url(assets/ingredients.webp) center 50% /cover;filter:blur(5px);z-index:-1}
+.tin-game:after {content:"";position:absolute;pointer-events:none;inset:10px;border:1px solid #eed5a636;border-radius:4px}
+.tin-game h3,html:lang(en) .tin-game h3 {font-size:clamp(1.7rem,3.15vw,3.1rem);line-height:1.2;letter-spacing:.005em;margin:18px 0}
+.tin-instructions {color:#e2e5da;max-width:36ch;line-height:1.75}
+#tin-line {margin:22px 0 14px;font:1.1rem/1.7 var(--serif);color:#ffdeac;min-height:3.4em}
+html:lang(en) #tin-line {font:italic 1.02rem/1.7 var(--read)}
+.tin-next,.tray-foot {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.tin-next button,.tin-next a,.tray-foot button {font:.92rem/1.45 var(--sans);background:none;padding:10px 0;border:0;color:#f8e4bf}
+.tin-next button {border:1px solid #f3ce8d99;border-radius:24px;padding-inline:20px;transition:background .2s}
+.tin-next button:hover,.tin-next button:focus-visible {background:#e2c292;color:var(--ink)}
+.tray {margin:auto;width:100%;max-width:480px}
+#tin-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;border-radius:14px;padding:22px 12px 12px;background:radial-gradient(ellipse at center,#543b24aa,#271c15ed),repeating-linear-gradient(175deg,#503220 0px,#84624a 3px,#5b4537 5px);box-shadow:0 0 0 1px #b0835c,0 0 0 5px #795334,0 0 0 6px #ac8358,inset 0 0 12px #130d0b,0 18px 28px #0d080450}
+.jar {background:none;position:relative;border:none;padding:0;display:grid;place-items:center;color:#f3dbb1;cursor:pointer;isolation:isolate}
+.jar svg {display:block;width:92%;max-width:110px;overflow:visible;filter:drop-shadow(1px 7px 4px #150e0a96)}
+.jar .lid {transform-origin:50% 30%;transition:transform .45s var(--ease)}
+.jar:not(.up):is(:hover,:focus-visible) .lid {transform:translateY(-6px)}
+.jar.up .lid {transform:translate(10px,-15px) rotate(13deg)}
+.jar.up .sprig {opacity:0}
+.jar.up {cursor:default}
+.ingredient {position:absolute;top:calc((100% - 23px)*.667);transform:translateY(-50%);font:650 clamp(.76rem,1.15vw,1rem)/1 var(--sans);letter-spacing:.02em;color:#263952}
+.number {display:block;min-width:23px;font:500 .86rem/23px var(--sans);border-radius:50%}
+.jar.hint .number {background:#f3cd8a;color:#35261a;box-shadow:0 0 16px #ffbe46a8}
+.jar.hint svg {filter:drop-shadow(0 0 7px #ffce77)}
+.jar.paired .number:after {content:" ✓";color:#faf4dc}
+.tray-foot {justify-content:space-between;margin-top:14px;font: .88rem/1.5 var(--sans)}
+.tray-foot button:hover,.tin-next a:hover {text-decoration:underline;text-underline-offset:4px}
+/* Closing credits */
+.credits {padding:clamp(64px,7vw,116px) 0;isolation:isolate;overflow:hidden}
+.credits:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f5edde 0%,#f2eadbbc 48%,#efe8da 85%),url(assets/greenhouse.webp) left 30% /cover;opacity:.24;filter:sepia(.55)}
+.credit-body {display:grid;grid-template-columns:.95fr 1.08fr;gap:10%;align-items:center;margin-top:38px}
+.credits #team-title {font:400 clamp(3.2rem,5.7vw,5.6rem)/1.14 "Great Vibes",cursive;letter-spacing:0;margin-bottom:1rem}
+#team-title em {color:#87521d;font-style:normal}
+.project-info p,.roster p {font:.96rem/1.65 var(--sans);color:#43514e}
+.project-info .course {font:1.28rem/1.55 var(--latin);color:var(--text);max-width:35ch;margin-bottom:18px;text-wrap:pretty}
+.course b {color:#885824;font-weight:600}
+.university {margin-bottom:6px}
+.contact {margin-top:28px}
+.contact a {font:500 clamp(1rem,1.38vw,1.25rem)/1.9 var(--sans);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#92622c}
+.contact a:hover {color:#794819}
+.roster {list-style:none;padding:0;margin:0;border-top:1px solid #9c845a88}
+.roster li {border-bottom:1px solid #9c845a66;padding:16px 0}
+.roster li div {display:flex;align-items:baseline;gap:.85rem}
+.roster strong {font:600 1.35rem/1.5 var(--serif);letter-spacing:.05em}
+.roster span {font:italic 1.04rem/1.5 var(--latin);color:#7d552e}
+html:lang(en) .roster strong {font:600 1.62rem/1.4 var(--display)}
+html:lang(en) .roster span {font:1rem var(--serif)}
+.roster p {font-size:.91rem;margin-top:4px}
+.footer-inner>a:nth-child(2) {margin-left:auto;color:#cfccba;font:.88rem var(--sans)}
+.footer-inner>a:hover {color:var(--gold)}
+@media(max-width:1060px){
+ .nav-shell {gap:18px}
+ .nav-links {gap:16px}
+ html .site-head .nav-shell .wordmark {font-size:1.75rem;gap:.25rem}
+ .nav-play {padding-inline:1rem}
+ .chapter-list summary {gap:10px;padding-left:14px}
+ .chapter-list small,html:lang(en) .chapter-list small {flex:0 0 7.2em;white-space:normal}
+ .tin-game {gap:4%}
+ .credit-body {gap:6%}
+ .ingredient {font-size:.75rem}
+}
+@media(min-width:761px) and (max-width:919px){
+ .nav-shell {width:95%;gap:14px}
+ .nav-links {gap:13px}
+ html .nav-shell .nav-links a,html .nav-shell .nav-play,html .nav-shell .language-link {letter-spacing:0;font-size:.84rem}
+ .nav-shell .key-icon {--frame:27px}
+ .nav-play {padding-inline:.75rem}
+ .hero .hero-intro,html:lang(en) .hero .hero-intro {font-size:1rem}
+ .hero .hero-actions {gap:22px}
+ .tin-text .overline {letter-spacing:.065em}
+}
+@media(max-width:760px){
+ .hero .hero-actions,html:lang(en) .hero .hero-actions {gap:22px;flex-wrap:wrap}
+ .hero .hero-actions .solid-btn {font-size:.9rem;padding-inline:1.15rem;min-width:0;letter-spacing:.04em}
+ .hero .film-link {font-size:.9rem;gap:.55rem}
+ .hero .play-icon {width:32px;height:32px}
+ .play-icon:after {left:12px;top:9px;border-width:6px 0 6px 9px}
+ .hero #game-title {font-size:clamp(3.3rem,15.5vw,6rem);margin:.32em 0 .24em}
+ #game-title br {display:none}
+ .hero .hero-intro,html:lang(en) .hero .hero-intro {font-size:1rem}
+ .hero-rail {gap:6px;padding-bottom:32px}
+ .hero-copy {padding-top:clamp(180px,32svh,310px);margin-top:auto}
+ .hero-art {height:70%}
+ .hero-shade {background:linear-gradient(0deg,#101d21 31%,#101d21e0 39%,#101d2138 68%,transparent 95%)}
+ .music-toggle {font-size:.8rem;gap:7px;letter-spacing:0}
+ .scene-name {display:none}
+ .scene-chooser {padding:4px}
+ .scene-picks button {height:38px;width:50px}
+ .nav-shell {gap:10px}
+ html .site-head .nav-shell .wordmark {font-size:1.5rem;gap:.18rem}
+ .nav-shell .key-icon {--frame:22px}
+ html .nav-shell .nav-play,html .nav-shell .language-link {font-size:.82rem;letter-spacing:0;padding-inline:0}
+ html .nav-shell .nav-play {padding-inline:.66rem}
+ .preview-cut h2 {font-size:clamp(2rem,7.2vw,3rem)}
+ .tin-game,.credit-body {grid-template-columns:minmax(0,1fr);gap:30px}
+ .tin-game {padding:30px 24px 18px;gap:23px}
+ .tin-game h3,html:lang(en) .tin-game h3 {margin:12px 0}
+ .tin-instructions {font-size:.92rem;max-width:unset}
+ #tin-line,html:lang(en) #tin-line {margin:12px 0;min-height:3.3em;font-size:1rem;line-height:1.6}
+ .tray {max-width:355px}
+ #tin-grid {padding:14px 3px 6px;gap:6px 0}
+ .jar svg {width:90%;max-width:95px}
+ .tray-foot {margin-top:9px}
+ .credits #team-title {font-size:clamp(3rem,13vw,4rem)}
+ .credit-body {margin-top:25px}
+ .credits:before {background-position:center}
+ .footer-inner {flex-flow:row wrap;gap:16px}
+ .footer-inner .wordmark {width:100%}
+ .footer-inner>a:nth-child(2) {margin:0}
+}
+@media(max-width:424px){
+ .nav-shell {gap:8px;width:calc(100% - 26px)}
+ html .site-head .nav-shell .wordmark {font-size:1.3rem}
+ .menu-toggle {width:30px}
+ .hero-copy .hero-genre {letter-spacing:.07em;gap:.55rem}
+ .hero-genre [lang=en] {letter-spacing:.09em}
+}
+@media(max-width:365px){
+ .nav-shell {gap:6px;width:calc(100% - 20px)}
+ html .site-head .nav-shell .wordmark {font-size:1.13rem}
+ .nav-shell .key-icon {display:none}
+ html .nav-shell .nav-play {padding-inline:.48rem}
+ .hero .hero-actions .solid-btn {padding-inline:.8rem;font-size:.84rem}
+ .hero .hero-actions,html:lang(en) .hero .hero-actions {gap:17px}
+ .hero .film-link {gap:.45rem;font-size:.84rem}
+ .scene-picks button {width:42px}
+ .tin-game {padding-inline:18px}
+ .ingredient {font-size:.66rem}
+}
+.artifact-halo {inset:-4% 0}
+@media(max-width:760px){
+  .story {overflow-x:clip}
+  .hero-genre [lang=en],html:lang(en) .hero-genre [lang=en] {font-size:clamp(.61rem,2.8vw,.76rem);letter-spacing:.105em}
+  .hero-genre .rule {flex:none}
+  .roster li {padding-block:12px}
+  .jar .lid {transition-duration:.32s}
+}
+@media(max-width:355px){
+ .hero-copy .hero-genre {gap:6px}
+ .hero .hero-genre .rule {width:15px}
+}
+html:lang(en) .site-head .wordmark em {font-style:normal}
+@media(prefers-reduced-motion:reduce){.jar:not(.up):hover .lid {transform:none}}
+/* Open a shared section link immediately, including on slower phones. */
+html:not(.ready) {scroll-behavior:auto}

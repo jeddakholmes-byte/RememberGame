@@ -32,6 +32,7 @@ sceneButtons.forEach(button => button.addEventListener("click", async () => {
   if (request !== sceneRequest) return;
   const previous = heroArt.querySelector(".is-active");
   heroArt.append(image);
+  heroArt.closest(".hero").classList.toggle("dry", id !== "rain");
   image.getBoundingClientRect();
   image.classList.add("is-active");
   previous.classList.remove("is-active");
@@ -89,13 +90,9 @@ document.addEventListener("click", event => {
 });
 const languageLink = document.querySelector(".language-link");
 const alternatePage = languageLink.href;
-function updateLanguageLink() {
-  languageLink.href = alternatePage + location.hash;
-}
-window.addEventListener("hashchange", updateLanguageLink);
-updateLanguageLink();
+window.addEventListener("hashchange", scheduleReading);
 const navItems = [...nav.querySelectorAll("a")];
-navItems.push(document.querySelector(".nav-play"));
+navItems.splice(navItems.length - 1, 0, document.querySelector(".nav-play"));
 const sections = navItems.map(link => document.querySelector(link.hash));
 const progress = document.querySelector("#read-progress");
 let scheduled = false;
@@ -109,9 +106,13 @@ function updateReading() {
     if (section.getBoundingClientRect().top <= innerHeight * .45) current = index;
   });
   if (fraction > .99) current = sections.length - 1;
+  const activeHash = current < 0 ? "" : navItems[current].hash;
+  const rect = document.getElementById("tins").getBoundingClientRect();
+  const target = alternatePage + (rect.top < innerHeight * .5 && rect.bottom > innerHeight * .5 ? "#tins" : activeHash);
+  if (languageLink.href !== target) languageLink.href = target;
   navItems.forEach((link, index) => {
-    if (index === current) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
+    if (index === current && !link.hasAttribute("aria-current")) link.setAttribute("aria-current", "location");
+    else if (index !== current) link.removeAttribute("aria-current");
   });
 }
 function scheduleReading() {
@@ -134,6 +135,21 @@ if ("IntersectionObserver" in window) {
 }
 
 const teaser = document.querySelector("#opening-teaser");
+document.querySelector(".film-link").addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  teaser.play().catch(() => { /* Keep native controls available. */ });
+});
+if ("IntersectionObserver" in window) {
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === teaser) {
+        if (!entry.isIntersecting && !teaser.paused && document.pictureInPictureElement!==teaser) teaser.pause();
+      } else entry.target.classList.toggle("offstage",!entry.isIntersecting);
+    }
+  });
+  visibility.observe(document.querySelector(".hero"));
+  visibility.observe(teaser);
+}
 document.querySelectorAll("[data-tin-note]").forEach(button => {
   button.addEventListener("click", () => {
     const card = button.closest(".card-back");
@@ -152,8 +168,8 @@ score.volume = 0.32;
 function updateMusicButton() {
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
   document.querySelector("#music-label").textContent = musicEnabled
-    ? (english ? "Pause game music" : "暂停游戏原声")
-    : (english ? "Play game music" : "播放游戏原声");
+    ? (english ? "Pause music" : "暂停原声")
+    : (english ? "Soundtrack" : "游戏原声");
 }
 function syncMusic() {
   if (!musicEnabled || film.open || !teaser.paused || document.hidden) {
@@ -291,3 +307,145 @@ copy.addEventListener("click", async () => {
     copyStatus.textContent = english ? "Copy or press and hold the game link above." : "请复制或长按上方的试玩地址。";
   }
 });
+
+
+// The browser edition of the tin game is independent of the desktop build.
+function kitchenRound() {
+  const game = document.querySelector("#tins");
+  const grid = game.querySelector("#tin-grid");
+  const assist = game.querySelector("#tin-assist");
+  const again = game.querySelector("#tin-again");
+  const line = game.querySelector("#tin-line");
+  const counter = game.querySelector("#tin-count");
+  const say = (zh, en) => english ? en : zh;
+  const names = say(["面粉", "黄油", "糖"], ["Flour", "Butter", "Sugar"]);
+  const tins = [];
+  let order, picked, matched, suggestion, missed, cue;
+  grid.innerHTML = `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="glaze"><stop stop-color="#968674"/><stop offset=".14" stop-color="#e1d0b5"/><stop offset=".4" stop-color="#fff3db"/><stop offset=".8" stop-color="#e2ccac"/><stop offset="1" stop-color="#998367"/></linearGradient>
+      <g id="petals" fill="#3e5672">
+        <path d="M0 -1C-10 -11 10 -11 0 -1M1 0C12 -8 12 5 1 0M1 1C11 5 1 13 1 1M-1 1C-1 13 -11 5 -1 1M-1 0C-12 5 -12 -8 -1 0"/>
+        <circle r="1.8" fill="#b98447"/>
+      </g>
+      <g id="china">
+        <path d="M18 35Q14 38 15 46L17 79C18 91 82 91 83 79L85 46Q86 38 82 35Z" fill="url(#glaze)"/>
+        <ellipse cx="50" cy="35" rx="33" ry="7" fill="#473c31" stroke="#dfc095" stroke-width="3"/>
+        <path d="M16 43Q50 55 84 43M17 76Q50 88 83 76" fill="none" stroke="#344c68" stroke-width="2.6"/>
+        <path d="M16 47Q50 59 84 47M17 72Q50 84 83 72" fill="none" stroke="#56697b"/>
+      </g>
+      <g id="sprig">
+        <use href="#petals" x="50" y="64"/>
+        <path fill="#526880" d="M38 63q-14 4-14-9q9 1 14 9M41 65q-6 10-16 2q8-4 16-2M62 63q14 4 14-9q-9 1-14 9M59 65q6 10 16 2q-8-4-16-2"/>
+      </g>
+      <g id="lid">
+        <path d="M15 36C12 32 19 30 22 27Q49 7 78 27C81 30 88 32 85 36Q50 50 15 36" fill="url(#glaze)" stroke="#b89c77"/>
+        <path d="M16 33Q50 45 84 33M24 26Q49 36 76 26" stroke="#374f6b" stroke-width="2.5" fill="none"/>
+        <ellipse cx="50" cy="20" rx="9" ry="3" fill="#ad8651"/><ellipse cx="50" cy="15" rx="7" ry="6" fill="#334b64"/><ellipse cx="48" cy="13" rx="3" ry="2" fill="#8596a8"/>
+      </g>
+    </defs></svg>`;
+  for (let i=0; i<6; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "jar";
+    btn.innerHTML = `<svg viewBox="0 0 100 96" aria-hidden="true">
+      <use href="#china"/><use class="sprig" href="#sprig"/><use class="lid" href="#lid"/></svg>
+      <span class="ingredient"></span><span class="number">${i+1}</span>`;
+    btn.addEventListener("click", () => choose(i));
+    grid.append(btn);
+    tins.push(btn);
+  }
+  function paint(message) {
+    tins.forEach((btn, i) => {
+      const paired = matched.has(i);
+      const open = paired || picked.includes(i);
+      const hint = suggestion.includes(i);
+      btn.classList.toggle("up",open);
+      btn.classList.toggle("paired",paired);
+      btn.classList.toggle("hint",hint);
+      btn.setAttribute("aria-disabled",String(open));
+      btn.querySelector(".ingredient").textContent = open ? names[order[i]] : "";
+      btn.setAttribute("aria-label",[
+        say((i+1)+" 号罐","Tin "+(i+1)), open ? names[order[i]] : say("未打开","closed"),
+        paired ? say("已配对","matched") : "", hint ? say("奶奶选的","Grandma’s pick") : ""
+      ].filter(Boolean).join(", "));
+    });
+    const count = matched.size / 2;
+    counter.textContent = say("已找到 "+count+" / 3 对",count+" / 3 pairs found");
+    line.textContent = message + (count===3 ? say(" 三对都找到了！"," All three pairs found!") : "");
+    assist.hidden = count===3;
+    again.hidden = again.nextElementSibling.hidden = count!==3;
+    assist.textContent = picked.length===2 ? say("一起盖好，再试试","Close the lids and try again")
+      : suggestion.length ? say("我自己选","I’ll choose") : say("请奶奶帮忙","Ask Grandma");
+  }
+  function shuffle() {
+    order=[0,1,2,0,1,2];
+    for(let i=5;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    picked=[]; matched=new Set(); suggestion=[]; missed=false; cue=false;
+    paint(say("「小帮手，你先来。要我帮忙就叫我。」","“You go first, little helper. Give me a shout if you get stuck.”"));
+  }
+  function closeLids() {
+    picked=[]; suggestion=[]; cue=false;
+  }
+  function choose(i) {
+    if (matched.has(i) || picked.includes(i)) return;
+    if (picked.length===2) closeLids();
+    picked.push(i);
+    tapSound(490+order[i]*65);
+    if (picked.length===1) {
+      if (!suggestion.includes(i)) suggestion=[];
+      paint(names[order[i]] + say("。再揭开一只罐子。",". Open one more tin."));
+      return;
+    }
+    const [a,b]=picked;
+    const followed=suggestion.includes(b) && suggestion.includes(a);
+    suggestion=[];
+    if (order[a]!==order[b]) {
+      cue=followed;
+      if (followed) missed=true;
+      paint(followed ? say("「咦，我记错了。明明是我刚放的，怎么就记错了呢？」","“Oh, I got it wrong. I only just put them there. How did I get it wrong?”")
+        : names[order[a]]+say("和"," and ")+names[order[b]]+say("。记住它们的位置，再试一次。",". Remember where they are and try again."));
+      return;
+    }
+    matched.add(a); matched.add(b);
+    closeLids();
+    paint(matched.size===6 ? say("奶奶拿木勺敲了两下碗边。「这回换我先挑，好不好？」","Grandma taps the bowl twice. “Can I go first this time?”")
+      : names[order[a]]+say("，一对！「这回轮到谁啦？」","! A pair. “Whose turn is it now?”"));
+  }
+  assist.addEventListener("click",()=>{
+    if(picked.length===2){
+      const slip=cue;
+      closeLids();
+      paint(slip ? say("「奶奶，你挑一只，我找另一只。」","“Grandma, you pick one. I’ll find its twin.”") : say("轮到你了，再挑一只吧。","Your turn. Pick a tin."));
+    } else if(suggestion.length) {
+      suggestion=[];
+      paint(say("「好呀，我保证不偷看。」","“All right. I promise I won’t peek.”"));
+    } else {
+      const a=picked[0] ?? order.findIndex((_,i)=>!matched.has(i));
+      const wrong=!missed && matched.size<4;
+      const b=order.findIndex((v,i)=>i!==a && !matched.has(i) && (wrong ? v!==order[a] : v===order[a]));
+      suggestion=[a,b];
+      paint(say("「试试看 "+(a+1)+" 号和 "+(b+1)+" 号。我记得它们是一对。」","“Try "+(a+1)+" and "+(b+1)+". I think those two go together.”"));
+    }
+  });
+  game.querySelector("#tin-reset").addEventListener("click",shuffle);
+  again.addEventListener("click",()=>{ shuffle(); tins[0].focus({preventScroll:true}); });
+  shuffle();
+  game.hidden=false;
+  const cta=document.querySelector("#try-round");
+  cta.href="#tins";
+  cta.firstChild.textContent=say("和奶奶玩一局","Play a round");
+}
+kitchenRound();
+
+function readyForScrolling() {
+  requestAnimationFrame(() => {
+    document.documentElement.classList.add("ready");
+    scheduleReading();
+  });
+}
+if (document.readyState === "complete") readyForScrolling();
+else window.addEventListener("load",readyForScrolling,{once:true});

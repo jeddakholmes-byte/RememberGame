@@ -4,24 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e191c">
-  <meta name="description" content="跟随七岁的格蕾丝穿过雷雨夜、奶奶的厨房和一座错位的家。Remember Me 是一款关于阿尔茨海默病、家庭记忆与陪伴的叙事游戏。">
+  <meta name="description" content="扮演七岁的格蕾丝，回到奶奶的厨房。看一段短片，和她玩一局配对，再走进这座关于阿尔茨海默病与家人记忆的老宅。">
+  <title>Remember Me · 记忆中的家 | CSS5190</title>
+  <link rel="canonical" href="https://jeddakholmes-byte.github.io/RememberGame/showcase/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/">
   <meta property="og:title" content="Remember Me · 记忆中的家">
-  <meta property="og:description" content="格蕾丝在奶奶门外轻轻唱起了歌。走进格蕾丝的家，探索游戏故事与玩法。">
-  <title>Remember Me · 记忆中的家</title>
+  <meta property="og:description" content="扮演七岁的格蕾丝，回到奶奶的厨房。看一段短片，和她玩一局配对，再走进这座关于阿尔茨海默病与家人记忆的老宅。">
+  <meta property="og:image" content="https://jeddakholmes-byte.github.io/RememberGame/showcase/assets/rain.webp">
+  <meta property="og:image:alt" content="格蕾丝和妈妈在雨中走回老宅">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/remember.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" hreflang="zh-CN" href="./">
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?v=1214">
+  <script defer src="site.js?v=1214"></script>
 </head>
 <body>
   <a class="skip" href="#story">跳到故事介绍</a>
   <header class="site-head">
     <div class="nav-shell shell">
       <a class="wordmark" href="#home" aria-label="Remember Me 首页"><span class="key-icon" aria-hidden="true"></span><span lang="en">Remember <em>Me</em></span></a>
-      <nav class="nav-links" id="nav-links" aria-label="主导航"><a href="#story">游戏故事</a><a href="#chapters">章节手记</a><a href="#play">交互玩法</a></nav>
+      <nav class="nav-links" id="nav-links" aria-label="主导航"><a href="#story">故事</a><a href="#chapters">章节</a><a href="#play">短片与玩法</a><a href="#team">创作团队</a></nav>
       <a class="language-link" href="en.html" lang="en" hreflang="en">English</a>
-      <a class="nav-play" href="#visit">参与试玩</a>
+      <a class="nav-play" href="#visit">试玩游戏</a>
       <button class="menu-toggle" type="button" aria-label="打开导航" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
     </div>
     <div id="read-progress" aria-hidden="true"></div>
@@ -36,15 +43,18 @@
       <div class="hero-inner shell">
         <div class="hero-copy">
           <p class="overline on-dark hero-genre"><span class="rule"></span><span>叙事冒险游戏</span> <span aria-hidden="true">/</span> <span lang="en">Narrative Adventure</span></p>
-          <h1 id="game-title" lang="en">Remember<br><em>Me</em></h1>
-          <p class="hero-intro">雷声又一次把七岁的格蕾丝惊醒。<br>她赤脚站在奶奶门外，轻轻唱起只有她们俩才懂的那首歌。</p>
-          <div class="hero-actions"><a class="solid-btn" href="#story">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a><a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>看短片《再玩一局，好吗？》</a></div>
-          <button class="music-toggle" id="music-toggle" aria-label="游戏原声" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="music-label">播放游戏原声</span></button>
-          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
-          <span id="music-error" role="status"></span>
+          <h1 id="game-title" lang="en">Remember <br><em>Me</em></h1>
+          <p class="hero-intro">小时候，雷一响，奶奶就陪我唱歌。<br>今晚我唱了第一句。</p>
+          <div class="hero-actions">
+            <a class="solid-btn" href="#story" id="try-round">走进故事<span class="btn-arrow" aria-hidden="true">↓</span></a>
+            <a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>看短片 <span class="runtime">0:46</span></a>
+          </div>
+
         </div>
         <div class="hero-rail">
-          <a class="scroll-sign" href="#story"><span class="scroll-line"></span>向下探索</a>
+          <div class="soundtrack"><button class="music-toggle" id="music-toggle" aria-label="游戏原声" type="button" aria-pressed="false"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="music-label">游戏原声</span></button>
+          <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
+          <span id="music-error" role="status"></span></div>
           <div class="scene-chooser" role="group" aria-label="选择封面原画">
             <div class="scene-name"><span>场景原画</span><strong id="scene-name" aria-live="polite">雨中归途</strong></div>
             <div class="scene-picks">
@@ -60,10 +70,11 @@
     <section class="story paper" id="story" aria-labelledby="story-title"><div class="shell story-layout">
       <div class="story-copy reveal">
         <p class="overline"><span class="sec-no" lang="en">01</span><span class="rule"></span>项目介绍 <span lang="en">About the Game</span></p>
-        <h2 id="story-title">还记得<br>下一句怎么唱吗？</h2>
-        <p>从前打雷的时候，奶奶埃莉诺总会先起个头，把下一句留给格蕾丝接下去，好让窗外的雷声听起来不那么可怕。可这个雨夜，七岁的格蕾丝穿过滴答作响的挂钟走廊，在奶奶门外轻声唱起那首歌——唱到该换气的地方，她停下来等了很久，还以为门里会像从前一样接着唱。</p>
-        <p>《Remember Me》是香港中文大学（深圳）CSS5190 的课程作品。故事从奶奶的葬礼后开始：你扮演格蕾丝，拧响她留下的胡桃木八音盒。黄铜发条转动的声响里，时光退回那间还飘着黄油与面粉香气的厨房。埃莉诺患有阿尔茨海默病——她有时会忘记面前配料的名字，却依然记得八音盒里的旋律，也依然像从前那样，想在搅拌面糊的比赛里赢过你。</p>
-        <p>我们将这座老宅筑成了一座会错位的记忆宫殿。推开同一扇门，走进去的可能是另一个人的回忆；家人们各自珍藏的片段，也在门扉开合间慢慢拼回同一天的模样。在这里，你不必急着去纠正她——把食谱悄悄转到奶奶看得见的一侧，把水杯推到她手边，或者只是安静坐下，等她慢慢开口。</p>
+        <h2 id="story-title">下一句，<br>该谁唱了？</h2>
+        <p>以前打雷，奶奶总抢着唱第一句。轮到我接的时候，她会故意把最后一个音拖得好长，好像我再不开口，她就要没气了。</p>
+        <p>奶奶葬礼后的那个雨夜，七岁的格蕾丝赤脚站在她门外。唱完第一句，走廊里只剩下挂钟的声音。</p>
+        <p>在《Remember Me》里，你扮演格蕾丝。拧动八音盒的发条，厨房里又有人喊你去帮忙了。奶奶埃莉诺患有阿尔茨海默病。她可能忘了刚刚把面粉放在哪儿，却还记得你最怕她在搅面糊时抢跑。</p>
+        <p>顺着老宅里错了位的房门，你会走进家人各自记得的那一天。同一张照片，爸爸看到的和你一样吗？</p>
         <div class="end-mark" aria-hidden="true"><span></span><i></i><span></span></div>
       </div>
       <figure class="keepsake reveal"><div class="artifact-halo"></div><img loading="lazy" src="assets/music-box.webp" alt="打开的胡桃木八音盒，盒盖里嵌着合照，左侧伸出一把黄铜发条钥匙" width="820" height="750">
@@ -73,7 +84,7 @@
 
     <section class="chapters ink" id="chapters" aria-labelledby="chapters-title"><div class="shell">
       <p class="overline on-dark"><span class="sec-no" lang="en">02</span><span class="rule"></span>章节手记 <span lang="en">Chapter Notes</span></p>
-      <div class="section-line"><h2 id="chapters-title">顺着记忆的微光，<br class="m-br">走回这座家。</h2><p>点开一段章节，看看七岁的格蕾丝停在哪里，又握住了谁的手。</p></div>
+      <div class="section-line"><h2 id="chapters-title">同一扇门，<br class="m-br">不同的那一天</h2><p>展开一章，看看这一次门后是谁的回忆。</p></div>
       <div class="chapter-layout">
         <div class="chapter-list">
           <details name="chapters" data-chapter="night" open><summary><small>序章</small><span>雷雨夜</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>从格蕾丝的小床边起身，走进钟声低鸣的走廊。你可以推开走廊尽头那扇门，也可以在空荡的餐桌前多停一会儿——看看少了一副餐具的座位，正安静地空给谁。</p><span>自由探索 · 环境叙事</span></div></details>
@@ -88,9 +99,22 @@
     <section class="mechanics paper" id="play" aria-labelledby="play-title"><div class="shell">
       <p class="overline"><span class="sec-no" lang="en">03</span><span class="rule"></span>交互玩法 <span lang="en">Ways to Play</span></p>
       <div class="preview-cut" id="trailer">
-        <div class="cut-copy"><p class="cut-credit">格蕾丝的厨房记忆 · 0:46</p><h2 id="play-title">再玩一局，好吗？</h2><p>那天我跟爸爸去给奶奶送花。可一推开厨房门，她还系着围裙站在老地方，像从未离开过一样等我过去——连桌上那几只青花罐子，都还摆在和上次一模一样的位置。</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">看故事短片《照片的折角》</a></div>
+        <div class="cut-copy"><p class="cut-credit">格蕾丝的厨房记忆 · 0:46</p><h2 id="play-title">再玩一局，<wbr>好吗？</h2><p>早上，我和爸爸把花放在奶奶的名字下面。可我一推开厨房门，她就问我，小帮手跑到哪儿去了？</p><a class="fold-more" id="open-film" href="assets/the-fold.mp4">看故事短片《照片的折角》</a></div>
         <figure><video id="opening-teaser" controls playsinline preload="none" width="960" height="540" poster="assets/first-chapter.webp?round=2" aria-label="再玩一局，好吗？"><source src="assets/first-chapter.mp4?round=4" type="video/mp4"><track kind="captions" src="assets/first-chapter-zh.vtt?round=3" srclang="zh" label="中文" default><track kind="captions" src="assets/first-chapter-en.vtt?round=3" srclang="en" label="English"><a href="assets/first-chapter.mp4?round=4">再玩一局，好吗？</a></video><figcaption>奶奶把托盘往我这边推了推，笑着让我先挑。</figcaption></figure>
       </div>
+      <section class="tin-game" id="tins" aria-labelledby="tin-title" tabindex="-1" hidden>
+        <div class="tin-text">
+          <p class="overline on-dark"><span class="rule"></span>厨房小游戏 · 网页版</p>
+          <h3 id="tin-title">奶奶，你帮我挑。</h3>
+          <p class="tin-instructions" id="tin-rules">每次揭开两只罐子，找到三对相同的配料。没有倒计时，慢慢来。</p>
+          <p id="tin-line" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="tin-next"><button type="button" id="tin-assist"></button><button type="button" id="tin-again" hidden>再玩一局</button><a href="#visit" hidden>走进完整故事 →</a></div>
+        </div>
+        <div class="tray">
+          <div id="tin-grid" role="group" aria-labelledby="tin-title" aria-describedby="tin-rules"></div>
+          <div class="tray-foot"><span id="tin-count"></span><button type="button" id="tin-reset">↻　重新摆放</button></div>
+        </div>
+      </section>
       <div class="memory-intro"><h3>翻开一张记忆卡</h3><p>每张画片背后，都藏着一件只有家人还记得的小事。</p></div>
       <div class="memory-cards">
         <details class="memory-card"><summary><img src="assets/ingredients.webp" width="650" height="360" loading="lazy" alt=""><span>托盘上的青花罐</span></summary><div class="card-back"><p>面粉还沾在托盘边上。奶奶看了看面粉罐，又抬头看了看你。这一回，你想怎么陪她玩？</p><div class="tin-options"><button type="button" aria-pressed="false" data-tin-note="奶奶用指尖轻轻碰了一下罐身，笑了。「前两天去集市买面粉，我付了两回钱，还是摊主追出来塞回我手里的。」">把面粉推近一点</button><button type="button" aria-pressed="false" data-tin-note="你松开手，静静等她。奶奶把袖口往上捋了捋，眼里带着笑：「轮到我了啊，这回你可不许偷看。」">等奶奶挑下一只</button></div><p class="tin-reply" role="status"></p></div></details>
@@ -107,7 +131,7 @@
     <section class="visit ink" id="visit" aria-labelledby="visit-title"><div class="shell">
       <p class="overline on-dark"><span class="sec-no" lang="en">04</span><span class="rule"></span>参与试玩 <span lang="en">Take Part</span></p>
       <h2 id="visit-title">陪格蕾丝走完这一程</h2>
-      <p class="study-intro">推开家门后，你可以在挂钟旁多听一会儿雨声，也可以走进厨房，陪奶奶再搅一碗面糊。在踏上这段回忆之前，以及故事落幕之后，我们都很想听听你的真实感受。</p>
+      <p class="study-intro">完整游戏请在电脑上打开。如果你愿意参与试玩反馈，请在游戏前后各填一次问卷。</p>
       <ol class="study-steps">
         <li><h3>出发之前</h3><p>请先花几分钟完成这份 15 题的中文问卷，和我们聊聊你此刻对阿尔茨海默病的认识，以及面对失智症患者时的心境。</p><a class="study-action" href="https://v.wjx.cn/vm/YtyBQO3.aspx#" target="_blank" rel="noopener">填写游玩前问卷</a></li>
         <li><h3>推开家门</h3><p>请在电脑端打开游戏，戴上耳机，点击「新游戏」。旅程会从格蕾丝的卧室醒来——窗外，那场雷雨正落下来。</p><a class="study-action desktop-play" href="https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html" target="_blank" rel="noopener">在电脑上开始游戏</a>
@@ -120,8 +144,26 @@
         <dl><div><dt>移动</dt><dd><kbd>WASD</kbd> 或方向键</dd></div><div><dt>互动或推进对白</dt><dd><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></dd></div><div><dt>打开物品栏</dt><dd><kbd>I</kbd></dd></div><div><dt>暂停、存档与设置</dt><dd><kbd>Esc</kbd></dd></div></dl>
       </div>
     </div></section>
+    <section class="credits paper" id="team" aria-labelledby="team-title"><div class="shell">
+      <p class="overline"><span class="sec-no" lang="en">05</span><span class="rule"></span>创作团队 · 课程信息</p>
+      <div class="credit-body">
+        <div class="project-info">
+          <h2 id="team-title" lang="en">Remember <em>Me</em></h2>
+          <p lang="en" class="course"><b>CSS5190</b> · Game Your Psychology: AI, Creativity &amp; Mental Health</p>
+          <p class="university">香港中文大学（深圳）<br><span lang="en">The Chinese University of Hong Kong, Shenzhen</span></p>
+          <p>授课教师 · <span lang="en">Sahba Zojaji</span></p>
+          <div class="contact"><p>项目联系人 · 邱超伟</p><a lang="en" href="mailto:226030230@link.cuhk.edu.cn">226030230@link.cuhk.edu.cn <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <ul class="roster" aria-label="团队成员与分工">
+          <li><div><strong lang="zh-CN">赖柏雅</strong><span lang="en">Boya Lai</span></div><p>故事创作、问卷设计与数据分析</p></li>
+          <li><div><strong lang="zh-CN">邱超伟</strong><span lang="en">Chaowei Qiu</span></div><p>玩法逻辑、音乐音效与游戏制作</p></li>
+          <li><div><strong lang="zh-CN">赵琪</strong><span lang="en">Qi Zhao</span></div><p>故事构思、视听效果、游戏迭代与报告撰写</p></li>
+          <li><div><strong lang="zh-CN">许景怡</strong><span lang="en">Jingyi Xu</span></div><p>美术设计、游戏测试、可行性分析与报告撰写</p></li>
+        </ul>
+      </div>
+    </div></section>
   </main>
-  <footer><div class="footer-mark" aria-hidden="true"><span></span><i></i><span></span></div><div class="shell footer-inner"><a class="wordmark" href="#home" lang="en">Remember <em>Me</em></a><span>香港中文大学（深圳）· CSS5190 课程项目 · v77</span><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">项目仓库 · GitHub</a></div></footer>
+  <footer><div class="shell footer-inner"><a href="#home" class="wordmark" lang="en">Remember <em>Me</em></a><a href="#home">回到雨夜 ↑</a><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
   <dialog id="film-dialog" aria-labelledby="film-title"><div class="film-head"><div><p class="overline on-dark">游戏内过场</p><h2 id="film-title">照片的折角 <i lang="en">The Fold</i></h2></div><button id="close-film" type="button" aria-label="关闭短片">关闭</button></div><video controls playsinline preload="none" poster="assets/photo.webp" aria-label="照片的折角，游戏内绘画短片"></video><p class="film-description">妈妈牵着格蕾丝离开雨中的墓园后，爸爸俯下身拾起地上的照片，低头看了很久，指腹一遍遍慢慢抚平那道被折起来的角。</p></dialog>
 </body>
 </html>
