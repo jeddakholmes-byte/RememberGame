@@ -7,11 +7,11 @@ const english = document.documentElement.lang === "en";
 const scenes = english ? {
   rain: ["Walking home", "Grace and her mother share an umbrella on a rain-soaked path.", 1448],
   kitchen: ["In the kitchen", "Grace stirs with a wooden spoon while Eleanor holds the bowl.", 1360],
-  greenhouse: ["The glasshouse", "Eleanor sits by the long windows and an empty chair.", 1360]
+  greenhouse: ["The glasshouse", "Eleanor smiles with a music box in her hands. The place beside her on the bench is empty.", 1448]
 } : {
   rain: ["雨中归途", "格蕾丝和妈妈撑着伞走在雨中的石板路上", 1448],
   kitchen: ["厨房午后", "奶奶扶着碗，格蕾丝握着木勺搅拌面糊，两人相视而笑", 1360],
-  greenhouse: ["玻璃花房", "奶奶坐在有长窗的玻璃花房中，望向身边的空椅子", 1360]
+  greenhouse: ["玻璃花房", "奶奶在玻璃花房里捧着八音盒微笑，长椅上还留着一个空位。", 1448]
 };
 
 const heroArt = document.querySelector("#hero-art");
@@ -39,8 +39,10 @@ sceneButtons.forEach(button => button.addEventListener("click", async () => {
   image.alt = alt;
   image.className = "hero-image";
   image.sizes = "(max-width:760px) 100vw, 78vw";
-  image.srcset = "assets/" + id + "-small.webp 680w, assets/" + id + ".webp " + width + "w";
-  image.src = "assets/" + id + ".webp";
+  const revision = id === "greenhouse" ? "?v=1214c" : "";
+  const full = "assets/" + id + ".webp" + revision;
+  image.srcset = "assets/" + id + "-small.webp" + revision + " 680w, " + full + " " + width + "w";
+  image.src = full;
   try { await image.decode(); } catch { return; }
   if (request !== sceneRequest) return;
   const previous = heroArt.querySelector(".is-active");
