@@ -16,6 +16,19 @@ const scenes = english ? {
 
 const heroArt = document.querySelector("#hero-art");
 const sceneButtons = [...document.querySelectorAll("[data-scene]")];
+const cover = document.querySelector(".hero");
+const intro = document.querySelector(".hero-intro");
+const memories = {
+  rain: intro.innerHTML,
+  kitchen: english ? "Grandma said I had flour on my nose.<br>She had some on hers, too." : "奶奶说我鼻尖上沾了面粉。<br>她自己也有。 ",
+  greenhouse: english ? "She kept the chair beside her empty.<br>That was my seat." : "奶奶身旁总空着一把椅子。<br>那是我的位置。"
+};
+const dust = cover.querySelector(".dust");
+for (let i=0; i<23; i++) {
+  const mote = document.createElement("i");
+  mote.style.cssText = "--x:"+(i*37%99)+"%; --y:"+(i*67%85+6)+"%; --t:"+(9+i%9)+"s; --lag:"+(-i*2.35)+"s";
+  dust.appendChild(mote);
+}
 let sceneRequest = 0;
 sceneButtons.forEach(button => button.addEventListener("click", async () => {
   const request = ++sceneRequest;
@@ -31,7 +44,13 @@ sceneButtons.forEach(button => button.addEventListener("click", async () => {
   try { await image.decode(); } catch { return; }
   if (request !== sceneRequest) return;
   const previous = heroArt.querySelector(".is-active");
+  cover.dataset.view = id;
   heroArt.append(image);
+  document.querySelector("#still-no").textContent = "0" + (sceneButtons.indexOf(button) + 1);
+  intro.innerHTML = memories[id];
+  if (!reducedMotion.matches && intro.animate) {
+    intro.animate([{opacity:.1,transform:"translateY(7px)"}, {opacity:1,transform:"none"}], {duration:650});
+  }
   heroArt.closest(".hero").classList.toggle("dry", id !== "rain");
   image.getBoundingClientRect();
   image.classList.add("is-active");
@@ -98,6 +117,7 @@ const progress = document.querySelector("#read-progress");
 let scheduled = false;
 function updateReading() {
   scheduled = false;
+  document.querySelector(".site-head").classList.toggle("pinned", scrollY > 35);
   const distance = document.documentElement.scrollHeight - innerHeight;
   const fraction = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
   progress.style.transform = "scaleX(" + fraction + ")";
@@ -135,15 +155,36 @@ if ("IntersectionObserver" in window) {
 }
 
 const teaser = document.querySelector("#opening-teaser");
+const preview = document.querySelector("#trailer-dialog");
+const inlineScreen = teaser.parentElement;
+preview.querySelector("button").addEventListener("click", () => preview.close());
+preview.addEventListener("click", event => {
+  if (event.target !== preview) return;
+  const b=preview.getBoundingClientRect();
+  if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) preview.close();
+});
+preview.addEventListener("close", () => {
+  teaser.pause();
+  inlineScreen.prepend(teaser);
+  document.body.classList.remove("show-film");
+  syncMusic();
+});
 document.querySelector(".film-link").addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (preview.showModal) {
+    event.preventDefault();
+    preview.querySelector(".screen").appendChild(teaser);
+    preview.showModal();
+    document.body.classList.add("show-film");
+    syncMusic();
+  }
   teaser.play().catch(() => { /* Keep native controls available. */ });
 });
 if ("IntersectionObserver" in window) {
   const visibility = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.target === teaser) {
-        if (!entry.isIntersecting && !teaser.paused && document.pictureInPictureElement!==teaser) teaser.pause();
+        if (!preview.open && !entry.isIntersecting && !teaser.paused && document.pictureInPictureElement!==teaser) teaser.pause();
       } else entry.target.classList.toggle("offstage",!entry.isIntersecting);
     }
   });
@@ -162,17 +203,23 @@ const video = film.querySelector("video");
 const filmLink = document.querySelector("#open-film");
 const score = document.querySelector("#game-score");
 const musicToggle = document.querySelector("#music-toggle");
+const wind = document.querySelector("#wind");
+wind.addEventListener("click", () => musicToggle.click());
 const musicError = document.querySelector("#music-error");
 let musicEnabled = false;
 score.volume = 0.32;
 function updateMusicButton() {
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+  wind.setAttribute("aria-pressed", String(musicEnabled));
+  wind.querySelector("span").textContent = musicEnabled
+    ? (english ? "Pause the music" : "暂停原声")
+    : (english ? "Wind the music box" : "拧动发条，听听原声");
   document.querySelector("#music-label").textContent = musicEnabled
     ? (english ? "Pause music" : "暂停原声")
     : (english ? "Soundtrack" : "游戏原声");
 }
 function syncMusic() {
-  if (!musicEnabled || film.open || !teaser.paused || document.hidden) {
+  if (!musicEnabled || preview.open || film.open || !teaser.paused || document.hidden) {
     score.pause();
     return;
   }
@@ -449,3 +496,62 @@ function readyForScrolling() {
 }
 if (document.readyState === "complete") readyForScrolling();
 else window.addEventListener("load",readyForScrolling,{once:true});
+
+// The chapter prints open uncropped. The viewer uses the same paintings as the story.
+const album = document.querySelector("#album-dialog");
+const enlarge = document.querySelector(".enlarge");
+const chapterList = [...document.querySelectorAll("[data-chapter]")];
+let plate = 0;
+function turnPlate(step) {
+  plate = (plate + chapterList.length + step) % chapterList.length;
+  const id = chapterList[plate].dataset.chapter;
+  const img = album.querySelector("img");
+  img.src = "assets/"+id+".webp";
+  img.alt = chapterFrames[id][1];
+  album.querySelector("#plate-label").textContent = chapterFrames[id][0];
+  if (!reducedMotion.matches && img.animate && step) {
+    img.animate([{opacity:.5, transform:"translateX("+step*12+"px)"},{opacity:1, transform:"translateX(0)"}], { duration:310 });
+  }
+}
+if (album.showModal) {
+  enlarge.hidden = false;
+  enlarge.addEventListener("click", () => {
+    plate = Math.max(0,chapterList.findIndex(item=>chapterImage.src.endsWith("/"+item.dataset.chapter+".webp")));
+    turnPlate(0);
+    album.showModal();
+    document.body.classList.add("show-film");
+  });
+  album.addEventListener("click", event => {
+    const control = event.target.closest("[data-step]");
+    if (control) turnPlate(Number(control.dataset.step));
+    if (event.target === album || event.target.closest(".close-plate")) album.close();
+  });
+  album.addEventListener("close", () => {
+    document.body.classList.remove("show-film");
+    enlarge.focus({preventScroll:true});
+  });
+  album.addEventListener("keydown",event=>{
+    if (["ArrowLeft","ArrowRight"].includes(event.key)) {
+      turnPlate(event.key==="ArrowRight" ? 1 : -1);
+      event.preventDefault();
+    }
+  });
+}
+function swipeArea(area, move) {
+  let start;
+  area.addEventListener("touchstart", event=>{
+    start = event.touches.length===1 && !event.target.closest("button,a") ? event.touches[0] : null;
+  },{passive:true});
+  area.addEventListener("touchend", event=>{
+    if (!start || event.touches.length) return;
+    const dx=event.changedTouches[0].clientX-start.clientX;
+    const dy=event.changedTouches[0].clientY-start.clientY;
+    if(Math.abs(dx)>64 && Math.abs(dx)>2*Math.abs(dy)) move(dx<0 ? 1 : -1);
+    start=null;
+  },{passive:true});
+}
+swipeArea(album,turnPlate);
+swipeArea(cover, step=>{
+  const at = sceneButtons.findIndex(el=>el.getAttribute("aria-pressed")==="true");
+  sceneButtons[(at + step + sceneButtons.length)%sceneButtons.length].click();
+});

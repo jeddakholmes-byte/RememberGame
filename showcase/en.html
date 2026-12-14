@@ -20,17 +20,44 @@
   <link rel="icon" href="assets/rain-thumb.webp" type="image/webp">
   <link rel="preload" href="assets/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=1214">
-  <script defer src="site.js?v=1214"></script>
+  <link rel="stylesheet" href="site.css?v=1214b">
+  <script defer src="site.js?v=1214b"></script>
 </head>
 <body>
+  <svg class="block-prints" aria-hidden="true" width="0" height="0" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="a-globe"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4" ry="9.6"/><path d="M2.6 12h18.8"/></g><g id="a-arrow"><path d="M3 12h17M14 6l6 6-6 6"/></g><g id="a-down"><path d="M5 9l7 7 7-7"/></g><g id="a-play"><path fill="currentColor" d="M7 4.8L19 12 7 19.2Z"/></g><g id="a-playpad"><path d="M8 6c-2-1-4 0-5 4L1.5 17Q1 23 7 17l1-1h8l1 1q6 6 5.5 0L21 10q-1-5-5-4Q12 7 8 6Z"/><path d="M6 11h4M8 9v4M15.5 12h.1M18 10h.1" stroke-width="1.8"/></g><g id="a-book"><path d="M2 5q5-2 10 1q5-3 10-1v14q-5-2-10 1q-5-3-10-1ZM12 6v14M5.5 8.5l3 .5M5.5 12l3 .5M18.5 8.5l-3 .5M18.5 12l-3 .5"/></g><g id="a-close"><path d="M5 5l14 14M19 5L5 19"/></g><g id="a-wind"><path d="M10 11a4.7 4.7 0 1 0-4-7 4.7 4.7 0 1 0-2 9 4.7 4.7 0 1 0 8-1Z" transform="scale(.73) translate(1 7)"/><path d="M9 12h13m-1 0v4m-3-4v3"/></g><g id="a-spark"><path d="M12 0C12 9 15 12 24 12C15 12 12 15 12 24C12 15 9 12 0 12C9 12 12 9 12 0Z" fill="currentColor" stroke="none"/></g>
+<g id="a-bloom" stroke-width="1.1"><g transform="rotate(0)"><path d="M0 -1 C-1 -4 -9 -7 -7 -12 Q-6 -17 -1 -16 L1 -15 Q7 -18 8 -11 C8 -6 2 -5 0 -1Z" fill="currentColor" fill-opacity=".18"/><path d="M0 -2 L1 -11M-2 -5 L-4 -10M2 -5 L5 -10" opacity=".6" stroke-width=".65"/></g><g transform="rotate(72)"><path d="M0 -1 C-1 -4 -9 -7 -7 -12 Q-6 -17 -1 -16 L1 -15 Q7 -18 8 -11 C8 -6 2 -5 0 -1Z" fill="currentColor" fill-opacity=".18"/><path d="M0 -2 L1 -11M-2 -5 L-4 -10M2 -5 L5 -10" opacity=".6" stroke-width=".65"/></g><g transform="rotate(144)"><path d="M0 -1 C-1 -4 -9 -7 -7 -12 Q-6 -17 -1 -16 L1 -15 Q7 -18 8 -11 C8 -6 2 -5 0 -1Z" fill="currentColor" fill-opacity=".18"/><path d="M0 -2 L1 -11M-2 -5 L-4 -10M2 -5 L5 -10" opacity=".6" stroke-width=".65"/></g><g transform="rotate(216)"><path d="M0 -1 C-1 -4 -9 -7 -7 -12 Q-6 -17 -1 -16 L1 -15 Q7 -18 8 -11 C8 -6 2 -5 0 -1Z" fill="currentColor" fill-opacity=".18"/><path d="M0 -2 L1 -11M-2 -5 L-4 -10M2 -5 L5 -10" opacity=".6" stroke-width=".65"/></g><g transform="rotate(288)"><path d="M0 -1 C-1 -4 -9 -7 -7 -12 Q-6 -17 -1 -16 L1 -15 Q7 -18 8 -11 C8 -6 2 -5 0 -1Z" fill="currentColor" fill-opacity=".18"/><path d="M0 -2 L1 -11M-2 -5 L-4 -10M2 -5 L5 -10" opacity=".6" stroke-width=".65"/></g><circle r="3.2" fill="currentColor" stroke="none"/><circle r="5" stroke-dasharray="1 2"/></g>
+<g id="a-blade" stroke-width=".95"><path d="M0 0C0 -12 15 -21 32 -17C26 -9 20 -1 0 0Z" fill="currentColor" fill-opacity=".12"/><path d="M0 0Q13 -11 31 -17M7 -5L10 -12M13 -9L16 -14M4 -3L16 -5M12 -8L22 -10" stroke-width=".7"/></g>
+<g id="a-sprig" stroke-width="1.1">
+ <path d="M157 54C90 43 90 8 17 19M133 48Q97 43 75 54T40 54M108 36Q89 27 90 12M37 18Q23 21 12 36"/>
+ <use href="#a-blade" transform="translate(140 50) rotate(220) scale(0.84)"/><use href="#a-blade" transform="translate(123 44) rotate(188) scale(0.69)"/><use href="#a-blade" transform="translate(113 37) rotate(-108) scale(0.74)"/><use href="#a-blade" transform="translate(92 48) rotate(176) scale(0.57)"/><use href="#a-blade" transform="translate(80 24) rotate(188) scale(0.78)"/><use href="#a-blade" transform="translate(48 18) rotate(236) scale(0.68)"/><use href="#a-blade" transform="translate(30 20) rotate(186) scale(0.5)"/>
+ <use href="#a-bloom" transform="translate(70 29) rotate(10) scale(0.93)"/><use href="#a-bloom" transform="translate(36 51) rotate(22) scale(0.67)"/><use href="#a-bloom" transform="translate(88 11) rotate(10) scale(0.44)"/><use href="#a-bloom" transform="translate(15 18) rotate(0) scale(0.46)"/>
+ <path d="M134 52Q110 52 102 60M57 20Q48 13 48 6"/>
+ <g fill="currentColor" stroke="none"><circle cx="102" cy="60" r="2"/><circle cx="48" cy="6" r="2"/><circle cx="12" cy="36" r="2"/><circle cx="60" cy="54" r="1.5"/></g>
+</g>
+<g id="a-hedge" stroke-width="1.2">
+  <path d="M-10 322Q18 259 98 231C173 206 184 162 214 134M12 289C50 226 5 195 75 126Q124 70 81 11M53 247Q78 200 67 181M99 231Q168 196 195 231T277 227M8 312Q49 260 126 289T244 292M110 282Q172 278 191 250M103 90Q131 46 155 43M49 160Q69 131 141 119"/>
+  <use href="#a-blade" transform="translate(34 257) rotate(-56) scale(1.4)"/><use href="#a-blade" transform="translate(41 192) rotate(-80) scale(1.3)"/><use href="#a-blade" transform="translate(58 229) rotate(-8) scale(1.25)"/>
+  <use href="#a-blade" transform="translate(78 236) rotate(-40) scale(1.1)"/><use href="#a-blade" transform="translate(135 214) rotate(-32) scale(1.22)"/><use href="#a-blade" transform="translate(178 173) rotate(-54) scale(1)"/>
+  <use href="#a-blade" transform="translate(176 174) rotate(19) scale(0.91)"/><use href="#a-blade" transform="translate(159 216) rotate(45) scale(0.7)"/><use href="#a-blade" transform="translate(193 230) rotate(16) scale(1.13)"/>
+  <use href="#a-blade" transform="translate(36 285) rotate(62) scale(1.5)"/><use href="#a-blade" transform="translate(134 292) rotate(52) scale(1.3)"/><use href="#a-blade" transform="translate(90 275) rotate(13) scale(1.24)"/>
+  <use href="#a-blade" transform="translate(197 302) rotate(8) scale(0.91)"/><use href="#a-blade" transform="translate(93 100) rotate(-65) scale(1)"/><use href="#a-blade" transform="translate(94 126) rotate(-14) scale(0.98)"/>
+  <use href="#a-blade" transform="translate(100 62) rotate(-33) scale(0.81)"/><use href="#a-blade" transform="translate(57 145) rotate(-76) scale(0.9)"/><use href="#a-blade" transform="translate(136 278) rotate(32) scale(0.89)"/>
+  <use href="#a-bloom" transform="translate(80 128) rotate(25) scale(1.45)"/><use href="#a-bloom" transform="translate(61 101) rotate(0) scale(0.6)"/><use href="#a-bloom" transform="translate(73 180) rotate(8) scale(0.91)"/>
+  <use href="#a-bloom" transform="translate(115 223) rotate(36) scale(1.64)"/><use href="#a-bloom" transform="translate(149 192) rotate(0) scale(0.8)"/><use href="#a-bloom" transform="translate(99 197) rotate(25) scale(0.65)"/>
+  <use href="#a-bloom" transform="translate(215 128) rotate(0) scale(0.91)"/><use href="#a-bloom" transform="translate(221 107) rotate(0) scale(0.46)"/><use href="#a-bloom" transform="translate(145 119) rotate(5) scale(0.69)"/>
+  <use href="#a-bloom" transform="translate(190 250) rotate(0) scale(0.87)"/><use href="#a-bloom" transform="translate(256 279) rotate(27) scale(1.08)"/><use href="#a-bloom" transform="translate(236 300) rotate(4) scale(0.58)"/>
+  <use href="#a-bloom" transform="translate(85 280) rotate(14) scale(1.22)"/><use href="#a-bloom" transform="translate(94 302) rotate(0) scale(0.44)"/>
+  <g fill="currentColor"><circle cx="80" cy="11" r="3"/><circle cx="155" cy="43" r="3"/><circle cx="277" cy="227" r="3"/><circle cx="122" cy="108" r="2"/><circle cx="128" cy="180" r="2.5"/><circle cx="175" cy="199" r="2"/></g>
+</g>
+</defs></svg>
   <a class="skip" href="#story">Skip to the story</a>
   <header class="site-head">
     <div class="nav-shell shell">
       <a class="wordmark" href="#home" aria-label="Remember Me home"><span class="key-icon" aria-hidden="true"></span><span lang="en">Remember <em>Me</em></span></a>
       <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="#story">Story</a><a href="#chapters">Chapters</a><a href="#play">Watch &amp; play</a><a href="#team">Team</a></nav>
-      <a class="language-link" href="./" lang="zh-CN" hreflang="zh-CN">简体中文</a>
-      <a class="nav-play" href="#visit">Play on PC</a>
+      <a class="language-link" href="./" hreflang="zh-CN" lang="zh-CN"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-globe"/></svg><span>简体中文</span></a>
+      <a class="nav-play" href="#visit"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-playpad"/></svg>Play on PC</a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
     </div>
     <div id="read-progress" aria-hidden="true"></div>
@@ -42,14 +69,16 @@
       </div>
       <div class="hero-shade"></div>
       <div class="hero-rain" aria-hidden="true"><i></i><i></i></div>
+      <div class="binding" aria-hidden="true"><svg aria-hidden="true" focusable="false" class="line-art hedge west" viewBox="0 0 286 344" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-hedge"/></svg><svg aria-hidden="true" focusable="false" class="line-art hedge east" viewBox="0 0 286 344" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-hedge"/></svg></div>
+      <div class="dust" aria-hidden="true"></div>
       <div class="hero-inner shell">
         <div class="hero-copy">
-          <p class="overline on-dark hero-genre"><span class="rule"></span><span lang="en">Illustrated narrative adventure</span></p>
-          <h1 id="game-title" lang="en">Remember <br><em>Me</em></h1>
-          <p class="hero-intro">When it thundered, Grandma sang with me.<br><i>Tonight I sang the first line.</i></p>
+          <p class="hero-genre"><span class="jewel " aria-hidden="true"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-spark"/></svg></span>A narrative adventure<span class="jewel " aria-hidden="true"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-spark"/></svg></span></p>
+          <h1 id="game-title" lang="en" aria-label="Remember Me"><span>Remember</span> <span class="me"><svg aria-hidden="true" focusable="false" class="line-art sprig " viewBox="0 0 160 68" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-sprig"/></svg><em>Me</em><svg aria-hidden="true" focusable="false" class="line-art sprig mirror" viewBox="0 0 160 68" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-sprig"/></svg></span></h1>
+          <p class="hero-intro" aria-live="polite">When it thundered, Grandma sang with me.<br>Tonight I sang the first line.</p>
           <div class="hero-actions">
-            <a class="solid-btn" href="#story" id="try-round">Read the story<span class="btn-arrow" aria-hidden="true">↓</span></a>
-            <a class="film-link" href="#trailer"><span class="play-icon" aria-hidden="true"></span>Trailer <span class="runtime">0:46</span></a>
+            <a class="solid-btn" href="#story" id="try-round"><span>Read the story</span><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-arrow"/></svg></a>
+            <a class="film-link" href="#trailer"><span class="play-icon"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-play"/></svg></span>Trailer<span class="runtime">0:46</span></a>
           </div>
 
         </div>
@@ -57,8 +86,9 @@
           <div class="soundtrack"><button class="music-toggle" id="music-toggle" aria-label="Game music" type="button" aria-pressed="false"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="music-label">Soundtrack</span></button>
           <audio id="game-score" src="assets/opening-web.mp3" loop preload="none"></audio>
           <span id="music-error" role="status"></span></div>
+          <a class="turn" href="#story"><span>Read the story</span><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-down"/></svg></a>
           <div class="scene-chooser" role="group" aria-label="Choose a painting">
-            <div class="scene-name"><span>Scene artwork</span><strong id="scene-name" aria-live="polite">Walking home</strong></div>
+            <div class="scene-name"><span aria-hidden="true"><b id="still-no">01</b> / 03</span><strong id="scene-name" aria-live="polite">Walking home</strong></div>
             <div class="scene-picks">
               <button type="button" aria-label="Show the walk home" aria-pressed="true" data-scene="rain"><img src="assets/rain-thumb.webp" width="80" height="52" alt=""></button>
               <button type="button" aria-label="Show the afternoon in the kitchen" aria-pressed="false" data-scene="kitchen"><img src="assets/kitchen-thumb.webp" width="80" height="52" alt=""></button>
@@ -79,22 +109,22 @@
         <p>Doors in the family home now open onto different memories of the same day. When Dad looks at that photograph, does he see what you see?</p>
         <div class="end-mark" aria-hidden="true"><span></span><i></i><span></span></div>
       </div>
-      <figure class="keepsake reveal"><div class="artifact-halo"></div><img loading="lazy" src="assets/music-box.webp" alt="An open walnut music box with a family photograph in the lid and a brass winding key at the side." width="820" height="750">
-        <figcaption><span>Eleanor’s music box</span></figcaption>
+      <figure class="keepsake reveal"><svg aria-hidden="true" focusable="false" class="line-art hedge album-corner" viewBox="0 0 286 344" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-hedge"/></svg><div class="artifact-halo"><span class="jewel " aria-hidden="true"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-spark"/></svg></span><span class="jewel " aria-hidden="true"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-spark"/></svg></span></div><img loading="lazy" src="assets/music-box.webp" alt="An open walnut music box with a family photograph in the lid and a brass winding key at the side." width="820" height="750">
+        <figcaption><button type="button" id="wind" aria-pressed="false"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-wind"/></svg><span>Wind the music box</span></button></figcaption>
       </figure>
     </div></section>
 
     <section class="chapters ink" id="chapters" aria-labelledby="chapters-title"><div class="shell">
       <p class="overline on-dark"><span class="sec-no" lang="en">02</span><span class="rule"></span><span lang="en">Chapter Notes</span></p>
       <div class="section-line"><h2 id="chapters-title">One house, many memories</h2><p>Open a chapter to see whose memory waits behind the door.</p></div>
-      <div class="chapter-layout">
+      <div class="chapter-layout reveal">
         <div class="chapter-list">
           <details name="chapters" data-chapter="night" open><summary><small>Prologue</small><span>The storm</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>Step out from Grace’s bed into the hall where the clock ticks. Push open the next door, or linger by the dining table and notice whose place setting is missing.</p><span>Exploration · Environmental storytelling</span></div></details>
           <details name="chapters" data-chapter="photo"><summary><small>Act I</small><span>After the funeral</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>In the rain at the cemetery, Dad holds a creased photograph. Follow its fold back to the day of an argument, and stay with him for a moment after Mum leads Grace away.</p><span>Inspect an object · Shift perspectives</span></div></details>
           <details name="chapters" data-chapter="kitchen"><summary><small>Act II · Scene 1</small><span>Eleanor’s kitchen</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>Match ingredients, fill bakery orders, and stir side by side. Eleanor still runs this kitchen—and if she points to the wrong tin, leave the lids open for a moment and hear what she remembers.</p><span>Match ingredients · Bake together</span></div></details>
           <details name="chapters" data-chapter="lamplight"><summary><small>Act II · Scene 2</small><span>The house out of place</span><i aria-hidden="true"></i></summary><div class="chapter-desc"><p>A familiar door opens onto a room from another time. Follow the music box through the corridors, turn up a lamp, and bring a glass closer. Before reaching the glasshouse, Grace still has things she longs to ask.</p><span>Navigate the house · Make care choices</span></div></details>
         </div>
-        <figure class="chapter-figure"><img id="chapter-image" src="assets/night.webp" alt="Blue light falls across the floor of the clock hall." loading="lazy" width="920" height="690"><figcaption><span class="frame-symbol" aria-hidden="true"></span><span id="chapter-caption">The clock hall · The storm</span></figcaption></figure>
+        <figure class="chapter-figure"><div class="print"><img id="chapter-image" src="assets/night.webp" alt="Blue light falls across the floor of the clock hall." loading="lazy" width="920" height="690"><button type="button" class="enlarge" hidden aria-label="View chapter artwork" aria-haspopup="dialog"><svg class="line-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M4 14v6h6"/></svg></button></div><figcaption><span class="frame-symbol" aria-hidden="true"></span><span id="chapter-caption">The clock hall · The storm</span></figcaption></figure>
       </div>
     </div></section>
 
@@ -117,8 +147,8 @@
           <div class="tray-foot"><span id="tin-count"></span><button type="button" id="tin-reset">↻　Shuffle</button></div>
         </div>
       </section>
-      <div class="memory-intro"><h3>Turn over a memory card</h3><p>Behind each painted moment lies a small detail only the family still remembers.</p></div>
-      <div class="memory-cards">
+      <div class="memory-intro"><svg aria-hidden="true" focusable="false" class="line-art sprig " viewBox="0 0 160 68" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-sprig"/></svg><h3>Turn over a memory card</h3><p>Behind each painted moment lies a small detail only the family still remembers.</p></div>
+      <div class="memory-cards reveal">
         <details class="memory-card"><summary><img src="assets/ingredients.webp" width="650" height="360" loading="lazy" alt=""><span>The porcelain tins on the tray</span></summary><div class="card-back"><p>Flour still dusts the edge of the tray. Eleanor glances at the tins, then looks up at you. How would you like to play this round?</p><div class="tin-options"><button type="button" aria-pressed="false" data-tin-note="Eleanor touches the jar with her fingertips and smiles. “I paid for flour twice at the market the other day. The shopkeeper came running after me with my change.”">Slide the flour closer</button><button type="button" aria-pressed="false" data-tin-note="You let go and wait. Eleanor rolls up her sleeve with a quiet smile. “My turn, then. No peeking this time.”">Wait for her to pick</button></div><p class="tin-reply" role="status"></p></div></details>
         <details class="memory-card"><summary><img src="assets/recipe.webp" width="650" height="360" loading="lazy" alt=""><span>An open page of pencil sketches</span></summary><div class="card-back"><p>Pouring flour, stirring the bowl, kneading the dough—every step is drawn by hand. Dad once read the recipe aloud so fast that he reached the dough while Mum was still weighing flour. After that, Mum drew one step per page, and he waited for her nod before turning it.</p></div></details>
         <details class="memory-card"><summary><img src="assets/kitchen-small.webp" width="650" height="360" loading="lazy" alt=""><span>Flour on two noses</span></summary><div class="card-back"><p>Eleanor only meant to wipe a smudge of flour off Grace’s nose. One look at her own nose and cheek tells you how seven-year-old Grace answered back—and when you find this photograph in the house, take a closer look at who is standing behind the camera.</p></div></details>
@@ -148,7 +178,7 @@
     </div></section>
     <section class="credits paper" id="team" aria-labelledby="team-title"><div class="shell">
       <p class="overline"><span class="sec-no" lang="en">05</span><span class="rule"></span>Team &amp; course</p>
-      <div class="credit-body">
+      <svg aria-hidden="true" focusable="false" class="line-art hedge signature" viewBox="0 0 286 344" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-hedge"/></svg><div class="credit-body">
         <div class="project-info">
           <h2 id="team-title" lang="en">Remember <em>Me</em></h2>
           <p lang="en" class="course"><b>CSS5190</b> · Game Your Psychology: AI, Creativity &amp; Mental Health</p>
@@ -166,6 +196,18 @@
     </div></section>
   </main>
   <footer><div class="shell footer-inner"><a href="#home" class="wordmark" lang="en">Remember <em>Me</em></a><a href="#home">Back to the storm ↑</a><a href="https://github.com/jeddakholmes-byte/RememberGame" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+  <dialog id="album-dialog" aria-labelledby="plate-label">
+    <div class="album-art"><img alt=""><button type="button" class="close-plate" aria-label="Close album"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-close"/></svg></button></div>
+    <div class="plate-nav">
+      <button type="button" aria-label="Previous artwork" data-step="-1"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-arrow"/></svg></button>
+      <p id="plate-label" aria-live="polite"></p>
+      <button type="button" aria-label="Next artwork" data-step="1"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-arrow"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="trailer-dialog" aria-labelledby="trailer-title">
+    <div class="film-head"><h2 id="trailer-title">One More Round?</h2><button type="button" aria-label="Close trailer"><svg aria-hidden="true" focusable="false" class="line-art " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><use href="#a-close"/></svg></button></div>
+    <div class="screen"></div>
+  </dialog>
   <dialog id="film-dialog" aria-labelledby="film-title"><div class="film-head"><div><p class="overline on-dark">In-game short film</p><h2 id="film-title"><i lang="en">The Fold</i></h2></div><button id="close-film" type="button" aria-label="Close film">Close</button></div><video controls playsinline preload="none" poster="assets/photo.webp" aria-label="The Fold, a painted sequence from the game"></video><p class="film-description">After Mum leads Grace away, Dad bends down to pick up the photograph, gazes at it quietly, and gently smooths the creased corner.</p></dialog>
 </body>
 </html>
