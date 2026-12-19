@@ -6,8 +6,12 @@ const hud=['keys','room','tools','spots','bar','prompt'].map($);
 const {min,max,abs,hypot,sin,cos,atan2,PI}=Math;
 const confirmKeys=['KeyE','Enter','NumpadEnter','Space'];
 const saveKey='remember.vance.3d.1.';
-let circuit=null;
+let circuit=null,selfTimer=null,painted=-1;
+const activities=['baking','switchboard','counter'];
 const keepsakes={
+  seal:['黄铜印章','三只纸袋，一个褶子也没多打。奶奶把它按在我的手心。'],
+  receipt:['寄存条','雨靴一双。那个小男孩后来长到了比奶奶还高。'],
+  fare:['七路车票','小孩两名。影院站上车，终点站下车。'],
   boots:['小靴子','那天爸爸的鞋掉进了水坑。奶奶卷起裤脚把它捞了回来。'],
   pear:['梨树','长椅背面刻了两个字母，是爷爷和奶奶的名字。'],
   ribbon:['蓝丝带','鸟浴盆边捡到的，尾巴剪成了小燕子的形状。'],
@@ -92,22 +96,82 @@ function options(back){
     }],['查看操作',()=>instructions(()=>options(back))],['返回',back]
   ],back);
 }
+function nightLight(){
+  show('knock','night');
+  stage.focus({x:-2.09,z:-1.14});
+  const knocks=[1,2,4],heard=[];
+  ui.innerHTML='<article><small>上个星期　·　隔壁的灯</small><h2>我敲一下，她回两下。</h2><div id="beats"></div><p id="answer"></p><button id="rap" class="chip">敲敲墙　E</button></article>';
+  const answer=$('answer');
+  function draw(){
+    $('beats').innerHTML=knocks.map((n,i)=>'<span class="'+(i<heard.length?'lit':'')+'">'+
+      (i<heard.length?n:'·')+'</span>').join('');
+  }
+  function tap(){
+    if(heard.length===3){
+      s.knocked=true;save();return dialog([
+        ['奶奶','一、二、四。明天可别忘了。','turn'],
+        ['格蕾丝','那三呢？'],['奶奶','三在睡觉。'],
+        ['','今晚，墙那头静悄悄的。','thunder'],['格蕾丝','……奶奶？']
+      ]);
+    }
+    const n=knocks[heard.length];
+    heard.push(n);score.sfx('knock');draw();
+    answer.textContent=['隔壁回了两下。','咚、咚、咚、咚。','奶奶笑出了声。'][heard.length-1];
+    $('rap').textContent=['回敲两下','回敲四下','贴近墙听听'][heard.length-1]+'　E';
+    playNotes(Array(heard.length===1?2:heard.length===2?4:1).fill(n-1),.19);
+  }
+  answer.textContent='我把指节贴在墙上。';
+  draw();nextLine=tap;$('rap').onclick=tap;
+}
+const bookmarks=[
+  ['grave','折角的照片'],['bake','最后一张面皮'],['shop','第一天当老板'],
+  ['lost','换位的钟廊'],['crossroads','两条归路'],['garden','梨树花房'],['station','七路末班车'],
+  ['home','起居室的灯'],['morning','开张的早晨']
+];
+function chapterMenu(back){
+  const available=bookmarks.filter(([key])=>read(key));
+  const options=available.map(([key,name])=>[name,()=>ask('翻回这一页？','会替换自动进度，保留手动存档和相册。',[
+    ['回到'+name,()=>load(read(key))],['取消',()=>chapterMenu(back)]
+  ],()=>chapterMenu(back))]);
+  sheet('重访章节','每次走到新的一页，书里就会多一枚书签。',[...options,['返回',back]],back,'chapters','V A N C E　 /　书签');
+  ui.firstChild.classList.add('chapterList');
+}
+function album(back){
+  const pages=FamilyAlbum.pages;
+  const seen=pages.map(p=>FamilyAlbum.load(saveKey,p.id));
+  sheet('万斯家的相册','已冲洗 '+seen.filter(Boolean).length+' / '+pages.length+'　·　沿不同的归路，在沙发上给爸爸不同的回答。',[
+    ...pages.map((p,i)=>[p.place+'　·　'+(seen[i]?p.title:'尚未冲洗'),()=>{
+      const returnToAlbum=()=>album(back);
+      if(!seen[i])return hint('在'+p.place+'回来之后，选择'+(p.reply==='数数'?'轻轻数“一”。':'把照片递给爸爸。'));
+      sheet(p.title,(seen[i].url?'<img class="proof" src="'+seen[i].url+'" alt="万斯家的合影">':'')+p.text,
+        [['合上这一页',returnToAlbum]],returnToAlbum,'print','VANCE　 /　0'+(i+1));
+    }]),['返回',back]
+  ],back,'album','F A M I L Y　 A L B U M');
+}
 function title(){
-  s=H.initial();pursuit=pad=replay=null;show('title','title');
+  s=H.initial();pursuit=pad=replay=selfTimer=null;show('title','title');
   stage.build(s,'title');score.room('title');
   ui.innerHTML='<article id="intro"><h1>Remember<span>Me</span></h1><div class="subtitle">雨停之前</div></article><footer><span>✧　建议佩戴耳机</span><span>↑ ↓　选择　　 Enter　确认</span></footer>';
   const start=()=>{s=H.initial();travel('bedroom',s.pos,'storm',()=>dialog([
-    ['格蕾丝','一。'],['','雷声滚到屋顶。我等着隔壁那声“二”。'],['格蕾丝','……奶奶？']
+    ['','今晚打雷了。屋檐上的水一股股地往下跑。','thunder'],['格蕾丝','一。'],['','我等着隔壁那声“二”。']
   ]))};
   const saved=read('auto'),opts=[];
   if(saved)opts.push(['继续　·　'+H.names[saved.room],()=>load(saved)]);
   opts.push(['新的故事',()=>saved?ask('从头开始？','新的故事会替换自动存档。手动存档会保留。',[['从头开始',start],['返回',title]],title):start()]);
   if(read('crossroads'))opts.push(['重访　·　两条归路',()=>ask('回到那一晚？','会从起居室门口重新开始，替换当前自动存档。',[['回到门口',()=>load(read('crossroads'))],['取消',title]],title)]);
   if(read('manual'))opts.push(['读取手动存档',()=>load(read('manual'))]);
+  if(bookmarks.some(([key])=>read(key)))opts.push(['重访章节',()=>chapterMenu(title)]);
+  if(FamilyAlbum.pages.some(p=>FamilyAlbum.load(saveKey,p.id)))opts.push(['万斯家的相册',()=>album(title)]);
   opts.push(['偏好与操作',()=>options(title)]);
   menu($('intro'),opts);
 }
-function load(data){if(data){s=data;s.photos??=[];travel(s.room,s.pos,s.phase)}}
+function load(data){
+  if(!data)return;
+  s=data;s.photos??=[];
+  if(s.route==='porch')s.route='station';
+  if(s.sat)s.bloom=true;
+  travel(s.room,s.pos,s.phase);
+}
 function pause(){
   const manual=read('manual');
   const opts=[['继续',resume],['口袋',()=>inventory(pause)],['手动存档',()=>{
@@ -150,13 +214,16 @@ function fade(fn){
 function travel(room,pos,phase=s.phase,then){
   score.sfx('latch');
   fade(()=>{
+    const arriving=phase!==s.phase;
     s.room=room;s.pos=[...pos];s.phase=phase;
+    selfTimer=null;
     circuit=H.circuit(s);pad=circuit?.hold;
     replay=pursuit=null;action=0;melody=null;
-    stage.build(s,'play',pad);score.room(room);
+    stage.build(s,'play',pad);score.room(phase==='morning'?'morning':room);
     if(!H.free(stage.blocks,...pos))avatar().position.set(0,0,2.43);
     if(phase==='lost'&&room==='parlour')pursuit={time:0,refresh:0,route:[],cool:0,aim:null,panic:0};
     resume();save();
+    if(arriving&&bookmarks.some(([key])=>key===phase))save(phase);
     if(then)then();
     else if(pad)hint(circuit.first?'从金色 1 号盘录到 2 号盘。'+(circuit.answer?'回放时由你点亮蓝色 3 号盘。':'让过去的自己留在终点。'):'在金色圆盘上按 Q 录下脚步。再按一次，让回声留在那里。',5.5);
     else if(pursuit)hint('绕开沙发。按 Q 引开爸爸，捡回两张相片。也可以走到门边喊他。',6);
@@ -165,7 +232,7 @@ function travel(room,pos,phase=s.phase,then){
 function resume(){
   show('play');stage.focus(null);
   const r=$('room');
-  r.children[0].textContent=['序　幕','第一幕','第二幕','第三幕','尾　声'][H.act(s)]+'　·　'+H.acts[H.act(s)];
+  r.children[0].textContent=['序　幕','第一幕','第二幕','第三幕','第四幕','第四幕','第五幕','尾　声'][H.act(s)]+'　·　'+H.acts[H.act(s)];
   r.children[1].textContent=H.names[s.room];
   r.children[2].textContent=H.objective(s);
   const tools=$('tools');tools.replaceChildren();
@@ -176,6 +243,12 @@ function resume(){
     pursuit?'<kbd>Q</kbd> 留下脚步声　　<kbd>C</kbd> 蹲下　　<kbd>Shift</kbd> 跑　　<kbd>E</kbd> 互动':
     '<kbd>WASD</kbd> 移动　　<kbd>E</kbd> 互动　　<kbd>Shift</kbd> 跑　　右键拖动视角　　点击光点调查';
   anchors=H.targets(s);nearby=null;$('spots').replaceChildren();$('bar').replaceChildren();delete $('bar').dataset.label;
+  if(selfTimer){
+    anchors=[{id:'pose',name:'站到爸妈中间',x:0,y:.16,z:-.54,r:.68,primary:true}];
+    r.children[2].textContent='快跑到金圈里，或点击它';
+    $('keys').innerHTML='<kbd>Shift</kbd> 跑　　点击金圈自动走过去';
+    selfTimer.last=0;
+  }
   if(pad){
     function plate(id,point,name,num){
       if(point)anchors.push({id,name,x:point[0],z:point[1],y:.16,r:.58,num});
@@ -207,7 +280,7 @@ function bake(){
   show('baking','baking');
   startBaking(ui,mark=>{
     s.mark=mark;s.bake=null;retain(mark);
-    travel('kitchen',here(),'deliver',()=>dialog([['奶奶',mark==='moon'?'哎呀。谁把月亮咬了一口？':'这只角怎么这么长？'],['格蕾丝',mark==='moon'?'我会跟爸爸说是你。':'给爸爸捏着。他每次都烫手。'],['奶奶','嘘，不许说我多给他藏了一块。']]));
+    travel('shop',[0,2.5],'shop',()=>dialog([['奶奶',mark==='moon'?'哎呀。谁把月亮咬了一口？':'这只角怎么这么长？'],['格蕾丝',mark==='moon'?'我会跟爸爸说是你。':'给爸爸捏着。他每次都烫手。'],['奶奶','嘘。先帮我招呼完这三个客人。爸爸那份，另外收着。','bell']]));
   },resume,s.bake,data=>{s.bake=data;save()});
 }
 function playNotes(notes,step=.48){
@@ -235,7 +308,11 @@ function instrument(final){
     if(entered.length===goal.length){
       melody.solved=true;score.sfx('correct');$('tip').textContent=final?'墙的那边，花开了。':'有黄油和烤糖的味道。';
       setTimeout(()=>{
-        if(final){s.route='garden';travel('glasshouse',[0,2.45],'garden')}
+        if(final){
+          s.route='garden';travel('glasshouse',[0,2.45],'garden',()=>dialog([
+            ['格蕾丝','咦，梨花都去哪儿了？'],['奶奶','左边那根水管又闹别扭了。帮我搭把手？']
+          ]));
+        }
         else travel('kitchen',[2.73,2.07],'bake',()=>dialog([['格蕾丝','奶奶？你怎么……'],['奶奶','小声一点。店还没开，顾客可别都进来了。']]));
       },870);
     }
@@ -250,31 +327,118 @@ function instrument(final){
 }
 
 function ending(whisper){
-  const garden=s.route==='garden';
-  const together=s.keeps.includes('ribbon')&&garden&&s.keeps.includes('card');
+  s.whisper=whisper;
   dialog(whisper?[
     ['格蕾丝','一。'],['','他把照片翻过来，在背面写下了今天的日期。','page'],
-    ['爸爸','二。'],['格蕾丝','这次你没有慢。']
+    ['爸爸','二。'],['格蕾丝','这次你没有慢。'],['爸爸','三呢？'],['格蕾丝','三在睡觉。']
   ]:[
     ['','我把照片放在两个人中间。'],['爸爸','你看，我那时候的鞋穿反了。'],
     ['格蕾丝','奶奶看见了。她没告诉你。'],['爸爸','嗯。她等着我自己发现。']
   ],()=>{
-    show('end','finale');score.room('ending');
-    const closing=together?'两张票':garden?'梨花落在口袋里':'屋檐下的两个人';
-    ui.innerHTML='<article class="ending"><small>R E M E M B E R　 M E</small><h2>'+closing+'</h2><p>'+
-      (together?'我用蓝丝带把那两张旧票系在一起。爸爸说，明天我们去看一场电影。':
-       garden?'我把手伸进口袋。那里什么也没有，可是掌心里，还是暖的。':'雨停很久了。我们还坐在那里，谁也没去开灯。')+
-      '<br>'+(whisper?'后来每逢打雷，我们就一人接一句。':'有时我们一句话也不说，光是看着照片就能笑半天。')+'</p></article>';
-    const actions=[['再看一次照片',()=>load(read('auto')||s)]];
-    if(read('crossroads'))actions.push(['重访　·　两条归路',()=>load(read('crossroads'))]);
-    actions.push(['回到标题',title]);menu(ui.firstChild,actions);
+    travel('shop',[0,2.5],'morning',()=>dialog([
+      ['','第二天早上，妈妈从衣柜深处翻出了三条围裙。'],
+      ['妈妈','这条最小的，奶奶改了两次。她说你长得太快。'],
+      ['格蕾丝','那我穿着它翻门牌，应该够高了。']
+    ]));
   });
-
+}
+function shutter(wave){
+  selfTimer={wave,left:easy?14:6,last:0};
+  resume();stage.chalk(true);
+}
+function tickCamera(dt){
+  const timer=selfTimer;
+  if(!timer)return;
+  timer.left-=dt;
+  const seconds=Math.ceil(timer.left);
+  if(timer.last!==seconds){
+    timer.last=seconds;
+    $('bar').innerHTML='<div class="info">快门　·　'+max(0,seconds)+' 秒</div>';
+    score.sfx('tick');
+  }
+  if(dist(here(),[0,-.54])<=.72){
+    selfTimer=null;stop();
+    show('pose','portrait');
+    stage.pose(timer.wave);
+    const ticket=sequence;
+    let count=0;
+    ui.innerHTML='<article id="exposure">一</article>';
+    function expose(){
+      if(ticket!==sequence)return;
+      if(document.hidden){setTimeout(expose,250);return}
+      if(++count===1){
+        score.note(1);$('exposure').textContent='二';
+        setTimeout(expose,760);return;
+      }
+      score.sfx('stamp');
+      let photo=null;
+      try{photo=FamilyAlbum.print(stage.expose(clock),s)}catch{photo=null}
+      showPrint(photo,true);
+    }
+    score.note(0);setTimeout(expose,720);
+  }else if(timer.left<=0){
+    selfTimer=null;stage.chalk(false);
+    ask('差了半个肩膀','照片里只剩一截辫子。爸爸把快门线又拉长了一点。',[
+      ['重新倒计时',()=>shutter(timer.wave)],['让妈妈帮忙按快门',()=>{
+        shutter(timer.wave);selfTimer.left=60;walkTo(anchors[0]);
+      }],['歇一下',resume]
+    ]);
+  }
+}
+function showPrint(photo,fresh){
+  show('proof','finale');
+  const caption=s.parcel==='cinema'?'今天四点，准时打烊。':'今天的第一位客人，没带钱。';
+  ui.innerHTML='<article class="ending printCard">'+(photo?'<img class="proof" src="'+photo.full+'" alt="格蕾丝与爸爸妈妈在店里拍的合影">':'')+
+    '<p>'+caption+'</p></article>';
+  const again=()=>travel('shop',[2.24,1.14],'morning');
+  menu(ui.firstChild,[
+    ['把合影夹进相册',()=>credits(photo)],
+    ...(photo?[['保存这张照片　↓',()=>FamilyAlbum.download(photo.full)]]:[]),
+    ['再拍一张',again]
+  ],again);
+  if(fresh)ui.firstChild.classList.add('shutter');
+}
+function credits(photo){
+  show('credits','finale');score.room('credits');
+  const page=FamilyAlbum.page(s);
+  const stored=FamilyAlbum.store(saveKey,s,photo);
+  const secret=s.keeps.includes('ribbon')&&s.keeps.includes('card');
+  const snippet=s.route==='garden'?
+    (s.returned?'我回头的时候，奶奶伸出两根手指。':'走到街上，我还在用左手练习打结。'):
+    (s.ride==='window'?'那条鲸鱼一路跟到了面包巷。':'那张空座位陪我们坐到了终点。');
+  ui.innerHTML='<article class="ending credits"><small>R E M E M B E R　 M E　 /　完</small><h2>'+page.title+'</h2><p>'+
+    snippet+'<br>'+page.text+'</p><div class="cast">格蕾丝　·　埃莉诺　·　爸爸　·　妈妈</div>'+
+    '<div class="byline">Remember Me　 /　万斯家的故事<br>3D 版《雨停之前》　 ·　 Three.js<br>献给那些在门口等过我们的人</div></article>';
+  const after=()=>{
+    const lines=secret?[
+      ['','我用蓝丝带把书里那两张旧电影票系在一起。'],
+      ['妈妈','等等。这一张背面还有字。','page'],
+      ['奶奶','“电影没赶上。儿子带我坐了两圈电车。靠窗。好看。”']
+    ]:s.parcel==='cinema'?[
+      ['','四点差五分，爸爸已经穿好了大衣。'],['爸爸','这一次换我在门口等你们。']
+    ]:[
+      ['','爸爸把一颗扣子放在柜台上。','coins'],['格蕾丝','这个价钱可不找零。']
+    ];
+    dialog(lines,()=>finish(photo));
+  };
+  menu(ui.firstChild,[['听听门外的声音',after]],after);
+  if(!stored)hint('相册空间不足。可在下一页单独保存合影。',5);
+}
+function finish(photo){
+  show('end','finale');
+  ui.innerHTML='<article class="ending"><small>雨停之前　 /　尾声</small><h2>明天，照常营业</h2><p>'+
+    (s.mark==='moon'?'爸爸后来承认，月亮的另一半也是他吃的。':'爸爸还是捏着星星最长的那只角。')+
+    '<br>'+(s.whisper?'后来每逢打雷，我们就一人接一句。':'有时我们一句话也不说，光是看着照片就能笑半天。')+'</p></article>';
+  const back=()=>finish(photo);
+  const actions=[['再看一次合影',()=>showPrint(photo,false)]];
+  if(read('crossroads'))actions.push(['重访　·　两条归路',()=>load(read('crossroads'))]);
+  actions.push(['万斯家的相册',()=>album(back)],['回到标题',title]);menu(ui.firstChild,actions);
 }
 function takeSeat(){
+  if(s.room==='glasshouse'&&!s.bloom)return hint('奶奶正看着树下的红色水阀。');
   stage.sit(true);
   if(s.room==='ending'){
-    dialog([['爸爸','那次关门，我声音太大了。'],['格蕾丝','我从楼上都听得见。'],['爸爸','我知道。对不起，格蕾丝。']],
+    dialog([['爸爸',s.waited?'那扇门的事，我还欠你一句话。':'那次关门，我声音太大了。'],['格蕾丝','我从楼上都听得见。'],['爸爸','我知道。对不起，格蕾丝。']],
       ()=>ask('窗外还有一声雷','爸爸把手摊开，等着我。',[['轻轻说“一”',()=>ending(true)],['把照片放在他手上',()=>ending(false)]],()=>{stage.sit(false);travel('ending',[0,1.1])}));
     return;
   }
@@ -291,11 +455,21 @@ function takeSeat(){
       ['从长椅上起来',leaveSeat]],leaveSeat));
 }
 function goHome(){
-  travel('ending',[0,2.36],'home',()=>dialog([['','我在沙发旁边醒来。爸爸正在给一张旧照片抹平折角。']]));
+  travel('ending',[0,2.36],'home',()=>dialog([
+    ['','我在沙发旁边醒来。爸爸正在给一张旧照片抹平折角。'],
+    ['爸爸',s.route==='garden'?'你在梦里一直伸着左手。':'你刚才喊我了。我听见了。'],
+    ['格蕾丝',s.route==='garden'?'我在学打蝴蝶结。':'爸爸，七路车要坐到哪儿才回家？']
+  ]));
 }
 function respond(){
   ask('门的那边','我听见他也在喘气。',[
-    ['喊爸爸，跟他回去',()=>{s.route='porch';dialog([['格蕾丝','爸，我在这儿。'],['爸爸','我也在。我走慢一点，你等等我，好不好？']],goHome)}],
+    ['喊爸爸，跟他回去',()=>{s.route='station';dialog([
+      ['格蕾丝','爸，我在这儿。'],['爸爸','我也在。我走慢一点，你等等我，好不好？']
+    ],()=>travel('station',[0,2.5],'station',()=>dialog([
+      ['','我推开门，踩进一洼雨水里。街对面的电影院刚刚散场。','thunder'],
+      ['爸爸','那年我就站在这儿。七路车是最后一班。'],
+      ['格蕾丝','先买票。今天换我带你回去。']
+    ])))}],
     ['回到钢琴边找奶奶',()=>{resume();pursuit.time=-1.8;pursuit.cool=0;pursuit.aim=null}]
   ]);
 }
@@ -303,7 +477,7 @@ function door(i,a){
   if(s.phase==='storm'){
     if(i===0)return travel('bedroom',[3.35,-2.29]);
     if(i===2)return dialog([['','门缝里塞着一张纸条。'],['格蕾丝','“给她留一盏灯。”']],resume,a);
-    return dialog([['格蕾丝','一。'],['','我数了十五下心跳。','tick'],['格蕾丝','二。'],['妈妈','明天把那个盒子也带去吧。她一直握着。'],['爸爸','先别上发条。孩子睡着了。']],
+    return dialog([['格蕾丝','一。'],['','我数了十五下心跳。','tick'],['格蕾丝','二。'],['妈妈','她最后几天，连我的名字也记不住了。'],['爸爸','可是每晚都要我替她敲两下墙。'],['妈妈','明天把那个盒子也带去吧。她一直握着。'],['爸爸','先别上发条。孩子睡着了。']],
       ()=>travel('cemetery',[.4,2.5],'grave',()=>dialog([['','第二天，雨一直下到葬礼结束。','thunder']])),a);
   }
   const room=H.rooms(s)[i],j=H.roomIndex(room),enter=()=>travel(room,[3.35,-2.32]);
@@ -341,6 +515,9 @@ function use(a){
   stop();action=clock+.45;
   if(a.id.startsWith('door'))return door(+a.id[4],a);
   if(a.id.startsWith('cue'))return collect(+a.id[3],a);
+  if(a.id==='pose')return;
+  const actions=chapterActions(s,{dialog,ask,hint,save,retain,resume,travel,here,show,goHome,shutter,easy,ui,nightLight});
+  if(Object.hasOwn(actions,a.id))return actions[a.id](a);
   switch(a.id){
     case 'start':
       if(replay?.recording)replay=null;
@@ -558,7 +735,7 @@ function status(){
   if(progress){progress.hidden=fill===null;progress.value=max(0,fill||0)}
 }
 function handle(k){
-  if(mode==='baking'||mode==='fade')return;
+  if(activities.includes(mode)||mode==='fade')return;
   if(mode==='music'){
     if(k==='Escape')$('away').click();
     if(k==='KeyR')$('listen').click();
@@ -582,7 +759,7 @@ function handle(k){
   if(confirmKeys.includes(k)&&nearby)return use(nearby);
 }
 window.addEventListener('keydown',ev=>{
-  if(ev.metaKey||ev.ctrlKey||ev.altKey||mode==='baking')return;
+  if(ev.metaKey||ev.ctrlKey||ev.altKey||activities.includes(mode))return;
   if(/^Arrow/.test(ev.code)||confirmKeys.includes(ev.code))ev.preventDefault();
   if(ev.repeat)return;
   score.unlock();pressed.add(ev.code);handle(ev.code);
@@ -608,6 +785,11 @@ world.addEventListener('lostpointercapture',()=>drag=null);
 world.addEventListener('pointerup',()=>drag=null);
 world.addEventListener('wheel',e=>{if(mode==='play')stage.pan(0,e.deltaY*.0006)});
 function frame(ms){
+  requestAnimationFrame(frame);
+  const live=['play','music','dialogue','listening','title','pose','knock'].includes(mode);
+  if(document.hidden||(!live&&painted===sequence&&!toastUntil))return;
+  const limit=mode==='play'?60:mode==='title'?24:30;
+  if(ms-lastTime<1000/limit-.75&&painted===sequence)return;
   const dt=min(.05,(ms-lastTime)/1000);lastTime=ms;
   if(mode!=='pause')clock+=dt;
   if(toastUntil&&clock>toastUntil)silence();
@@ -616,10 +798,11 @@ function frame(ms){
     move(dt);
     if(mode==='play'&&pad)updateEcho(dt);
     if(mode==='play'&&pursuit)chase(dt);
+    if(mode==='play'&&selfTimer)tickCamera(dt);
   }
-  stage.render(clock,dt,replay?.ghost,charged(),pursuit?.panic);
+  if(live||painted!==sequence)stage.render(clock,dt,replay?.ghost,charged(),pursuit?.panic);
+  painted=sequence;
   if(mode==='play')status();
-  requestAnimationFrame(frame);
 }
 score.mute(muted);title();requestAnimationFrame(frame);
 })();

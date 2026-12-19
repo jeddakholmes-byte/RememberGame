@@ -2,7 +2,7 @@
 
 # Remember Me · Before the Rain Stops
 
-A short, playable 3D interpretation of Grace's story. The game is in Simplified Chinese. This branch explores how memories can change the rules of a room. The v77 Unity source, browser build and public landing pages remain intact.
+A playable 3D interpretation of Grace's story. The game is in Simplified Chinese. This branch explores how memories can change the rules of a room. The v77 Unity source, browser build and public landing pages remain intact.
 
 ## Play offline
 
@@ -31,7 +31,13 @@ Open the file in the new folder. Keyboard or pointer input starts audio. Saves s
 
 Grace and Eleanor share the last sheet of dough. The icing on Dad's biscuit changes the order of the doors and the music. Each found phrase moves the rooms. On the first plate, record a pause. For the next puzzle, record a walk from gold 1 to gold 2. In the last room, Grace must answer on blue 3 while the recording plays. Easy mode lets the echo wait longer and slows the pursuit.
 
-In the parlour, retrieve two photographs to reach the music box or call Dad at the door. Reaching the fork unlocks a replay entry in the title and end menus. The blue ribbon and the ticket open a small variation in the glasshouse ending. A choice of words or silence closes either route.
+## From the counter to the closing scene
+
+Serve three untimed orders. Pick from racks 1–3, retrieve the spare biscuit with Q, change ribbon with R and hand over with E. Z undoes, T restarts an order and H offers help.
+
+In the parlour, collect two photographs and play the box to water the pear tree, or call Dad to catch the last tram. Each route has two boards. Select with arrows, rotate with E or Q, reset with R and ask for help with H. Esc saves and closes the board.
+
+The route and reply at home determine four album inscriptions. The blue ribbon and cinema tickets unlock an extra scene. Reopen the shop in the morning, wrap the first bag, set the camera and run to the ring. Download the JPG, retake or keep it for the credits. Revisit unlocked chapters from the title. This replaces the autosave and preserves the manual slot.
 
 ## Extend the game
 
@@ -52,8 +58,15 @@ Run these in this directory with Node.js.
 ```sh
 node test-rooms.cjs
 node test-route.cjs
+node test-playthrough.cjs
 ```
 
 The first check constructs scenes with Three.js, substitutes the GPU and canvas drawing boundary and checks geometry, collision, approach paths, actors and key picking. The second generates a local walkthrough.tmp.html. Open it in the foreground and keep the window focused until the status reads PASSED or FAILED. It drives both routes through the renderer and UI with separate QA saves, including puzzle undo, wrong-door recovery, the chase, a retry, fork replay and both final choices. Manual review is still useful for timing, camera comfort, sound and legibility.
 
 The models, procedural textures, artwork and sound in this directory were made for this adaptation. The offline renderer is the unmodified [Three.js r160 browser build](https://github.com/mrdoob/three.js/tree/r160/build) under its [MIT license](vendor/LICENSE.txt).
+
+## Next playtest
+
+[chapters.js](chapters.js) handles the new rooms. [shop.js](shop.js) and [station.js](station.js) build the sets. [counter.js](counter.js) and [switchboard.js](switchboard.js) own the interactive puzzles. [album.js](album.js) prints the rendered family portrait and keeps one thumbnail per inscription.
+
+The third command, [test-playthrough.cjs](test-playthrough.cjs), drives both routes with a simulated DOM, audio and renderer. Revisit each branch with the opposite reply in a real browser to check all four pages. Verify photo download, the extra scene, mute, easy mode, resize and visibility changes. Keep the changes on feature/remember-me-3d and leave main and v77 intact.

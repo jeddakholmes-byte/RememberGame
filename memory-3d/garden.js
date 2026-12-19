@@ -1,7 +1,7 @@
 // Exterior rooms. Coordinates are in metres, with the terrace at y = 0.
 (() => {
   'use strict';
-  window.makeGarden = function (id, { root, block, shade, animate }) {
+  window.makeGarden = function (id, { root, block, shade, animate }, bloom = false) {
     const T = THREE, { PI, sin, cos } = Math, tau = PI * 2;
     const garden = id === 'glasshouse';
     let seed = garden ? 2503 : 715;
@@ -159,9 +159,12 @@
             const t = rand(0,tau), r=rand(.18,.58)*scale;
             const p=v(X+cos(t)*r,Y+rand(-.26,.31)*scale,Z+sin(t)*r);
             leaf(p,t,rand(.17,.37)*scale,rand(-.3,.15)*scale,pick(leaves),.35);
-            if (k%7===0) blossom(p,.083*scale,pick(flowers));
+            if (k%7===0) {
+              const colour=pick(flowers);
+              if(bloom) blossom(p,.121*scale,colour);
+            }
           }
-          if (i===1 && j<6) {
+          if (bloom && i===1 && j<6) {
             const p = tip.clone().add(v(0,-.27,0));
             rod(bark,tip,p,.013,.01);
             pot(0xd6aa51,p.x,p.y-.15,p.z,.15,.103,.045);
@@ -322,6 +325,17 @@
         }
         shade(x,z,1,1); block(x,z,.6,.6);
       }
+      // Cast brass stopcock feeding the watering can.
+      rod(iron,v(-3.7,.02,-.48),v(-3.7,.69,-.48),.048);
+      rod(gold,v(-3.7,.575,-.48),v(-3.25,.575,-.42),.046);
+      rod(gold,v(-3.25,.575,-.42),v(-3.25,.49,-.42),.041);
+      for(let i=0;i<8;i++) {
+        const at=k=>v(-3.7+.143*cos(k*PI/4),.69,-.48+.143*sin(k*PI/4));
+        rod(0xa1392d,at(i),at(i+1),.022);
+        if(i%2===0)rod(gold,at(i),v(-3.7,.69,-.48),.014);
+      }
+      block(-3.7,-.48,.22,.23);
+      if(bloom)rod(0x89deda,v(-3.25,.49,-.42),v(-3.25,.32,-.42),.017);
       // Galvanized watering can below the hydrangea.
       const tin=0x82958b;
       pot(tin,-3.16,0,-.37,.338,.176,.169);
@@ -498,6 +512,26 @@
     mesh.userData.dynamic=true;
     root.add(mesh);
     cube.dispose(); pebble.dispose(); oval.dispose();
+    if(garden && bloom) {
+      // Each petal tumbles about its own stem, drawn in a single call.
+      const petals=new T.InstancedMesh(new T.CircleGeometry(.046,7),
+        new T.MeshStandardMaterial({color:0xffeed3,side:T.DoubleSide}),88);
+      const transform=new T.Object3D();
+      petals.frustumCulled=false;
+      root.add(petals);
+      animate(t=>{
+        for(let i=0;i<petals.count;i++){
+          const age=(i*.637+t*(.13+.007*(i%7)))%1;
+          const a=i*7.73+t*1.86;
+          transform.position.set(-2.79+cos(i*3.38)*1.65+age*2.66+.21*sin(a),3.65*(1-age),-1.8+1.37*sin(i*4)+age*2+.27*cos(a));
+          transform.rotation.set(a,age*9,i);
+          transform.scale.set(.56,1,1);
+          transform.updateMatrix();
+          petals.setMatrixAt(i,transform.matrix);
+        }
+        petals.instanceMatrix.needsUpdate=true;
+      });
+    }
     if(garden) {
       for(let i=0;i<4;i++) {
         const insect=new T.Group();

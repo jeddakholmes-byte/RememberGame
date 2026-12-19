@@ -2,16 +2,16 @@
 (function (global) {
   'use strict';
   const names = {bedroom:'阁楼卧室',hall:'钟廊',cemetery:'万斯家墓园',parlour:'起居室',
-    kitchen:'烘焙间',study:'爸爸的书房',glasshouse:'梨树花房',ending:'起居室'};
-  const acts = ['夜里有人在数数','一张折角的照片','留给爸爸的那一块','门的另一面','再坐一会儿'];
+    kitchen:'烘焙间',study:'爸爸的书房',glasshouse:'梨树花房',ending:'起居室',shop:'万斯烘焙店',station:'影院站'};
+  const acts = ['夜里有人在数数','一张折角的照片','留给爸爸的那一块','门的另一面','七路末班车','梨树下的约定','借一张照片','今天也营业'];
   function initial() {
     return {version:1, phase:'storm', room:'bedroom', pos:[-1.6,.85], keeps:[], echoes:[], missed:0,
       mark:'', bake:null, memory:[], photos:[], returned:false, turns:0};
   }
-  const phases = ['storm','grave','flash','wind','bake','deliver','lost','garden','home'];
+  const phases = ['storm','grave','flash','wind','bake','shop','deliver','lost','station','garden','home','morning'];
   const symbols = ['钟摆','茶匙','纸页'];
   const hints = ['木钟走了两步，停了一下。','一把茶匙敲在蓝边的碗上。','哗啦。有人翻过了一页。'];
-  function act(s) {return [0,1,1,1,2,2,3,4,4][phases.indexOf(s.phase)]}
+  function act(s) {return [0,1,1,1,2,2,2,3,4,5,6,7][phases.indexOf(s.phase)]}
   function order(s) {return s.mark==='moon'?[2,0,1]:[1,2,0]}
   function notes(s) {
     const score = [[0,1],[4,2],[5,3]];
@@ -19,11 +19,14 @@
   }
   function objective(s) {
     switch(s.phase) {
-      case 'storm': return s.room==='bedroom'?'去钟廊找奶奶':'听听奶奶门后的声音';
+      case 'storm': return s.room==='bedroom'?(s.knocked?'去钟廊找奶奶':'靠近床头的灯，听听隔壁'):'听听奶奶门后的声音';
       case 'grave': return !s.read?'找到白花边的墓碑':'走到爸爸身边';
       case 'flash': return s.asked?'赶到门边':'听听奶奶在等谁';
       case 'wind': return '试试爸爸交给你的发条';
       case 'bake': return s.met?'把五块饼干排进同一张面皮':'去看看炉火边的奶奶';
+      case 'shop': return s.served?'从店门回去，把留好的那块送给爸爸':'在左边的柜台接下今天的订单';
+      case 'station': return !s.fare?'到售票机前买两张回家的票':!s.powered?'接通站牌里的两段轨道':'和爸爸一起上车';
+      case 'morning': return !s.open?'翻过店门的牌子':!s.parcel?'去左手边，包好今天的第一袋':'在收银台架好相机，拍张全家福';
       case 'deliver': return s.room==='study'?'把蓝边盘子递给爸爸':'经过钟廊，送饼干到书房';
       case 'lost': {
         if(s.room==='parlour')return (s.photos?.length||0)<2?'捡回两张照片，或在门边喊爸爸':'去钢琴边，弹响八音盒';
@@ -33,7 +36,7 @@
         if(s.room==='hall')return '听门 · 找到'+symbols[i]+'的声音';
         return roomIndex(s.room)===i?'找到声音的来处 · '+symbols[i]:'这扇门通向了别处，回钟廊再听';
       }
-      case 'garden': return s.sat?'可以再陪奶奶一会儿，也可以走出花房':'坐到梨树下的长椅上';
+      case 'garden': return !s.bloom?'接好水管，给梨树浇水':s.sat?'可以再陪奶奶一会儿，也可以走出花房':'坐到梨树下的长椅上';
       case 'home': return '跟爸爸一起看照片';
     }
   }
@@ -55,7 +58,8 @@
     const back=()=>add('back','走进钟廊',3.35,1.3,-3.38,1.62,true);
     switch(s.room) {
       case 'bedroom':
-        if(s.phase!=='wind')back();
+        if(s.phase==='storm'&&!s.knocked)add('light','床头灯的暗号',-2.09,1.33,-1.14,1.34,true);
+        else if(s.phase!=='wind')back();
         if(s.phase==='wind')add('wind','拧动八音盒',.2,1.17,-2.25,1.64,true);
         else add('letter','桌上的铅笔画',.25,.97,-2.36,1.62);
         cue(0,'停住的钟摆',-1.9,1.62,-3);
@@ -100,8 +104,24 @@
           add('call','隔着门喊爸爸',3.35,1.42,-3.4,1.6);
         }
         break;
+      case 'shop': {
+        const morning=s.phase==='morning';
+        add('sign',morning?(s.open?'今天的营业时间':'翻转营业牌'):'带饼干回家',0,2.14,-3,1.52,morning?!s.open:s.served);
+        add('wrap',morning?'扎好纸袋':'接下订单',-3.2,1.17,.05,1.47,morning?s.open&&!s.parcel:!s.served);
+        add('till',morning?'架起照相机':'打开收银机',morning?3.9:3.2,1.17,morning?-.62:.05,1.47,morning&&s.parcel);
+        add('partner',morning?'妈妈的围裙':'奶奶的零钱袋',-1.4,2.04,-1,1.22);
+        if(morning)add('partnerDad','爸爸在找什么',1.38,2.06,-1,1.22);
+        break;
+      }
+      case 'station':
+        add('machine',s.fare?'看看票根':'买两张票',-3.45,1.17,.1,1.54,!s.fare);
+        add('tracks',s.powered?'线路图':'站牌下的扳手',3.2,1.45,-.6,1.52,s.fare&&!s.powered);
+        add('tram','登上七路电车',0,1.4,-2.35,1.58,s.powered);
+        add('wait','听爸爸说完',1.6,2.06,.36,1.37);
+        break;
       case 'glasshouse':
-        add('bench',s.sat?'再坐一会儿':'挨着奶奶坐下',-.68,.92,-.95,1.67,!s.sat);
+        add('water',s.bloom?'去看看新芽':'转动水阀',-3.7,.69,-.48,1.45,!s.bloom);
+        add('bench',s.sat?'再坐一会儿':'挨着奶奶坐下',-.68,.92,-.95,1.67,s.bloom&&!s.sat);
         add('again','再听一遍',1.35,1.04,-.91,1.45);
         add('leave','推开花房的门',3.2,1.36,-3.28,1.74,!!s.sat);
         break;

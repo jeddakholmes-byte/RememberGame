@@ -94,7 +94,7 @@ function batch(root) {
   }
 }
 window.buildSet=function(state,close=false){
-  const id=state.room, night=state.phase==='storm'||state.phase==='lost'||id==='bedroom', storm=night||id==='cemetery'||state.phase==='flash';
+  const id=state.room, night=id==='station'||state.phase==='storm'||state.phase==='lost'||id==='bedroom', storm=night||id==='cemetery'||state.phase==='flash';
   const root=new T.Group(), blocks=[], animations=[], lights=[];
   let seed=43073;
   const rand=()=>((seed=Math.imul(48271,seed)>>>0)/4294967296);
@@ -371,8 +371,25 @@ window.buildSet=function(state,close=false){
     light(.081,.134,-.492,.38,0xff9933,1.2);
   }
   if(close)closeup();
+  else if(id==='station')makeStation(kit,state);
+  else if(id==='shop'){
+    makeShop(kit,state);
+    if(state.phase==='morning'){
+      const camera=put(new T.Group(),3.942,.915,-.621);
+      camera.rotation.y=-.58;
+      const leather=tint(0x2d2626),silver=tint(0xc2ad8b,{metalness:.62,roughness:.18});
+      box(leather,0,.158,0,.43,.302,.199,camera);
+      for(const y of [.019,.292])box(silver,0,y,0,.445,.034,.209,camera);
+      for(const [z,r,h,m] of [[.122,.13,.055,silver],[.169,.116,.089,leather],[.216,.112,.024,silver],[.232,.093,.011,0x143046]])
+        disc(m,0,.152,z,r,h,r,camera).rotation.x=PI/2;
+      for(const x of [-.144,.144])disc(silver,x,.32,0,.048,.037,.048,camera);
+      box(leather,0,.341,0,.112,.07,.105,camera);
+      box(0x9ec5cc,0,.341,.057,.074,.042,.008,camera);
+      ball(flat(0xffbf78),-.024,.18,.242,.019,.014,.007,camera);
+    }
+  }
   else if(id==='cemetery'||id==='glasshouse'){
-    makeGarden(id,kit);
+    makeGarden(id,kit,state.bloom);
     if(id==='cemetery')rain(0,-7,17,-.1,8,12,590);
   }else shell();
   batch(root);

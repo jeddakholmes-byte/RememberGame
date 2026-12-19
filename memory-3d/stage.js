@@ -10,6 +10,7 @@ function release(scene){
       materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);
     }
     if(o.shadow)o.shadow.dispose();
+    if(o.isInstancedMesh)o.dispose();
   });
   for(const resource of [...textures,...materials,...geometry])resource.dispose();
 }
@@ -43,18 +44,18 @@ function tray(actor,mark){
   cookie.position.set(0,.649,.295);cookie.rotation.x=-pi/2;actor.root.add(cookie);
 }
 window.makeStage=function(canvas) {
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const camera=new T.PerspectiveCamera(38,1,.035,55),ray=new T.Raycaster();
   const playerPlane=new T.Plane(new V(0,1,0),0);
   const v=new V(),target=new V(),eye=new V(),origin=new V(),position=new V();
-  let scene,set,grace,father,echo,cast,relic,sun,mode,focus,seat,pad,figures=[],sparks=[],state;
+  let portrait=false,markRing,scene,set,grace,father,echo,cast,relic,sun,mode,focus,seat,pad,figures=[],sparks=[],state;
   let angle=0,zoom=1,open=0,pulse=0,active=-1,turn=0,wind=0,ready=false;
   const width=()=>canvas.clientWidth,height=()=>canvas.clientHeight;
   function resize(){
     camera.aspect=width()/height();
-    renderer.setPixelRatio(min(1.75,devicePixelRatio,Math.sqrt(2800000/(width()*height()))));
+    renderer.setPixelRatio(min(1.6,devicePixelRatio,Math.sqrt(2150000/(width()*height()))));
     renderer.setSize(width(),height(),false);camera.updateProjectionMatrix();
   }
   window.addEventListener('resize',resize);resize();
@@ -72,7 +73,7 @@ window.makeStage=function(canvas) {
   }
   function build(s,view='play',padPos=null){
     if(scene)release(scene);
-    state=s;mode=view;ready=false;focus=null;seat=false;
+    portrait=false;markRing=null;state=s;mode=view;ready=false;focus=null;seat=false;
     angle=0;zoom=1;open=0;turn=0;wind=0;pulse=0;active=-1;
     cast=[];figures=[];sparks=[];echo=pad=grace=father=relic=null;
     const close=mode!=='play',id=s.room;
@@ -87,7 +88,7 @@ window.makeStage=function(canvas) {
     sun.position.set(...(close?[-2,3,2]:[-4.1,8,2.8]));sun.castShadow=true;
     const range=close?1.3:7.2;
     Object.assign(sun.shadow.camera,{left:-range,right:range,top:range,bottom:-range,near:.1,far:25});
-    sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00028;sun.shadow.normalBias=close?.0015:.018;
+    const shadowSize=close?1024:1280;sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.bias=-.00028;sun.shadow.normalBias=close?.0015:.018;
     scene.add(sun);
     const rim=new T.DirectionalLight(day?0xffcf7b:0x86c4ff,close?1.1:night?.78:1.22);
     rim.position.set(3,4,-5);scene.add(rim);
@@ -103,6 +104,17 @@ window.makeStage=function(canvas) {
       if(solid)set.blocks.push([x,z,.439,.439]);
       if(role==='dad')father=a;
       figures.push(a);return a;
+    }
+    if(id==='station')person('dad',1.6,.36,-.74);
+    if(id==='shop'){
+      if(s.phase==='morning'){
+        person('mom',-1.4,-1,.6);
+        person('dad',1.38,-1,-.56);
+        markRing=new T.Mesh(new T.RingGeometry(.651,.706,60),
+          new T.MeshBasicMaterial({color:0xffe7a5,transparent:true,opacity:.84,side:T.DoubleSide}));
+        markRing.rotation.x=-pi/2;markRing.position.set(0,.038,-.54);
+        markRing.visible=false;set.root.add(markRing);
+      }else person('grandma',-1.4,-1,.68);
     }
     if(id==='cemetery')person('dad',0,-.85,-1.21,'idle');
     if(id==='kitchen'&&s.phase!=='lost')person('grandma',-2.48,-.56,.98);
@@ -192,6 +204,9 @@ window.makeStage=function(canvas) {
       target.set(-side,.231,side*.46);eye.set(.425+.066*sin(t*.22),.496+cos(t*.3)*.021,1.02).multiplyScalar(s);
       if(!title){target.set(0,.19,.02);eye.set(.055,.693,.905).multiplyScalar(s)}
       eye.add(target);
+    }else if(portrait){
+      target.set(0,1.04,-.88);
+      eye.set(0,.27,3.84).multiplyScalar(max(1,1.53/a)).add(target);
     }else if(focus||seat){
       const g=grace.root.position;
       if(seat)target.set(-.38,.93,-.7);
@@ -238,7 +253,21 @@ window.makeStage=function(canvas) {
     if(key)return Math.abs(v.x)<.225&&Math.abs(v.z-.116)<.056?Math.floor(v.x/.075+3):null;
     return [v.x,v.z];
   }
-  return {build,render,project,click,sit,hidePrint,
+  // Stage a real shot from the shop. Render and copy it within the same frame.
+  function pose(wave){
+    portrait=true;ready=false;markRing.visible=false;
+    for(const o of sparks)o.visible=false;
+    grace.root.position.set(0,0,-.54);
+    for(const [i,a] of [grace,...figures].entries()){
+      a.root.rotation.y=[0,.21,-.21][i];
+      a.root.position.x=[0,-.82,.82][i];
+      a.speed=0;
+      a.pose=(wave?i!==1:i===1)?'wave':'idle';
+    }
+  }
+  return {build,render,project,click,sit,hidePrint,pose,
+    chalk(show){if(markRing)markRing.visible=show},
+    expose(t){render(t,0,null,false);return canvas},
     note(i){active=i;pulse=.43;wind+=.63},
     focus(point){focus=point},
     pan(dx,dy){angle=max(-.56,min(.48,angle+dx));zoom=max(.76,min(1.12,zoom+dy))},

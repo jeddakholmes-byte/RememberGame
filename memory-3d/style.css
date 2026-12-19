@@ -85,3 +85,33 @@ kbd{font:500 .88em var(--sans);display:inline-block;min-width:1.58em;padding:.15
 .plan{display:block;max-height:39vh;width:100%;margin:0 auto 14px;box-shadow:inset 0 0 35px #69493155;background:repeating-linear-gradient(0deg,#86602a12 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,#86602a12 0 1px,transparent 1px 16px),#e8d0a4;transform:rotate(-.8deg);font:500 15px var(--serif)}
 #intro:has(.menu button:nth-child(5)) .subtitle{margin:3vh 0}
 #intro:has(.menu button:nth-child(5)) h1{font-size:min(7.4vw,12.4vh)}
+
+/* The bedside game, chapter bookmarks and family prints. */
+#panel.night{justify-content:flex-start;padding:8vw;background:linear-gradient(90deg,#081820f5,#0818208c 38%,transparent 69%)}
+.night h2{font:500 clamp(22px,2.45vw,48px) var(--serif);margin:.57em 0 1.15em}
+.night p{margin:2em 0 1em;font:500 18px var(--serif)}
+#beats{display:flex;gap:18px}
+#beats span{width:1.65em;height:1.65em;display:grid;place-items:center;border:1px solid #d7b97982;border-radius:50%;background:#1a252b7d;font:italic 38px Georgia;color:#f8da95}
+#beats .lit{background:#ffd98a;color:#55351a;box-shadow:0 0 38px #ffaf4e98;animation:rise .56s}
+#panel.portrait{box-shadow:inset 0 0 0 4vmin #03141d55,inset 0 0 9vmin 8vmin #08131b5c}
+#exposure{position:absolute;bottom:8vh;line-height:1.4;font:500 42px var(--serif);color:white;text-shadow:0 0 22px #542609,0 1px 7px #000}
+#intro{max-height:86vh;overflow:auto;padding-block:1.1em}
+#intro .menu{width:min(100%,440px)}
+#intro:has(.menu button:nth-child(6)) .menu button{padding-block:.45em}
+.ending,.sheet{scrollbar-width:thin;scrollbar-color:#cbaf78 transparent}
+.sheet.chapterList{width:min(90vw,720px)}
+.chapterList .menu{display:grid;grid-template-columns:1fr 1fr}
+.chapterList .menu button{background-color:#ffffff08;font-size:clamp(15px,1.18vw,20px)}
+.proof{display:block;width:min(95%,61vh,540px);height:auto;box-shadow:0 16px 46px #030912aa;transform:rotate(-1.4deg);margin:1vh auto 3vh}
+.ending{max-height:95vh;overflow:auto;padding:1.2em}
+.printCard p{margin:0 0 .5em}
+.printCard .menu{flex-direction:row;justify-content:center;flex-wrap:wrap}
+.printCard .menu button{font-size:clamp(14px,1.17vw,18px)}
+.shutter:after{content:"";position:fixed;inset:0;pointer-events:none;background:#fffce9;animation:flash .62s ease-out both}
+@keyframes flash{from{opacity:.92}to{opacity:0}}
+.credits h2{color:#ffde99}
+.cast{margin:2.6em auto 1em;color:#f2ce96;letter-spacing:.16em;border-top:1px solid #bea4697d;padding-top:1.6em;width:min(80%,460px);font:500 17px var(--serif)}
+.byline{font:400 15px/2 var(--serif);color:#f7e5c3;margin-bottom:2.2em;letter-spacing:.09em}
+@media(max-height:610px){.proof{width:52vh}.byline{margin-bottom:.5em}.cast{margin:1em auto}.ending p{margin:5px}.credits h2{font-size:23px}}
+@media(max-width:650px){.chapterList .menu{grid-template-columns:1fr}#intro{width:82vw}#intro:has(.menu button:nth-child(5)) h1{font-size:56px}}
+@media(prefers-reduced-motion:reduce){.shutter:after{display:none}}

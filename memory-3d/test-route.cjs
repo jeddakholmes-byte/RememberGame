@@ -45,6 +45,8 @@ const runner=async()=>{
     await dialog();
     key('m');await waitMode('plan');key('m');await waitMode('play');
     await advance('bear');key('i');await waitMode('bag');key('i');await waitMode('play');
+    await advance('light','knock');for(const k of 'eeee')key(k);await dialog();
+    assert(s.knocked,'bedside signal');
     await through('back');
     await advance('door1','dialogue');await dialog();
     if(!moon)await click('ribbon','walk');
@@ -58,7 +60,12 @@ const runner=async()=>{
     for(const k of 'rrawerrrasserddsed dwe'.replaceAll(' ',''))key(k);
     if(moon)key('d');key('e');await dialog();
     assert(s.mark===(moon?'moon':'star'),'icing');
-    await through('back');await through('door2');
+    await advance('till');await click('wrap','counter');
+    if(moon){key('1');key('z')}key('1');key('Escape');await waitMode('play');
+    assert(s.counter?.moves.length===1,'rack save');
+    await click('wrap','counter');for(const k of '2e113qre221q23rre')key(k);await dialog();
+    assert(s.served&&s.perfect===!moon&&s.keeps.includes('seal')===!moon,'three orders');
+    await advance('sign');await through('door2');
     if(!moon)await advance('shelf');
     await advance('deliver','dialogue');await dialog();
     key('Escape');await waitMode('pause');buttons[2].el.click();
@@ -85,28 +92,63 @@ const runner=async()=>{
     await through('final');
     if(!moon){
       key('q');await click('boots','walk');await click('pear','walk');await click('relic','music');for(const i of H.notes(s))key(String(i+1));
-      await waitMode('play');await advance('bench','choice');key('s');key('e');await waitMode('play');
+      await dialog();await click('water','switchboard');
+      for(const k of 'edqweeassqddqe')key(k);
+      assert(s.board.level===1,'garden level two');
+      for(const k of 'eewewedqddqaasqdqaseddsqe')key(k);
+      await dialog();assert(s.bloom,'flowers');
+      await advance('bench','choice');key('s');key('e');await waitMode('play');
       await click('leave','choice');key('e');await dialog();await click('leave','choice');key('s');key('e');
     }else{
       await until(()=>mode==='choice','catch');
-      key('s');key('e');await waitMode('play');key('q');await click('call','choice');key('e');await dialog('dialogue');
+      key('s');key('e');await waitMode('play');key('q');await click('call','choice');key('e');await dialog('dialogue');await dialog();
+      await advance('machine');await click('tracks','switchboard');
+      key('e');key('w');key('Escape');await waitMode('play');
+      assert(s.board.theme==='station'&&read('auto').board.cursor===s.board.cursor,'station save');
+      key('Escape');buttons.at(-1).el.click();await waitMode('title');key('e');await waitMode('play');
+      await click('tracks','switchboard');
+      for(const k of 'qdsqseee')key(k);
+      assert(s.board.level===1,'station level two');
+      for(const k of 'qseedewqwqaesseedqe')key(k);
+      await dialog();assert(s.powered,'station power');await advance('wait');
+      await click('tram','choice');key('s');key('e');await dialog('dialogue');
     }
-    await dialog();await advance('sofa','choice');if(moon)key('s');key('e');await dialog('end');
-    assert(s.route===(moon?'porch':'garden'),'ending');
+    await dialog();await advance('sofa','choice');if(moon)key('s');key('e');await dialog('dialogue');
+    await dialog();assert(s.route===(moon?'station':'garden'),'ending');
+    await advance('sign');await click('wrap','choice');if(!moon)key('s');key('e');await dialog();
+    await click('till','choice');if(moon)key('s');key('e');await waitMode('play');
+    assert(selfTimer,'camera timer');
+    if(moon){await waitMode('choice');key('e');await waitMode('play')}
+    await click('pose','pose');await waitMode('proof');
+    if(!moon){
+      key('Escape');await waitMode('play');await click('till','choice');key('e');
+      await click('pose','pose');await waitMode('proof');
+    }
+    key('e');await waitMode('credits');key('e');await dialog('end');
+    assert(FamilyAlbum.load(saveKey,FamilyAlbum.page(s).id)?.finished,'album entry');
+    assert(read('morning')&&read('home')&&read(s.route),'bookmarks');
     report('Passed '+s.route+' / '+s.mark);
     await sleep(410);
     if(!moon){
       key('s');key('e');await waitMode('play');assert(s.room==='hall'&&s.echoes.length===3&&s.photos.length===0,'branch replay');
       key('Escape');buttons.at(-1).el.click();
-    }else{key('w');key('e')}
+    }else{
+      key('w');key('e');await waitMode('title');
+      buttons.find(b=>b.el.textContent==='万斯家的相册').el.click();await waitMode('album');
+      key('e');await waitMode('print');key('Escape');await waitMode('album');key('Escape');
+      buttons.find(b=>b.el.textContent==='重访章节').el.click();await waitMode('chapters');
+      buttons.find(b=>b.el.textContent==='梨树花房').el.click();key('e');await waitMode('play');
+      assert(s.phase==='garden'&&!s.bloom,'garden revisit');
+      key('Escape');buttons.at(-1).el.click();
+    }
   }
   try{
     await walk(false);await walk(true);
-    report('PASSED • star / glasshouse + moon / porch • both final choices • saves, resume, incorrect door, retry');
+    report('PASSED • both routes, orders, four circuits, resume, clock, pursuit retry, retake, album, chapter select');
   }catch(e){report('FAILED '+e.message);console.error(e)}
 };
 const source=read('game.js').replace('remember.vance.3d.1.','qa.3d.vance.').replace('title();requestAnimationFrame(frame);',
-  'for(const slot of ["auto","manual","crossroads","mute","easy"])localStorage.removeItem(saveKey+slot);title();requestAnimationFrame(frame);('+runner.toString()+')();');
+  'for(const slot of ["auto","manual","mute","easy",...bookmarks.map(p=>p[0]),...FamilyAlbum.pages.map(p=>"print."+p.id)])localStorage.removeItem(saveKey+slot);title();requestAnimationFrame(frame);('+runner.toString()+')();');
 const file=path.join(__dirname,'walkthrough.tmp.html');
 fs.writeFileSync(file,read('index.html').replace('<script src="game.js"></script>',()=>'<script>'+source+'</script>'));
 console.log('Open '+file+' in a foreground desktop browser and wait for PASSED or FAILED.');

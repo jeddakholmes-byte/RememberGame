@@ -2,6 +2,8 @@
 
 ## Before the Rain Stops · 3D branch
 
+The campaign now runs from the bedside signal to the next morning, portrait and credits. See the [branch guide](../memory-3d/README.md) for the next playtest. Orders and both boards resume in progress. The simulated walkthrough covers two routes. Chrome spot checks covered the counter, station, track board and printed photo. Verify pacing, audio and remaining album variants in human playtests. Repeat the stock repository check in a full checkout with the legacy assets.
+
 The [offline 3D game](../memory-3d/README.md) is a Chinese desktop-browser adaptation on feature/remember-me-3d, based on 8c133d2. Its entry, renderer, tests and local saves are isolated from the v77 Unity release. The new route links a packing puzzle, changing doors, recorded movement, the photograph pursuit and two farewells. Start with story.js for the room graph and game.js for story actions. Run the geometry and browser walkthrough checks described in the branch guide after changing either.
 
 The v77 game title uses the illustrated foldout of Grace entering the house and Eleanor in the glasshouse. Its three lighting variants share the native menu, music box and winding-key animation. The showcase opens with the rainy walk home.

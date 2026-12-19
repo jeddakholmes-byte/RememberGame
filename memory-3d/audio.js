@@ -8,7 +8,10 @@
     home: [[50, 57, 65], [46, 53, 62], [41, 48, 57], [48, 55, 62]],
     dark: [[38, 45, 53], [39, 46, 53], [43, 50, 57], [45, 52, 58]],
     warm: [[41, 48, 57], [48, 55, 64], [50, 57, 65], [46, 53, 60]],
-    rest: [[46, 53, 62], [41, 48, 57], [48, 55, 64], [50, 57, 65]]
+    rest: [[46, 53, 62], [41, 48, 57], [48, 55, 64], [50, 57, 65]],
+    rails: [[38, 45, 53], [41, 48, 57], [46, 53, 60], [45, 52, 58]],
+    hearth: [[41, 48, 57], [45, 52, 60], [46, 53, 62], [48, 55, 64]],
+    dawn: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [41, 48, 57]]
   };
   // seconds per eighth, progression, instrument level, rain, low air
   const rooms = {
@@ -19,8 +22,12 @@
     kitchen:    [.28, 'warm', .95, 0,   .1],
     study:      [.34, 'dark', .78, .22, .7],
     parlour:    [.31, 'dark', .76, .3,  1],
+    station:    [.35, 'rails', .76, 1.1, .92],
+    shop:       [.33, 'hearth', .9, .06, .16],
+    morning:    [.29, 'dawn', .82, 0, .12],
     glasshouse: [.42, 'rest', .89, .18, .26],
-    ending:     [.46, 'rest', .85, 0,   .1]
+    ending:     [.46, 'rest', .85, 0,   .1],
+    credits:    [.39, 'home', .93, 0, 0]
   };
   // Question, silence, answer. A different answer returns on the second pass.
   const phrases = [
@@ -32,9 +39,10 @@
 
   let ctx, mix, master, noise, felt, scene, timer, sleep;
   let roomId = 'title', muted = false, paused = false, hidden = document.hidden;
+  let blurred = false, unlocked = false;
   const hz = midi => 440 * 2 ** ((midi - 69) / 12);
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
-  const asleep = () => muted || paused || hidden;
+  const asleep = () => muted || paused || hidden || blurred;
   function gain(destination, value) {
     const g = ctx.createGain();
     g.gain.value = value;
@@ -71,31 +79,42 @@
   }
 
   function sync() {
+    // A saved mute preference should cost no context or sample memory.
+    if (!ctx && unlocked && !asleep()) {
+      try { setup(); } catch { return; }
+    }
     if (!ctx || ctx.state === 'closed') return;
     clearTimeout(sleep);
     clearInterval(timer);
+    timer = null;
     const off = asleep(), time = ctx.currentTime;
     master.gain.cancelScheduledValues(time);
-    master.gain.setTargetAtTime(off ? 0 : .88, time, .035);
-    if (off) {
+    if (hidden || blurred) {
+      // A background tab can freeze JS timers. Silence it on the audio clock
+      // and suspend now, even if a foreground fade was already in progress.
+      master.gain.setValueAtTime(0, time);
+      ctx.suspend().catch(() => {});
+    } else if (off) {
+      master.gain.setValueAtTime(master.gain.value, time);
+      master.gain.linearRampToValueAtTime(0, time + .025);
       sleep = setTimeout(() => {
         if (asleep()) ctx.suspend().catch(() => {});
-      }, 200);
+      }, 55);
     } else {
-      // A later user gesture can resume playback if the browser blocked this one.
-      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      master.gain.setTargetAtTime(.88, time, .035);
+      // Queue resume even if the preceding suspend hasn't resolved yet.
+      ctx.resume().catch(() => {});
+      if (scene.id !== roomId) changeRoom();
       schedule();
       timer = setInterval(schedule, 90);
     }
   }
   function unlock() {
-    if (!ctx) {
-      try { setup(); } catch { return; }
-    }
-    if (ctx && (ctx.state !== 'running' || !timer)) sync();
+    unlocked = true;
+    if (!asleep() && (!timer || ctx.state !== 'running')) sync();
   }
 
-  // Each finite source owns its envelope. The two looping air sources belong
+  // Each finite source owns its envelope. The looping air sources belong
   // to the room and stop on the audio clock once the room has faded out.
   function envelope(bus, time, level, duration, attack) {
     const g = gain(bus, 0);
@@ -149,12 +168,43 @@
     }
     const bus = gain(mix, 0), [, , , rain, wind] = rooms[roomId];
     bus.gain.setTargetAtTime(1, now, .34);
-    const loops = [air(bus, now, 165, .65, wind * .115)];
+    const loops = [];
+    if (wind) loops.push(air(bus, now, 165, .65, wind * .115));
     if (rain) {
       loops.push(air(bus, now, 1740, .6, rain * .046));
       loops.push(air(bus, now, 5600, 1.8, rain * .013));
     }
-    scene = { bus, loops, beat: 0, next: now + .08 };
+    scene = { id:roomId, bus, loops, beat: 0, next: now + .08 };
+  }
+  function accompaniment(bus, t, n, bar, chord) {
+    if (roomId === 'station') {
+      // The joints in the rails and drips on a metal canopy mark the beat.
+      if (n === 0 || n === 6) {
+        tone(bus, t, 110, .032, .34, 66);
+        air(bus, t + .138, 570, 2, .052, .18);
+      }
+      if (n === 8) bell(bus, t, chord[1] + 24, .022);
+    } else if (roomId === 'shop') {
+      // Swaying counter-chords under the bell above the door.
+      if (n === 2 || n === 5 || n === 8) {
+        piano(bus, t, chord[1] + 12, .026);
+        tone(bus, t + .035, hz(chord[2]), .029, 1.6);
+      }
+    } else if (roomId === 'morning') {
+      if (n === 4 || n === 9) bell(bus, t, chord[2] + 12, .029);
+      if (n === 1 && bar % 4 === 1) {
+        tone(bus, t, 1660, .009, .19, 2550, .046);
+        tone(bus, t + .123, 2340, .008, .17, 1840, .03);
+      }
+    } else if (roomId === 'credits' && bar % 2) {
+      // After each phrase Grace plays "one". Eleanor replies at the piano.
+      if (n === 1) bell(bus, t, comb[0], .079);
+      if (n === 5) piano(bus, t, comb[3] - 12, .097);
+      if (n === 9 && bar === 7) {
+        piano(bus, t, comb[0] - 12, .068);
+        bell(bus, t + .024, comb[0], .049);
+      }
+    }
   }
   function schedule() {
     if (asleep() || ctx.state !== 'running') return;
@@ -163,7 +213,8 @@
     scene.next = Math.max(now + .01, scene.next);
     while (scene.next < now + .23) {
       const n = scene.beat % 12, bar = Math.floor(scene.beat / 12) % 8;
-      const chord = chords[mood][bar % 4], t = scene.next;
+      const close = roomId === 'credits' && bar === 7;
+      const chord = close ? chords.home[0] : chords[mood][bar % 4], t = scene.next;
       const dark = mood === 'dark', warm = mood === 'warm';
       if (!n || n === 6) piano(bus, t, chord[n ? 1 : 0], volume * (n ? .043 : .073));
       if (n === 3 || (warm && n === 9)) piano(bus, t, chord[2], volume * .047);
@@ -172,20 +223,21 @@
         air(bus, t, n % 2 ? 1610 : 1150, 7, .07, .105);
         tone(bus, t, hz(chord[0]), .064, .9, hz(chord[0] - 1), .08);
       }
-      const phrase = phrases[bar];
+      accompaniment(bus, t, n, bar, chord);
+      const phrase = roomId === 'credits' && bar % 2 ? [] : phrases[bar];
       for (let i = 0; i < phrase.length; i += 2) {
         if (n !== phrase[i]) continue;
         const key = comb[phrase[i + 1]];
         if (dark) {
           if (!(i % 4)) piano(bus, t, key - 12, .035);
-        } else if (roomId === 'cemetery' || (bar % 2 && !warm)) {
+        } else if (roomId === 'cemetery' || mood === 'rails' || (bar % 2 && !warm)) {
           piano(bus, t + .03, key - 12, volume * .061);
         } else bell(bus, t + .02, key, volume * random(.033, .052));
       }
       if (rain && Math.random() < .6) {
         air(bus, t + random(0, .22), random(850, 4100), 5, rain * random(.016, .055), .115);
       }
-      scene.next += pulse * (n === 11 && !dark ? 1.23 : 1);
+      scene.next += pulse * (n === 11 && !dark ? (close ? 3 : 1.23) : 1);
       scene.beat++;
     }
   }
@@ -195,12 +247,61 @@
       bell(mix, ctx.currentTime + .005, comb[index], .14);
     }
   }
+  // The carriage bell has a low bronze fundamental and two inharmonic modes.
+  // The storefront bell uses the same profile with a smaller, quicker clapper.
+  function brass(bus, t, frequency, level) {
+    tone(bus, t, frequency, level, 2.25);
+    tone(bus, t, frequency * 1.51, level * .48, 1.06);
+    tone(bus, t, frequency * 2.69, level * .24, .72);
+    air(bus, t, 2480, 3.2, level * 1.2, .062);
+  }
+  function tram(bus, t) {
+    brass(bus, t, 441, .093);
+    brass(bus, t + .305, 438, .073);
+    // Traction motor winds up, then the wheels cross the track joints faster.
+    tone(bus, t + .16, 64, .098, 3.3, 194, .77, true);
+    air(bus, t + .2, 192, .6, .54, 3.95, .85);
+    air(bus, t + .46, 1020, 4, .089, 2.36, .29);
+    for (const [i, time] of [.45, .65, 1.03, 1.2, 1.48, 1.62, 1.87, 1.98].entries()) {
+      const v = .08 - i * .008;
+      tone(bus, t + time, i % 2 ? 136 : 109, v, .25, 74);
+      air(bus, t + time, 790, 1.3, v * 1.8, .155);
+    }
+  }
+  const cooldown = {tram:2.5, bell:.25, coins:.15, bloom:.3, turn:.12, thunder:1.2};
+  const nextCue = new Map();
   function sfx(id) {
     if (!ctx || asleep()) return;
     const t = ctx.currentTime + .005, b = mix;
+    if (Object.hasOwn(cooldown, id)) {
+      if (t < nextCue.get(id)) return;
+      nextCue.set(id, t + cooldown[id]);
+    }
     switch (id) {
+      case 'tram': tram(b, t); break;
+      case 'bell':
+        brass(b, t, 1046, .068);
+        brass(b, t + .112, 1318, .046);
+        brass(b, t + .294, 1043, .022);
+        break;
+      case 'bloom':
+        air(b, t, 2360, .94, .059, 1.7, .29);
+        [74, 77, 81, 86].forEach((key, i) => {
+          const f = hz(key);
+          tone(b, t + i * .112, f, .059, 2.12, f, .078);
+          tone(b, t + i * .112, f * 2.004, .019, 1.6, f * 2, .09);
+        });
+        break;
+      case 'coins':
+        for (const [i, time] of [0, .085, .147, .188].entries()) {
+          const f = random(1380, 1950), v = .059 - .011 * i;
+          tone(b, t + time, f, v, .23);
+          tone(b, t + time, f * 1.83, v * .48, .16);
+          air(b, t + time, 3130, 2.8, v * 2, .065);
+        }
+        break;
       case 'step': case 'run': {
-        const a = id === 'run' ? .12 : .073, wet = roomId === 'cemetery';
+        const a = id === 'run' ? .12 : .073, wet = roomId === 'cemetery' || roomId === 'station';
         tone(b, t, random(104, 145), a, .19, 52);
         air(b, t, wet ? 1600 : 570, 1.3, a * 1.15, .18);
         air(b, t + .049, random(1500, 3100), 1.5, a * (wet ? .75 : .32), .14);
@@ -259,12 +360,18 @@
     room(id) {
       if (!Object.hasOwn(rooms, id) || id === roomId) return;
       roomId = id;
-      if (ctx) changeRoom();
+      if (ctx && !asleep()) changeRoom();
     },
-    mute(value) { muted = !!value; sync(); },
-    pause(value) { paused = !!value; sync(); }
+    mute(value) { if (muted !== !!value) { muted = !!value; sync(); } },
+    pause(value) { if (paused !== !!value) { paused = !!value; sync(); } }
   };
+  window.addEventListener('blur', () => { blurred = true; sync(); });
+  window.addEventListener('focus', () => { blurred = false; sync(); });
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; sync(); });
   window.addEventListener('pagehide', () => { hidden = true; sync(); });
-  window.addEventListener('pageshow', () => { hidden = document.hidden; sync(); });
+  window.addEventListener('pageshow', () => {
+    hidden = document.hidden;
+    blurred = document.hasFocus ? !document.hasFocus() : false;
+    sync();
+  });
 })();

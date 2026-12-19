@@ -17,7 +17,7 @@ global.document = {
         beginPath: blank, moveTo: blank, lineTo: blank, closePath: blank, arc: blank,
         ellipse: blank, fill: blank, stroke: blank, fillText: blank, fillRect: blank,
         strokeRect: blank, save: blank, restore: blank, translate: blank, scale: blank,
-        rotate: blank, createLinearGradient: gradient, createRadialGradient: gradient
+        bezierCurveTo:blank,quadraticCurveTo:blank,roundRect:blank,setLineDash:blank,rotate: blank, createLinearGradient: gradient, createRadialGradient: gradient
       };
     }};
   }
@@ -36,7 +36,7 @@ global.THREE = {...require('./vendor/three.min.js'), WebGLRenderer: class {
     lastScene = scene;
   }
 }};
-for (const file of ['story','actors','relic','garden','furniture','house','stage']) require('./'+file+'.js');
+for (const file of ['story','actors','relic','garden','station','shop','furniture','house','stage']) require('./'+file+'.js');
 
 const {House:H} = globalThis;
 let sets = 0, routes = 0, faults = 0;
@@ -177,6 +177,7 @@ check('music box', () => {
 });
 
 scene('storm','bedroom');
+scene('storm','bedroom',{knocked:true});
 scene('storm','hall');
 scene('grave','cemetery');
 scene('grave','cemetery',{read:true,keeps:['ribbon']});
@@ -199,7 +200,28 @@ for (const mark of ['star','moon']) {
   }
 }
 scene('garden','glasshouse');
-scene('garden','glasshouse',{sat:true});
+scene('garden','glasshouse',{bloom:true});
+scene('garden','glasshouse',{bloom:true,sat:true});
+scene('station','station');
+scene('station','station',{fare:true});
+scene('station','station',{fare:true,powered:true});
+scene('shop','shop');
+scene('shop','shop',{served:true});
+scene('morning','shop');
+scene('morning','shop',{open:true});
+scene('morning','shop',{open:true,parcel:'cinema'});
+check('family portrait',()=>{
+  stage.chalk(true);
+  travel(stage.blocks,[3.4,.7],{id:'chalk',x:0,z:-.54,r:.68});
+  for(const wave of [false,true]){
+    stage.pose(wave);stage.expose(11.5);
+    inspect(lastScene);
+    for(const x of [-.82,0,.82]){
+      const [left,top]=stage.project(x,1.8,-1);
+      assert(left>240&&left<1200&&top>0&&top<460,'camera crops a face');
+    }
+  }
+});
 scene('home','ending');
 const details = [...times].map(([room,m])=>room+' '+m.toFixed(2)+' m, '+(m/2.35).toFixed(2)+' s walk / '+(m/3.85).toFixed(2)+' s run').join(', ');
 console.log(sets+' room states, '+routes+' paths, 4 actors and music box, '+faults+' failures in '+Math.round(performance.now()-start)+' ms');
