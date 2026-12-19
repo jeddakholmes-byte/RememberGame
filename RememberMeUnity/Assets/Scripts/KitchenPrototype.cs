@@ -257,7 +257,14 @@ namespace RememberMe
                 else { storyDemo.firstChoice = "coop"; BakeTogether(); }
             }
             else if (preview == "maze"){bedroomArrival=0;hud.Fade(0);chapter=Chapter.Ingredients;storyDemo.matched=3;storyDemo.step=Beat.Cookies;Travel(Room.Kitchen,576,765);PlayBakingMusic();}
-            else if (preview == "chase") { bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients; storyDemo.cakeDelivered=true;StartChase(Room.Parlor); }
+            else if (preview == "chase")
+            {
+                bedroomArrival=0; hud.Fade(0); chapter=Chapter.Ingredients;
+                // Direct entry bypasses BeginHouseMaze, which establishes the storm lighting.
+                storyDemo.cakeDelivered=true;
+                storyDemo.shortHouse=true;
+                StartChase(Room.Parlor);
+            }
             else if (preview == "garden") StartGardenPreview();
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (BeginSlotCheck63()) return;
@@ -340,10 +347,12 @@ namespace RememberMe
             Story41Link.HideReviewMap(false);
             if (passagePaint) Destroy(passagePaint);
             if (passageGrid) Destroy(passageGrid);
+            if (memoryMap65) Destroy(memoryMap65);
             if (roomMaterial) Destroy(roomMaterial);
             if (backdrop && backdrop.sprite) Destroy(backdrop.sprite);
             if (circle) Destroy(circle);
             foreach (var sprite in roomPropSprites) Destroy(sprite);
+            foreach (var sheet in cafeTextures63.Values) if (sheet) Destroy(sheet);
         }
 
 
@@ -539,6 +548,7 @@ namespace RememberMe
             routeCancel = routeConfirm = false;
             if (TickCredits66(cancel)) return;
             if (mazeListenCard66) mazeListenCard66.gameObject.SetActive(InPassages && CanExplore);
+            if (mazeMapCard65 && (!InPassages || !CanExplore)) mazeMapCard65.gameObject.SetActive(false);
             if (WaitingForBeat)
             {
                 motor.CanMove = false;

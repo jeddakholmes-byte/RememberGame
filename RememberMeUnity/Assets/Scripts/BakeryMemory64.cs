@@ -30,6 +30,7 @@ namespace RememberMe
         const float BakeryHintAccuracy = .10f;
         float bakeryHintAt;
         bool BakeryMemoryWon => bakeryMatches == bakeryDeck.Length / 2;
+        bool BakeryTraySkippable => Bakery.bakeryRound >= 2;
         bool BakeryHintVisible => bakeryMissedPairs >= 2 && bakeryHintFirst >= 0 && bakeryHintSecond >= 0;
         bool PantryStoryPending => Bakery.bakeryRound < PantryMemories.Length &&
             !BakeryHas(Bakery.bakeryTinStories70, Bakery.bakeryRound);
@@ -100,12 +101,15 @@ namespace RememberMe
             bool guiding = BakeryHintVisible && !BakeryMemoryWon && !bakeryMemoryApology && bakeryMemoryTime > 0;
             BakeryText(bakeryPage, new Rect(548, 9, 420, 51), StoryText.Format("{0} / {1} trays", Bakery.bakeryRound + 1, BakeryRounds.Length),
                 23, BakeryCream, TextAnchor.MiddleRight);
-            var tray = BakeryPanel("Covered pantry tray", new Rect(23, 166, 711, 538), new Color(.23f,.26f,.19f));
+            var tray = BakeryPanel("Covered pantry tray", new Rect(23, 166, 711, 538), BakeryWood);
+            // Keep the painted handles outside the same four-column play area.
+            var linen = PantryImage(tray, "Blue-flowered tray liner", new Rect(0, 0, 709, 536), LoadTexture("PantryLinen41"));
+            linen.uvRect = new Rect(.025f, .04f, .95f, .935f);
             var notes = BakeryPanel("Grandma’s pantry card", new Rect(753, 166, 375, 538), BakeryPaper);
-            BakeryText(tray, new Rect(20, 9, 668, 45), "Grandma’s covered tins", 30, BakeryCream, bold: true);
+            BakeryText(tray, new Rect(118, 31, 473, 38), "Grandma’s covered tins", 28, BakeryPine, TextAnchor.MiddleCenter, true);
             string dimensions = size.y + " × " + size.x;
-            BakeryText(tray, new Rect(20, 58, 668, 26),
-                StoryText.Format("{0} tray  ·  {1} / {2} pairs", dimensions, bakeryMatches, bakeryDeck.Length / 2), 20, BakeryGold);
+            BakeryText(tray, new Rect(118, 71, 473, 26),
+                StoryText.Format("{0} tray  ·  {1} / {2} pairs", dimensions, bakeryMatches, bakeryDeck.Length / 2), 19, BakeryInk, TextAnchor.MiddleCenter);
             float pitchX = Mathf.Min(165, 650f / size.x), pitchY = Mathf.Min(139, 409f / size.y);
             float x0 = (710 - size.x * pitchX) / 2f;
             float y0 = 108 + (409 - size.y * pitchY) / 2f;
@@ -116,24 +120,29 @@ namespace RememberMe
                 int index = i;
                 bool showing = BakeryLidMatched(i) || i == bakeryFirstLid || i == bakerySecondLid;
                 var area = new Rect(x0 + i % size.x * pitchX + 5, y0 + i / size.x * pitchY + 4, pitchX - 10, pitchY - 8);
+                bool paired = BakeryLidMatched(i);
                 var tile = BakeryButton(tray, area, "Tin " + BakeryCoordinate(i), () => RevealBakeryLid(index),
-                    showing ? BakeryLidMatched(i) ? BakeryGreen : BakeryRose : new Color(.34f,.29f,.20f), false);
+                    paired ? BakerySage : showing ? BakeryPaper : BakeryBlue, false);
+                var colors = tile.colors;
+                colors.disabledColor = Color.white;
+                tile.colors = colors;
                 tile.interactable = !showing && bakeryMemoryTime > 0 && !BakeryMemoryWon && !bakeryMemoryApology;
                 var frame = (RectTransform)tile.transform;
-                float artSize = Mathf.Min(area.width - 27, area.height - 26);
+                float artSize = Mathf.Min((area.width - 16) / 1.30f, area.height - 30);
                 if (showing)
                 {
                     int ingredient = PairIngredients65[bakeryDeck[i]];
                     BakeryFood(frame, IngredientFood65(ingredient),
-                        new Rect((area.width - artSize * 1.30f) / 2, 1, artSize * 1.30f, artSize));
-                    BakeryText(frame, new Rect(1, area.height - 24, area.width - 2, 23), BakeryFoods[ingredient],
-                        16, BakeryCream, TextAnchor.MiddleCenter, true);
+                        new Rect((area.width - artSize * 1.30f) / 2, 4, artSize * 1.30f, artSize));
+                    BakeryText(frame, new Rect(8, area.height - 28, area.width - 16, 22), BakeryFoods[ingredient],
+                        16, BakeryInk, TextAnchor.MiddleCenter, true);
+                    if (paired) BakeryEdge(frame, ribbon: true);
                 }
                 else
                 {
                     var lid = PantryImage(frame, "Painted porcelain tin", new Rect((area.width - artSize) / 2, 2, artSize, artSize), crocks);
                     lid.uvRect = CrockCell(0);
-                    BakeryText(frame, new Rect(0, area.height - 24, area.width, 23), BakeryCoordinate(i),
+                    BakeryText(frame, new Rect(0, area.height - 28, area.width, 22), BakeryCoordinate(i),
                         16, BakeryCream, TextAnchor.MiddleCenter);
                 }
                 RawImage lifting = null;
@@ -146,27 +155,31 @@ namespace RememberMe
                 bakeryLidArt.Add(lifting);
             }
 
+            KitchenFill(notes, "Portrait mount", new Rect(106, 23, 162, 162), BakeryBrass);
+            KitchenFill(notes, "Portrait paper", new Rect(107, 24, 160, 160), BakeryCream);
             var portrait = KitchenFill(notes, "Grandma portrait", new Rect(109, 26, 156, 156), Color.white);
             portrait.sprite = grandmaFaces[(int)(bakeryMemoryApology ? Act1Game.Expression.Concern : Act1Game.Expression.Warm)];
             portrait.preserveAspect = true;
             BakeryText(notes, new Rect(20, 187, 333, 31), "Match the ingredients", 23, BakeryInk, TextAnchor.MiddleCenter, true);
             BakeryText(notes, new Rect(20, 215, 333, 23), "Lift two tins with the same picture.", 17, BakeryInk, TextAnchor.MiddleCenter);
             bakeryMemoryClock = KitchenText(notes, "Countdown", new Rect(20, 405, 333, 23), "", 17,
-                BakeryInk, TextAnchor.MiddleLeft, true);
-            KitchenFill(notes, "Timer rail", new Rect(21, 430, 330, 6), new Color(.61f, .49f, .33f));
+                BakeryInk, TextAnchor.MiddleLeft, !StoryText.Chinese);
+            KitchenFill(notes, "Timer rail", new Rect(21, 430, 330, 6), new Color(.81f, .73f, .60f));
             bakeryMemoryBar = KitchenFill(notes, "Timer fill", new Rect(21, 430, 330, 6), BakeryGreen);
+            DrawTinClock();
             string caption = bakeryMemoryApology ? bakeryMemoryNote : BakeryMemoryWon ? "Grandma: These are all ready for our bakery." :
-                bakeryMemoryTime <= 0 ? "Try the same tray again with more time, or go on to the next tray." :
+                bakeryMemoryTime <= 0 ? (BakeryTraySkippable ? "Try the same tray again with more time, or go on to the next tray." : "Grandma: Take your time") :
                 guiding ? StoryText.Display("Grandma") + (StoryText.Chinese ? "：" : ": ") +
                     StoryText.Format("Try the tins at {0} and {1}. I think they go together.",
                         BakeryCoordinate(bakeryHintFirst), BakeryCoordinate(bakeryHintSecond)) : null;
             if (guiding || bakeryMemoryApology)
             {
-                var tail = KitchenFill(bakeryPage, "Speech bubble tail", new Rect(913, 411, 12, 12), new Color(.97f,.89f,.75f));
+                var tail = KitchenFill(bakeryPage, "Speech bubble tail", new Rect(913, 411, 12, 12), BakeryPaper);
                 tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             }
             bakeryHintBubble = BakeryDialogue(caption, new Rect(766, 414, 348, 148), record: !guiding,
                 emphasize: guiding || bakeryMemoryApology || BakeryMemoryWon, stacked: true);
+            if (!bakeryHintBubble) DrawTinComparison(notes, crocks);
             for (int slot = 0; slot < bakeryHintHands.Length; slot++)
             {
                 int index = slot == 0 ? bakeryHintFirst : bakeryHintSecond;
@@ -201,14 +214,41 @@ namespace RememberMe
                     bakeryFocus = 0;
                     PaintBakery();
                 }, BakeryRose);
-            if (!BakeryMemoryWon && Bakery.bakeryRound >= 2 && !bakeryMemoryApology)
+            if (!BakeryMemoryWon && BakeryTraySkippable && !bakeryMemoryApology)
                 BakeryButton(notes, new Rect(20, 487, 333, 31), "Skip this tray", AdvanceBakeryMemory, BakeryWood);
             else if (!bakeryMemoryApology && !BakeryMemoryWon)
                 BakeryText(notes, new Rect(20, 479, 333, 45), "Click a tin, or choose it with arrows and E.", 17, BakeryInk);
             if (BakeryMemoryWon || bakeryMemoryApology || bakeryMemoryTime <= 0)
                 bakeryFocus = bakeryDeck.Length;
-            else if (bakeryFocus >= bakeryDeck.Length || !bakeryButtons[bakeryFocus].interactable)
-                bakeryFocus = bakeryButtons.FindIndex(button => button.interactable);
+            else if (bakeryFocus < 0 || bakeryFocus >= bakeryDeck.Length || !bakeryButtons[bakeryFocus].interactable)
+                bakeryFocus = Mathf.Max(0, bakeryButtons.FindIndex(0, bakeryDeck.Length, button => button.interactable));
+        }
+
+        // The note card mirrors only lifted lids. A hint or a spoken line takes
+        // precedence so the two illustrations never cover dialogue controls.
+        void DrawTinComparison(RectTransform notes, Texture2D crocks)
+        {
+            bool twoOpen = bakeryFirstLid >= 0 && bakerySecondLid >= 0;
+            bool same = twoOpen && bakeryDeck[bakeryFirstLid] == bakeryDeck[bakerySecondLid];
+            for (int side = 0; side < 2; side++)
+            {
+                float x = side == 0 ? 103 : 270;
+                int index = side == 0 ? bakeryFirstLid : bakerySecondLid;
+                KitchenOvalShape(notes, "Comparison saucer", new Rect(x - 58, 261, 116, 116),
+                    BakeryBrass, same ? BakerySage : BakeryCream, .025f);
+                if (index < 0)
+                {
+                    var jar = PantryImage(notes, "Unopened tin", new Rect(x - 46, 269, 92, 92), crocks);
+                    jar.uvRect = CrockCell(0);
+                    jar.color = new Color(1, 1, 1, .52f);
+                    continue;
+                }
+                BakeryFood(notes, IngredientFood65(PairIngredients65[bakeryDeck[index]]), new Rect(x - 48, 276, 96, 65));
+                BakeryText(notes, new Rect(x - 33, 341, 66, 23), BakeryCoordinate(index),
+                    17, BakeryBlue, TextAnchor.MiddleCenter, true);
+            }
+            BakeryText(notes, new Rect(163, 297, 47, 44), !twoOpen ? "?" : same ? "=" : "≠",
+                29, !twoOpen ? BakeryBlue : same ? BakeryGreen : BakeryRose, TextAnchor.MiddleCenter);
         }
 
         void RevealBakeryLid(int index)
@@ -271,18 +311,21 @@ namespace RememberMe
                     }
                     AssignBakeryHint65(UnityEngine.Random.value);
                     if (!bakeryMemoryApology) bakeryFirstLid = bakerySecondLid = -1;
+                    if (BakeryMemoryWon || bakeryMemoryApology) bakeryFrame = Time.frameCount;
                     PaintBakery();
                 }
             }
             else if (bakeryClockStarted && !BakeryMemoryWon && bakeryMemoryTime > 0 && !bakeryMemoryApology)
             {
                 bakeryMemoryTime = Mathf.Max(0, bakeryMemoryTime - dt);
-                if (bakeryMemoryTime <= 0) PaintBakery();
+                if (bakeryMemoryTime <= 0)
+                {
+                    bakeryFrame = Time.frameCount;
+                    PaintBakery();
+                }
             }
             if (!bakeryMemoryClock) return;
-            bakeryMemoryClock.text = bakeryMemoryApology ? StoryText.Display("Clock paused") :
-                !bakeryClockStarted ? StoryText.Display("Timer starts when you lift a tin") : StoryText.Countdown(Mathf.CeilToInt(bakeryMemoryTime));
-            bakeryMemoryBar.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 330 * bakeryMemoryTime / bakeryTimeLimit);
+            DrawTinClock();
             float hintAge = Mathf.Max(0, Time.unscaledTime - bakeryHintAt);
             float pulse = .5f + .5f * Mathf.Sin(hintAge * 3.8f);
             if (bakeryHintBubble && BakeryHintVisible && !bakeryMemoryApology && bakeryMemoryTime > 0 && hintAge > .85f)
@@ -299,7 +342,17 @@ namespace RememberMe
             float matchGlow = 1 - Mathf.Clamp01((Time.unscaledTime - bakeryPairAt) / .42f);
             for (int i = 0; i < bakeryDeck.Length; i++)
                 if (BakeryHas(bakeryNewPair, i))
-                    bakeryButtons[i].GetComponent<Image>().color = Color.Lerp(BakeryGreen, BakeryGold, matchGlow * .65f);
+                    bakeryButtons[i].GetComponent<Image>().color = Color.Lerp(BakerySage, BakeryGold, matchGlow * .65f);
+        }
+
+        void DrawTinClock()
+        {
+            bool paused = bakeryMemoryApology || bakerySecondLid >= 0;
+            bakeryMemoryClock.text = paused ? StoryText.Display("Clock paused") :
+                !bakeryClockStarted ? StoryText.Display("Timer starts when you lift a tin") : StoryText.Countdown(Mathf.CeilToInt(bakeryMemoryTime));
+            float remaining = Mathf.Clamp01(bakeryMemoryTime / Mathf.Max(.01f, bakeryTimeLimit));
+            bakeryMemoryBar.color = paused ? BakeryBlue : !BakeryMemoryWon && remaining <= .2f ? BakeryRose : BakeryGreen;
+            bakeryMemoryBar.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 330 * remaining);
         }
 
         void AnimateBakeryLid(int index, float started)

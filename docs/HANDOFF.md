@@ -2,6 +2,14 @@
 
 The v77 game title uses the illustrated foldout of Grace entering the house and Eleanor in the glasshouse. Its three lighting variants share the native menu, music box and winding-key animation. The showcase opens with the rainy walk home.
 
+## Art review branch · feature/remember-me-art
+
+[Game frames, reference paths and test plan](../RememberMeUnity/QA/ArtReview.md) cover the branch based on `8c133d2`. Seven props have new 2× art. Ten palettes cover the 564 gameplay images. The illustrated title, dialogue, foot shadows, window light, bakery and maze have matching in-game UI changes. The public build stays at v77.
+
+Fixes include the empty kitchen checkpoint opening a new tray, unavailable skip prompts on the first two trays, stirring during Eleanor’s turn, ingredient focus after a story card, autosave placement, missing weather in the legacy chase preview and audio length checks during asynchronous decoding. The post-reconciliation check expects rain without distortion.
+
+The Mac and local WebGL builds used matching temporary Unity 2022.3.20f1c1 projects. Keep the source settings at 6000.6.1f1. Rebuild with that editor before a public release. See [test scope](../RememberMeUnity/QA/ArtReview.md) for reproduction and remaining platform checks.
+
 ## v77 playtest feedback patch
 
 Grace overhears her parents talk about Grandma’s Alzheimer’s diagnosis, her memory near the end of her life and the music box she kept close. At the grave, Grace reads Eleanor Vance’s full name. In the flashback, Eleanor identifies the person waiting at the door as her own mother.

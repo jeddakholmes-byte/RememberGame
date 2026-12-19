@@ -111,6 +111,9 @@ namespace RememberMe
             bakeryMemoryTime = .001f;
             yield return null;
             yield return null;
+            if (bakeryButtons.Exists(b => b.name == "Skip this tray") ||
+                lastBakeryDialogue == "Try the same tray again with more time, or go on to the next tray.")
+                throw new InvalidOperationException("The practice tray offered an unavailable skip.");
             yield return BakeryQaClick("Retry with more time");
             if (bakeryTimeLimit <= 9 || bakeryClockStarted)
                 throw new InvalidOperationException("The retry did not extend and reset the tray clock.");
@@ -213,6 +216,8 @@ namespace RememberMe
             yield return BakeryQaClick("Take the spoon");
             yield return Capture("v65-07-mixing");
             yield return BakeryQaClick("Start race");
+            if (!bakeryBeatMarker || !bakeryBeatBand || bakeryBeatBand.raycastTarget)
+                throw new InvalidOperationException("The timing band is missing or intercepts input.");
             float openingDeadline = Time.unscaledTime + 12;
             while (bakeryStirRunning && Time.unscaledTime < openingDeadline) yield return null;
             if (!bakeryFirstLoss || bakeryGrandmaFolds != BakeryRaceTarget || Bakery.bakeryRaceWins70 != 0)
@@ -237,7 +242,12 @@ namespace RememberMe
                     if (bakeryPlayerFolds != fold + 1) throw new InvalidOperationException("An in-zone interaction missed.");
                 }
                 float deadline = Time.unscaledTime + 12;
-                while (bakeryStirRunning && Time.unscaledTime < deadline) yield return null;
+                while (bakeryStirRunning && Time.unscaledTime < deadline)
+                {
+                    if (BakeryWaiting && (bakeryBeatMarker || bakeryButtons.Exists(b => b.name == "Stir  ·  E")))
+                        throw new InvalidOperationException("The stirring prompt stayed active after Grace finished.");
+                    yield return null;
+                }
                 if (Bakery.bakeryRaceWins70 != round + 1)
                     throw new InvalidOperationException("A race win did not advance exactly one round.");
             }
@@ -263,6 +273,8 @@ namespace RememberMe
             yield return BakeryQaClick(BakeryStoryAction);
             if (!BakeryHas(Bakery.bakeryShopStories70, BakeryCardStoryIndex) || Bakery.bakerySelected65 != selection)
                 throw new InvalidOperationException("The card story failed to save its acknowledgement or preserve the order.");
+            if (bakeryFocus >= BakeryFoods.Length || Bakery.bakeryPantry66[bakeryFocus] != bakeryLastIngredient)
+                throw new InvalidOperationException("The ingredient selection lost focus after the card dialogue.");
             Debug.Log("V77_BAKERY_STORY_PASS: " + order);
         }
 
@@ -306,6 +318,10 @@ namespace RememberMe
             ListenInMaze66();
             if (mazeListenUntil66 <= Time.unscaledTime)
                 throw new InvalidOperationException("The navigation hint did not light the next turn.");
+            yield return new WaitForSecondsRealtime(.35f);
+            if (!passagePaint.GetTexture("_GuideWing") || passagePaint.GetVector("_Echo").w <= 0)
+                throw new InvalidOperationException("Listening did not summon the memory butterfly.");
+            yield return Capture("maze-listening");
 
             IEnumerator WalkMarker65(char marker)
             {
@@ -353,12 +369,15 @@ namespace RememberMe
             if (!InPassages || NextMazeMemory() != 3 || mazeSeen65.Count < 2 ||
                 Vector2.Distance(feet, grace.Feet) > 2)
                 throw new InvalidOperationException("The maze checkpoint did not restore.");
-            showMazeMap65 = true;
+            var mapButton = mazeListenCard66.Find("Toggle passage map").GetComponent<UnityEngine.UI.Button>();
+            mapButton.onClick.Invoke();
             yield return new WaitForSecondsRealtime(1.2f);
             if (!mazeMapCard65 || !mazeMapCard65.gameObject.activeSelf)
                 throw new InvalidOperationException("The explored maze map did not open.");
             yield return Capture("v65-09-maze");
-            HideMazeMap65();
+            mazeMapCard65.Find("Explored passages").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            if (showMazeMap65 || mazeMapCard65.gameObject.activeSelf)
+                throw new InvalidOperationException("Clicking the explored paths did not close the map.");
             yield return WalkMarker65('4');
             yield return CafeQaSelect("Take her hand straight away");
             if (NextMazeMemory() != 3) throw new InvalidOperationException("The chair-side choice advanced without waiting.");
@@ -399,8 +418,16 @@ namespace RememberMe
             yield return CafeQaSelect(CafeQaFlag("cafe-report") ? 1 : 0);
             yield return CafeQaRead();
             if (storyDemo.step != Beat.End) throw new InvalidOperationException("The real-world epilogue did not end.");
-            if (!creditsScreen66 || !creditsCue66 || creditsCue66.length < 125 || creditsCue66.length > 140)
+            // Web Audio finishes decoding after the sofa dialogue has closed.
+            // Require the real cue, even though the UI also supports silent playback.
+            float decodeDeadline = Time.realtimeSinceStartup + 20f;
+            while (creditsScreen66 && creditsCue66 && creditsCue66.loadState != AudioDataLoadState.Failed &&
+                creditsCue66.loadState != AudioDataLoadState.Loaded && Time.realtimeSinceStartup < decodeDeadline)
+                yield return null;
+            if (!creditsScreen66 || !creditsCue66 || creditsCue66.loadState != AudioDataLoadState.Loaded ||
+                creditsCue66.length < 125 || creditsCue66.length > 140)
                 throw new InvalidOperationException("The film credits or soundtrack did not start.");
+            Debug.Log("V77_CREDITS_AUDIO_PASS: " + creditsCue66.length.ToString("F2"));
             if (!endingGallery68[0].enabled || !endingGallery68[0].sprite)
                 throw new InvalidOperationException("The sofa photograph did not open the ending montage.");
             yield return Capture("v69-ending-sofa-photo", sparse: true);

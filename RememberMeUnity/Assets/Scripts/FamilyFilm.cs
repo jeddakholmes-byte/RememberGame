@@ -115,16 +115,28 @@ namespace RememberMe
         static IEnumerator Read(string name, Func<bool> skipped, Action<byte[]> accept)
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
-            using var request = UnityWebRequest.Get(Url(name));
-            request.timeout = 6;
-            var operation = request.SendWebRequest();
-            while (!operation.isDone)
+            for (int attempt = 0; attempt < 3 && !skipped(); attempt++)
             {
-                if (skipped()) { request.Abort(); yield break; }
-                yield return null;
+                using var request = UnityWebRequest.Get(Url(name));
+                request.timeout = 12;
+                var operation = request.SendWebRequest();
+                while (!operation.isDone)
+                {
+                    if (skipped()) { request.Abort(); yield break; }
+                    yield return null;
+                }
+                if (request.result == UnityWebRequest.Result.Success)
+                {
+                    accept(request.downloadHandler.data);
+                    yield break;
+                }
+                if (attempt == 2 || request.responseCode == 404)
+                {
+                    Debug.LogWarning(name + ": " + request.error);
+                    yield break;
+                }
+                yield return new WaitForSecondsRealtime(.4f * (attempt + 1));
             }
-            if (request.result == UnityWebRequest.Result.Success) accept(request.downloadHandler.data);
-            else Debug.LogWarning(name + ": " + request.error);
 #else
             string path = Path.Combine(Application.streamingAssetsPath, "FamilyFilms", name);
             byte[] bytes = null;
@@ -172,11 +184,14 @@ namespace RememberMe
                     if (skipped()) yield break;
                     var texture = new Texture2D(2, 2, TextureFormat.RGB24, false);
                     textures.Add(shot.source, texture);
-                    if (bytes == null || !texture.LoadImage(bytes, true))
+                    if (bytes == null || !texture.LoadImage(bytes))
                     {
                         Missing(title, shot.source, verify);
                         yield break;
                     }
+                    PaintedArtwork.FinishStream(texture, shot.source.EndsWith(".jpg", StringComparison.Ordinal)
+                        ? "Assets/StreamingAssets/FamilyFilms/" + shot.source
+                        : "Assets/Resources/KitchenChapter/Art/" + shot.source + ".bytes");
                     texture.wrapMode = TextureWrapMode.Clamp;
                     texture.filterMode = FilterMode.Bilinear;
                 }

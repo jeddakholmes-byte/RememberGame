@@ -1,0 +1,34 @@
+{
+  "base": "8c133d2659b971cc1e72c2a4603a689339bc4661",
+  "transparent_background": true,
+  "illustrations": [
+    {
+      "source": "RememberMeUnity/Assets/Art/Props/Ribbon.png",
+      "prompt": "Redraw this one blue bow from the game Remember Me. Keep the front-on isolated silhouette nearly identical, two soft wide loops above and exactly two short forked tails below, width to height around 1.2, framed very tightly on all sides without clipping a single edge. A beloved vintage little girl’s cornflower-blue grosgrain ribbon in late afternoon. Cream thread selvedge, gently worn satin gleam, soft woven diagonal grain and a single little embroidered ivory five-petal pear blossom sewn to the center knot with a tiny warm ochre bead, no extra charms. Deep slate-blue folds, luminous blue mids, very legible. Exquisite painterly storybook gouache, soft realistic brushwork. No outlines around object, no exterior shading or cast shadow, no floor, no lettering."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Art/Props/Daisies.png",
+      "prompt": "Repaint this isolated single bouquet carried by a little girl to her grandmother’s grave in Remember Me. Preserve compact upright composition, nearly square canvas, centered, tightly framed to edges without cutting off anything, full bundled green stems. Hand painted vintage British children’s storybook gouache, textured layered brushwork, convincing dimension and soft wet light. Seven creamy oxeye daisies of varied sizes and a few buds with gold centres, three tiny sprays of blue forget-me-nots among them, sage leaves and one ivory crochet lace bow around stems with a single fine cornflower-blue thread. Strong shape readable small, not a busy profusion. Tender and understated. No floor, text, cast shadows outside object, or vignette."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Resources/Story/GuideButterfly.png",
+      "prompt": "Remaster the isolated single golden butterfly from Remember Me faithfully. One perfectly recognizable small guide sprite, dorsal view, both wings spread broad, clear silhouette, slightly wider than tall, full delicate antennae. A soft honey amber glow WITHIN the wings, translucent pale buttercream patches and an ornate sepia painted scallop rim with just three small ivory dots along outer edge of each forewing. Rich ochre vein shapes and some pearly reflected blue contrast at the bottom outer tips. Delicately hand painted antique storybook natural-history illustration, readable at 64 pixels, quiet and warm. No border. No background light, no outside glow, words, cast shadow, detached particles, or other objects. Fill frame tightly with the wings but crop nothing."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Art/Props/Book.png",
+      "prompt": "Make a faithful high-definition repaint of this small isolated game object for our original Remember Me game, Victorian picture book, painterly hand painted gouache, delicate visible drybrush, honey and olive earth pigments, soft brown contour. The tiny heirloom blue leather journal, gold ribbon bookmark, pressed five-petal cream pear blossoms on the cover with leaves, pale gold hand-embossed corner filigree, page edges in warm ivory and old worn spine. Small irregular gilt flecks. No letters. Preserve original colors, camera and perspective, aspect and tilt of the original, silhouette within the bounding box. One single fully contained object, tightly cropped to the silhouette with only about 1–2% transparent margin; foot at bottom center, no outside shadow, no decoration outside the object, no words, no frame, fully transparent background. The silhouette should read strongly at only 64 pixels."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Art/Props/Lilies.png",
+      "prompt": "Make a faithful high-definition repaint of this small isolated game object for our original Remember Me game, Victorian picture book, painterly hand painted gouache, delicate visible drybrush, honey and olive earth pigments, soft brown contour. A small funeral bouquet of two pure ivory lilies with beautifully clear rich orange pollen, tiny baby's breath, pearly raindrops on deep cool olive leaves and a delicate warm lace bow, keep the exact shape and angle. Distinct from daisies. Preserve original colors, camera and perspective, aspect and tilt of the original, silhouette within the bounding box. One single fully contained object, tightly cropped to the silhouette with only about 1–2% transparent margin; foot at bottom center, no outside shadow, no decoration outside the object, no words, no frame, fully transparent background. The silhouette should read strongly at only 64 pixels."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Art/Props/Parcel.png",
+      "prompt": "Make a faithful high-definition repaint of this small isolated game object for our original Remember Me game, Victorian picture book, painterly hand painted gouache, delicate visible drybrush, honey and olive earth pigments, soft brown contour. Grandma's kraft paper parcel, folded corners, crinkled warm brown textured paper, a fine twisted flax string tied in a loop bow, tiny square pale blank cream postage stamp with a tiny single blue floral motif in the same position. No letters. Preserve original colors, camera and perspective, aspect and tilt of the original, silhouette within the bounding box. One single fully contained object, tightly cropped to the silhouette with only about 1–2% transparent margin; foot at bottom center, no outside shadow, no decoration outside the object, no words, no frame, fully transparent background. The silhouette should read strongly at only 64 pixels."
+    },
+    {
+      "source": "RememberMeUnity/Assets/Art/SetDressing/MemorialLantern.png",
+      "prompt": "Make a faithful high-definition repaint of this small isolated game object for our original Remember Me game, Victorian picture book, painterly hand painted gouache, delicate visible drybrush, honey and olive earth pigments, soft brown contour. An aged bronze graveside lantern with a sloping peaked top, tiny tarnished verdigris flecks, thin gold rim-light, glass panes holding the reflection of the pale sky, a soft warm candle glowing inside, tiny pale stone at its foot, keep the reference proportions and silhouette. No exterior glow. Preserve original colors, camera and perspective, aspect and tilt of the original, silhouette within the bounding box. One single fully contained object, tightly cropped to the silhouette with only about 1–2% transparent margin; foot at bottom center, no outside shadow, no decoration outside the object, no words, no frame, fully transparent background. The silhouette should read strongly at only 64 pixels."
+    }
+  ]
+}

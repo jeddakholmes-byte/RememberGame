@@ -73,10 +73,12 @@ namespace RememberMe
         static readonly Color Gold = new(0.88f, 0.72f, 0.45f);
         static readonly Color Night = new(0.065f, 0.12f, 0.11f, 0.96f);
         static readonly Color Edge = new(0.48f, 0.39f, 0.25f, .63f);
-        static readonly Color HintBackground = new(.045f, .073f, .063f, .79f);
-        static readonly Color KeyBackground = new(.94f, .84f, .64f, .18f);
+        static readonly Color Pine = new(.105f, .23f, .20f);
+        static readonly Color HintBackground = new(.047f, .115f, .10f, .91f);
+        static readonly Color KeyBackground = new(.93f, .90f, .78f);
         Font serif;
         RectTransform canvas;
+        RectTransform objectiveCard, saveCard;
         Text saveNotice;
         float saveNoticeUntil;
         bool saveNoticeOk;
@@ -175,11 +177,12 @@ namespace RememberMe
             ArrowWing(objectiveArrow, 1, 3, Gold);
             objectiveArrow.gameObject.SetActive(false);
             var card = Surface(hud, "Objective card", HintBackground, Vector2.up, Vector2.up,
-                new Vector2(24, -99), new Vector2(482, -24)).rectTransform;
+                new Vector2(24, -99), new Vector2(524, -24)).rectTransform;
+            objectiveCard = card;
             card.GetComponent<Image>().raycastTarget = false;
-            objectiveHeading = Copy(card, "Objective", 15, Gold, TextAnchor.MiddleLeft, new(14, 48), new(444, 69));
-            objective = Copy(card, "", 21, Paper, TextAnchor.UpperLeft, new(14, 7), new(444, 49));
-            objective.fontStyle = FontStyle.Bold;
+            Album(card, 28, true);
+            objectiveHeading = Copy(card, "Objective", 16, Gold, TextAnchor.MiddleLeft, new(52, 46), new(210, 69));
+            objective = Copy(card, "", 21, Paper, TextAnchor.UpperLeft, new(52, 6), new(485, 48));
             objective.horizontalOverflow = HorizontalWrapMode.Wrap;
             objective.verticalOverflow = VerticalWrapMode.Truncate;
             objective.resizeTextForBestFit = true;
@@ -195,7 +198,7 @@ namespace RememberMe
             cue = HintText(interaction, "");
             interaction.gameObject.SetActive(false);
             controls = HintBar(hud, "Controls");
-            HintControl(controls, "WASD / ↑↓←→", "Move", 104);
+            HintControl(controls, "WASD / ↑↓←→", "Move", 132);
             HintControl(controls, "Shift", "Run", 46);
             runKey=controls.GetChild(controls.childCount-2).gameObject;
             runLabel=controls.GetChild(controls.childCount-1).gameObject;
@@ -208,7 +211,7 @@ namespace RememberMe
             bag.sprite = Resources.Load<Sprite>("Story/InventoryGrid");
             bag.alphaHitTestMinimumThreshold = .12f;
             var bagKey = Copy(bag.transform, "I", 13, Paper, TextAnchor.MiddleCenter, new(20,7), new(56,24));
-            bagKey.fontStyle = FontStyle.Bold;
+            bagKey.font = serif;
             var bagButton = bag.gameObject.AddComponent<Button>();
             bagButton.targetGraphic = bag;
             InteractionColors(bagButton);
@@ -221,21 +224,20 @@ namespace RememberMe
             memoryButterfly.enabled = false;
             dialogue = Surface(canvas, "Dialogue panel", Paper, new Vector2(.5f, 0), new Vector2(.5f, 0),
                 new Vector2(-479, 26), new Vector2(479, 226)).rectTransform;
-            Frame(dialogue, 8, Edge);
-            portraitFrame = Surface(dialogue, "Portrait mount", new Color(.84f,.78f,.66f), Vector2.zero, Vector2.zero,
+            Album(dialogue, -48);
+            portraitFrame = Surface(dialogue, "Portrait mount", new Color(.87f,.82f,.69f), Vector2.zero, Vector2.zero,
                 new Vector2(27, 25), new Vector2(173, 175)).rectTransform;
             Frame(portraitFrame, 2, Edge);
             portrait = Surface(portraitFrame, "Speaker portrait", Color.white, Vector2.zero, Vector2.one,
                 new Vector2(4, 4), new Vector2(-4, -4));
             portrait.preserveAspect = true;
             portrait.raycastTarget = false;
-            Stroke(dialogue, Edge, new(198, 137), new(927, 138));
-            speaker = Copy(dialogue, "", 28, Ink, TextAnchor.MiddleLeft,
-                new Vector2(198, 143), new Vector2(925, 182));
-            speaker.fontStyle = FontStyle.Bold;
+            dialogueRule = Surface(dialogue, "Speaker rule", Edge, Vector2.zero, Vector2.zero,
+                new(198, 137), new(927, 138)).rectTransform;
+            dialogueRule.GetComponent<Image>().raycastTarget = false;
+            speaker = Copy(dialogue, "", 28, Pine, TextAnchor.MiddleLeft,
+                new Vector2(198, 143), new Vector2(876, 182));
             paragraph = Copy(dialogue, "", 28, Ink, TextAnchor.UpperLeft, new Vector2(198, 46), new Vector2(925, 128));
-            continueLabel = Copy(dialogue, "E / Enter  ·  Continue", 17, Ink, TextAnchor.MiddleRight,
-                new Vector2(196, 15), new Vector2(928, 39));
             paragraph.resizeTextForBestFit = true;
             paragraph.resizeTextMinSize = 20;
             paragraph.resizeTextMaxSize = 28;
@@ -249,10 +251,12 @@ namespace RememberMe
             modal.gameObject.SetActive(false);
             splash = Surface(canvas, "Fade", Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             splash.raycastTarget = false;
+            // The expanded house plan occupies the space beneath the task.
             var savePlate = Surface(canvas, "Autosave notification", HintBackground, Vector2.up, Vector2.up,
-                new Vector2(24, -129), new Vector2(239, -91));
+                new Vector2(548, -62), new Vector2(732, -24));
+            saveCard = savePlate.rectTransform;
             savePlate.raycastTarget = false;
-            saveNotice = Copy(savePlate.transform, "", 19, Paper, TextAnchor.MiddleLeft, new(12, 0), new(204, 38));
+            saveNotice = Copy(savePlate.transform, "", 19, Paper, TextAnchor.MiddleCenter, new(6, 0), new(178, 38));
             savePlate.gameObject.SetActive(false);
             Fade(0);
         }
@@ -260,7 +264,8 @@ namespace RememberMe
         public void AutosaveNotice(bool saved)
         {
             saveNoticeOk = saved;
-            saveNotice.text = saved ? "Autosaving…" : "Autosave failed";
+            saveNotice.font = StoryTypeface;
+            saveNotice.text = StoryText.Display(saved ? "Autosaving…" : "Autosave failed");
             saveNoticeUntil = Time.unscaledTime + 2;
             saveNotice.transform.parent.gameObject.SetActive(true);
         }
@@ -275,15 +280,18 @@ namespace RememberMe
             if (!saveNotice || !saveNotice.transform.parent.gameObject.activeSelf) return;
             float left = saveNoticeUntil - Time.unscaledTime;
             if (left <= 0) saveNotice.transform.parent.gameObject.SetActive(false);
-            else if (saveNoticeOk && left < 1.3f) saveNotice.text = "Autosaved";
+            else if (saveNoticeOk && left < 1.3f) saveNotice.text = StoryText.Display("Autosaved");
         }
 
         public void Guide(string goal, string key, string action)
         {
-            if (!controlsLocalized || controlsChinese != StoryText.Chinese)
+            bool refresh = !controlsLocalized || controlsChinese != StoryText.Chinese;
+            if (refresh)
             {
                 controlsLocalized = true;
                 controlsChinese = StoryText.Chinese;
+                // Synthetic bold closes the counters of the small Chinese glyphs.
+                objective.fontStyle = cueKey.fontStyle = controlsChinese ? FontStyle.Normal : FontStyle.Bold;
                 objectiveHeading.font = StoryTypeface;
                 objectiveHeading.text = StoryText.Display("Objective");
                 foreach (var (label, source) in controlLabels)
@@ -295,9 +303,20 @@ namespace RememberMe
             goal = StoryText.Display(goal);
             action = StoryText.Display(action);
             objective.font = cue.font = cueKey.font = StoryTypeface;
-            if (objective.text != goal) objective.text = goal;
+            if (refresh || objective.text != goal)
+            {
+                objective.text = goal;
+                objectiveCard.gameObject.SetActive(goal.Length != 0);
+                float width = Mathf.Clamp(Mathf.Ceil(objective.preferredWidth) + 72, 246, 500);
+                objectiveCard.offsetMax = new Vector2(24 + width, -24);
+                objective.rectTransform.offsetMax = new Vector2(width - 15, 48);
+            }
             key = StoryText.Display(key);
-            if (cueKey.text != key) cueKey.text = key;
+            if (cueKey.text != key)
+            {
+                cueKey.text = key;
+                cueKey.transform.parent.GetComponent<LayoutElement>().preferredWidth = key.Length == 1 ? 32 : 84;
+            }
             if (cue.text != action) cue.text = action;
             bool hasAction = !string.IsNullOrEmpty(action);
             interaction.gameObject.SetActive(hasAction);
@@ -319,7 +338,7 @@ namespace RememberMe
             if (onScreen)
             {
                 float above = (art.HasValue ? ScreenPoint(art.Value.max).y : center.y) + 22;
-                if (above > max.y)
+                if (above > MarkerCeiling(center.x, max.y))
                 {
                     float below = (art.HasValue ? ScreenPoint(art.Value.min).y : center.y) - 18;
                     position = new Vector2(center.x, Mathf.Max(min.y, below));
@@ -339,8 +358,24 @@ namespace RememberMe
                 position = middle + direction /
                     Mathf.Max(Mathf.Abs(direction.x) / extent.x, Mathf.Abs(direction.y) / extent.y);
             }
+            // A marker behind the task or save card should point back from
+            // below the panel, even for offscreen goals at the upper left.
+            float ceiling = MarkerCeiling(position.x, max.y);
+            if (position.y > ceiling)
+            {
+                position.y = ceiling;
+                direction = center - position;
+            }
             objectiveArrow.anchoredPosition = position;
             objectiveArrow.localEulerAngles = new Vector3(0, 0, Vector2.SignedAngle(Vector2.up, direction));
+        }
+
+        float MarkerCeiling(float x, float maximum)
+        {
+            var panel = saveCard.gameObject.activeSelf && x >= saveCard.offsetMin.x - 16 && x <= saveCard.offsetMax.x + 16
+                ? saveCard : objectiveCard;
+            if (x > panel.offsetMax.x + 16 || !panel.gameObject.activeInHierarchy) return maximum;
+            return Mathf.Min(maximum, canvas.rect.height + panel.offsetMin.y - 18);
         }
 
         static void ArrowWing(RectTransform arrow, int side, float thickness, Color color)
@@ -354,10 +389,10 @@ namespace RememberMe
         static RectTransform HintBar(RectTransform parent, string name)
         {
             var anchor = new Vector2(.5f, 0);
-            var background = Surface(parent, name, HintBackground, anchor, anchor, new(0, 20), new(0, 60));
+            var background = Surface(parent, name, HintBackground, anchor, anchor, new(0, 20), new(0, 64));
             background.raycastTarget = false;
             var layout = background.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(12, 12, 0, 0);
+            layout.padding = new RectOffset(14, 16, 0, 0);
             layout.spacing = 9;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = false;
@@ -368,12 +403,14 @@ namespace RememberMe
 
         Text HintKey(RectTransform parent, string key, float width)
         {
-            var badge = Surface(parent, "Key", KeyBackground, Vector2.zero, Vector2.zero, Vector2.zero, new(width, 25));
+            bool prompt = parent == interaction;
+            var badge = Surface(parent, "Key", prompt ? Gold : KeyBackground, Vector2.zero, Vector2.zero, Vector2.zero, new(width, 25));
             badge.raycastTarget = false;
             var size = badge.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = width;
-            size.preferredHeight = 25;
-            var text = Copy(badge.transform, key, 15, Paper, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            size.preferredHeight = prompt ? 29 : 24;
+            var text = Copy(badge.transform, key, prompt ? 17 : 15, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            if (!prompt) controlLabels.Add((text, key));
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = Vector2.zero;
             text.rectTransform.offsetMax = Vector2.zero;
@@ -413,7 +450,7 @@ namespace RememberMe
             }
             Vector2 screen = Vector2.Scale(camera.WorldToViewportPoint(point.Value), canvas.rect.size);
             Vector2 size = canvas.rect.size;
-            if (screen.x < 20 || screen.x > size.x - 20 || screen.y < 57 || screen.y > size.y - 21)
+            if (screen.x < 20 || screen.x > size.x - 20 || screen.y < 78 || screen.y > MarkerCeiling(screen.x, size.y - 21))
             {
                 memoryButterfly.enabled = false;
                 return false;
@@ -451,6 +488,8 @@ namespace RememberMe
             portrait.enabled = face != null;
             portraitFrame.gameObject.SetActive(face != null);
             var textInset = face ? 198 : 40;
+            dialogueRule.offsetMin = new(textInset, 137);
+            dialogueTools.offsetMin = new(textInset, 14);
             speaker.rectTransform.offsetMin = new(textInset, 143);
             paragraph.rectTransform.offsetMin = new(textInset, 46);
             RefreshDialogue();
@@ -609,7 +648,7 @@ namespace RememberMe
         Action<string> itemUse;
         Func<string,string> useLabel;
         Text itemAction;
-        Button useButton;
+        Button useButton, closeInventory;
         Image bagArt;
         Text bagLabel, bagCounter;
         Button previousItem, nextItem;
@@ -631,11 +670,8 @@ namespace RememberMe
                 if (text.transform.parent == sheet) text.gameObject.SetActive(false);
             var oldRule = sheet.Find("Rule");
             if (oldRule) oldRule.gameObject.SetActive(false);
-            var close = sheet.GetComponentInChildren<Button>();
-            var closeRect = (RectTransform)close.transform;
-            closeRect.offsetMin = new Vector2(131,22);
-            closeRect.offsetMax = new Vector2(541,65);
-            Copy(sheet,"Inventory",33,Ink,TextAnchor.MiddleCenter,new(15,424),new(657,483));
+            closeInventory = sheet.GetComponentInChildren<Button>();
+            Copy(sheet,"Inventory",33,Pine,TextAnchor.MiddleCenter,new(60,424),new(612,483));
             Stroke(sheet,Edge,new(45,421),new(627,422));
             bagArt = Surface(sheet,"Keepsake",Color.white,Vector2.zero,Vector2.zero,new(174,229),new(498,406));
             bagArt.preserveAspect = true;
@@ -644,10 +680,9 @@ namespace RememberMe
             bagCounter = Copy(sheet,"",17,Ink,TextAnchor.MiddleCenter,new(28,74),new(644,105));
             useButton=null;
             if(onUse!=null){
-                closeRect.offsetMin=new Vector2(349,22);closeRect.offsetMax=new Vector2(606,65);
-                var use=Surface(sheet,"Use item",Night,Vector2.zero,Vector2.zero,new(66,22),new(331,65));
+                var use=Surface(sheet,"Use item",Gold,Vector2.zero,Vector2.zero,new(66,22),new(331,65));
                 useButton=use.gameObject.AddComponent<Button>();useButton.targetGraphic=use;
-                itemAction=Copy(use.transform,"",19,Paper,TextAnchor.MiddleCenter,new(0,0),new(265,43));
+                itemAction=Copy(use.transform,"",19,Ink,TextAnchor.MiddleCenter,new(5,0),new(260,43));
                 useButton.onClick.AddListener(()=>{if(StoryInput.Consume(true))UseSelectedItem();});
             }
             previousItem = BagArrow(sheet, "Previous", "‹", 42, -1);
@@ -679,7 +714,7 @@ namespace RememberMe
             var button = panel.gameObject.AddComponent<Button>();
             button.targetGraphic = panel;
             InteractionColors(button);
-            Copy(panel.transform,label,32,Paper,TextAnchor.MiddleCenter,new(0,1),new(57,55));
+            Copy(panel.transform,label,32,Paper,TextAnchor.MiddleCenter,new(0,1),new(57,55)).font = serif;
             button.onClick.AddListener(() => { if (BagIsOpen && StoryInput.Consume(true)) BrowseBag(direction); });
             return button;
         }
@@ -699,21 +734,29 @@ namespace RememberMe
                 inventoryIcons[i].sprite = item < count ? bagItems[item].Art : null;
                 inventoryIcons[i].enabled = item < count;
             }
-            if(useButton){
-                string action=count>0?useLabel?.Invoke(bagItems[bagIndex].Name):null;
-                useButton.gameObject.SetActive(!string.IsNullOrEmpty(action));
-                itemAction.text=action+"  [E]";
+            // The selected button mirrors what pressing E actually does.
+            string action = count > 0 && useButton ? useLabel?.Invoke(bagItems[bagIndex].Name) : null;
+            bool canUse = !string.IsNullOrEmpty(action);
+            var closeRect = (RectTransform)closeInventory.transform;
+            closeInventory.GetComponent<Act1MenuChoice>().SelectOnHover = !canUse;
+            closeRect.offsetMin = new Vector2(canUse ? 349 : 131,22);
+            closeRect.offsetMax = new Vector2(canUse ? 606 : 541,65);
+            if (useButton)
+            {
+                useButton.gameObject.SetActive(canUse);
+                if (canUse) itemAction.text = StoryText.Display(action) + "  [E]";
             }
+            (canUse ? useButton : closeInventory).Select();
             bagArt.enabled = count > 0;
             if (count == 0)
             {
-                bagLabel.text = "No items collected yet.";
+                bagLabel.text = StoryText.Display("No items collected yet.");
                 bagCounter.text = "";
                 return;
             }
-            bagLabel.text = bagItems[bagIndex].Name;
+            bagLabel.text = StoryText.Display(bagItems[bagIndex].Name);
             bagArt.sprite = bagItems[bagIndex].Art;
-            bagCounter.text = count == 1 ? "1 / 1" : $"{bagIndex + 1} / {count}   ·   A / D to browse";
+            bagCounter.text = count == 1 ? "1 / 1" : $"{bagIndex + 1} / {count}   ·   " + StoryText.Display("A / D to browse");
         }
 
         public void HandleBagInput(bool cancel = false, bool confirm = false)
@@ -734,7 +777,7 @@ namespace RememberMe
             bagBack();action?.Invoke(name);
         }
 
-        internal bool SelectedItemIs(string name)=>BagIsOpen && bagItems[bagIndex].Name==name;
+        internal bool SelectedItemIs(string name)=>BagIsOpen && bagItems.Count > 0 && bagItems[bagIndex].Name==name;
         internal void NextItemForRoute()=>BrowseBag(1);
 
         internal bool BagContains(string name) => BagIsOpen && bagItems.Exists(item => item.Name == name && item.Art);
@@ -757,7 +800,7 @@ namespace RememberMe
             modal.GetComponent<Image>().color = photoMenu ? new Color(.10f,.12f,.10f,.24f) :
                 coverMenu ? Color.clear : new Color(.03f,.05f,.05f,.74f);
             modal.GetComponent<Image>().raycastTarget = !coverMenu;
-            float listExtra = Mathf.Max(0, description.Split('\n').Length - 3) * 25;
+            float listExtra = string.IsNullOrEmpty(description) ? -70 : Mathf.Max(0, description.Split('\n').Length - 3) * 25;
             float width = photoMenu ? (singleAction ? 656 : 804) : coverMenu ? 585 : 570;
             float rowHeight = singleAction ? 62 : 54;
             float gap = 7;
@@ -767,9 +810,9 @@ namespace RememberMe
             if (photoMenu)
             {
                 var textSettings = new TextGenerationSettings {
-                    font = StoryTypeface, fontSize = 25, fontStyle = FontStyle.Italic, scaleFactor = 1, lineSpacing = 1,
+                    font = StoryTypeface, fontSize = 25, fontStyle = StoryText.Chinese ? FontStyle.Normal : FontStyle.Italic, scaleFactor = 1, lineSpacing = 1,
                     richText = false, horizontalOverflow = HorizontalWrapMode.Wrap, verticalOverflow = VerticalWrapMode.Overflow,
-                    generationExtents = new Vector2(width - 78, 0)
+                    generationExtents = new Vector2(width - 98, 0)
                 };
                 headingHeight = Mathf.Max(62, Mathf.Ceil(new TextGenerator().GetPreferredHeight(description,textSettings)) + 26);
             }
@@ -795,25 +838,28 @@ namespace RememberMe
                 titleOptionLabels = new Text[choices.Length];
                 Stroke(box,new Color(.79f,.60f,.36f,.93f),new(73,height-119),new(165,height-117));
             }
-            if (!coverMenu) Frame(box, photoMenu ? 5 : 7, Edge);
+            if (!coverMenu) Album(box, photoMenu ? 33 : 39);
             if (photoMenu)
             {
                 float headerBottom = rowBase + rowsHeight;
-                var prompt = Copy(box,description,25,Ink,TextAnchor.MiddleLeft,
-                    new Vector2(39,headerBottom+3),new Vector2(width-35,height-6));
-                prompt.fontStyle = FontStyle.Italic;
-                Stroke(box, new Color(.53f,.40f,.22f),new Vector2(23,headerBottom+18),new Vector2(26,height-17));
+                var prompt = Copy(box,description,25,Pine,TextAnchor.MiddleLeft,
+                    new Vector2(60,headerBottom+3),new Vector2(width-34,height-9));
+                if (!StoryText.Chinese) prompt.fontStyle = FontStyle.Italic;
                 if (!singleAction)
                     Copy(box,"W / S  or  arrow keys to choose     ·     Click or press Enter to confirm",18,
                         new Color(.28f,.30f,.24f),TextAnchor.MiddleLeft,new Vector2(26,8),new Vector2(width-20,43));
             }
             else if (!coverMenu)
             {
-                Copy(box, title, 38, Ink, TextAnchor.MiddleCenter,
-                    new Vector2(22, height - 86), new Vector2(width - 22, height - 24));
+                var heading = Copy(box, title, 38, Pine, TextAnchor.MiddleCenter,
+                    new Vector2(60, height - 86), new Vector2(width - 60, height - 24));
+                heading.resizeTextForBestFit = true;
+                heading.resizeTextMinSize = 23;
+                heading.resizeTextMaxSize = 38;
                 Stroke(box, Edge, new Vector2(44, height - 89), new Vector2(width - 44, height - 88));
-                Copy(box, description, 19, Ink, TextAnchor.UpperCenter,
-                    new Vector2(32, height - 183 - listExtra), new Vector2(width - 32, height - 108));
+                if (!string.IsNullOrEmpty(description))
+                    Copy(box, description, 19, Ink, TextAnchor.UpperCenter,
+                        new Vector2(32, height - 183 - listExtra), new Vector2(width - 32, height - 108));
             }
             var available = new List<Button>(choices.Length);
             for (int index = 0; index < choices.Length; index++)
@@ -824,7 +870,7 @@ namespace RememberMe
                 float left = coverMenu ? 73 : (width - buttonWidth) / 2;
                 float buttonHeight = photoMenu ? rowHeight : coverMenu ? 48 : 43;
                 Color coverFill = index == 0 ? new Color(.33f,.23f,.14f,.88f) : new Color(.12f,.085f,.06f,.29f);
-                Color normalFill = photoMenu ? new Color(.88f,.85f,.77f) : coverMenu ? coverFill : new Color(.18f,.25f,.22f);
+                Color normalFill = photoMenu ? new Color(.93f,.89f,.80f) : coverMenu ? coverFill : Pine;
                 Color normalText = photoMenu ? Ink : Paper;
                 var image = Surface(box, choices[index], normalFill, Vector2.zero, Vector2.zero,
                     new Vector2(left, bottom), new Vector2(left + buttonWidth, bottom + buttonHeight));
@@ -838,11 +884,22 @@ namespace RememberMe
                     new Vector2(photoMenu ? 46 : coverMenu ? 41 : 24, 0), new Vector2(buttonWidth - (photoMenu ? 133 : 12), buttonHeight));
                 if (photoMenu) {
                     label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 20;
+                    label.resizeTextMinSize = 18;
                     label.resizeTextMaxSize = 26;
+                }
+                else if (!coverMenu)
+                {
+                    // Inventory reuses this button at two widths.
+                    label.rectTransform.anchorMax = Vector2.one;
+                    label.rectTransform.offsetMin = new Vector2(28, 0);
+                    label.rectTransform.offsetMax = new Vector2(-28, 0);
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 14;
+                    label.resizeTextMaxSize = 20;
                 }
                 var marker = Copy(image.rectTransform, "›", photoMenu ? 37 : 29, photoMenu ? Gold : coverMenu ? Paper : Ink, TextAnchor.MiddleCenter,
                     new Vector2(photoMenu ? 11 : 7, 0), new Vector2(photoMenu ? 36 : 28, buttonHeight));
+                if (!coverMenu) marker.font = serif;
                 var accent = Surface(image.rectTransform, "Focus rule", new Color(.44f, .29f, .12f),
                     Vector2.zero, Vector2.up, new Vector2(0, 3), new Vector2(4, -3));
                 accent.raycastTarget = false;
@@ -859,10 +916,10 @@ namespace RememberMe
                     accent.color = Gold;
                     var hint = Rect(image.transform,"Confirm selected choice",Vector2.right,Vector2.right,
                         new Vector2(-125,0),new Vector2(-13,buttonHeight));
-                    var key = Surface(hint,"E key",Paper,Vector2.zero,Vector2.zero,
+                    var key = Surface(hint,"E key",Gold,Vector2.zero,Vector2.zero,
                         new Vector2(3,(buttonHeight-30)/2),new Vector2(34,(buttonHeight+30)/2));
                     key.raycastTarget = false;
-                    Copy(key.transform,"E",21,Ink,TextAnchor.MiddleCenter,Vector2.zero,new Vector2(31,30)).fontStyle=FontStyle.Bold;
+                    Copy(key.transform,"E",21,Ink,TextAnchor.MiddleCenter,Vector2.zero,new Vector2(31,30)).font = serif;
                     Copy(hint,"Confirm",18,Paper,TextAnchor.MiddleLeft,new Vector2(41,0),new Vector2(112,buttonHeight));
                     confirmHint = hint.gameObject;
                 }
@@ -967,8 +1024,8 @@ namespace RememberMe
             modal.gameObject.SetActive(true);
             modal.GetComponent<Image>().color=new Color(.03f,.05f,.05f,.74f);
             var sheet=Surface(modal,"Sound settings",Paper,Vector2.one/2,Vector2.one/2,new(-285,-218),new(285,218)).rectTransform;
-            Frame(sheet,7,Edge);
-            Copy(sheet,"Sound settings",36,Ink,TextAnchor.MiddleCenter,new(24,354),new(546,410));
+            Album(sheet,39);
+            Copy(sheet,"Sound settings",36,Pine,TextAnchor.MiddleCenter,new(60,354),new(510,410));
             Stroke(sheet,Edge,new(42,349),new(528,350));
             Copy(sheet,"Drag a slider or use the arrow keys. 0% mutes.",17,Ink,TextAnchor.MiddleCenter,new(24,305),new(546,337));
             Slider Control(string title,float y,float initial,Action<float> changed)
@@ -1025,6 +1082,15 @@ namespace RememberMe
             var image = Rect(parent, name, min, max, lo, hi).gameObject.AddComponent<Image>();
             image.color = color;
             return image;
+        }
+
+        static void Album(Transform sheet, float bookmarkX, bool dark = false)
+        {
+            var mount = Rect(sheet, "Album edging", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var leaf = mount.gameObject.AddComponent<AlbumLeaf>();
+            leaf.raycastTarget = false;
+            leaf.bookmarkX = bookmarkX;
+            leaf.dark = dark;
         }
 
         static void Stroke(Transform parent, Color color, Vector2 lo, Vector2 hi) =>

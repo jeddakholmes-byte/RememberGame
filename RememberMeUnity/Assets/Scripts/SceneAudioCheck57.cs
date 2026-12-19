@@ -30,7 +30,7 @@ namespace RememberMe
             bool maze=IsHouseMaze || storyDemo.step==Beat.Lamp || storyDemo.step==Beat.Chase;
             bool ending=storyDemo.step==Beat.Photograph || storyDemo.step==Beat.Sit || storyDemo.step==Beat.End;
             if(maze && (currentRoom!=Room.Parlor || storyDemo.houseMazePhase>0 || storyDemo.step!=Beat.Maze))
-                VerifyStoryWeather57(label,.99f,1.01f,true);
+                VerifyStoryWeather57(label,.99f,1.01f,storyDemo.step != Beat.Chase || !storyDemo.dadCalmed);
             else if(!maze && !ending && InNewStory && storyDemo.step!=Beat.Exit)
                 VerifyStoryWeather57(label,0,.001f,false);
         }

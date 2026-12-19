@@ -47,21 +47,34 @@ async function main() {
     const context = await browser.newContext({ viewport: { width: 1280, height: 820 } });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    let stop;
+    const failed = new Promise((_, reject) => { stop = reject; });
+    failed.catch(() => {});
+    const fail = message => {
+      errors.push(message);
+      stop(new Error(message));
+    };
+    page.on('crash', () => fail('WebGL renderer crashed'));
+    page.on('pageerror', error => fail(error.message));
     page.on('response', response => {
       if (response.status() >= 400 && response.url().startsWith(url)) errors.push(`${response.status()} ${response.url()}`);
     });
     page.on('dialog', dialog => {
-      errors.push(dialog.message());
+      fail(dialog.message());
       void dialog.dismiss();
     });
     page.on('console', message => {
-      if (/REMEMBER_|KITCHEN_|V63_|V65_COMPLETE_PASS|V77_/.test(message.text())) console.log(message.text());
-      if (/^(?:RuntimeError|Uncaught|InvalidOperationException|NullReferenceException)/.test(message.text())) errors.push(message.text());
+      const line = message.text().trim();
+      if (/REMEMBER_|KITCHEN_|V63_|V65_COMPLETE_PASS|V77_|V69_CREDITS|V66_CREDITS|V72_POST_CREDIT/.test(line))
+        console.log(line);
+      if (/^(?:RuntimeError|Uncaught|(?:[\w.]+)?Exception:|Assertion failed|[Aa]bort\()/.test(line)) fail(line);
     });
 
     function notice(pattern, timeout = 120000) {
-      const event = page.waitForEvent('console', {predicate: message => pattern.test(message.text()), timeout});
+      const event = Promise.race([
+        page.waitForEvent('console', {predicate: message => pattern.test(message.text()), timeout}),
+        failed,
+      ]);
       event.catch(() => {});
       return event;
     }

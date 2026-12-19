@@ -32,13 +32,17 @@ namespace RememberMe
         static readonly string[] BakeryRecipes = { "Strawberry tart", "Blueberry scone", "Apple hand pie" };
         static readonly string[] BakeryFoods =
             { "Flour", "Butter", "Strawberry", "Blueberry", "Vanilla", "Apple & spice", "Egg", "Chocolate", "Oats", "Lemon", "Honey", "Walnut" };
-        static readonly Color BakeryCream = new(.99f, .92f, .78f);
-        static readonly Color BakeryInk = new(.22f, .14f, .10f);
-        static readonly Color BakeryWood = new(.23f, .15f, .11f);
-        static readonly Color BakeryGold = new(.91f, .67f, .34f);
-        static readonly Color BakeryGreen = new(.29f, .37f, .24f);
-        static readonly Color BakeryRose = new(.54f, .26f, .19f);
-        static readonly Color BakeryPaper = new(.95f, .85f, .68f);
+        static readonly Color BakeryCream = new(1f, .96f, .85f);
+        static readonly Color BakeryInk = new(.19f, .14f, .10f);
+        static readonly Color BakeryWood = new(.21f, .15f, .12f);
+        static readonly Color BakeryGold = new(.99f, .79f, .44f);
+        static readonly Color BakeryBrass = new(.69f, .51f, .27f);
+        static readonly Color BakeryGreen = new(.12f, .31f, .26f);
+        static readonly Color BakeryPine = new(.09f, .20f, .18f);
+        static readonly Color BakeryBlue = new(.16f, .30f, .42f);
+        static readonly Color BakeryRose = new(.55f, .23f, .19f);
+        static readonly Color BakeryPaper = new(.99f, .93f, .81f);
+        static readonly Color BakerySage = new(.81f, .88f, .73f);
 
         RectTransform bakeryOverlay, bakeryPage;
         readonly List<Button> bakeryButtons = new();
@@ -174,8 +178,24 @@ namespace RememberMe
                 bounds.y += (bounds.height - height) * .5f;
                 bounds.height = height;
             }
-            if (index < 9) return BakeryPicture(parent, "Food", bounds,
-                new Rect(index % 3 / 3f, (2 - index / 3) / 3f, 1f / 3, 1f / 3));
+            if (index < 9)
+            {
+                var uv = new Rect(index % 3 / 3f, (2 - index / 3) / 3f, 1f / 3, 1f / 3);
+                // The 1536 × 1024 sheet has uneven gutters. Trim only the empty
+                // sides beside close neighbours through mip 4, with the same inset
+                // on the destination to preserve the original scale and centre.
+                float top = index == 3 ? 4f / 1024 : 0;
+                float bottom = index == 1 ? 16f / 1024 : index == 3 ? 20f / 1024 : 0;
+                float right = index == 7 ? 10f / 1536 : 0;
+                float heightPerUV = bounds.height / uv.height;
+                bounds.yMin += top * heightPerUV;
+                bounds.yMax -= bottom * heightPerUV;
+                bounds.xMax -= right * bounds.width / uv.width;
+                uv.yMax -= top;
+                uv.yMin += bottom;
+                uv.xMax -= right;
+                return BakeryPicture(parent, "Food", bounds, uv);
+            }
             int pantry = index - 9;
             return BakeryPicture(parent, "PantryIngredients", bounds,
                 new Rect(pantry % 3 / 3f, (1 - pantry / 3) / 2f, 1f / 3, .5f));
@@ -184,14 +204,33 @@ namespace RememberMe
         void BakeryText(RectTransform parent, Rect rect, string value, int size, Color color,
             TextAnchor align = TextAnchor.MiddleLeft, bool bold = false)
         {
-            KitchenText(parent, value, rect, value, size, color, align, bold);
+            // Synthetic bold closes up the inner strokes of Noto SC on smaller canvases.
+            var label = KitchenText(parent, value, rect, value, size, color, align, bold && !StoryText.Chinese);
+            if (!label.resizeTextForBestFit)
+            {
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = Mathf.Max(12, size - 4);
+                label.resizeTextMaxSize = size;
+            }
+        }
+
+        static void BakeryEdge(RectTransform parent, bool paper = false, bool ribbon = false)
+        {
+            Rect bounds = parent.rect;
+            var rect = ribbon ? new Rect(bounds.width - 32, 0, 22, 28) : new Rect(Vector2.zero, bounds.size);
+            var trim = KitchenRect(parent, ribbon ? "Checked ribbon" : "Pressed border", rect).gameObject.AddComponent<BakeryTrim>();
+            trim.raycastTarget = false;
+            trim.Ribbon = ribbon;
+            trim.color = ribbon ? BakeryBlue : paper ? new Color(.50f, .33f, .16f, .47f) : new Color(1, .84f, .54f, .53f);
         }
 
         RectTransform BakeryPanel(string name, Rect rect, Color color)
         {
-            KitchenFill(bakeryPage, name + " edge", rect, new Color(.41f, .31f, .22f));
+            KitchenFill(bakeryPage, name + " edge", rect, BakeryBrass);
             var inner = new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2);
-            return KitchenFill(bakeryPage, name, inner, color).rectTransform;
+            var panel = KitchenFill(bakeryPage, name, inner, color).rectTransform;
+            if (rect.height >= 60) BakeryEdge(panel, color == BakeryPaper);
+            return panel;
         }
 
         Button BakeryButton(RectTransform parent, Rect rect, string label, Action action, Color face, bool caption = true)
@@ -206,7 +245,10 @@ namespace RememberMe
             var image = b.GetComponent<Image>();
             image.color = face;
             image.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1, 1);
-            if (caption) BakeryText(area, new Rect(2, 0, rect.width - 4, rect.height), label, 19, BakeryCream, TextAnchor.MiddleCenter, true);
+            if (face.a > 0) BakeryEdge(area, face == BakeryPaper || face == BakerySage);
+            if (caption)
+                BakeryText(area, new Rect(7, 0, rect.width - 14, rect.height), label,
+                    rect.height < 36 ? 16 : 19, BakeryCream, TextAnchor.MiddleCenter, true);
             bakeryButtons.Add(b);
             var center = bakeryPage.InverseTransformPoint(area.TransformPoint(area.rect.center));
             bakeryButtonCenters.Add(new Vector2(center.x, -center.y));
@@ -234,8 +276,9 @@ namespace RememberMe
             bool closeWorktop = !memory && !orders && !BakeryBetweenGames && !BakeryBowlPending;
             var kitchen = BakeryPicture(bakeryPage, "Kitchen", BakeryRoom, closeWorktop ? BakeryWorktopView : (Rect?)null);
             if (memory && !BakerySetupPending) kitchen.color = new Color(.68f, .59f, .49f);
-            KitchenFill(bakeryPage, "Header backing", new Rect(0, 0, BakeryWidth, 70), BakeryWood);
-            KitchenFill(bakeryPage, "Header rule", new Rect(0, 70, BakeryWidth, 2), BakeryGold);
+            KitchenFill(bakeryPage, "Header backing", new Rect(0, 0, BakeryWidth, 70), BakeryPine);
+            KitchenFill(bakeryPage, "Header rule", new Rect(0, 70, BakeryWidth, 2), BakeryBrass);
+            KitchenFill(bakeryPage, "Ribbon", new Rect(16, 0, 5, 70), BakeryGold);
             string phase = BakerySetupPending ? "At the worktop" : BakeryBetweenGames ? "Setting up the counter" :
                 memory ? "Pantry pairs" : orders ? "Family orders" : "The stirring race";
             if (phase != bakeryPaintedPhase)
@@ -278,11 +321,11 @@ namespace RememberMe
                 if (record && !resumingChapter) DialogueJournal.AddCaption(caption);
             }
             var area = bounds ?? new Rect(23, 78, 1106, 81);
-            var card = BakeryPanel("Bakery dialogue", area, new Color(.97f,.89f,.75f));
+            var card = BakeryPanel("Bakery dialogue", area, BakeryPaper);
             float textWidth = area.width - (stacked ? 34 : 266);
-            var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 4, textWidth, area.height - (stacked ? 52 : 10)),
+            var text = KitchenText(card, "Bakery dialogue text", new Rect(17, 7, textWidth, area.height - (stacked ? 54 : 16)),
                 caption, 22, BakeryInk, TextAnchor.MiddleLeft);
-            StoryText.LayoutDialogue(text, text.text, 16, StoryText.Chinese ? 21 : 22);
+            StoryText.LayoutDialogue(text, text.text, stacked ? 13 : 16, StoryText.Chinese ? 21 : 22);
             hud.ActivityDialogueControls(card, area.width - 2, stacked ? 51 : area.height - 16);
             var bubble = card.GetComponent<Image>();
             if (emphasize) bakerySpeakingBubble = bubble;
@@ -332,8 +375,9 @@ namespace RememberMe
             for (int i = 0; i < bakeryButtons.Count; i++)
             {
                 var outline = bakeryButtons[i].GetComponent<Outline>();
-                outline.effectColor = i == bakeryFocus ? BakeryGold : new Color(.19f, .12f, .07f, .65f);
-                outline.effectDistance = Vector2.one * (i == bakeryFocus ? 3 : 1);
+                bool focused = i == bakeryFocus && bakeryButtons[i].interactable && !BakeryWaiting;
+                outline.effectColor = focused ? BakeryGold : new Color(.19f, .12f, .07f, .65f);
+                outline.effectDistance = Vector2.one * (focused ? 3 : 1);
             }
         }
 
@@ -347,7 +391,7 @@ namespace RememberMe
             {
                 float t = Mathf.Clamp01((Time.unscaledTime - bakerySpokeAt) / .85f);
                 float pulse = (1 - t) * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2));
-                bakerySpeakingBubble.color = Color.Lerp(new Color(.97f,.89f,.75f), new Color(1f,.72f,.32f), pulse);
+                bakerySpeakingBubble.color = Color.Lerp(BakeryPaper, new Color(1f,.85f,.60f), pulse);
                 bakerySpeakingBubble.rectTransform.localScale = Vector3.one * (1 + .018f * pulse);
             }
             bool memory = Bakery.bakeryRound < BakeryRounds.Length;
@@ -357,6 +401,9 @@ namespace RememberMe
             else if (memory && !BakerySetupPending) TickBakeryMemory(dt);
             else if (stir) TickBakeryStir(dt);
             if (bakeryFrame == Time.frameCount) return true;
+            // While the last spoon slips play, the only button is Step away.
+            // A repeated stir input must not close the bakery.
+            if (stir && BakeryWaiting) return true;
             if (orders && BakeryCanChooseIngredients)
                 for (int i = 0; i < 9; i++)
                     if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))

@@ -59,6 +59,8 @@ namespace RememberMe
             passageGrid.wrapMode = TextureWrapMode.Clamp;
             passagePaint = new Material(Resources.Load<Shader>("KitchenChapter/Art/FadingPassages"));
             passagePaint.SetTexture("_Layout", passageGrid);
+            var guide = Resources.Load<Sprite>("Story/GuideButterfly");
+            if (guide) passagePaint.SetTexture("_GuideWing", guide.texture);
             passagePaint.SetVector("_Board", new Vector4(passages[0].Length, passages.Length, 0, 0));
         }
 
@@ -108,6 +110,8 @@ namespace RememberMe
             RefreshPassageGrid();
             BuildEchoDirections();
             listening=mazeListenUntil66=0;
+            passagePaint.SetVector("_Echo",Vector4.zero);
+            mazeMapPosition66 = new Vector2Int(-1,-1);
             backdrop.sharedMaterial = passagePaint;
             var art = backdrop.sprite.texture;
             backdrop.transform.position = World(new Vector2(0,passages.Length*PassageTile));
@@ -178,9 +182,19 @@ namespace RememberMe
             int x=Mathf.FloorToInt(at.x), y=Mathf.FloorToInt(at.y);
             bool still=motor.Body.linearVelocity.sqrMagnitude<.025f;
             listening=Mathf.MoveTowards(listening,still?1:0,Time.deltaTime*(still?.7f:2f));
+            if (PassageSolid(PassageAt(x,y))) return;
             var toward=echoDirection[x,y];
             float signal = Time.unscaledTime < mazeListenUntil66 ? 1 : expandedPassages65 ? Mathf.Max(.72f, listening) : listening;
-            passagePaint.SetVector("_Echo",new Vector4(x+.5f+toward.x*.46f,y+.5f+toward.y*.46f,signal,0));
+            // Only call the cemetery guide while the music box is audible. Its light
+            // cannot reveal unexplored rooms or point through a closed passage.
+            float remaining = mazeListenUntil66 - Time.unscaledTime;
+            float guide = expandedPassages65 && toward != Vector2.zero
+                ? Mathf.Clamp01(Mathf.Min(4 - remaining, remaining) * 4) : 0;
+            var echo = new Vector2(x+.5f,y+.5f) + toward*.46f;
+            // In a northbound passage the ordinary light sits behind Grace's head.
+            // Keep the wings ahead of her silhouette, still within the next open cell.
+            if (guide > 0) echo = Vector2.Lerp(echo, at + toward*(toward.y < 0 ? .92f : .63f),guide);
+            passagePaint.SetVector("_Echo",new Vector4(echo.x,echo.y,signal,guide));
             if (expandedPassages65) MemoryMazeControls65(x, y, toward);
             char tile=PassageAt(x,y);
             int wing=PassageWing(tile);
@@ -201,7 +215,8 @@ namespace RememberMe
                 storyDemo.sealedWings |= 1<<(storyDemo.fadingWing-1);
                 storyDemo.fadingWing=0;
                 pendingFade=0;
-                RefreshPassageGrid(); BuildObstacles(); Physics2D.SyncTransforms();
+                RefreshPassageGrid(); BuildEchoDirections(); BuildObstacles(); Physics2D.SyncTransforms();
+                mazeMapPosition66 = new Vector2Int(-1,-1);
                 Play("RM_DoorCreak",.35f);
                 passageAlarm=.72f;
                 Notice(null,"The latch clicks behind you. There is only wallpaper where the door was.",3f);

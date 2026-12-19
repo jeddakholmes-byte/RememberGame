@@ -139,6 +139,54 @@ namespace RememberMe
             Renderer.sortingOrder = Depth(transform.position.y);
         }
 
+        // Ground the illustrated figures at their shared foot pivot, not the bounding
+        // box of each stride. The volumetric kitchen actor already has its own shadow.
+        static Sprite sole;
+        SpriteRenderer contact;
+        float contactSpan;
+        void Start()
+        {
+            if (!Renderer || Idle == null || Idle.Length == 0 || !Idle[0] || GetComponentInChildren<GrandmaFigure>()) return;
+            if (!sole)
+            {
+                const int w = 96, h = 32;
+                var tex = new Texture2D(w,h,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x)
+                {
+                    float u = (x + .5f) * (2f/w) - 1, v = (y + .5f) * (2f/h) - 1;
+                    float core = 1f - Mathf.Clamp01(2.5f*u*u + 4*v*v);
+                    float rim = 1f - Mathf.Clamp01(u*u + v*v);
+                    tex.SetPixel(x,y,new Color(.085f,.056f,.062f,.24f*core*core + .32f*rim*rim));
+                }
+                tex.Apply(false,true);
+                sole = Sprite.Create(tex,new Rect(0,0,w,h),new Vector2(.5f,.5f),w,0,SpriteMeshType.FullRect);
+            }
+            contact = new GameObject("Foot contact") { layer = gameObject.layer }.AddComponent<SpriteRenderer>();
+            contact.transform.SetParent(transform,false);
+            contact.sprite = sole;
+            contactSpan = Idle[0].bounds.size.y;
+            contact.transform.localPosition = new Vector3(0,.014f * contactSpan,0);
+        }
+
+        void LateUpdate()
+        {
+            if (!contact) return;
+            contact.enabled = Renderer && Renderer.enabled && !Renderer.forceRenderingOff && Renderer.sprite;
+            if (!contact.enabled) return;
+            contact.sortingLayerID = Renderer.sortingLayerID;
+            contact.sortingOrder = Renderer.sortingOrder - 1;
+            contact.color = new Color(1,1,1,Renderer.color.a);
+            float width = facing == 1 || facing == 2 ? .37f : .43f;
+            if (previousRow == 3) width += .08f;
+            contact.transform.localScale = new Vector3(contactSpan * width, contactSpan * .32f, 1);
+        }
+
+        void OnDisable()
+        {
+            if (contact) contact.enabled = false;
+        }
+
         public static int Depth(float groundY) => 2000 - Mathf.RoundToInt(groundY * 100);
 
         void OnDestroy()

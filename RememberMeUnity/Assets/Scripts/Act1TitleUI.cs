@@ -10,7 +10,8 @@ namespace RememberMe
         static readonly string[] CoverPictures = { "TitleWindowRain72", "TitleWindowMorning72", "TitleWindowLamp72" };
         static readonly string[] TitleChoices = { "New Game", "Load Game", "Settings", "", "Quit" };
         static readonly Color[] CoverLight = {new(1f,.97f,.90f), new(1f,.99f,.94f), new(1f,.86f,.72f)};
-        static Texture2D titleShadow, titleRainTexture;
+        static Texture2D titleShadow, titleRainTexture, menuWash;
+        Color lightAtSwitch;
         RectTransform titleKeepsakes, coverPicker;
         RawImage coverBase, coverNext, coverBox, coverKey, coverStamp;
         RawImage[] coverRain;
@@ -51,6 +52,10 @@ namespace RememberMe
             coverNext = TitleLayer(picture,"Next window painting",null,Vector2.zero,Vector2.one);
             coverNext.enabled = false;
 
+            // Preserve the figure under the lettering with a feathered ink wash. The
+            // foldout on the right and the tabletop stay in their original light.
+            if (!menuWash) menuWash = MakeMenuWash();
+            TitleLayer(picture,"Ink behind the title",menuWash,Vector2.zero,new(.6f,1));
             if (!titleRainTexture) titleRainTexture = MakeRainTexture();
             coverRain = new[]
             {
@@ -140,7 +145,7 @@ namespace RememberMe
             {
                 coverBlend = Mathf.Min(1,coverBlend + Time.unscaledDeltaTime / CoverBlendSeconds);
                 coverNext.color = new Color(1,1,1,Mathf.SmoothStep(0,1,coverBlend));
-                SetCoverLight(Color.Lerp(coverBox.color,CoverLight[coverIndex],coverBlend));
+                SetCoverLight(Color.Lerp(lightAtSwitch,CoverLight[coverIndex],coverNext.color.a));
                 if (coverBlend >= 1)
                 {
                     coverBase.texture = coverNext.texture;
@@ -191,6 +196,7 @@ namespace RememberMe
             int next = (coverIndex + step + covers.Length) % covers.Length;
             if (!covers[next]) return;
             if (coverNext.enabled && coverBlend >= .5f) coverBase.texture = coverNext.texture;
+            lightAtSwitch = coverBox.color;
             coverIndex = next;
             coverNext.texture = covers[next];
             coverNext.color = new Color(1,1,1,0);
@@ -244,6 +250,23 @@ namespace RememberMe
             if (titleKeepsakes) titleKeepsakes.gameObject.SetActive(false);
             coverNextAt = 0;
             StopTitleWinding();
+        }
+
+        static Texture2D MakeMenuWash()
+        {
+            const int size = 80;
+            var texture = new Texture2D(size,size,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; ++y)
+            for (int x = 0; x < size; ++x)
+            {
+                float u = x / (size-1f), v = y / (size-1f);
+                float fade = Mathf.SmoothStep(0,1,Mathf.InverseLerp(1f,.40f,u));
+                float strength = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.36f,v)) *
+                                 Mathf.SmoothStep(0,1,Mathf.InverseLerp(1f,.72f,v));
+                texture.SetPixel(x,y,new Color(.045f,.069f,.085f,.48f * fade * strength));
+            }
+            texture.Apply(false,true);
+            return texture;
         }
 
         static Texture2D MakeTitleShadow()

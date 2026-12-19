@@ -77,7 +77,9 @@ namespace RememberMe
         };
 
         readonly HashSet<Vector2Int> mazeSeen65 = new();
+        const int MapScale = 8;
         Texture2D memoryMap65;
+        Color32[] mapInk;
         RectTransform mazeMapCard65, mazeListenCard66;
         Text mazeDirection67;
         Vector2 mazeToward66;
@@ -389,7 +391,9 @@ namespace RememberMe
                 mazeListenCard66.anchoredPosition = new Vector2(-19, -24);
                 var listen = KitchenButton(mazeListenCard66, "Listen to the music box", new Rect(9, 7, 236, 38), ListenInMaze66);
                 KitchenText((RectTransform)listen.transform, "Listen label", new Rect(3, 0, 230, 38), "R  ·  Follow the tune", 19, FolioPaper);
-                KitchenText(mazeListenCard66, "Map key", new Rect(253, 7, 76, 38), "M  Map", 17, FolioInk);
+                var map = KitchenButton(mazeListenCard66, "Toggle passage map", new Rect(250,7,79,38),
+                    () => { if (InPassages && CanExplore) showMazeMap65 = !showMazeMap65; });
+                KitchenText((RectTransform)map.transform, "Map key", new Rect(1,0,77,38), "M  Map", 17, FolioPaper);
                 mazeDirection67 = KitchenText(mazeListenCard66, "Next turn", new Rect(12, 48, 314, 26), "", 17, FolioInk);
             }
             mazeListenCard66.gameObject.SetActive(true);
@@ -404,30 +408,69 @@ namespace RememberMe
             {
                 mazeMapCard65 = KitchenFrame(hud.OverlayRoot, "Paths Grace remembers", new Rect(0,0,311,278), false);
                 mazeMapCard65.anchorMin = mazeMapCard65.anchorMax = mazeMapCard65.pivot = Vector2.one;
-                mazeMapCard65.anchoredPosition = new Vector2(-19, -122);
+                // Leave the right-hand item button accessible even on a short viewport.
+                mazeMapCard65.anchoredPosition = new Vector2(-116, -122);
                 KitchenText(mazeMapCard65,"Map heading",new Rect(12,7,289,29),"Paths Grace remembers",19,FolioInk);
-                memoryMap65 = new Texture2D(passages[0].Length, passages.Length, TextureFormat.RGBA32, false);
-                memoryMap65.filterMode = FilterMode.Point;
-                PantryImage(mazeMapCard65, "Explored passages", new Rect(18,39,275,207), memoryMap65);
+                memoryMap65 = new Texture2D(passages[0].Length * MapScale, passages.Length * MapScale,
+                    TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                mapInk = new Color32[memoryMap65.width * memoryMap65.height];
+                var sketch = PantryImage(mazeMapCard65, "Explored passages", new Rect(18,39,275,207), memoryMap65);
+                sketch.raycastTarget = true;
+                var closeMap = sketch.gameObject.AddComponent<Button>();
+                closeMap.navigation = new Navigation { mode = Navigation.Mode.None };
+                closeMap.onClick.AddListener(HideMazeMap65);
                 KitchenText(mazeMapCard65,"Map key",new Rect(13,248,285,25),"Gold: Grace  ·  Blue: waypoints  ·  M: close",16,FolioInk);
             }
             bool wasVisible = mazeMapCard65.gameObject.activeSelf;
             mazeMapCard65.gameObject.SetActive(true);
             if (!discovered && wasVisible && mazeMapPosition66 == new Vector2Int(x, y)) return;
             mazeMapPosition66 = new Vector2Int(x, y);
-            var cells = new Color32[passages[0].Length * passages.Length];
-            int Put(int px, int py) => (passages.Length - 1 - py) * passages[0].Length + px;
-            for (int row = 0; row < passages.Length; row++)
-            for (int col = 0; col < passages[row].Length; col++)
-                cells[Put(col, row)] = new Color32(34, 38, 32, 255);
+            // Sketch only the cells Grace has seen. Marks and their key stay legible
+            // even when the display downsamples the whole page.
+            int w = memoryMap65.width, h = memoryMap65.height;
+            var paper = new Color32(27,43,42,255);
+            var chalk = new Color32(199,189,157,255);
+            var blue = new Color32(107,205,238,255);
+            for (int i = 0; i < mapInk.Length; ++i) mapInk[i] = paper;
+            bool Seen(int col, int row) => mazeSeen65.Contains(new Vector2Int(col,row)) &&
+                !PassageSolid(PassageAt(col,row));
+            void Dot(int col, int row, int radius, Color32 ink)
+            {
+                for (int j = -radius; j <= radius; j++)
+                for (int i = -radius; i <= radius; i++)
+                {
+                    int u = col*MapScale + MapScale/2 + i;
+                    int v = row*MapScale + MapScale/2 + j;
+                    if (u >= 0 && v >= 0 && u < w && v < h && i*i + j*j <= radius*radius)
+                        mapInk[(h-1-v)*w+u] = ink;
+                }
+            }
             foreach (var cell in mazeSeen65)
-                if (!PassageSolid(PassageAt(cell.x, cell.y)))
-                cells[Put(cell.x, cell.y)] = PassageAt(cell.x, cell.y) >= '1' &&
-                    PassageAt(cell.x, cell.y) <= (storyDemo.expandedCareMaze71 ? '6' : '3') ?
-                        new Color32(151, 184, 185, 255) : new Color32(167, 160, 132, 255);
-            cells[Put(x,y)] = new Color32(255, 202, 97, 255);
-            memoryMap65.SetPixels32(cells);
-            memoryMap65.Apply();
+            {
+                int col = cell.x, row = cell.y;
+                if (!Seen(col,row)) continue;
+                bool east = Seen(col+1,row), south = Seen(col,row+1);
+                int at = (h-1-row*MapScale-MapScale/2)*w + col*MapScale + MapScale/2;
+                for (int i = 0; i <= MapScale; ++i)
+                for (int j = -2; j <= 2; ++j)
+                {
+                    if (east) mapInk[at+i+j*w] = chalk;
+                    if (south) mapInk[at-i*w+j] = chalk;
+                }
+                Dot(col,row,2,chalk);
+            }
+            foreach (var cell in mazeSeen65)
+            {
+                char tile = PassageAt(cell.x,cell.y);
+                if (tile < '1' || tile > (storyDemo.expandedCareMaze71 ? '6' : '3')) continue;
+                Dot(cell.x,cell.y,6,paper);
+                Dot(cell.x,cell.y,5,blue);
+            }
+            Dot(x,y,8,paper);
+            Dot(x,y,6,new Color32(255,201,95,255));
+            Dot(x,y,2,new Color32(255,247,208,255));
+            memoryMap65.SetPixels32(mapInk);
+            memoryMap65.Apply(false);
         }
 
         static string MazeDirection67(Vector2 toward) =>

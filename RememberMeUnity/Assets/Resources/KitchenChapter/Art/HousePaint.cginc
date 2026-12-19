@@ -73,6 +73,24 @@ float3 HouseGrade(float3 color, float2 roomUV)
     // Remove baked golden sunbeams along with the sky. Keep the watercolor's value and grain.
     float3 cloudy = lerp(color, lumaWeather * float3(.80, .91, 1.06), .57 * daylight);
     color = lerp(color, cloudy * .77, _HouseWeather.z);
+    // The floor and furniture share room coordinates. A thin pool of window
+    // light follows the painted window position, never an individual sprite.
+    float2 fromCentre = (roomUV - float2(.5,.54)) * float2(1.23,1);
+    float corner = smoothstep(.15,.57,dot(fromCentre,fromCentre));
+    color *= 1 - corner * lerp(.115,.19,_HouseWeather.x);
+    float outside = (_HouseMood.x == 10 || _HouseMood.x == 11) ? 1.0 : 0.0;
+    float glassX = _HouseMood.x == 1 || _HouseMood.x == -2 ? .085 :
+        _HouseMood.x == 2 || _HouseMood.x == 9 ? .61 :
+        _HouseMood.x == 5 || _HouseMood.x == 7 || _HouseMood.x == 12 ? .24 : .485;
+    float drop = saturate(.84-roomUV.y);
+    float along = roomUV.x - glassX - (glassX < .5 ? .34 : -.29)*drop;
+    if (_HouseMood.x == 0 || _HouseMood.x == 3)
+        along = abs(roomUV.x-.5) - (.27-.20*drop);
+    float shaft = (1 - smoothstep(.015,.15+.20*drop,abs(along))) *
+        smoothstep(.08,.55,roomUV.y) * (1-smoothstep(.82,1.,roomUV.y));
+    float cloud = .90+.10*sin(_Time.y*.47+roomUV.x*3.);
+    float3 skylight = lerp(float3(.083,.061,.024),float3(.018,.048,.096),max(_HouseWeather.x,_HouseWeather.y));
+    color += skylight * shaft * cloud * (1-outside) * (.24 + .6*color);
     if (_HouseMood.w > .5)
     {
         float lamp = smoothstep(.46, .92, roomUV.x) * lerp(.67, 1, roomUV.y);

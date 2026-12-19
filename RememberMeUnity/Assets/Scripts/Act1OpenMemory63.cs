@@ -21,6 +21,7 @@ namespace RememberMe
                 if (!hook || request.result != UnityWebRequest.Result.Success) yield break;
                 memoryCoatSheet63 = DownloadHandlerTexture.GetContent(request);
             }
+            PaintedArtwork.FinishStream(memoryCoatSheet63, "Assets/StreamingAssets/Cafe63/SearchProps63.png");
             // The upper middle tile is the small coat that reappears on Eleanor's lap.
             int w = memoryCoatSheet63.width/3;
             int h = memoryCoatSheet63.height/2;

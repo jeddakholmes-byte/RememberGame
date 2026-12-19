@@ -18,14 +18,14 @@ namespace RememberMe
         {
             if(textures.TryGetValue(name,out var tex) && tex)return tex;
             var encoded=Resources.Load<TextAsset>("KitchenChapter/Art/"+name);
+            if (!encoded) throw new FileNotFoundException("Missing story artwork: " + name);
             tex=new Texture2D(2,2,TextureFormat.RGB24,false);
-            bool map = name == "HousePlan41";
-            if(!tex.LoadImage(encoded.bytes,map))throw new IOException("Could not open "+name);
-            if (!map)
+            if (!tex.LoadImage(encoded.bytes))
             {
-                bool photo = Array.IndexOf(MemoryPhotos.Names,name) >= 0;
-                PaintedArtwork.Restore(tex, photo ? PaintedArtwork.Surface.Photograph : PaintedArtwork.Surface.Figure, true);
+                UnityEngine.Object.Destroy(tex);
+                throw new IOException("Could not open " + name);
             }
+            PaintedArtwork.FinishStream(tex, "Assets/Resources/KitchenChapter/Art/" + name + ".bytes");
             tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Bilinear;
             textures[name]=tex;
             return tex;

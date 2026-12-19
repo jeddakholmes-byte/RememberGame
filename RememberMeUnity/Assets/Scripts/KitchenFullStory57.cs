@@ -219,7 +219,10 @@ namespace RememberMe
             motor.CanMove = false;
             motor.SetInput(Vector2.zero, false, false);
             hud.TakeContinue();
-            float duration = creditsCue66 ? creditsCue66.length : 131f;
+            // A browser may have the clip but still be decoding it. Its length is
+            // zero until Web Audio finishes. Keep the gallery usable on silent devices.
+            bool decoded = creditsCue66 && creditsCue66.loadState == AudioDataLoadState.Loaded;
+            float duration = decoded && creditsCue66.length > 0 ? creditsCue66.length : 131f;
             float galleryTime = EndingShots68.Length * EndingShotSeconds68;
             // Leave each photograph time onscreen when an expensive WebGL frame arrives.
             // Once the credits roll, follow elapsed time at every frame rate.

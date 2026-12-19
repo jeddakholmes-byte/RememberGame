@@ -141,22 +141,23 @@ Shader "RememberMe/Memory Wash"
             }
             float roomGlass(float2 p)
             {
+                float mask = 0;
                 if (_WindowLayout == 0)
-                    return max(glassGrid(p,float4(260,130,375,211),float2(2,2)),
+                    mask = max(glassGrid(p,float4(260,130,375,211),float2(2,2)),
                         glassGrid(p,float4(1105,130,1212,211),float2(2,2)));
-                if (_WindowLayout == 1)
-                    return glassGrid(float2(p.x,p.y-(p.x-28)*.24),float4(28,62,158,139),float2(4,1));
-                if (_WindowLayout == 2)
+                else if (_WindowLayout == 1)
+                    mask = glassGrid(float2(p.x,p.y-(p.x-28)*.24),float4(28,62,158,139),float2(4,1));
+                else if (_WindowLayout == 2)
                 {
                     float open = saturate((p.y - 130) / 120);
                     float curtain = smoothstep(lerp(815,774,open),lerp(818,777,open),p.x) *
                         (1-smoothstep(lerp(939,977,open),lerp(942,980,open),p.x));
-                    return glassGrid(p,float4(748,130,1010,250),float2(4,3)) * curtain;
+                    mask = glassGrid(p,float4(748,130,1010,250),float2(4,3)) * curtain;
                 }
-                if (_WindowLayout == 3)
-                    return max(glassGrid(p,float4(263,120,354,195),float2(2,2)),
+                else if (_WindowLayout == 3)
+                    mask = max(glassGrid(p,float4(263,120,354,195),float2(2,2)),
                         glassGrid(p,float4(1052,120,1145,195),float2(2,2)));
-                if (_WindowLayout == 5)
+                else if (_WindowLayout == 5)
                 {
                     float leftX = saturate((p.x-191)/53);
                     float rightX = saturate((p.x-479)/54);
@@ -164,40 +165,40 @@ Shader "RememberMe/Memory Wash"
                     float rightY = (p.y-lerp(158,186,rightX))/lerp(148,157,rightX);
                     float left = glassGrid(100*float2(leftX,leftY),float4(0,0,100,100),float2(2,3));
                     float right = glassGrid(100*float2(rightX,rightY),float4(0,0,100,100),float2(2,3));
-                    return max(glassGrid(p,float4(276,143,440,298),float2(4,3)),max(left,right));
+                    mask = max(glassGrid(p,float4(276,143,440,298),float2(4,3)),max(left,right));
                 }
-                if (_WindowLayout == 7)
+                else if (_WindowLayout == 7)
                 {
                     float open = saturate((p.y-107)/212);
                     float curtain = smoothstep(lerp(256,215,open),lerp(259,218,open),p.x) *
                         (1-smoothstep(lerp(335,374,open),lerp(338,377,open),p.x));
-                    return glassGrid(p,float4(214,107,382,319),float2(4,4)) * curtain;
+                    mask = glassGrid(p,float4(214,107,382,319),float2(4,4)) * curtain;
                 }
-                if (_WindowLayout == 8)
+                else if (_WindowLayout == 8)
                 {
                     // The independent foyer painting has its own measured glass bounds.
                     // Scaling the old doorway around its center shifted rain onto the wall
                     // and left half of the actual panes uncovered.
                     if(_IndependentRoom>.5)
-                        return max(max(glassRect(p,float4(432,135,457,273)),glassRect(p,float4(656,135,682,273))),
+                        mask = max(max(glassRect(p,float4(432,135,457,273)),glassRect(p,float4(656,135,682,273))),
                             max(glassRect(p,float4(494,135,551,235)),glassRect(p,float4(563,135,617,235))));
-                    return max(max(glassRect(p,float4(357,45,391,241)),glassRect(p,float4(710,45,745,241))),
+                    else mask = max(max(glassRect(p,float4(357,45,391,241)),glassRect(p,float4(710,45,745,241))),
                         max(glassRect(p,float4(456,45,540,191)),glassRect(p,float4(560,45,644,191))));
                 }
-                if (_WindowLayout == 9)
+                else if (_WindowLayout == 9)
                 {
                     float open = saturate((p.y-129)/126);
                     float curtain = smoothstep(lerp(811,774,open),lerp(814,777,open),p.x) *
                         (1-smoothstep(lerp(939,975,open),lerp(942,978,open),p.x));
-                    return glassGrid(p,float4(748,129,1010,255),float2(4,3)) * curtain;
+                    mask = glassGrid(p,float4(748,129,1010,255),float2(4,3)) * curtain;
                 }
-                if (_WindowLayout == 10)
-                    return glassRect(p,float4(48,110,1400,1050));
-                if (_WindowLayout == 11)
-                    return max(1-smoothstep(116,180,p.x),1-smoothstep(95,125,p.y));
-                if (_WindowLayout == 12)
-                    return glassGrid(p,float4(315,122,462,229),float2(2,2));
-                return 0;
+                else if (_WindowLayout == 10)
+                    mask = glassRect(p,float4(48,110,1400,1050));
+                else if (_WindowLayout == 11)
+                    mask = max(1-smoothstep(116,180,p.x),1-smoothstep(95,125,p.y));
+                else if (_WindowLayout == 12)
+                    mask = glassGrid(p,float4(315,122,462,229),float2(2,2));
+                return mask;
             }
             float3 storyWeather(float3 color, float2 p)
             {

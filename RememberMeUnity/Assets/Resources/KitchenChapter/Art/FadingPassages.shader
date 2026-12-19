@@ -6,6 +6,7 @@ Shader "RememberMe/Fading passages"
         _Layout ("Passage cells", 2D) = "black" {}
         _RibbonTrace ("Ribbon memory", 2D) = "black" {}
         _FamilyPrint ("Family snapshot", 2D) = "black" {}
+        _GuideWing ("Memory butterfly", 2D) = "black" {}
         _Board ("Grid size", Vector) = (25,20,0,0)
         _Walker ("Feet and light", Vector) = (0,0,0,0)
         _FailWing ("Fading room", Float) = 0
@@ -21,7 +22,7 @@ Shader "RememberMe/Fading passages"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex, _Layout, _RibbonTrace, _FamilyPrint;
+            sampler2D _MainTex, _Layout, _RibbonTrace, _FamilyPrint, _GuideWing;
             float4 _Board,_Walker;
             float _FailWing, _Breath, _Collapse, _Remembering; float4 _Echo;
             struct Vertex {float4 pos:POSITION; float2 uv:TEXCOORD0;};
@@ -128,6 +129,16 @@ Shader "RememberMe/Fading passages"
                 color*=lerp(float3(.65,.71,.79),float3(1.20,1.08,.91),warm);
                 float glint=exp(-7.*length((p-_Echo.xy)*float2(1.,1.5)));
                 color+=float3(.72,.48,.16)*glint*smoothstep(.38,1.,_Echo.z)*(.68+.32*sin(_Time.y*2.4))*state.r;
+                if (_Echo.w > .001 && glint > .16 && state.r > .5)
+                {
+                    float phase = _Time.y * 3.6;
+                    float2 flight = p - _Echo.xy + float2(.018*sin(phase),.045+.022*cos(phase));
+                    float wingSpan = .19 + .056 * sin(phase * 3.9);
+                    float2 uv = flight / float2(wingSpan, -.136) + .5;
+                    float4 wing = tex2Dlod(_GuideWing, float4(saturate(uv),0,0));
+                    float inside = box(uv, float2(0.,0.), float2(1.,1.));
+                    color = lerp(color, wing.rgb*1.18, wing.a*inside*_Echo.w);
+                }
                 color*=1.-.53*fail;
                 color=lerp(color,color*float3(.55,.65,.85),_Breath*(.36+.24*pulse));
                 return float4(lerp(ink,color,lamp*sight*(1.-.22*_Walker.z)),1);

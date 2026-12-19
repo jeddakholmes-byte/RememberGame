@@ -67,6 +67,8 @@ namespace RememberMe
                         expected.story.endingChoice != storyDemo.endingChoice ||
                         JsonUtility.ToJson(expected.story.cafe) != JsonUtility.ToJson(storyDemo.cafe))
                         throw new InvalidOperationException("Restored facts differ: " + currentRoom + " / " + storyDemo.step);
+                    if (group == 0 && slot == 3 && BakeryOpen)
+                        throw new InvalidOperationException("An empty legacy checkpoint unexpectedly opened the bakery.");
                     if (slot == 3 && (!StoreChapterSlot(slot) || original != PlayerPrefs.GetString(oldKey, "")))
                         throw new InvalidOperationException("Saving the migrated slot modified its original");
                     if (storyDemo.step == Beat.End && (choices == null || choices[0] != "Return to title"))

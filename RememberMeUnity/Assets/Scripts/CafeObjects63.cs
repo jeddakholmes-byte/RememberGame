@@ -31,21 +31,39 @@ namespace RememberMe
             }
             try
             {
+                var data = File.ReadAllBytes(path);
                 var tex=new Texture2D(2,2,TextureFormat.RGBA32,false);
-                if(!tex.LoadImage(File.ReadAllBytes(path))) {Destroy(tex);return null;}
-                tex.name=file;tex.wrapMode=TextureWrapMode.Clamp;cafeTextures63[file]=tex;
-                return tex;
+                if(!tex.LoadImage(data)) {Destroy(tex);cafeTextures63.Remove(file);return null;}
+                return CacheCafeArt(file,tex);
             }
-            catch(IOException error){Debug.LogWarning("Café artwork "+file+": "+error.Message);return null;}
+            catch(IOException error){cafeTextures63.Remove(file);Debug.LogWarning("Café artwork "+file+": "+error.Message);return null;}
+        }
+        Texture2D CacheCafeArt(string file,Texture2D tex)
+        {
+            PaintedArtwork.FinishStream(tex,"Assets/StreamingAssets/Cafe63/"+file);
+            tex.name=file;tex.wrapMode=TextureWrapMode.Clamp;
+            return cafeTextures63[file]=tex;
         }
         IEnumerator RequestCafeTexture63(string file,string url)
         {
-            using(var request=UnityWebRequestTexture.GetTexture(url.Replace("\\","/")))
+            // The null entry coalesces simultaneous requests, never a permanent negative cache.
+            for(int attempt=0;attempt<3;attempt++)
             {
+                using var request=UnityWebRequestTexture.GetTexture(url.Replace("\\","/"));
+                request.timeout=12;
                 yield return request.SendWebRequest();
-                if(request.result!=UnityWebRequest.Result.Success){Debug.LogWarning("Café artwork "+file+": "+request.error);yield break;}
-                var tex=DownloadHandlerTexture.GetContent(request);
-                tex.name=file;tex.wrapMode=TextureWrapMode.Clamp;cafeTextures63[file]=tex;
+                if(request.result==UnityWebRequest.Result.Success)
+                {
+                    CacheCafeArt(file,DownloadHandlerTexture.GetContent(request));
+                    break;
+                }
+                if(attempt==2 || request.responseCode==404)
+                {
+                    cafeTextures63.Remove(file);
+                    Debug.LogWarning("Café artwork "+file+": "+request.error);
+                    yield break;
+                }
+                yield return new WaitForSecondsRealtime(.4f*(attempt+1));
             }
             if(InCafe63)
             {
