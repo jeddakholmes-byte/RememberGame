@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Remember Me · 雨停之前</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="world" aria-label="格蕾丝的家，点击地面行走，按住右键转动视角"></canvas>
+  <div id="shade"></div><div id="panic"></div>
+  <header id="room" hidden><small></small><h2></h2><div></div></header>
+  <div id="spots"></div>
+  <div id="tools" hidden></div>
+  <div id="bar" hidden></div>
+  <div id="keys" hidden></div>
+  <div id="prompt" hidden></div>
+  <div id="panel" aria-live="polite"></div>
+  <div id="toast" role="status"></div>
+  <div id="wipe"></div>
+  <div id="error" hidden></div>
+  <script>
+    addEventListener('error',function (e) {
+      const o=document.getElementById('error');
+      o.hidden=false;
+      o.textContent='未能加载场景。请用支持 WebGL 2 的桌面浏览器打开完整文件夹内的 index.html。 '+(e.message||'');
+    });
+  </script>
+  <script src="vendor/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="actors.js"></script>
+  <script src="furniture.js"></script>
+  <script src="garden.js"></script>
+  <script src="relic.js"></script>
+  <script src="house.js"></script>
+  <script src="story.js"></script>
+  <script src="stage.js"></script>
+  <script src="baking.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

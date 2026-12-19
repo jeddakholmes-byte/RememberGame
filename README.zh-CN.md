@@ -2,6 +2,8 @@
 
 # Remember Me
 
+**3D 分支《雨停之前》**　[离线试玩与开发说明](memory-3d/README.zh-CN.md)。保留完整文件夹，直接打开本地 memory-3d/index.html。
+
 **v77 网页与 Windows 版**。从雷雨夜与葬礼出发，Grace 沿着六段有插画的家庭回忆，从奶奶的烘焙厨房走到花房。
 
 [浏览游戏展示网站](https://jeddakholmes-byte.github.io/RememberGame/showcase/) · [在浏览器试玩 v77](https://jeddakholmes-byte.github.io/RememberGame/house-review/game/v77.html) · [下载 v77](https://github.com/jeddakholmes-byte/RememberGame/releases/tag/playtest-v77)
